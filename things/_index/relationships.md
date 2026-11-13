@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-11-28
-generated: 2026-11-28T19:36:21
-generated_from: HEAD@75fa9f1
-coverage: 683
+created: 2026-12-01
+generated: 2026-12-01T13:49:40
+generated_from: HEAD@f21d06d
+coverage: 684
 framework_version: 3.51.0
 ---
 
@@ -634,6 +634,7 @@ framework_version: 3.51.0
 - cue-estate-workflow-derivation-2026-09-13 --subject--> estate-workflow-derivation
 - cue-estate-workflow-derivation-2026-10-17 --subject--> estate-workflow-derivation
 - cue-eval-cycle-2026-11-09 --subject--> eval-cycle
+- cue-eval-cycle-2026-11-13 --subject--> eval-cycle
 - cue-evidence-and-eval-backlog-2026-09-24 --subject--> evidence-and-eval-backlog
 - cue-evidence-and-eval-backlog-2026-09-26 --subject--> evidence-and-eval-backlog
 - cue-evidence-and-eval-backlog-2026-10-17 --subject--> evidence-and-eval-backlog
@@ -961,6 +962,7 @@ framework_version: 3.51.0
 - eval-cycle --references--> flagship-models-look-around-the-edges
 - eval-cycle --references--> the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08
 - eval-cycle --references--> review-memory-systems-reread-2026-11-09-workspace-1
+- eval-cycle --references--> emitted-content-is-read-instructed-content-is-economised
 - eval-record-2026 --informs--> evidence-and-eval-backlog
 - eval-record-2026 --references--> review-critical-comparison-2026-10-17-claude
 - eval-record-2026 --references--> withholding-is-not-isolation
@@ -1721,6 +1723,9 @@ framework_version: 3.51.0
 - run-eval-cycle-0-polar-baseline-2026-10 --implements--> evidence-and-eval-backlog
 - run-eval-cycle-0-polar-baseline-2026-10 --references--> eval-record-2026
 - run-eval-cycle-0-polar-baseline-2026-10 --references--> the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08
+- run-eval-cycle-0-polar-baseline-2026-10 --references--> peer-loops
+- run-eval-cycle-0-polar-baseline-2026-10 --references--> review-peer-agent-loops-field-research-2026-11-10-workspace-2
+- run-eval-cycle-0-polar-baseline-2026-10 --references--> emitted-content-is-read-instructed-content-is-economised
 - run-eval-cycle-0-polar-baseline-2026-10 --definition--> eval-cycle
 - run-eval-cycle-0-review-catch-baseline-2026-11 --implements--> cross-vendor-review-eval-opens-the-live-scope-2026-11-13
 - run-eval-cycle-0-review-catch-baseline-2026-11 --derived-from--> review-agent-coordination-leaders-2026-11-13-workspace-2

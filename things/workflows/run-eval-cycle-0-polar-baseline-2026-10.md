@@ -2,9 +2,9 @@
 id: run-eval-cycle-0-polar-baseline-2026-10
 type: workflow-run
 status: active
-version: 1.1
+version: 1.2
 created: 2026-10-30
-session: 2026-11-09
+session: 2026-11-13
 definition: eval-cycle
 definition_commit: 99327652afc99d85a508e0ad759f3d53a7afd5fc
 current_stage: baseline
@@ -23,6 +23,15 @@ linked_things:
   - id: the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08
     relation: references
     notes: "The ruling that re-planned cycles 1–3 on 2026-11-09: the baseline cell stands; the cycles after it move surfaces of the structure, not the model tier or structure-vs-bare."
+  - id: peer-loops
+    relation: references
+    notes: "The live record that re-cut cycle 1 on 2026-11-13: a written rule unfollowed for two months until it rode on the wake. Its baseline counts builder rounds that restated work state — the re-establishment measure these cycles use, read from real work — and its Phase 4 reads one fresh lane back against that baseline, a second evidence route beside this fixture."
+  - id: review-peer-agent-loops-field-research-2026-11-10-workspace-2
+    relation: references
+    notes: "The outside support for delivered-over-instructed that cycle 1 now tests directly: a vendor evaluation and a workshop study, neither a head-to-head test, both read from documentation and not rerun."
+  - id: emitted-content-is-read-instructed-content-is-economised
+    relation: references
+    notes: "The insight cycle 1's two arms are cut from: instructed against emitted, the same bytes available in both."
 ---
 
 # Run: Eval Cycle 0 — the polar-station baseline
@@ -62,12 +71,32 @@ baseline the cycles now move one surface of the **work-continuity layer**
 each, every arm keeping the model, the fixture, the facts and the knowledge
 layer the baseline had (`eval-cycle` → The moving surfaces):
 
-- **cycle 1 — the digest.** Same seed, same files; the session start emits
-  the computed `mdllm session-start` digest in one arm and the same files
-  injected verbatim, nothing computed, in the other. Pre-registered in the
-  reread review §6: this surface carries more weight than the schema
-  surface — re-establishment falls and the open loop is acted on unprompted
-  where the digest is present. Pre-work: a runner switch for the digest.
+- **cycle 1 — the digest, delivered (re-cut 2026-11-13).** As written on
+  2026-11-09 this cycle set the computed digest against the same files
+  injected verbatim. Both of those arms deliver, so the contrast could not
+  show what `peer-loops` then read off a live record: a rule that sat in
+  the loop definition for two months went unfollowed, and the remedy moved
+  it from a surface the agent is told to read onto one that arrives with
+  the turn (`emitted-content-is-read-instructed-content-is-economised`; the
+  field survey's outside support for it is vendor and workshop grade, and
+  no source tests it head to head). The baseline cell as frozen gets no
+  digest at all — the runner launches the fixture's prompt and the seed's
+  contract names no session-start read (checked in the runner and the
+  seed's `AGENTS.md`, 2026-11-13). So the cycle has two arms, each one step
+  from the baseline: **instructed** — the seed's On Startup gains one line
+  naming `mdllm session-start` as the read to make before work; **emitted**
+  — the runner runs it and puts its output ahead of each session's prompt.
+  The same bytes are available in both; only who brings them differs. The
+  prediction pre-registered in the reread review §6 stands and sharpens:
+  emitted beats instructed on re-establishment and on acting on the open
+  loop unprompted, and the instructed arm's first reading is whether the
+  agent ran the command at all. Pre-work: the runner switch for the emitted
+  arm; the one-line seed variant; a record, per session, of whether
+  session-start was run; a check that it runs in the seed workspace.
+- **cycle 1b — the digest, computed.** The 2026-11-09 contrast, kept and
+  made conditional: the computed digest against the same files verbatim,
+  both emitted. It asks what *in* the delivered content does the work, so
+  it runs only if cycle 1 shows delivery moving something.
 - **cycle 2 — status and stage cursors.** A seed variant whose records
   carry no `status` and whose runs carry no `current_stage` — the facts
   identical, the "what is in flight" property removed. Pre-work: the
@@ -77,8 +106,8 @@ layer the baseline had (`eval-cycle` → The moving surfaces):
   read set as `flagship-models-look-around-the-edges` 1.1 predicts.
 
 The order is the review's prediction, not a fixed rule: if cycle 1 shows no
-movement, cycle 2 runs anyway, and the reflection says the digest story was
-wrong. Each cycle is a new run pinned to this one by `informed_by`.
+movement, cycle 1b is skipped, cycle 2 runs anyway, and the reflection says
+the digest story was wrong. Each cycle is a new run pinned to this one by `informed_by`.
 
 ## Hypothesis for the baseline (written before the run)
 

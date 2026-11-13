@@ -3,7 +3,7 @@ id: review-memory-systems-reread-2026-11-09-workspace-1
 type: artifact
 status: evolving
 authorship: model-session
-version: 1.1
+version: 1.2
 created: 2026-11-09
 session: 2026-11-09
 origin: synthesised
@@ -271,6 +271,15 @@ they are made — `eval-cycle` 1.1 carries the work-continuity row,
 `run-eval-cycle-0` 1.1 re-plans its cycles over it, and the backlog's 2.4
 paragraph states the new purpose. The runner work named above is still not
 done, and is now listed as each cycle's pre-work where the cycle sits.
+
+*2026-11-13:* the first cut above is refined, and one line corrected. The
+runner has never emitted a digest, so "no digest-off arm" was the wrong way
+round — the baseline is digest-off, and the arm to build is the emitted one.
+And the digest contrast as written here (computed against verbatim) has both
+arms delivering, which hides the variable `peer-loops` read off a live
+record the next day: delivered against instructed. `run-eval-cycle-0` 1.2
+re-cuts cycle 1 to that and keeps this section's contrast as a conditional
+cycle 1b. The prediction above is unchanged.
 
 ## Unverified, and what this reading is not
 

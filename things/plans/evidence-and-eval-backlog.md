@@ -2,7 +2,7 @@
 id: evidence-and-eval-backlog
 type: plan
 status: in-progress
-version: 2.4
+version: 2.5
 created: 2026-06-27
 priority: high
 tags: [evals, evidence, validation, isolation, longitudinal, docs]
@@ -171,6 +171,16 @@ two bare conditions in the run order above are no longer arms of this plan —
 `bare` and `bare-coached` answered the old question — and the FAC
 longitudinal arms stay owed as drift evidence, which the new question still
 needs. Operator session 1 is untouched by any of this.
+
+**2026-11-13 — cycle 1 is re-cut, and one phrase above is corrected.** The
+digest is two surfaces, not one: whether it is *delivered* and what is
+*computed* in it (`eval-cycle` 1.2). Cycle 1 now sets an instructed arm
+against an emitted one, and the computed-against-verbatim contrast named
+above becomes a conditional cycle 1b (`run-eval-cycle-0` 1.2, which says
+why: `peer-loops` read the delivered-against-instructed difference off a
+live record). The correction: the runner has never emitted a digest, so the
+arm it lacks is the *emitted* one, not a "digest-off" one — the baseline
+cell is already digest-off.
 
 ## Behind those two
 
