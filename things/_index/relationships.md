@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-11-26
-generated: 2026-11-26T00:03:56
-generated_from: HEAD@9155182
-coverage: 675
+generated: 2026-11-26T18:58:33
+generated_from: HEAD@a88fee4
+coverage: 676
 framework_version: 3.51.0
 ---
 
@@ -480,6 +480,7 @@ framework_version: 3.51.0
 - conformance-roadmap --implements--> every-spec-stays-and-gauges-come-before-clearing-2026-11-23
 - conformance-roadmap --implements--> agentic-workflow-across-tools-needs-a-mechanically-validated-record
 - conformance-roadmap --implements--> the-entry-file-opens-with-what-the-domain-is-for-2026-11-23
+- conformance-roadmap --implements--> the-remaining-phase-0-rulings-2026-11-26
 - consequence-is-recoverable-only-in-retrospect --informs--> llm-driven-systems-manifesto
 - consequence-is-recoverable-only-in-retrospect --extends--> agents-md-discovery-is-harness-dependent
 - consequence-is-recoverable-only-in-retrospect --complements--> change-safety-is-defense-in-depth
@@ -1999,6 +2000,10 @@ framework_version: 3.51.0
 - the-record-holds-unattended --informs--> judgement-checks-need-a-suppression-list-which-is-itself-drift
 - the-record-holds-unattended --references--> the-gate-reads-presence-the-spec-promises-the-walk
 - the-record-holds-unattended --supports--> the-record-answers-the-direction-question-first
+- the-remaining-phase-0-rulings-2026-11-26 --informs--> conformance-roadmap
+- the-remaining-phase-0-rulings-2026-11-26 --extends--> every-spec-stays-and-gauges-come-before-clearing-2026-11-23
+- the-remaining-phase-0-rulings-2026-11-26 --informs--> review-catch-on-the-road
+- the-remaining-phase-0-rulings-2026-11-26 --informs--> evidence-and-eval-backlog
 - the-root-is-not-a-representative-domain --derived-from--> estate-workflow-derivation
 - the-root-is-not-a-representative-domain --informs--> derivation-shape-settled-2026-08
 - the-root-is-not-a-representative-domain --extends--> a-boundary-defect-is-visible-only-from-the-seat-that-did-not-build-it

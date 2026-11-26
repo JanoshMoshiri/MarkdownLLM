@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: triggers
 created: 2026-11-26
-generated: 2026-11-26T00:03:55
-generated_from: HEAD@9155182
+generated: 2026-11-26T18:58:32
+generated_from: HEAD@a88fee4
 coverage: 11
 framework_version: 3.51.0
 ---
@@ -19,6 +19,7 @@ framework_version: 3.51.0
 ## conformance-roadmap
 - status: in-progress  due_date: —
 - trigger: type=time, condition=2026-12-02 reached, action=surface, note=Two weeks in. The Phase 0 rulings were made on 2026-11-21 and 2026-11-23. Is Phase 1's first check committed and approved, and is it green or red? If nothing has moved, say what stopped it: the check was not written, or it was written and not approved. A roadmap that sits is the accumulation Phase 3 exists to end.
+- trigger: type=time, condition=2027-01-31 reached, action=surface, note=The dated bet of critique 4, ruled 2026-11-26. Nothing in the accumulated record is cleared by hand until the gauges run. Is Phase 3's gauge running? If not, the operator rules on the bet again.
 
 ## estate-workflow-derivation
 - status: in-progress  due_date: —

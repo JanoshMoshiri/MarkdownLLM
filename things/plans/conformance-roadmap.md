@@ -2,7 +2,7 @@
 id: conformance-roadmap
 type: plan
 status: in-progress
-version: 1.5
+version: 1.6
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -29,7 +29,7 @@ linked_things:
     notes: "Phase 1 builds the watcher's check at the remote ref. That plan's validated landing stays its own phase."
   - id: review-catch-on-the-road
     relation: references
-    notes: "Paused by the operator's ruling of 2026-11-23. Gates nothing here. Its isolated machine is proposed as the clean surface for Phase 7's cold pickup."
+    notes: "Paused by the operator's ruling of 2026-11-23 and kept paused on 2026-11-26. Gates nothing here. Its isolated machine is to be the clean surface for Phase 7."
   - id: thing-lifecycle-specification
     relation: references
     notes: "The deferred spec that already holds the expulsion half of Phase 3."
@@ -51,11 +51,18 @@ linked_things:
   - id: the-entry-file-opens-with-what-the-domain-is-for-2026-11-23
     relation: implements
     notes: "The ruling on Phase 4's entry-contract item."
+  - id: the-remaining-phase-0-rulings-2026-11-26
+    relation: implements
+    notes: "The order of work, rules 9 to 11, the baseline, standing, and the points under The Session's Critique."
 triggers:
   - type: time
     condition: "2026-12-02 reached"
     action: surface
     note: "Two weeks in. The Phase 0 rulings were made on 2026-11-21 and 2026-11-23. Is Phase 1's first check committed and approved, and is it green or red? If nothing has moved, say what stopped it: the check was not written, or it was written and not approved. A roadmap that sits is the accumulation Phase 3 exists to end."
+  - type: time
+    condition: "2027-01-31 reached"
+    action: surface
+    note: "The dated bet of critique 4, ruled 2026-11-26. Nothing in the accumulated record is cleared by hand until the gauges run. Is Phase 3's gauge running? If not, the operator rules on the bet again."
 ---
 
 # The Conformance Roadmap
@@ -163,9 +170,9 @@ phase below.
 8. **The accumulated record is the gauges' first test.** Nothing is cleared
    by hand before the gauges run
    (`every-spec-stays-and-gauges-come-before-clearing-2026-11-23`).
-   Proposed, for the operator's approval: commit
-   `6d4e504ee2727305d65fae9b303c63698f14311c` is this corpus's baseline, and
-   each gauge's first count is taken against it.
+   Ruled 2026-11-26: the baseline is the commit just before Phase 1's first
+   check lands, and each gauge's first count is taken against it. That
+   check's commit names it.
 9. **Guidance and the floor do different jobs, and both stay.** Guidance
    raises the odds that an agent's work passes first time; the floor
    decides what is accepted. The operator, 2026-11-23: "I agree that the
@@ -173,7 +180,7 @@ phase below.
    [prose] and hope they follow, but the flaw [floor] is what we know they
    will have to follow. So I still feel there's value in those pieces, for
    now at least." What the specifications say falls into three kinds,
-   proposed by the session for the operator's approval:
+   proposed by the session and ruled by the operator on 2026-11-26:
    - **The map:** how the record is laid out, what a link means, where the
      authority for a thing lives. No model can guess a private structure,
      however strong it is, so the map stays as guidance. The operator: "I
@@ -188,7 +195,7 @@ phase below.
      It stays as guidance, labelled as guidance, until the gauges show it
      no longer helps the work pass (rule 11).
 10. **A new view enters as a hypothesis beside the one it would change.**
-    Proposed by the session, for the operator's approval. The operator,
+    Proposed by the session; ruled 2026-11-26. The operator,
     2026-11-23: "what is said in words is taken as truth in every instance
     by the agent, so it can change perspectives, and it's vulnerable to
     perspective infiltration in that way." The view that the floor holds
@@ -201,7 +208,7 @@ phase below.
     tested it. The session broke this rule on the day it was written, by
     drafting rule 9's first version from the newest statement.
 11. **Guidance is retired by the gauges, never by hand.** Proposed by the
-    session, for the operator's approval. A piece of guidance goes when the
+    session; ruled 2026-11-26. A piece of guidance goes when the
     gauges show no difference in passing with it or without it, and the
     metabolism (Phase 3) retires it. Until then it stays. Reading leaves no
     trace at a boundary, so the floor can never prove an agent read well;
@@ -213,8 +220,10 @@ test itself is the first commit of its phase.
 
 ## The Order Of Work
 
-*Proposed by the session on 2026-11-23, for the operator's approval. The
-phases keep their numbers.*
+*Proposed by the session on 2026-11-23 and ruled by the operator on
+2026-11-26, with critique 3's fallback: if the thin slice does not prove
+useful, the roadmap falls back to Phases 1 to 3. The phases keep their
+numbers.*
 
 1. **Phase 1 first.** A check that rides one vendor's harness does not hold
    another vendor's agent. The gauge at the remote is the only one every
@@ -253,14 +262,14 @@ phases keep their numbers.*
       accumulated record stays as the test the gauges will sort. The table
       under *The Open Plans* stands as proposed, and each row is confirmed
       by reading the plan when its phase opens.
-- [ ] **Still the operator's, from the rulings.** Whether
-      `review-catch-on-the-road` closes or stays paused. Whether the
-      work-continuity ablation continues. The baseline commit. How the
-      standing of a specification is told. The cold-pickup check for
-      Phase 7. The order proposed under *The Order Of Work*. Rules 9, 10
-      and 11: the three kinds, a new view as a hypothesis, and guidance
-      retired by the gauges. The six points under *The Session's
-      Critique*, one at a time.
+- [x] **Ruling: what the first rulings left open.** Made 2026-11-26
+      (`the-remaining-phase-0-rulings-2026-11-26`): the order of work,
+      rules 9 to 11, the baseline, standing, the points under *The
+      Session's Critique*, and the cold review's five-step plan of action.
+      `review-catch-on-the-road` stays paused. The work-continuity ablation
+      is held until Phase 8.
+- [ ] **Still the operator's.** The cold-pickup check for Phase 7,
+      deferred until that phase opens.
 - [ ] **The research is banked.** The two research reports of 2026-11-17 and
       2026-11-18 are committed as review artifacts with pinned inputs, as the
       swarms review was.
@@ -393,10 +402,12 @@ before they run.
       back.
 - [ ] **Each specification carries a standing: tried and tested, or
       hypothesised.** A hypothesis may sit in the record to be proven or
-      disproven, and the two are told apart. Proposed, not yet ruled: the
+      disproven, and the two are told apart. Ruled 2026-11-26: the
       floor derives the standing from history, from live records of the
       types the specification owns or from commits in which use changed
-      it, and does not trust a label.
+      it, and does not trust a label. A hypothesised specification
+      carries a lighter duty to be kept consistent until it is used
+      (critique 5, ruled 2026-11-26). What that duty is gets written here.
 - [ ] **The entry file opens with what the domain is for.** Ruled by the
       operator on 2026-11-23
       (`the-entry-file-opens-with-what-the-domain-is-for-2026-11-23`): its
@@ -473,8 +484,8 @@ on real work: a handoff that needs nothing told again.*
 - [ ] The run records, from the commit history alone: every turn and its
       acknowledging commit, every handback and its verdict, and each time
       the operator had to step in.
-- [ ] **A cold pickup across surfaces.** Proposed by the session, for the
-      operator's approval. A fresh surface of a different vendor, on a
+- [ ] **A cold pickup across surfaces.** Proposed by the session; the
+      operator deferred it on 2026-11-26 until this phase opens. A fresh surface of a different vendor, on a
       clean machine and given only the record, states what is open, what
       was decided and why, and what comes next, and then carries the work
       on. Its statement is compared with what the record holds. This is a
@@ -502,7 +513,11 @@ prediction.
       dependant that a fresh session or a person finds.
 - [ ] **Wake reliability:** one month of the Phase 6 log.
 - [ ] **Review-catch on the road** is paused by the operator's ruling of
-      2026-11-23. It is not part of this phase unless it is reopened.
+      2026-11-23, kept paused on 2026-11-26. It is not part of this phase
+      unless it is reopened.
+- [ ] **The work-continuity ablation** in `evidence-and-eval-backlog` is
+      held here by the operator's ruling of 2026-11-26. It gates nothing
+      before this phase.
 
 *Check:* each measurement has its predictions written before it runs.
 
@@ -513,8 +528,8 @@ holds: nothing is concluded until much more testing.
 
 *Asked for by the operator on 2026-11-23: "Be critical. Don't tell me what
 I want to hear." The operator's answer: "I like your critiques". Each point
-is the session's and none is ruled. Each is to become a check, a named
-decision or a dated bet, taken one at a time.*
+is the session's. The operator ruled on them on 2026-11-26
+(`the-remaining-phase-0-rulings-2026-11-26`), and each point says how.*
 
 1. **The floor cannot see what was never written.** It checks the form of
    what reaches the record. The rulings of 2026-11-21 sat in a conversation
@@ -549,24 +564,38 @@ decision or a dated bet, taken one at a time.*
      agent is not the only one responsible.
    - **The gauge is point 2's count.** Anything the operator has to tell an
      agent again is a capture that was missed.
+
+   *Held, 2026-11-26.* The operator: "I’m happy to leave it for how it is
+   right now." Capture stays as it is: the agent records when there is a
+   reason, and nothing new is built for putting more into the record. The
+   reason: "we still don’t have enough mechanisms to let go of the things
+   we have let alone adding more ways to add more". The proposals above
+   wait for proof that capture can be measured.
 2. **A record that conforms can still be useless.** The gauges measure
    whether the record obeys its rules, not whether it helps. *Proposed:*
    the count of things the operator had to tell an agent again is taken
    every session, not only in Phase 7. On 2026-11-23 it was four.
+   *Ruled 2026-11-26.* Where it is kept is not ruled. The session's
+   reading, given point 1, is the session-end commit, so that no new kind
+   of record is added.
 3. **The purpose grew in one conversation.** Memory across one person's
    sessions is tried. The record under a business's agentic workflow has
    never been run end to end, and under rule 10 it is a hypothesis.
    *Proposed:* Phases 1 to 3 serve both readings; if the thin slice of
    Phase 7 does not prove useful, the roadmap falls back to them.
+   *Ruled 2026-11-26,* with the order of work.
 4. **"Nothing cleared by hand" is a bet on timing.** Metabolism is third in
    line, and until it runs every session start carries the whole
    accumulated record. *Proposed:* the bet carries a date, and the
    operator rules again if Phase 3's gauge is not running by then.
+   *Ruled 2026-11-26:* the date is 2027-01-31, and a trigger on this plan
+   surfaces it.
 5. **Keeping every specification has a running cost.** Each is kept
    consistent with the rest on every change, and twenty-six changes with no
    walk show the cost is not being paid. *Proposed:* a hypothesised
    specification carries a lighter duty until it is used, so that standing
-   is more than a label.
+   is more than a label. *Ruled 2026-11-26;* Phase 4 writes what the
+   lighter duty is.
 6. **One person checks everything.** The operator holds the vision, approves
    the checks and judges the results. *Named, since no check can stand in
    for it:* a second person picking a piece of work up cold tells more

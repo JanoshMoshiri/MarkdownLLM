@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: provenance
 created: 2026-11-26
-generated: 2026-11-26T00:03:56
-generated_from: HEAD@9155182
+generated: 2026-11-26T18:58:33
+generated_from: HEAD@a88fee4
 coverage: 166
 framework_version: 3.51.0
 ---
@@ -44,6 +44,7 @@ framework_version: 3.51.0
 
 ## agentic-workflow-across-tools-needs-a-mechanically-validated-record
 - the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 (pinned @8b633511dd7dfbf455efbdd1244eaf0decdbd9ff)
+- the-remaining-phase-0-rulings-2026-11-26 (pinned @a88fee404c97493337fa741d741fe19001e589fa)
 
 ## assistant-register
 - operating-is-programming (derived-from)
@@ -128,6 +129,7 @@ framework_version: 3.51.0
 - continuity-across-surfaces-is-the-purpose-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
 - every-spec-stays-and-gauges-come-before-clearing-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
 - the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 (pinned @8b633511dd7dfbf455efbdd1244eaf0decdbd9ff)
+- the-remaining-phase-0-rulings-2026-11-26 (pinned @a88fee404c97493337fa741d741fe19001e589fa)
 
 ## coordination-claim-specification
 - review-agent-swarms-scaling-limit-2026-11-16-workspace-2 (pinned @20c56827419e9c4a58174f1ac6c008ba0b650281)
