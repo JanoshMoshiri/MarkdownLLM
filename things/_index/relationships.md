@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-11-26
-generated: 2026-11-26T18:58:33
-generated_from: HEAD@a88fee4
-coverage: 676
+created: 2026-11-27
+generated: 2026-11-27T18:35:26
+generated_from: HEAD@7a1af06
+coverage: 677
 framework_version: 3.51.0
 ---
 
@@ -780,6 +780,7 @@ framework_version: 3.51.0
 - cue-the-reckoning-2026-10-17 --subject--> the-reckoning
 - cue-the-reckoning-is-the-digestion-beat-2026-10-05-2026-10-08 --subject--> the-reckoning-is-the-digestion-beat-2026-10-05
 - cue-the-record-answers-the-direction-question-first-2026-10-27 --subject--> the-record-answers-the-direction-question-first
+- cue-the-remaining-phase-0-rulings-2026-11-26-2026-11-27 --subject--> the-remaining-phase-0-rulings-2026-11-26
 - cue-the-substrate-is-a-discipline-prosthesis-2026-10-08 --subject--> the-substrate-is-a-discipline-prosthesis
 - cue-the-verdict-is-asked-where-the-change-lands-2026-10-05-2026-10-05 --subject--> the-verdict-is-asked-where-the-change-lands-2026-10-05
 - cue-thing-specification-2026-09-12 --subject--> thing-specification

@@ -3,9 +3,9 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-11-26
-generated: 2026-11-26T18:58:33
-generated_from: HEAD@a88fee4
+created: 2026-11-27
+generated: 2026-11-27T18:35:26
+generated_from: HEAD@7a1af06
 coverage: 166
 framework_version: 3.51.0
 ---

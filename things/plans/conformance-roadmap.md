@@ -2,7 +2,7 @@
 id: conformance-roadmap
 type: plan
 status: in-progress
-version: 1.6
+version: 1.7
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -225,6 +225,12 @@ test itself is the first commit of its phase.
 useful, the roadmap falls back to Phases 1 to 3. The phases keep their
 numbers.*
 
+0. **The ticket fix first.** Ruled by the operator on 2026-11-27, ahead of
+   Phase 1: "the biggest problem for us right now is probably those loops
+   that are running." A ticket body keeps every earlier turn under
+   second-level headings and is read whole on every turn. The check is
+   written first and reports only: body size and growth, counted across
+   every domain.
 1. **Phase 1 first.** A check that rides one vendor's harness does not hold
    another vendor's agent. The gauge at the remote is the only one every
    agent's work passes through, so no handoff is trusted before it.
@@ -567,10 +573,12 @@ is the session's. The operator ruled on them on 2026-11-26
 
    *Held, 2026-11-26.* The operator: "I’m happy to leave it for how it is
    right now." Capture stays as it is: the agent records when there is a
-   reason, and nothing new is built for putting more into the record. The
-   reason: "we still don’t have enough mechanisms to let go of the things
-   we have let alone adding more ways to add more". The proposals above
-   wait for proof that capture can be measured.
+   reason. The reason: "we still don’t have enough mechanisms to let go
+   of the things we have let alone adding more ways to add more". The
+   proposals above wait for proof that capture can be measured. This is
+   not a ban on intake. The operator, 2026-11-27: "It just means, I think, for now, the focus should be on the outtake."
+   Smarter intake stays open to be considered and analysed; outtake comes
+   first.
 2. **A record that conforms can still be useless.** The gauges measure
    whether the record obeys its rules, not whether it helps. *Proposed:*
    the count of things the operator had to tell an agent again is taken

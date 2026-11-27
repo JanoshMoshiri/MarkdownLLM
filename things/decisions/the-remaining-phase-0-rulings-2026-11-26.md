@@ -2,7 +2,7 @@
 id: the-remaining-phase-0-rulings-2026-11-26
 type: decision
 status: made
-version: 1.0
+version: 1.1
 created: 2026-11-26
 session: 2026-11-18/26
 decided_by: human
@@ -80,11 +80,22 @@ Held as it is:
 
 - **Capture (critique 1).** The operator: "I’m happy to leave it for how it
   is right now." The agent records when there is a reason, an insight or a
-  plan or a working document, and no new mechanism is added for putting
-  more into the record. The operator's reason: "we still don’t have enough
-  mechanisms to let go of the things we have let alone adding more ways to
-  add more". The session's proposals under critique 1 stand withdrawn until
-  there is proof that capture can be measured.
+  plan or a working document. The operator's reason: "we still don’t have
+  enough mechanisms to let go of the things we have let alone adding more
+  ways to add more". The session's proposals under critique 1 wait for
+  proof that capture can be measured.
+
+  *Corrected 2026-11-27.* Version 1.0 recorded this as "no new mechanism is
+  added for putting more into the record". That was stronger than the
+  ruling. The operator, 2026-11-27: it "doesn't mean I want to just never
+  add again", nor that smarter intake is not to be considered or analysed.
+  "It just means, I think, for now, the focus should be on the outtake." Intake is not closed; outtake comes first.
+
+Ruled 2026-11-27:
+
+- **The ticket fix goes ahead of Phase 1.** The operator: "the biggest
+  problem for us right now is probably those loops that are running. So I
+  think we should do the ticket fix before phase one."
 
 ## Consequences
 
