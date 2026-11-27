@@ -37,6 +37,11 @@ from .structural_refs import (
 from .structural_pins import structural_pin_findings
 from .clone_depth import UNSHALLOW_REMEDY, clone_depth, shallow_warning_text
 from .session_contract import contract_fingerprint
+from .ticket import (  # noqa: F401 — the budgets are re-exported
+    TICKET_BODY_BUDGET, TICKET_STANDING_BUDGET, TICKET_STANDING_FROM,
+    created_on, level1_heading_count, shape_fix, standing_budget,
+    ticket_shape_problems,
+)
 
 # `valid_statuses_for` moved to model.py (2026-08-28) so the vocabulary
 # authority has one definition and two readers — validate, which adjudicates
@@ -1251,35 +1256,18 @@ def derivation_findings(corpus: Corpus) -> list[Finding]:
 # (peer-loops, rule 1). Tickets born before the rule are not judged by it:
 # their bodies were written under the old append-in-place habit.
 TICKET_ONE_MESSAGE_FROM = dt.date(2026, 11, 10)
-# Characters a single message plausibly needs; past it, the body is
-# almost certainly carrying earlier turns.
-TICKET_BODY_BUDGET = 8000
+# From TICKET_STANDING_FROM the body has a declared shape — one message, then
+# an optional `## Standing` list — owned by ticket.py and refused on any
+# departure; the budgets and the shape check live there beside the writer.
+_created_date = created_on
+_level1_heading_count = level1_heading_count
 
 
-def _created_date(value) -> dt.date | None:
-    if isinstance(value, dt.datetime):
-        return value.date()
-    if isinstance(value, dt.date):
-        return value
-    if isinstance(value, str) and ISO_RE.match(value):
-        try:
-            return dt.date.fromisoformat(value[:10])
-        except ValueError:
-            return None
-    return None
-
-
-def _level1_heading_count(body: str) -> int:
-    """Lines starting `# ` at column zero, outside ``` fenced code."""
-    count = 0
-    fenced = False
-    for line in body.splitlines():
-        if line.lstrip().startswith("```"):
-            fenced = not fenced
-            continue
-        if not fenced and line.startswith("# "):
-            count += 1
-    return count
+def _ticket_rel(root: Path, t: Thing) -> str:
+    try:
+        return Path(t.path).resolve().relative_to(Path(root).resolve()).as_posix()
+    except (ValueError, OSError):
+        return Path(t.path).as_posix()
 
 
 def ticket_body_findings(root: Path, corpus: Corpus) -> list[Finding]:
@@ -1295,9 +1283,16 @@ def ticket_body_findings(root: Path, corpus: Corpus) -> list[Finding]:
     finished record), created on or after `TICKET_ONE_MESSAGE_FROM`.
     Severity: Warning by default; `options: {ticket_body: strict}` in
     _schema.yaml raises it to Error (the pre-commit hook then blocks).
+
+    A ticket created on or after `TICKET_STANDING_FROM` is held to the
+    standing shape instead (ticket.py): one finding per departure, always
+    an Error whatever `ticket_body` says, each ending on the fix —
+    `mdllm ticket send`. The standing budget is
+    `options: {ticket_standing_budget: N}`, else `TICKET_STANDING_BUDGET`.
     """
     strict = ((corpus.schema or {}).get("options") or {}).get("ticket_body") == "strict"
     sev = SEV_ERROR if strict else SEV_WARNING
+    budget = standing_budget(corpus.schema)
     out: list[Finding] = []
     for t in corpus.things:
         if str(t.meta.get("type", "")) != "ticket":
@@ -1306,6 +1301,12 @@ def ticket_body_findings(root: Path, corpus: Corpus) -> list[Finding]:
             continue
         created = _created_date(t.meta.get("created"))
         if created is None or created < TICKET_ONE_MESSAGE_FROM:
+            continue
+        if created >= TICKET_STANDING_FROM:
+            rel = _ticket_rel(root, t)
+            for problem in ticket_shape_problems(t.body or "", budget):
+                out.append(Finding(SEV_ERROR, t.id or t.path.name,
+                           f"the ticket body: {problem}; {shape_fix(rel)}"))
             continue
         # Line endings are normalised so a CRLF checkout counts as LF does.
         body = (t.body or "").replace("\r\n", "\n").strip()
@@ -1318,11 +1319,7 @@ def ticket_body_findings(root: Path, corpus: Corpus) -> list[Finding]:
                            f"{TICKET_BODY_BUDGET:,}")
         if not tripped:
             continue
-        try:
-            rel = Path(t.path).resolve().relative_to(
-                Path(root).resolve()).as_posix()
-        except (ValueError, OSError):
-            rel = Path(t.path).as_posix()
+        rel = _ticket_rel(root, t)
         out.append(Finding(sev, t.id or t.path.name,
                    f"the body holds more than one message ({' and '.join(tripped)}) "
                    f"— a ticket's body is the current message and its earlier "

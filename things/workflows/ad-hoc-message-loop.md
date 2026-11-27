@@ -2,7 +2,7 @@
 id: ad-hoc-message-loop
 type: workflow-definition
 status: draft
-version: 1.5
+version: 1.6
 created: 2026-10-21
 exposed: false
 stages:
@@ -40,9 +40,12 @@ no cross-domain exposure.
 The contract is the fourteen rules of `peer-loops`, carried by the shipped
 template (*The Rules*) and not restated here. The first three arrive with
 every wake, which since 2026-11-10 also hands over the ticket's last three
-turns, so the body is one message and never the transcript. The root
-declares `ticket_body: strict`: a ticket body holding more than one
-message is refused at commit.
+turns, so the body is one message and never the transcript. Since
+2026-11-28 the body is the current message and a short standing list,
+written with `mdllm ticket send`; a ticket created from then on is refused
+at commit if it holds anything else. The root declares `ticket_body:
+strict`, so an older ticket body holding more than one message is refused
+too.
 
 ## workspace-1 and workspace-2
 
@@ -61,7 +64,9 @@ Each seat arms `mdllm watch` for this definition with its own role and
 `--exit-on-wake`; a run-scoped conversation also passes `--run`.
 
 The output is one recorded reply with its evidence. The gate confers no
-authority: a ticket carries a request, never an approval or ruling. The
+authority: a ticket carries a request, never an approval or ruling. Its
+standing list points to the operator's rulings; the authority is in the
+decision that records each one, never in the ticket. The
 operator retains decisions and publication gates that already belong to
 them. A local peer ref can carry a review without publishing a release.
 

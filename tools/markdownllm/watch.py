@@ -622,12 +622,14 @@ def message_block(thing_id: str, status: str, head: str, body: str) -> str:
 
 
 def reminder_block() -> str:
-    """The two lines a ticket wake ends on: the body is one message, and
-    the transcript is git, never the body (peer-loops, rule 1)."""
+    """The two lines a ticket wake ends on: the body is one message and its
+    standing list, written with `mdllm ticket send`, and the transcript is
+    git, never the body (peer-loops, rule 1)."""
     return "\n".join((
         "--- before you reply ---",
-        "This ticket's body is one message. Replace it with your reply; "
-        "never append to it.",
+        "This ticket's body is one message and its standing list. Write your "
+        "reply with `mdllm ticket send`: it replaces the message and keeps "
+        "the list.",
         "Earlier turns are above and in `git log` on the file. Never copy a "
         "turn into the body.",
     ))

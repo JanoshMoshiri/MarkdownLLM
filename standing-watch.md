@@ -2,7 +2,7 @@
 id: standing-watch-specification
 type: specification
 status: draft
-version: 0.10
+version: 0.11
 created: 2026-09-21
 linked_things:
   - id: a2a-conversations-run-on-their-own-branch-2026-10-09
@@ -393,9 +393,10 @@ board, read by the same watch.
   wake on a ticket prints, in order: up to three earlier turns read from
   the ticket file's history at the head that rang (oldest first, each cut
   at 1,500 characters and named by author, date and commit); the message;
-  and two lines — *this ticket's body is one message, replace it and never
-  append; earlier turns are above and in `git log`, never copy one into the
-  body*. An artefact's wake is unchanged: its body is the artefact, not a
+  and two lines — *this ticket's body is one message and its standing
+  list, written with `mdllm ticket send`, which replaces the message and
+  keeps the list; earlier turns are above and in `git log`, never copy one
+  into the body* (the first line revised on 2026-11-27). An artefact's wake is unchanged: its body is the artefact, not a
   message. The reason is a record, not a preference. The body-is-the-message
   and history-is-the-transcript clauses of this section were in force from
   2026-09-30, the loop definition repeated them, and for two months the
@@ -416,6 +417,25 @@ board, read by the same watch.
   gate is: a refusal that arrived with a framework refresh would stop every
   seat's commits in a live workspace the moment one ticket stacked. Tickets
   born before the rule, and closed ones, are not judged by it.
+- **From 2026-11-28 a ticket body has one shape, and anything else is
+  refused.** A ticket created on or after that date holds the current
+  message under one level-1 title, and under it at most one `## Standing`
+  section: a short list of the rulings, facts and open items the next turn
+  needs, one line each, a ruling pointing to the decision that records it.
+  The message keeps the 8,000-character budget; the list has its own,
+  4,000 characters unless the domain sets `options:
+  {ticket_standing_budget: N}`. A second title, any other level-2 section,
+  or a heading inside the message that names a turn (`→`) is an earlier
+  turn kept, and an Error. The refusal is the default here, not opt-in,
+  because the opt-in warning was tried: on the busiest live workspace it
+  reported for over a week while one ticket grew past 238,000 characters,
+  and nothing changed. The hazard named above is answered by the writer:
+  `mdllm ticket send` and `mdllm ticket new` run the same check before they
+  write and refuse instead, so a malformed body can enter only by a hand
+  edit, whose own commit is refused. The operator ruled the refusal on
+  2026-11-27 ("if it does get too big it should be refused as a problem")
+  and that the tickets already open finish in their old shape
+  (`peer-loops`, rules 1 to 4).
 - **The ticket is transient; its products are not.** Anything durable a
   conversation produces is written as a proper thing, linked from the ticket.
   `closed` wakes nobody and means *nothing is owed right now* — not that the

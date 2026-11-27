@@ -2,7 +2,7 @@
 id: peer-loops
 type: plan
 status: in-progress
-version: 2.3
+version: 2.4
 created: 2026-11-10
 priority: high
 origin: stated
@@ -391,13 +391,46 @@ most also arrive with every wake.
 **Conversation**
 
 1. A ticket is one conversation. Its status names whose turn it is. Its
-   body is one message.
+   body is the current message, and under it a short standing list: the
+   rulings, facts and open items the next turn needs, one line each, a
+   ruling pointing to the decision that records it.
 2. The wake brings the last few turns. Older history is in git. Never copy
-   a turn into the body.
-3. Reply by replacing the body. Then hand the turn on, or close.
-4. Anyone may leave a note on a ticket they do not hold, and says which
-   kind it is: steer now, follow up next turn, or just be aware. The holder
-   says in the next reply what it did with it.
+   a turn into the body. What must outlive a turn goes on the standing
+   list.
+3. Reply with `mdllm ticket send`: it replaces the message, keeps the
+   standing list, sets whose turn it is, and refuses a body over budget.
+   Then hand the turn on, or close. Any seat may change the standing list;
+   git shows every change.
+4. Anyone may leave a note on a ticket they do not hold, as a
+   standing-list item that says which kind it is: steer now, follow up
+   next turn, or just be aware. The holder says in the next reply what it
+   did with it, and takes the item off.
+
+*Rules 1 to 4 revised on 2026-11-27.* As first written, rule 1 gave the
+body one message and nowhere else to keep what the work rests on. The
+agents kept the operator's rulings by keeping every turn: one live ticket
+reached 238,000 characters against a budget of 8,000, with 95 earlier
+messages and 8 sections of rulings and facts, while the floor warned and
+nothing changed. The operator's vision, from before any of this was built:
+
+> there's going to be one file that's going to sit in a domain and one
+> agent will pick it up and they'll look. And there's on that file,
+> there's a message, which is the last message that was sent over. And
+> then any important stuff that's part of that loop, which might be
+> rulings and a few things, but that's like a little list. It's not the
+> whole conversation. And then as soon as the other agent wants to send a
+> message, they overwrite that message body. Boom, new one.
+
+And on its size: "if we can manage the tickets correctly they should never
+get too big because it’s only a bunch of rulings and decisions that are
+relevant", and "if it does get too big it should be refused as a
+problem". The operator, the same day: any seat may change the list, and
+the five tickets already open in the old shape finish as they are. A
+ticket created from 2026-11-28 is refused at commit if its body is
+anything but the message and the list, or if either is over its budget.
+The list's budget starts at 4,000 characters, a setting each domain may
+change; the operator could not yet say what the right size is, and the
+sizes seen in use will tell.
 5. A conversation has a budget of about twenty turns. At the budget,
    conclude it or split the work.
 

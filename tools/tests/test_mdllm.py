@@ -3376,3 +3376,368 @@ def test_ticket_body_headings_inside_fenced_code_do_not_count(tmp_path):
     body = ("# The one message\n\nA script:\n\n```sh\n# a comment\n"
             "# another comment\n```\n")
     assert _ticket_findings(tmp_path, body) == []
+
+
+# ------------------------------------------------- ticket body: the new shape
+# From TICKET_STANDING_FROM a ticket's body is one message under one title,
+# then an optional `## Standing` list; the check refuses (Error) regardless
+# of `ticket_body: strict`.
+
+NEW_SHAPE = ("# Review the plan\n\nPlease review phase 2.\n\n### Detail\n\n"
+             "One point.\n\n## Standing\n\n"
+             "- ruled: phases stay ordered (`decision-phase-order`)\n"
+             "- open: the budget figure\n  continues here\n"
+             "* steer: keep it short\n")
+
+
+def _new_ticket_findings(tmp_path, body, *, created="2026-11-28",
+                         options="", status="workspace-2"):
+    from markdownllm.validation import ticket_body_findings
+    write(tmp_path, "_schema.yaml", TICKET_SCHEMA.format(options=options))
+    write(tmp_path, "things/tk.md", thing_text(
+        f"id: tk\ntype: ticket\nstatus: {status}\ncreated: {created}\n",
+        body=body))
+    corpus, _ = scan(tmp_path)
+    return ticket_body_findings(tmp_path, corpus)
+
+
+def _only_error(found):
+    assert [f.severity for f in found] == [mdllm.SEV_ERROR], [
+        f.message for f in found]
+    msg = found[0].message
+    assert "`mdllm ticket send`" in msg
+    assert "`git log -- things/tk.md`" in msg
+    assert msg.endswith("(peer-loops, rule 1)")
+    return msg
+
+
+def test_ticket_new_shape_valid_passes(tmp_path):
+    assert _new_ticket_findings(tmp_path, NEW_SHAPE) == []
+
+
+def test_ticket_new_shape_missing_standing_passes(tmp_path):
+    assert _new_ticket_findings(tmp_path, "# Title\n\nJust a message.\n") == []
+
+
+def test_ticket_new_shape_notes_from_another_seat_are_items(tmp_path):
+    body = ("# Title\n\nMessage.\n\n## Standing\n\n- steer: do X first\n"
+            "- follow up: the Y figure\n- aware: Z moved\n")
+    assert _new_ticket_findings(tmp_path, body) == []
+
+
+def test_ticket_new_shape_must_open_with_a_title(tmp_path):
+    msg = _only_error(_new_ticket_findings(
+        tmp_path, "Some text first.\n\n# Title\n\nMessage.\n"))
+    assert "level-1 heading" in msg
+
+
+def test_ticket_new_shape_two_titles_refused(tmp_path):
+    msg = _only_error(_new_ticket_findings(tmp_path, TWO_TURNS))
+    assert "2 level-1 headings" in msg
+
+
+def test_ticket_new_shape_is_error_without_strict(tmp_path):
+    found = _new_ticket_findings(tmp_path, TWO_TURNS)
+    assert found and all(f.severity == mdllm.SEV_ERROR for f in found)
+
+
+def test_ticket_new_shape_empty_message_refused(tmp_path):
+    msg = _only_error(_new_ticket_findings(
+        tmp_path, "# Title\n\n## Standing\n\n- open: x\n"))
+    assert "message" in msg and "empty" in msg
+
+
+def test_ticket_new_shape_message_over_budget_refused(tmp_path):
+    from markdownllm.validation import TICKET_BODY_BUDGET
+    body = "# Title\n\n" + "y" * TICKET_BODY_BUDGET + "\n"
+    msg = _only_error(_new_ticket_findings(tmp_path, body))
+    assert f"against a budget of {TICKET_BODY_BUDGET:,}" in msg
+
+
+def test_ticket_new_shape_other_level2_heading_refused(tmp_path):
+    body = "# Title\n\nMessage.\n\n## Background\n\nMore.\n"
+    msg = _only_error(_new_ticket_findings(tmp_path, body))
+    assert "`## Background`" in msg
+
+
+def test_ticket_new_shape_two_standing_sections_refused(tmp_path):
+    body = ("# Title\n\nMessage.\n\n## Standing\n\n- a\n\n"
+            "## Standing\n\n- b\n")
+    msg = _only_error(_new_ticket_findings(tmp_path, body))
+    assert "2 `## Standing` sections" in msg
+
+
+def test_ticket_new_shape_section_after_standing_refused(tmp_path):
+    body = ("# Title\n\nMessage.\n\n## Standing\n\n- a\n\n"
+            "## Notes\n\nlater\n")
+    msg = _only_error(_new_ticket_findings(tmp_path, body))
+    assert "`## Notes`" in msg and "after `## Standing`" in msg
+
+
+def test_ticket_new_shape_kept_turn_heading_refused(tmp_path):
+    for heading in ("### workspace-1 → workspace-2",
+                    "#### seat-a -> seat-b",
+                    "## seat-a -> seat-b"):
+        body = f"# Title\n\nMessage.\n\n{heading}\n\nOld turn.\n"
+        msg = _only_error(_new_ticket_findings(tmp_path, body))
+        assert "earlier turn" in msg and heading in msg
+
+
+def test_ticket_new_shape_title_may_carry_an_arrow(tmp_path):
+    assert _new_ticket_findings(tmp_path, "# a → b\n\nMessage.\n") == []
+
+
+def test_ticket_new_shape_standing_lines_must_be_items(tmp_path):
+    body = ("# Title\n\nMessage.\n\n## Standing\n\n- a\n\nA paragraph.\n")
+    msg = _only_error(_new_ticket_findings(tmp_path, body))
+    assert "not a list item" in msg and "A paragraph." in msg
+
+
+def test_ticket_new_shape_standing_over_default_budget(tmp_path):
+    from markdownllm.validation import TICKET_STANDING_BUDGET
+    items = "".join(f"- item {i:04d} {'z' * 40}\n" for i in range(100))
+    body = "# Title\n\nMessage.\n\n## Standing\n\n" + items
+    msg = _only_error(_new_ticket_findings(tmp_path, body))
+    assert f"budget of {TICKET_STANDING_BUDGET:,}" in msg
+
+
+def test_ticket_new_shape_standing_budget_option(tmp_path):
+    items = "".join(f"- item {i:04d} {'z' * 40}\n" for i in range(100))
+    body = "# Title\n\nMessage.\n\n## Standing\n\n" + items
+    assert _new_ticket_findings(
+        tmp_path, body,
+        options="options:\n  ticket_standing_budget: 9000\n") == []
+    small = _new_ticket_findings(
+        tmp_path, "# T\n\nM.\n\n## Standing\n\n- " + "a" * 60 + "\n",
+        options="options:\n  ticket_standing_budget: 20\n")
+    assert "budget of 20" in _only_error(small)
+
+
+def test_ticket_new_shape_invalid_budget_option_uses_default(tmp_path):
+    items = "".join(f"- item {i:04d} {'z' * 40}\n" for i in range(100))
+    body = "# Title\n\nMessage.\n\n## Standing\n\n" + items
+    for bad in ("0", "-5", "lots", "true"):
+        found = _new_ticket_findings(
+            tmp_path, body,
+            options=f"options:\n  ticket_standing_budget: {bad}\n")
+        assert "budget of 4,000" in _only_error(found)
+
+
+def test_ticket_new_shape_fenced_headings_do_not_count(tmp_path):
+    body = ("# Title\n\nA script:\n\n```sh\n# a comment\n## not a section\n"
+            "### a -> b\n```\n\n## Standing\n\n- a\n")
+    assert _new_ticket_findings(tmp_path, body) == []
+
+
+def test_ticket_new_shape_crlf_is_normalised(tmp_path):
+    from markdownllm.validation import ticket_body_findings
+    write(tmp_path, "_schema.yaml", TICKET_SCHEMA.format(options=""))
+    text = thing_text("id: tk\ntype: ticket\nstatus: workspace-2\n"
+                      "created: 2026-11-28\n", body=NEW_SHAPE)
+    (tmp_path / "things").mkdir(exist_ok=True)
+    (tmp_path / "things" / "tk.md").write_bytes(
+        text.replace("\n", "\r\n").encode("utf-8"))
+    corpus, _ = scan(tmp_path)
+    assert ticket_body_findings(tmp_path, corpus) == []
+
+
+def test_ticket_new_shape_cutover_day_before_keeps_old_rule(tmp_path):
+    # Created 2026-11-27: the old rule — a Warning, old wording.
+    found = _new_ticket_findings(tmp_path, TWO_TURNS, created="2026-11-27")
+    assert [f.severity for f in found] == [mdllm.SEV_WARNING]
+    assert found[0].message.startswith("the body holds more than one message")
+    body = "# Title\n\nMessage.\n\n## Background\n\nMore.\n"
+    assert _new_ticket_findings(tmp_path, body, created="2026-11-27") == []
+
+
+def test_ticket_new_shape_closed_ticket_is_exempt(tmp_path):
+    assert _new_ticket_findings(tmp_path, TWO_TURNS, status="closed") == []
+
+
+# ------------------------------------------------------------- mdllm ticket
+
+
+def _ticket_cli(*argv):
+    args = mdllm.build_cli().parse_args(["ticket", *argv])
+    return args.fn(args)
+
+
+TICKET_FM = ("id: tk\ntype: ticket\nstatus: workspace-2\nversion: 1.0\n"
+             "created: 2026-11-28\ntags: [ticket]  # a comment\n"
+             "turn_budget: 40\n")
+
+
+def _ticket_file(tmp_path, body=NEW_SHAPE, fm=TICKET_FM, crlf=False):
+    write(tmp_path, "_schema.yaml", TICKET_SCHEMA.format(options=""))
+    text = thing_text(fm, body=body)
+    if crlf:
+        text = text.replace("\n", "\r\n")
+    path = tmp_path / "things" / "tk.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(text.encode("utf-8"))
+    return path
+
+
+def test_ticket_send_round_trip(tmp_path, capsys):
+    path = _ticket_file(tmp_path)
+    before = path.read_bytes().decode("utf-8")
+    rc = _ticket_cli("send", str(path), "--to", "workspace-1",
+                     "--title", "Phase 2 reviewed",
+                     "--message", "Two findings, both small.",
+                     "--add", "open: the second finding",
+                     "--drop", "the budget figure")
+    assert rc == 0, capsys.readouterr()
+    out = capsys.readouterr().out
+    assert "git add" in out and "tk.md" in out
+    after = path.read_bytes().decode("utf-8")
+    meta, body, err = mdllm.parse_frontmatter(after)
+    assert err is None and meta["status"] == "workspace-1"
+    # Every other frontmatter byte is unchanged.
+    fm_before = before.split("\n---\n", 1)[0]
+    fm_after = after.split("\n---\n", 1)[0]
+    assert fm_after == fm_before.replace("status: workspace-2",
+                                         "status: workspace-1")
+    assert body.lstrip().startswith(
+        "# Phase 2 reviewed\n\nTwo findings, both small.")
+    assert "Please review phase 2." not in body
+    assert "### Detail" not in body
+    assert "- ruled: phases stay ordered (`decision-phase-order`)" in body
+    assert "* steer: keep it short" in body
+    assert "the budget figure" not in body and "continues here" not in body
+    assert body.rstrip().endswith("- open: the second finding")
+    from markdownllm.ticket import ticket_shape_problems
+    assert ticket_shape_problems(body, 4000) == []
+
+
+def test_ticket_send_says_what_it_drops_after_standing(tmp_path, capsys):
+    body = (NEW_SHAPE.rstrip("\n") +
+            "\n\n## Claude → Codex: an earlier turn\n\nold text\n")
+    path = _ticket_file(tmp_path, body=body)
+    rc = _ticket_cli("send", str(path), "--to", "workspace-1",
+                     "--title", "Next", "--message", "New message.")
+    assert rc == 0, capsys.readouterr()
+    out = capsys.readouterr().out
+    assert "dropped 2 line(s) after `## Standing`" in out
+    assert "git log -- things/tk.md" in out
+    assert "old text" not in path.read_text(encoding="utf-8")
+
+
+def test_ticket_send_from_message_file(tmp_path, capsys):
+    path = _ticket_file(tmp_path)
+    msg = write(tmp_path, "reply.txt", "From a file.\n\n### Point\n\nOne.\n")
+    assert _ticket_cli("send", str(path), "--to", "workspace-1", "--title",
+                       "Reply", "--message-file", str(msg)) == 0
+    body = mdllm.parse_frontmatter(path.read_bytes().decode("utf-8"))[1]
+    assert "From a file." in body and "### Point" in body
+    assert "- open: the budget figure\n  continues here" in body
+
+
+def test_ticket_send_over_budget_leaves_file_untouched(tmp_path, capsys):
+    from markdownllm.validation import TICKET_BODY_BUDGET
+    path = _ticket_file(tmp_path)
+    before = path.read_bytes()
+    rc = _ticket_cli("send", str(path), "--to", "workspace-1", "--title", "Big",
+                     "--message", "x" * (TICKET_BODY_BUDGET + 1))
+    assert rc != 0
+    assert "budget" in capsys.readouterr().err
+    assert path.read_bytes() == before
+
+
+def test_ticket_send_refuses_a_kept_turn_in_the_message(tmp_path, capsys):
+    path = _ticket_file(tmp_path)
+    before = path.read_bytes()
+    rc = _ticket_cli("send", str(path), "--to", "workspace-1", "--title", "T",
+                     "--message", "New.\n\n### a → b\n\nOld turn.")
+    assert rc != 0 and path.read_bytes() == before
+
+
+def test_ticket_send_refuses_old_shape_ticket(tmp_path, capsys):
+    fm = TICKET_FM.replace("created: 2026-11-28", "created: 2026-11-20")
+    path = _ticket_file(tmp_path, body=TWO_TURNS, fm=fm)
+    before = path.read_bytes()
+    rc = _ticket_cli("send", str(path), "--to", "workspace-1", "--title", "T",
+                     "--message", "New.")
+    assert rc != 0
+    assert "an old-shape ticket finishes as it is" in capsys.readouterr().err
+    assert path.read_bytes() == before
+
+
+def test_ticket_send_old_ticket_already_in_new_shape_is_allowed(tmp_path,
+                                                                capsys):
+    fm = TICKET_FM.replace("created: 2026-11-28", "created: 2026-11-20")
+    path = _ticket_file(tmp_path, fm=fm)
+    assert _ticket_cli("send", str(path), "--to", "workspace-1", "--title",
+                       "T", "--message", "New.") == 0
+
+
+def test_ticket_send_refuses_unknown_status(tmp_path, capsys):
+    path = _ticket_file(tmp_path)
+    before = path.read_bytes()
+    rc = _ticket_cli("send", str(path), "--to", "workspace-9", "--title", "T",
+                     "--message", "New.")
+    assert rc != 0
+    err = capsys.readouterr().err
+    assert "workspace-9" in err and "workspace-1" in err
+    assert path.read_bytes() == before
+
+
+def test_ticket_send_refuses_a_drop_that_matches_nothing(tmp_path, capsys):
+    path = _ticket_file(tmp_path)
+    before = path.read_bytes()
+    rc = _ticket_cli("send", str(path), "--to", "workspace-1", "--title", "T",
+                     "--message", "New.", "--drop", "no such item")
+    assert rc != 0
+    assert "no such item" in capsys.readouterr().err
+    assert path.read_bytes() == before
+
+
+def test_ticket_send_preserves_crlf(tmp_path, capsys):
+    path = _ticket_file(tmp_path, crlf=True)
+    assert _ticket_cli("send", str(path), "--to", "workspace-1", "--title",
+                       "T", "--message", "Line one.\nLine two.",
+                       "--add", "aware: x") == 0
+    raw = path.read_bytes()
+    assert b"\r\n" in raw
+    assert raw.count(b"\n") == raw.count(b"\r\n")
+    assert b"status: workspace-1\r\n" in raw
+    assert b"tags: [ticket]  # a comment\r\n" in raw
+
+
+def test_ticket_new_creates_a_valid_ticket(tmp_path, capsys):
+    from markdownllm.validation import ticket_body_findings
+    write(tmp_path, "_schema.yaml", TICKET_SCHEMA.format(options=""))
+    path = tmp_path / "things" / "ticket-new.md"
+    rc = _ticket_cli("new", str(path), "--id", "ticket-new", "--to",
+                     "workspace-1", "--title", "Opening",
+                     "--message", "Please look at X.",
+                     "--add", "open: X")
+    assert rc == 0, capsys.readouterr()
+    assert "git add" in capsys.readouterr().out
+    meta, body, err = mdllm.parse_frontmatter(path.read_bytes().decode("utf-8"))
+    assert err is None
+    assert meta["id"] == "ticket-new" and meta["type"] == "ticket"
+    assert meta["status"] == "workspace-1" and meta["tags"] == ["ticket"]
+    assert str(meta["version"]) == "1.0"
+    assert str(meta["created"]) == _dt.date.today().isoformat()
+    assert body.lstrip().startswith("# Opening\n\nPlease look at X.")
+    assert "## Standing\n\n- open: X" in body
+    corpus, _ = scan(tmp_path)
+    assert ticket_body_findings(tmp_path, corpus) == []
+
+
+def test_ticket_new_refuses_an_existing_path(tmp_path, capsys):
+    path = _ticket_file(tmp_path)
+    before = path.read_bytes()
+    rc = _ticket_cli("new", str(path), "--id", "tk", "--to", "workspace-1",
+                     "--title", "T", "--message", "M.")
+    assert rc != 0
+    assert "exists" in capsys.readouterr().err
+    assert path.read_bytes() == before
+
+
+def test_ticket_new_refuses_unknown_status(tmp_path, capsys):
+    write(tmp_path, "_schema.yaml", TICKET_SCHEMA.format(options=""))
+    path = tmp_path / "things" / "t2.md"
+    assert _ticket_cli("new", str(path), "--id", "t2", "--to", "nobody",
+                       "--title", "T", "--message", "M.") != 0
+    assert not path.exists()

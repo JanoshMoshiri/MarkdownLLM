@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-11-27
-generated: 2026-11-27T18:35:26
-generated_from: HEAD@7a1af06
-coverage: 677
+generated: 2026-11-27T20:13:04
+generated_from: HEAD@c310b9c
+coverage: 681
 framework_version: 3.51.0
 ---
 
@@ -567,6 +567,7 @@ framework_version: 3.51.0
 - cue-ad-hoc-message-loop-2026-10-30 --subject--> ad-hoc-message-loop
 - cue-ad-hoc-message-loop-2026-11-03 --subject--> ad-hoc-message-loop
 - cue-ad-hoc-message-loop-2026-11-10 --subject--> ad-hoc-message-loop
+- cue-ad-hoc-message-loop-2026-11-27 --subject--> ad-hoc-message-loop
 - cue-agentic-workflow-across-tools-needs-a-mechanically-validated-record-2026-11-23 --subject--> agentic-workflow-across-tools-needs-a-mechanically-validated-record
 - cue-agents-cannot-self-install-permission-bearing-hooks-2026-10-22 --subject--> agents-cannot-self-install-permission-bearing-hooks
 - cue-an-agent-in-a-loop-optimises-the-loop-not-the-goal-2026-09-13 --subject--> an-agent-in-a-loop-optimises-the-loop-not-the-goal
@@ -663,6 +664,7 @@ framework_version: 3.51.0
 - cue-framework-map-2026-10-18 --subject--> framework-map
 - cue-framework-map-2026-10-20 --subject--> framework-map
 - cue-framework-map-2026-11-10 --subject--> framework-map
+- cue-framework-map-2026-11-27 --subject--> framework-map
 - cue-framework-map-cloud-2026-09-24 --references--> codex-cloud-workspace
 - cue-framework-map-cloud-2026-09-24 --subject--> framework-map
 - cue-framework-retrospective-2026-08b-2026-09-24 --subject--> framework-retrospective-2026-08b
@@ -720,6 +722,7 @@ framework_version: 3.51.0
 - cue-operator-guide-2026-11-03 --subject--> operator-guide
 - cue-operator-guide-2026-11-06 --subject--> operator-guide
 - cue-operator-guide-2026-11-10 --subject--> operator-guide
+- cue-operator-guide-2026-11-27 --subject--> operator-guide
 - cue-operator-guide-cloud-2026-09-24 --references--> codex-cloud-workspace
 - cue-operator-guide-cloud-2026-09-24 --subject--> operator-guide
 - cue-operator-queue-2026-08-28-2026-09-13 --subject--> operator-queue-2026-08-28
@@ -770,6 +773,7 @@ framework_version: 3.51.0
 - cue-standing-watch-specification-2026-10-30 --subject--> standing-watch-specification
 - cue-standing-watch-specification-2026-11-03 --subject--> standing-watch-specification
 - cue-standing-watch-specification-2026-11-10 --subject--> standing-watch-specification
+- cue-standing-watch-specification-2026-11-27 --subject--> standing-watch-specification
 - cue-structural-pointers-need-reverse-edge-indexing-2026-10-17 --subject--> structural-pointers-need-reverse-edge-indexing
 - cue-substrate-floor-development-2026-09-13 --subject--> substrate-floor-development
 - cue-substrate-native-a2a-2026-09-22 --subject--> substrate-native-a2a

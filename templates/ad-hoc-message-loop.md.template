@@ -44,14 +44,21 @@ because a rule that has to be looked up is the rule that gets skipped.
 **Conversation**
 
 1. A ticket is one conversation. Its status names whose turn it is. Its
-   body is one message.
+   body is the current message, and under it a short standing list: the
+   rulings, facts and open items the next turn needs, one line each, a
+   ruling pointing to the decision that records it.
 2. The wake brings the last few turns. Older history is `git log` on the
-   file. Never copy a turn into the body.
-3. Reply by replacing the body. Then hand the turn on, or close.
-4. Anyone may leave a note on a ticket they do not hold: a short appended
-   paragraph that says which kind it is — **steer** (act on this now),
+   file. Never copy a turn into the body. What must outlive a turn goes on
+   the standing list.
+3. Reply with `mdllm ticket send`: it replaces the message, keeps the
+   standing list, sets whose turn it is, and refuses a body over budget.
+   Then hand the turn on, or close. Any seat may change the standing list;
+   git shows every change.
+4. Anyone may leave a note on a ticket they do not hold: a standing-list
+   item that says which kind it is — **steer** (act on this now),
    **follow up** (take it into your next turn) or **aware** (no action
-   asked). The holder says in its next reply what it did with it.
+   asked). The holder says in its next reply what it did with it, and
+   takes the item off.
 5. A conversation has a budget of about twenty turns. At the budget,
    conclude it or split the work.
 

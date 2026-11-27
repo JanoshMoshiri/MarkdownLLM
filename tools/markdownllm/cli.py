@@ -107,6 +107,7 @@ from .scaffold import cmd_install_hook, cmd_scaffold
 from .runtime import cmd_runtime_probe
 from .lifecycle_runner import cmd_harness_event
 from .session import cmd_session_start
+from .ticket import cmd_ticket
 from .tokens import cmd_tokens
 from .touchpoints import cmd_candidates, cmd_cues, cmd_touchpoints
 from .reckon import cmd_reckon
@@ -291,6 +292,35 @@ def build_cli() -> argparse.ArgumentParser:
                          "the ticket (default: the ticket's own turn_budget, else clone "
                          "config mdllm.seat.turn-budget, else 120)")
     st.set_defaults(fn=cmd_seat)
+
+    tk = sub.add_parser("ticket", help="write a ticket's turn: replace the "
+                        "message, keep the standing list, set whose turn it "
+                        "is; checks the result and never commits")
+    tk_actions = tk.add_subparsers(dest="action", required=True)
+    for name, helptext in (
+            ("send", "reply on an existing ticket"),
+            ("new", "open a new ticket")):
+        a = tk_actions.add_parser(name, help=helptext)
+        a.add_argument("file", help="the ticket file" if name == "send"
+                       else "the ticket file to create")
+        if name == "new":
+            a.add_argument("--id", required=True, help="the new ticket's id")
+        a.add_argument("--to", required=True, metavar="STATUS",
+                       help="whose turn it is next: one of the ticket "
+                            "type's declared statuses")
+        a.add_argument("--title", required=True,
+                       help="the title of this message")
+        msg = a.add_mutually_exclusive_group(required=True)
+        msg.add_argument("--message", help="the message text")
+        msg.add_argument("--message-file", metavar="F",
+                         help="read the message from a file")
+        a.add_argument("--add", action="append", metavar="LINE",
+                       help="add a standing item (repeatable)")
+        if name == "send":
+            a.add_argument("--drop", action="append", metavar="TEXT",
+                           help="remove the standing items containing TEXT "
+                                "(repeatable; refused if nothing matches)")
+        a.set_defaults(fn=cmd_ticket)
 
     dc = sub.add_parser("docs", help="regenerate the derived blocks in docs/ "
                                        "(the operator-guide toolbox, the "
