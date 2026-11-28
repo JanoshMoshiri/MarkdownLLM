@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: schema
 created: 2026-11-28
-generated: 2026-11-28T18:31:28
-generated_from: HEAD@ca29c74
-coverage: 682
+generated: 2026-11-28T19:36:21
+generated_from: HEAD@75fa9f1
+coverage: 683
 framework_version: 3.51.0
 ---
 
@@ -14,30 +14,30 @@ framework_version: 3.51.0
 
 | field | things using it |
 |---|---|
-| id | 682 |
-| type | 682 |
-| status | 682 |
-| created | 682 |
-| version | 607 |
-| tags | 574 |
-| linked_things | 429 |
+| id | 683 |
+| type | 683 |
+| status | 683 |
+| created | 683 |
+| version | 608 |
+| tags | 575 |
+| linked_things | 430 |
 | subject | 248 |
 | raised_at | 248 |
 | raised_by | 248 |
 | verdict | 248 |
 | verdict_reason | 248 |
-| origin | 243 |
-| session | 236 |
-| confidence | 226 |
+| origin | 244 |
+| session | 237 |
+| confidence | 227 |
 | informed_by | 220 |
-| source | 162 |
-| disposition_reason | 72 |
-| disposition | 71 |
+| source | 163 |
+| disposition_reason | 79 |
+| disposition | 78 |
 | priority | 68 |
-| exposed | 56 |
+| exposed | 57 |
 | decided_by | 55 |
 | promoted_to | 44 |
-| settles_when | 34 |
+| settles_when | 43 |
 | authorship | 25 |
 | completed | 12 |
 | triggers | 11 |

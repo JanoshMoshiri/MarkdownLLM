@@ -7,12 +7,13 @@ created: 2026-08-05
 confidence: high
 origin: synthesised
 disposition: keep-active
-disposition_reason: "Standing rule for every future opt-in transition (kernel adoption, unpark, un-dormant): re-run the withheld-capability list before declaring the transition done. Stays active until the transition rituals carry the re-check themselves."
+disposition_reason: "Condition not met: the transition rituals do not yet carry the withheld-capability re-check themselves."
 tags: [rulings, preconditions, backfill, kernel-shape, drift]
 linked_things:
   - id: a-ruling-triages-more-cheaply-than-a-mechanism
     relation: extends
     notes: "The cheap ruling has a maintenance cost this names: a ruling is predicated on its subject's state, and the subject can change out from under it silently."
+settles_when: 2027-01-27
 ---
 
 # Adoption reopens birth gaps — a withheld capability must be re-delivered when the withholding rationale dies

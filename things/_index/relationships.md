@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-11-28
-generated: 2026-11-28T18:31:28
-generated_from: HEAD@ca29c74
-coverage: 682
+generated: 2026-11-28T19:36:21
+generated_from: HEAD@75fa9f1
+coverage: 683
 framework_version: 3.51.0
 ---
 
@@ -1921,6 +1921,9 @@ framework_version: 3.51.0
 - substrate-totality-residue --references--> a-wrong-sum-is-indistinguishable-from-a-right-one
 - substrate-totality-residue --implements--> validate-thing-specification
 - substrate-totality-residue --references--> trigger-specification
+- talking-a-problem-through-is-not-ruling-on-it --supports--> a-record-that-only-accumulates-has-no-metabolism
+- talking-a-problem-through-is-not-ruling-on-it --informs--> the-remaining-phase-0-rulings-2026-11-26
+- talking-a-problem-through-is-not-ruling-on-it --informs--> conformance-roadmap
 - the-corpus-answers-faster-than-it-is-asked --extends--> the-record-answers-the-direction-question-first
 - the-corpus-answers-faster-than-it-is-asked --supports--> a-ruling-triages-more-cheaply-than-a-mechanism
 - the-corpus-answers-faster-than-it-is-asked --supports--> feels-automatic-is-persistence-of-the-question

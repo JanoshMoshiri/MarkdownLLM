@@ -9,7 +9,7 @@ source: both
 confidence: high
 origin: synthesised
 disposition: keep-active
-disposition_reason: "Standing design lens for the deferred cross-domain facets (discovery, awareness, permeability): ask what the face already carries before adding an axis. Promote if a second gap dissolves the same way."
+disposition_reason: "Condition not met: no second cross-domain gap has dissolved the same way. The cross-domain facets stay deferred."
 tags: [cross-domain, sync, mcp, membrane, estate]
 linked_things:
   - id: cross-domain-handoff-is-built-inbound-only
@@ -20,6 +20,7 @@ linked_things:
   - id: cross-domain-sync-catchup
     relation: informs
     notes: "The v3.21.0 build that proved it — DIVERGED + estate-check"
+settles_when: 2027-01-27
 ---
 
 # Source-Behind-Mirror Is Still A Consumer-Side Read — The Feared New Axis Dissolved

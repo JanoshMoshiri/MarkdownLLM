@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: triggers
 created: 2026-11-28
-generated: 2026-11-28T18:31:27
-generated_from: HEAD@ca29c74
+generated: 2026-11-28T19:36:20
+generated_from: HEAD@75fa9f1
 coverage: 11
 framework_version: 3.51.0
 ---
@@ -27,7 +27,7 @@ framework_version: 3.51.0
 
 ## framework-retrospective-2026-10
 - status: complete  due_date: —
-- trigger: type=time, condition=2026-11-16 reached, action=Retrospective chase (thirty days from period_end 2026-10-17; retrospective-cadence-is-a-dated-chase-2026-09-13). If things/ moved since 2026-10-17: run the mechanical scans now (index rebuild, mdllm cues, the reckoning's bands and held reasons), offer the ritual as this session's first item, or — unattended — draft it and file the rulings to the seat. If nothing moved: re-date this chase. Either way, the retrospective that answers it disarms this trigger and arms its own.
+- trigger: type=time, condition=2026-12-02 reached, action=Retrospective chase (thirty days from period_end 2026-10-17; retrospective-cadence-is-a-dated-chase-2026-09-13). If things/ moved since 2026-10-17: run the mechanical scans now (index rebuild, mdllm cues, the reckoning's bands and held reasons), offer the ritual as this session's first item, or — unattended — draft it and file the rulings to the seat. If nothing moved: re-date this chase. Either way, the retrospective that answers it disarms this trigger and arms its own.
 
 ## operator-seat-and-harness-native-onramp
 - status: paused  due_date: —
