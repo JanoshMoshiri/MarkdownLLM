@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-11-27
-generated: 2026-11-27T20:13:04
-generated_from: HEAD@c310b9c
-coverage: 681
+created: 2026-11-28
+generated: 2026-11-28T18:31:28
+generated_from: HEAD@ca29c74
+coverage: 682
 framework_version: 3.51.0
 ---
 
@@ -481,6 +481,7 @@ framework_version: 3.51.0
 - conformance-roadmap --implements--> agentic-workflow-across-tools-needs-a-mechanically-validated-record
 - conformance-roadmap --implements--> the-entry-file-opens-with-what-the-domain-is-for-2026-11-23
 - conformance-roadmap --implements--> the-remaining-phase-0-rulings-2026-11-26
+- conformance-roadmap --references--> review-conformance-roadmap-cold-start-2026-11-26-workspace-2
 - consequence-is-recoverable-only-in-retrospect --informs--> llm-driven-systems-manifesto
 - consequence-is-recoverable-only-in-retrospect --extends--> agents-md-discovery-is-harness-dependent
 - consequence-is-recoverable-only-in-retrospect --complements--> change-safety-is-defense-in-depth
@@ -1650,6 +1651,8 @@ framework_version: 3.51.0
 - review-catch-runs-each-harness-on-one-road-2026-11-16 --references--> run-eval-cycle-0-review-catch-baseline-2026-11
 - review-catch-runs-each-harness-on-one-road-2026-11-16 --informs--> review-catch-on-the-road
 - review-catch-runs-each-harness-on-one-road-2026-11-16 --references--> eval-cycle
+- review-conformance-roadmap-cold-start-2026-11-26-workspace-2 --informs--> conformance-roadmap
+- review-conformance-roadmap-cold-start-2026-11-26-workspace-2 --informs--> the-remaining-phase-0-rulings-2026-11-26
 - review-critical-comparison-2026-10-17-claude --informs--> evidence-and-eval-backlog
 - review-critical-comparison-2026-10-17-claude --informs--> session-start-hardening
 - review-critical-comparison-2026-10-17-claude --supports--> emitted-content-is-read-instructed-content-is-economised

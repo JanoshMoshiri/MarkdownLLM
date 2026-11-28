@@ -3,9 +3,9 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-11-27
-generated: 2026-11-27T20:13:05
-generated_from: HEAD@c310b9c
+created: 2026-11-28
+generated: 2026-11-28T18:31:28
+generated_from: HEAD@ca29c74
 coverage: 166
 framework_version: 3.51.0
 ---
@@ -128,6 +128,7 @@ framework_version: 3.51.0
 ## conformance-roadmap
 - continuity-across-surfaces-is-the-purpose-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
 - every-spec-stays-and-gauges-come-before-clearing-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
+- review-conformance-roadmap-cold-start-2026-11-26-workspace-2 (pinned @915518243792ad7f0217fd6c82fa6ce098c29afd)
 - the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 (pinned @8b633511dd7dfbf455efbdd1244eaf0decdbd9ff)
 - the-remaining-phase-0-rulings-2026-11-26 (pinned @a88fee404c97493337fa741d741fe19001e589fa)
 

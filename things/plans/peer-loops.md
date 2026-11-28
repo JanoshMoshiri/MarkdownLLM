@@ -2,7 +2,7 @@
 id: peer-loops
 type: plan
 status: in-progress
-version: 2.4
+version: 2.5
 created: 2026-11-10
 priority: high
 origin: stated
@@ -597,12 +597,43 @@ and fixed before the next one starts.
             the root's own loop follows it (`ad-hoc-message-loop` 1.5).
       - [x] A note names its kind: steer, follow up, or aware (rule 4).
             A rule and nothing more; the watch does not read the kind.
+      - [x] **The body gets its shape, and the turn its writer.** Built
+            2026-11-27 (`ca29c74`), after one live ticket reached 238,000
+            characters while the check above passed it: a stacked body
+            kept its turns under second-level headings, and the warning
+            was not acted on. The body is the current message (8,000
+            characters) and a short standing list (4,000, a setting each
+            domain may change). `mdllm ticket send` replaces the message,
+            keeps the list, sets whose turn it is and refuses a body in any
+            other shape; `mdllm ticket new` opens one. Neither commits. A
+            ticket created from 2026-11-28 in any other shape is refused at
+            commit, by default. The wake's reminder names the list and the
+            command. Rules 1 to 4 revised to match.
       - [ ] Rule 2 gains a clause, and the template carries it: read the
             wake whole, never cut or filter what it prints. Owed since
             2026-11-11, when two live sessions were found cutting it (see
             Scope).
+      - [ ] **It reaches the loops.** The three commits of 2026-11-26 to
+            27 are pushed, and the workspace running the loops refreshes,
+            so its agents have `mdllm ticket send` and the new rules. Until
+            then nothing there has changed.
+      - [ ] **The five old tickets finish as they are.** Ruled by the
+            operator, 2026-11-27. Nobody edits them; they close when their
+            work does.
+      - [ ] **The list's budget is read from use.** The sizes the standing
+            lists reach are read, and the operator sets the budget. The
+            operator could not yet say what the right size is.
+      - [ ] **For the operator:** whether a report of ticket size and
+            growth across every domain is still wanted. The roadmap's
+            first version of this fix promised one; the refusal checks one
+            domain at a time.
+      - [ ] **Later:** an alert when a loop goes quiet or runs past its
+            budget (conformance roadmap Phase 6).
       - [ ] **Proof.** One ticket crosses between the two substrate clones
             with a note landing mid-task, and no body grows past a page.
+            *Since 2026-11-27:* the ticket is one created from 2026-11-28,
+            written with `mdllm ticket send`, and its body stays the
+            message and the list without anyone citing a rule.
             This is also the live round trip `substrate-native-a2a` has
             owed since 2026-11-03.
             *First reading, 2026-11-11, not the proof.* The payload was
@@ -864,8 +895,8 @@ from a fresh context, and how many of the extra findings are real.
 
 ## Done When
 
-- [ ] A ticket body stays one message across a whole lane, with no rule
-      being cited to make it so.
+- [ ] A ticket body stays its current message and a short standing list
+      across a whole lane, with no rule being cited to make it so.
 - [ ] An approval can be verified by any seat without trusting the seat
       that mentions it.
 - [ ] A three-seat lane across two vendors runs as a star with the

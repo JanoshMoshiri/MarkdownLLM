@@ -2,7 +2,7 @@
 id: conformance-roadmap
 type: plan
 status: in-progress
-version: 1.7
+version: 1.8
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -54,6 +54,9 @@ linked_things:
   - id: the-remaining-phase-0-rulings-2026-11-26
     relation: implements
     notes: "The order of work, rules 9 to 11, the baseline, standing, and the points under The Session's Critique."
+  - id: review-conformance-roadmap-cold-start-2026-11-26-workspace-2
+    relation: references
+    notes: "A fresh agent's cold read of version 1.5. Version 1.8 corrects the errors of fact it found."
 triggers:
   - type: time
     condition: "2026-12-02 reached"
@@ -128,9 +131,12 @@ the handover."
   session-end gate is projected in 5 of 19 repositories, `held_by` is on 123
   things and nothing reads it, 113 of 344 decisions are pinned, 1,481 things
   are open.
-- Three research reports on cross-vendor agent setups and on testable
-  boundaries. They are local working documents and are not yet committed.
-  Phase 0 banks them.
+- Three research reports, on practitioners' cross-vendor agent setups
+  (2026-11-17), a deeper pass on the same (2026-11-18) and testable
+  boundaries for agentic work (2026-11-18), with the estate survey and a
+  synthesis of the four pillars. All five are local working documents in
+  `reports/` on workspace-2's machine and are not yet committed. Phase 0
+  banks them.
 - One finding in the code: the watcher reads the remote ref and wakes the
   right seat without ever running the floor on what it read. The check was
   believed built.
@@ -227,11 +233,18 @@ numbers.*
 
 0. **The ticket fix first.** Ruled by the operator on 2026-11-27, ahead of
    Phase 1: "the biggest problem for us right now is probably those loops
-   that are running." A ticket body keeps every earlier turn under
-   second-level headings and is read whole on every turn. The check is
-   written first and reports only: body size and growth, counted across
-   every domain.
-1. **Phase 1 first.** A check that rides one vendor's harness does not hold
+   that are running." A ticket body kept every earlier turn under
+   second-level headings and was read whole on every turn. As first
+   written here, the fix was a check that only reported. What was built on
+   2026-11-27 (`ca29c74`), in the operator's shape, is a writer and a
+   refusal: the body is the current message and a short standing list,
+   `mdllm ticket send` writes the turn, and a ticket created from
+   2026-11-28 in any other shape is refused at commit. The refusal sees one
+   domain at a time; whether a report across every domain is still wanted
+   is the operator's. What is left lives in `peer-loops` Phase 1.
+1. **Phase 1 first.** Its first check is written report-only, with a first
+   count of how many remotes pass the floor today (the cold review's plan
+   of action, ruled 2026-11-26). A check that rides one vendor's harness does not hold
    another vendor's agent. The gauge at the remote is the only one every
    agent's work passes through, so no handoff is trusted before it.
 2. **Then a thin slice of Phase 7,** before Phase 5 is designed in full: one
@@ -245,6 +258,56 @@ numbers.*
    own check. They make the record sound. They do not wait on the handoff,
    and the handoff does not wait on them.
 5. **Phase 6, then Phase 7 in full, then Phase 8.**
+
+## Work Streams, For Picking Up
+
+*Added 2026-11-28. The operator is taking the work one stream at a time,
+each in a fresh session. Each entry says where the stream lives, where it
+stands and where to start. A session picking one up reads its entry and
+the places it names; the rest of this plan is context, not instructions.*
+
+1. **Tickets: the loops running now.** Lives in `peer-loops` Phase 1,
+   which lists what was built and what is left. Built 2026-11-27
+   (`ca29c74`): the message and a short standing list, `mdllm ticket
+   send`, and the refusal from 2026-11-28. *Start:* push the commits, let
+   the workspace running the loops refresh, and watch the first ticket in
+   the new shape cross between two seats.
+2. **Gauges out of reach.** Phase 1. Nothing built. *Start:* the first
+   check, report-only, with a first count of how many remotes pass the
+   floor today. Open for the operator: what "out of reach" is anchored to.
+3. **What is core and what is not.** Phase 4: each rule's class, each
+   specification's standing (tried and tested, or hypothesised), and the
+   lighter duty a hypothesis carries. Nothing built. Ruled: every
+   specification stays, and the floor derives standing from history.
+   *Start:* write how standing is derived and what the lighter duty is.
+   Known stale: `conformance-not-determinism` still names the universal
+   workflow and the operating model as doctrine, which the ruling of
+   2026-11-21 withdrew. The estate survey in stream 5 is the evidence.
+4. **Letting go: metabolism.** Phase 3, with `the-reckoning` and
+   `thing-lifecycle.md`. Nothing built. For now the focus is outtake
+   (the operator, 2026-11-27); intake is not closed. Ruled: nothing is
+   cleared by hand until the gauges run, a bet dated 2027-01-31. Proposed,
+   not ruled: retired by disuse, recalled by association. *Start:* the
+   rate of intake and disposal per type, read from the commit history.
+5. **Evidence from practice.** Phase 0's banking, and Phase 8. *Start:*
+   bank the five documents named under *What It Rests On*, after a check
+   for private names. Also here, from a reading of its code on
+   2026-11-26: optimAIzr, a local tool that prices the tokens Claude Code,
+   Codex and opencode spend, from the harnesses' own logs. It is kept
+   outside the floor, as an instrument the operator runs; nothing here
+   installs or runs it. Its `results --since` compares usage before and
+   after a date, which suits a before-and-after reading of the ticket fix.
+   Its handoff note is built without a model, from five facts in the log,
+   which is a shape the standing list could be generated in. Its guard
+   refuses whole-file reads over 64 KiB and adds hooks to the personal
+   Claude Code settings, where this record cannot see them. It cannot see
+   what this framework's hooks inject, so it prices the tickets but not
+   the startup. The retold count (critique 2) is taken every session; where
+   it is kept is not ruled.
+
+Also owed, from the session of 2026-11-27: an alert when a loop goes quiet
+or runs past its budget (Phase 6). One ticket ran 153 turns against a
+budget of 120, and the dispatcher had been silent about 40 days.
 
 ## Phases
 
@@ -276,11 +339,15 @@ numbers.*
       is held until Phase 8.
 - [ ] **Still the operator's.** The cold-pickup check for Phase 7,
       deferred until that phase opens.
-- [ ] **The research is banked.** The two research reports of 2026-11-17 and
-      2026-11-18 are committed as review artifacts with pinned inputs, as the
-      swarms review was.
-      *Check:* both exist under `reviews/`, pass the floor and the disclosure
-      boundary, and this plan links them.
+- [x] **The cold review is banked,** 2026-11-28
+      (`review-conformance-roadmap-cold-start-2026-11-26-workspace-2`). Its
+      errors of fact in this plan are corrected in 1.8.
+- [ ] **The research is banked.** The three research reports, the estate
+      survey and the synthesis named under *What It Rests On* are committed
+      as review artifacts with pinned inputs, as the swarms review was,
+      after a check for private names.
+      *Check:* all five exist under `reviews/`, pass the floor and the
+      disclosure boundary, and this plan links them.
 
 ### Phase 1. Gauges out of reach
 
@@ -314,9 +381,13 @@ numbers.*
       *Check:* for each domain remote, a commit made with hooks skipped that
       breaks the floor is reported within one watch interval.
 
-*Yours:* the form the approval record takes. No commit in this estate has a
-human committer today, so "the operator approved" has no mechanical meaning
-until this is decided.
+*Yours:* the form the approval record takes, and what "out of reach" is
+anchored to: branch protection with a required check, or the signed seat
+of `peer-loops` Phase 5 moved ahead of this phase (the cold review, point
+1). A commit's identity does not tell a person from an agent: about 1,000
+of this repository's 1,100 commits carry the operator's name as author and
+committer. So "the operator approved" has no mechanical meaning until this
+is decided.
 
 ### Phase 2. Conventions become checks
 
@@ -388,7 +459,9 @@ before they run.
 *Pillar 1. The recipe, with a class on every clause.*
 
 - [ ] **Every operative rule carries its enforcement class:** enforced,
-      tested, detectable and routed, human-owned, or doctrine. A rule marked
+      tested, detectable and routed, human-owned, or doctrine. Doctrine
+      covers only the manifesto and the writing about history and theory;
+      the ruling of 2026-11-21 set no specification aside as doctrine. A rule marked
       enforced names the check that enforces it. Each also carries its kind
       under rule 9: map, contract or procedure. An agent today reads every
       "must" with equal weight, including stale ones; the label is what
@@ -464,7 +537,12 @@ domain's behalf.
 *Pillar 4. Delivery is the receiver writing to the record.*
 
 - [ ] **Wakes move to the vendors' own routes** and carry no content: a
-      turn is waiting, and nothing more.
+      turn is waiting, and nothing more. *A hypothesis, beside the wake that
+      is built:* since 2026-11-10 the wake carries the last three turns and
+      the loop's rules (`peer-loops` Phase 1, `standing-watch.md`), because
+      emitted content is read. This item would reverse that, and no reason
+      for the reversal is recorded. It is weighed against the built wake
+      when this phase opens.
 - [ ] **Delivery is three facts:** stored, accepted, read. Only read counts,
       and read is the woken seat's commit to the record.
 - [ ] **A wake nobody answered raises an alert** to the operator by its
@@ -599,8 +677,12 @@ is the session's. The operator ruled on them on 2026-11-26
    *Ruled 2026-11-26:* the date is 2027-01-31, and a trigger on this plan
    surfaces it.
 5. **Keeping every specification has a running cost.** Each is kept
-   consistent with the rest on every change, and twenty-six changes with no
-   walk show the cost is not being paid. *Proposed:* a hypothesised
+   consistent with the rest on every change. *Corrected 2026-11-28:* this
+   point first cited twenty-six changes with no walk as the cost not being
+   paid. The cold review found none of the twenty-six was a specification;
+   they were plans, reviews and records the gate does not cover, and that
+   week the gate walked one of one definition-surface change. The cost is
+   real but unmeasured. *Proposed:* a hypothesised
    specification carries a lighter duty until it is used, so that standing
    is more than a label. *Ruled 2026-11-26;* Phase 4 writes what the
    lighter duty is.
