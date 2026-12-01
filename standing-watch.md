@@ -2,7 +2,7 @@
 id: standing-watch-specification
 type: specification
 status: draft
-version: 0.11
+version: 0.12
 created: 2026-09-21
 linked_things:
   - id: a2a-conversations-run-on-their-own-branch-2026-10-09
@@ -188,6 +188,21 @@ domain's turn token.
 | `1` | `--once` and the poll failed | Report; do not rise. |
 | `2` | Refused to arm | Fix the declaration; do not rise. |
 | `3` | Already watching this role in this clone | Do nothing — the other instance is the watch. **Not 0**, because a harness re-invoking on exit would otherwise wake an agent for a doorbell that never rang. |
+| `4` | The remote head fails the floor; nobody was woken (`--once` or `--exit-on-wake`) | Do not rise for a turn. Report the `FLOOR REFUSED` line — it names the failing things — and re-arm; the fix is owed by whoever published the head. **Not 0**, which would rise on a record the floor refuses; **not 1**, which reads as a blind poll to retry. |
+
+**Validate before wake.** Before it reads the board, the watch runs the floor
+— the same validation the pre-commit hook runs — over the corpus at the
+remote head it fetched. A head with Errors is refused: nobody is woken, the
+output names each failing thing, and the head is **not recorded as seen**, so
+the state stays at the last valid head and the turn that fixes it is diffed
+against that and wakes as a fresh turn, not as a note. A watch running
+without `--once` or `--exit-on-wake` reports a refused head once and keeps
+polling. The pre-commit hook refuses such a record at commit, but a commit
+made with hooks skipped (`--no-verify`) still reaches the remote; the watch
+is the point every turn passes on its way to the seat it wakes, so the floor
+holds there too. On a valid head nothing changes. *(Conformance Phase 1, item
+1; the check, `test_conformance_phase1_watcher_floor.py`, was approved by
+the operator on 2026-12-01 with exit 4 and the not-seen rule.)*
 
 **What it never does.** It never writes, never commits, never resolves a
 divergence, and never advances a turn. It reads a ref, reports a change, and
@@ -521,6 +536,7 @@ a claim; Phase 7 of `substrate-native-a2a` still owes Codex's number.
 | Wake stages ∩ declared vocabulary is non-empty | **floor** (arming) | The silent-forever guard. Against the *declared* vocabulary, never the observed values. |
 | One instance per (definition, role, clone) | **floor** (arming) | Exit 3, never 0. |
 | Read at the remote head, never the worktree | **floor** (running) | The turn is real on the remote or not at all. |
+| Run the floor on that head before waking anyone | **floor** (running) | A head with Errors wakes nobody, exits 4 under `--once` / `--exit-on-wake`, names what failed, and is not recorded as seen. |
 | Diff, emit, persist, then exit on this role's entry | **floor** (running) | Record, then signal — the ordering is load-bearing. |
 | Rise on exit 0 | **harness** | The wake itself. `--exit-on-wake` is the contract; what rises is the adapter's act (The Contract → Harness bindings). Optional for the substrate, and the whole difference between a loop that runs and one a human relays. |
 | Take the turn — read the thing, do the work, move the token, publish | **agent** | Everything after the doorbell. The watch never advances anything. |

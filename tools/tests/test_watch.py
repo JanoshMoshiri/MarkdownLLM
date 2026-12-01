@@ -1075,8 +1075,20 @@ class TestTicketLoop:
         write(desk, "things/ticket-claude-codex.md",
               thing_text("id: ticket-claude-codex\ntype: cue\nstatus: codex\n"
                          "created: 2026-09-30\n"))
+        # Since conformance Phase 1 item 1 the watcher runs the floor on the
+        # head before reading the board, and a cue at `codex` fails it, so the
+        # head is refused before any board is read: nobody wakes either way.
         watch_mod.cmd_watch(self._args_for(desk, "codex"))
-        assert "baseline: 0 thing(s)" in capsys.readouterr().out
+        assert "CODEX UP" not in capsys.readouterr().out
+        # The board exclusion itself, read directly: a reserved type is never
+        # on a status-keyed board, whatever status it carries.
+        from markdownllm.model import scan
+        from markdownllm.repository_view import RepositoryView
+        corpus, _ = scan(desk, RepositoryView.worktree(desk))
+        config = watch_mod.WatchConfig(root=desk, role="codex",
+                                       definition_id="ad-hoc-message-loop")
+        assert watch_mod.read_board(
+            corpus, config, {"claude", "codex", "closed"}) == {}
 
     def test_the_addressee_wakes_and_the_sender_does_not(
             self, desk, capsys, monkeypatch):

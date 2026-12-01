@@ -36,9 +36,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .git_transport import command_token, git_command, redact
-from .model import RESERVED_STATUSES, Corpus, parse_frontmatter, scan
+from .model import RESERVED_STATUSES, SEV_ERROR, Corpus, parse_frontmatter, scan
 from .repository_view import RepositoryView, RepositoryViewError
 from .seat import read_seat
+from .validation import validate_corpus
 from .workflow_actors import declared_actors, stages_for_actor
 
 __all__ = [
@@ -66,6 +67,10 @@ DEFAULT_INTERVAL = 60.0
 POLL_TIMEOUT = 30.0
 FETCH_TIMEOUT = 120.0
 LOCAL_TIMEOUT = 20.0   # rev-parse / merge-base / rev-list: local reads, never the network
+# The remote head fails the floor: nobody was woken. Not 0 (a harness bound
+# to --exit-on-wake would rise on it) and not 1 (a blind poll, retried).
+FLOOR_REFUSED_EXIT = 4
+FLOOR_REFUSED_SHOWN = 10   # how many of the head's Errors the refusal names
 # The message a wake delivers is the woken thing's body, read from the same
 # commit view as the board. Capped so a wake stays a wake and not a dump;
 # past the cap the line says how much more there is and where to read it.
@@ -977,6 +982,22 @@ def cmd_watch(args) -> int:
         lock.release()
 
 
+def _floor_refusal(config: WatchConfig, head: str, errors: list) -> str:
+    """The lines a refused head prints: what failed, and that nobody rose."""
+    things = sorted({str(e.thing) for e in errors if e.thing})
+    lines = [f"FLOOR REFUSED [{config.role}]: {config.remote}/{config.branch} "
+             f"at {head[:8]} fails the floor with {len(errors)} Error(s) on "
+             f"{', '.join(things) or 'the corpus'} — nobody was woken. The head "
+             f"is not recorded as seen; the turn that fixes it wakes as a fresh "
+             f"turn; whoever published it owes the fix (it reached the remote "
+             f"past the pre-commit floor)."]
+    for e in errors[:FLOOR_REFUSED_SHOWN]:
+        lines.append(f"- {e.thing}: {e.message}")
+    if len(errors) > FLOOR_REFUSED_SHOWN:
+        lines.append(f"- … {len(errors) - FLOOR_REFUSED_SHOWN} more")
+    return "\n".join(lines)
+
+
 def _watch_loop(config: WatchConfig, stage_ids: set[str],
                 wake_stages: set[str]) -> int:
     state_path = state_path_for(config)
@@ -994,6 +1015,7 @@ def _watch_loop(config: WatchConfig, stage_ids: set[str],
               "board entr(ies)")
 
     failures = 0
+    refused_head: str | None = None   # reported once per head, never persisted
     while True:
         head, error = resolve_remote_head(config)
         if head is None:
@@ -1032,13 +1054,30 @@ def _watch_loop(config: WatchConfig, stage_ids: set[str],
 
         try:
             view = RepositoryView.commit(config.root, head)
-            corpus, _ = scan(config.root, view)
+            # The floor, on the tree at the remote head — the same validation
+            # the pre-commit hook runs, so a turn that reached the remote with
+            # hooks skipped is refused here rather than delivered.
+            corpus, findings = validate_corpus(config.root, view)
         except RepositoryViewError as exc:
             print(f"WATCHER BLIND [{config.role}]: {exc}")
             if config.once:
                 return 1
             time.sleep(config.interval)
             continue
+
+        errors = [f for f in findings if f.severity == SEV_ERROR]
+        if errors:
+            # Wake nobody, and do not record this head as seen: the state
+            # stays at the last valid head, so the turn that fixes it is
+            # diffed against that and wakes as a fresh turn, not as a note.
+            if refused_head != head:
+                refused_head = head
+                print(_floor_refusal(config, head, errors))
+            if config.once or config.exit_on_wake:
+                return FLOOR_REFUSED_EXIT
+            time.sleep(config.interval)
+            continue
+        refused_head = None
 
         board = read_board(corpus, config, stage_ids)
         content, paths, bodies, kinds = read_content(corpus, board)

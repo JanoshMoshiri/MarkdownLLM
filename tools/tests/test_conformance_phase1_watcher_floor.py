@@ -183,9 +183,6 @@ class TestTheFixtureIsWhatItClaims:
 
 class TestTheWatcherValidatesAtTheRemoteRef:
 
-    @pytest.mark.xfail(strict=True, reason=(
-        "conformance Phase 1 item 1, check committed ahead of the build, "
-        "operator approval pending"))
     def test_a_turn_that_fails_the_floor_wakes_nobody_and_is_refused(
             self, clones, capsys):
         sender, addressee = clones
