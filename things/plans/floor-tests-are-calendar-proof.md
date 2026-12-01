@@ -2,7 +2,7 @@
 id: floor-tests-are-calendar-proof
 type: plan
 status: completed
-version: 1.4
+version: 1.5
 created: 2026-12-01
 priority: high
 tags: [ci, tests, floor, reckoning, time-bomb]
@@ -53,7 +53,7 @@ as the real date moves.
 - [x] **Phase 3 — audit the dated fixtures.** Go through the tests carrying
   fixed dates. For each one, either pin it to the fixed today or confirm that
   no age rule can reach it. Name any that can't be fixed cheaply. Commit.
-- [ ] **Done when:** the suite passes locally with the system clock moved
+- [x] **Done when:** the suite passes locally with the system clock moved
   forward a year (or an equivalent check), and a pushed commit turns
   `deterministic-floor` green. Pushing is the operator's act.
 
@@ -125,3 +125,4 @@ as the real date moves.
 - 2026-12-01 — awaiting the operator's push; origin CI still red on
   `f21d06d`/`1148966`. Status stays `completed`; the open "Done when" box
   closes when a pushed commit turns `deterministic-floor` green.
+- 2026-12-01 — done. Pushed `1148966..5a3618c` under the conformance phase-publish grant; `deterministic-floor` run 46719605132 is green on ubuntu-24.04 and windows-2025. The "Done when" box is ticked.
