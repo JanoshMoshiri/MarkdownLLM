@@ -2,7 +2,7 @@
 id: conformance-roadmap
 type: plan
 status: in-progress
-version: 1.9
+version: 1.10
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -57,6 +57,9 @@ linked_things:
   - id: review-conformance-roadmap-cold-start-2026-11-26-workspace-2
     relation: references
     notes: "A fresh agent's cold read of version 1.5. Version 1.8 corrects the errors of fact it found."
+  - id: out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01
+    relation: references
+    notes: "The ruling on Phase 1's open question: CI is the anchor now, and the operator's signed seat is carried into Phase 1 ahead of protected paths."
 triggers:
   - type: time
     condition: "2026-12-02 reached"
@@ -281,7 +284,15 @@ the places it names; the rest of this plan is context, not instructions.*
    hand-relayed is not recorded.
 2. **Gauges out of reach.** Phase 1. Nothing built. *Start:* the first
    check, report-only, with a first count of how many remotes pass the
-   floor today. Open for the operator: what "out of reach" is anchored to.
+   floor today.
+   *Progress, 2026-12-01:* no longer blocked. The operator ruled option C
+   (`out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01`): CI is the
+   anchor now; the watcher at the remote ref, the gate in every
+   repository and the remote backstop start at once; the signed seat,
+   carried from `peer-loops` Phase 5, comes at the end, ahead of protected
+   paths. The first check (the watcher validates at the remote ref) is
+   drafted and committed on its own as an expected failure, awaiting the
+   operator's approval before any build (rule 1).
 3. **What is core and what is not.** Phase 4: each rule's class, each
    specification's standing (tried and tested, or hypothesised), and the
    lighter duty a hypothesis carries. Nothing built. Ruled: every
@@ -384,28 +395,48 @@ silence was failing launches, which the silence line cannot tell apart.
       *Check:* in a scratch domain with no harness settings, a commit that
       changes a definition surface with no cue on record is refused, and a
       `session-end:` commit with the reckoning open is refused.
-- [ ] **Protected paths.** The floor's code, the schemas, the hooks, any
-      ratchet baseline and every acceptance check in this roadmap cannot be
-      changed by a working agent without the operator's approval on record.
-      *Check:* a commit from an agent seat that touches a protected path
-      with no approval record is refused locally. The same commit made with
-      hooks skipped and pushed is caught at the remote, by CI or by the
-      watcher, before any seat acts on it.
 - [ ] **A remote backstop for every domain.** The framework root's CI runs
       the floor on push. Each live domain gets the same, or the watcher's
       check from the first item stands in where a remote has no CI.
       *Check:* for each domain remote, a commit made with hooks skipped that
       breaks the floor is reported within one watch interval.
+- [ ] **The operator's signed seat.** Carried here from `peer-loops`
+      Phase 5 by the ruling of 2026-12-01
+      (`out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01`). The
+      operator declares a seat and creates a signing key the agents cannot
+      use; that is the operator's act and no agent does it for them. Git's
+      repository-local allowed-signers mechanism is read at source before
+      the check is designed. The floor checks the signature on an approval,
+      and an approval names the commit it approves. Estimated, not
+      measured: about 15 minutes of the operator's act and half a day to a
+      day of agent build.
+      *Check:* a signed approval naming a commit is accepted. The same
+      approval unsigned, or made by an agent, is refused.
+- [ ] **Protected paths.** Built on the signed seat. The floor's code, the
+      schemas, the hooks, any ratchet baseline and every acceptance check in
+      this roadmap cannot be changed by a working agent without the
+      operator's approval on record.
+      *Check:* a commit from an agent seat that touches a protected path
+      with no approval record is refused locally. The same commit made with
+      hooks skipped and pushed is caught at the remote, by CI or by the
+      watcher, before any seat acts on it.
 
-*Yours:* the form the approval record takes, and what "out of reach" is
-anchored to: branch protection with a required check, or the signed seat
-of `peer-loops` Phase 5 moved ahead of this phase (the cold review, point
-1). A commit's identity does not tell a person from an agent: about 1,000
-of this repository's 1,100 commits carry the operator's name as author and
-committer. So "the operator approved" has no mechanical meaning until this
-is decided.
-*Noted 2026-12-01:* dispatch commits — those the unattended tick makes —
-are also authored under the operator's name.
+*Yours:* ~~the form the approval record takes, and what "out of reach" is
+anchored to.~~ **Ruled 2026-12-01, option C**
+(`out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01`). The operator:
+"Yeah, let's go with option C." Branch protection is not available to the
+operator. CI is the out-of-reach anchor now, and the three items that need
+no signing start immediately, in the order above. The signed seat is
+pulled forward from `peer-loops` Phase 5 to the end of this phase, ahead
+of protected paths, which is built on it. The form the approval record
+takes is a signed approval naming a commit. Until the signed seat exists,
+rule 2 (the operator reads each check's diff when its phase closes) stands
+in for approval.
+*Why it mattered:* a commit's identity does not tell a person from an
+agent. About 1,000 of this repository's 1,100 commits carry the operator's
+name as author and committer, and dispatch commits (those the unattended
+tick makes) are authored under it too (noted 2026-12-01). So "the operator
+approved" has no mechanical meaning until the signed seat exists.
 
 ### Phase 2. Conventions become checks
 

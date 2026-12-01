@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-01
-generated: 2026-12-01T19:02:00
-generated_from: HEAD@5a3618c
-coverage: 688
+generated: 2026-12-01T20:05:01
+generated_from: HEAD@6e42fee
+coverage: 689
 framework_version: 3.51.0
 ---
 
@@ -484,6 +484,7 @@ framework_version: 3.51.0
 - conformance-roadmap --implements--> the-entry-file-opens-with-what-the-domain-is-for-2026-11-23
 - conformance-roadmap --implements--> the-remaining-phase-0-rulings-2026-11-26
 - conformance-roadmap --references--> review-conformance-roadmap-cold-start-2026-11-26-workspace-2
+- conformance-roadmap --references--> out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01
 - consequence-is-recoverable-only-in-retrospect --informs--> llm-driven-systems-manifesto
 - consequence-is-recoverable-only-in-retrospect --extends--> agents-md-discovery-is-harness-dependent
 - consequence-is-recoverable-only-in-retrospect --complements--> change-safety-is-defense-in-depth
@@ -1524,6 +1525,8 @@ framework_version: 3.51.0
 - orient-and-reconciliation-are-the-corpus-two-sides --implements--> llm-driven-systems-manifesto
 - origin-external-conflates-ingestion-with-import --informs--> provenance-specification
 - origin-external-conflates-ingestion-with-import --informs--> cross-domain-sync-catchup
+- out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01 --informs--> conformance-roadmap
+- out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01 --references--> peer-loops
 - partial-coverage-quiets-the-uncovered-steps --extends--> emitted-content-is-read-instructed-content-is-economised
 - partial-coverage-quiets-the-uncovered-steps --complements--> session-start-loses-to-the-first-request
 - partial-coverage-quiets-the-uncovered-steps --references--> review-independent-seams-verification-2026-08-26-claude

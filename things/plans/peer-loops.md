@@ -2,7 +2,7 @@
 id: peer-loops
 type: plan
 status: in-progress
-version: 2.6
+version: 2.7
 created: 2026-11-10
 priority: high
 origin: stated
@@ -752,6 +752,13 @@ earlier Phase 5 is now Phase 7.*
 - [ ] **Phase 5 — The operator's signed seat.** Moved after the star
       because the star lane does not need it, and because it has waited
       on the operator's own act since 2026-11-10.
+      *Carried into `conformance-roadmap` Phase 1, 2026-12-01*
+      (`out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01`). The
+      operator ruled option C: CI is the out-of-reach anchor now, and this
+      phase is built at the end of conformance Phase 1, ahead of protected
+      paths, which stands on it. It no longer waits behind the star lane.
+      The items below are kept for the record; the work and its check are
+      tracked there, and the boxes here are ticked when that item closes.
       - [ ] The operator declares a seat and creates a signing key the
             agents cannot use. This is the operator's act and no agent
             does it for them.
