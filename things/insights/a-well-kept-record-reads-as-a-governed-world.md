@@ -2,7 +2,7 @@
 id: a-well-kept-record-reads-as-a-governed-world
 type: insight
 status: active
-version: 1.0
+version: 1.1
 created: 2026-08-27
 confidence: high
 origin: synthesised
@@ -27,6 +27,9 @@ linked_things:
   - id: shared-domain-failures-are-a-framework-signal-without-a-path
     relation: supports
     notes: "Six independent discoveries of one law is exactly the N-domains-same-friction signal that insight says only an aggregation read can see — and it took one to mint this."
+  - id: closed-loop-operating-state
+    relation: supports
+    notes: "Substrate instance, 2026-12-01: the roadmap read the dispatcher as silent while it ran. The plan's open box (the silence line reads the last launch's exit from the local dispatch log) is this insight's remedy, a mechanical reader, at that surface."
 ---
 
 # A well-kept record reads as a governed world
@@ -98,3 +101,32 @@ apparent quality: ask not "is this record good?" but "**what re-reads this
 record against the world, and when did it last run?**" A surface with no
 standing reader is unverified regardless of how it reads — and proposing
 the reader, not polishing the record, is the fix.
+
+## Substrate instance: a record that trailed read as silence (2026-12-01)
+
+The law held at the framework root, and in the direction the career domain
+named: the record lagged the reality, and the lag read as silence.
+
+- `conformance-roadmap` said the dispatcher "had been silent about 40
+  days". It had in fact run real unattended ticks from 2026-11-06 to
+  2026-11-23 in a pilot workspace, and failed on an expired sign-in only
+  either side of that window. The silence line reads committed digests; the
+  launch log that showed both the ticks and the failures is per clone and
+  never committed.
+- Tickets in the new shape had crossed between two seats in the
+  engineering workspace (twelve turns, small bodies), and no record at the
+  root noted it.
+
+Nothing was missing from the record, so nothing looked wrong. What caught
+both was the reader this insight prescribes: a read-only evidence sweep
+that went to the launch logs and the other workspace's history instead of
+re-reading the plans. Commit abc3610 caught the record up by citation across
+seven plans, and `closed-loop-operating-state` now carries an unticked box
+for the mechanical half: the silence line reads the last launch's exit too,
+so a tick that runs and a tick that fails at launch stop looking alike.
+
+The refinement: a well-kept record does not only read as a governed world
+when the world has drifted away from it. It also reads as a *quiet* world
+when work went on without it. A missing entry is read as "nothing
+happened", which is `a-records-home-must-not-sit-behind-the-gate-it-reports-on`
+met from the other side.

@@ -2,7 +2,7 @@
 id: conformance-roadmap
 type: plan
 status: in-progress
-version: 1.10
+version: 1.11
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -60,6 +60,12 @@ linked_things:
   - id: out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01
     relation: references
     notes: "The ruling on Phase 1's open question: CI is the anchor now, and the operator's signed seat is carried into Phase 1 ahead of protected paths."
+  - id: harness-guardrails-guard-the-act-the-floor-guards-the-record
+    relation: references
+    notes: "What Phase 1 builds and what it leaves to the harness: the harness can stop an act before it happens, the floor can only refuse a record, and neither proves who approved what until the signed seat exists."
+  - id: the-harness-bound-path-is-the-least-tested-path
+    relation: references
+    notes: "The known gap under 'The gate rides in every repository': the gate's harness hook fails open when its runtime is missing."
 triggers:
   - type: time
     condition: "2026-12-02 reached"
@@ -395,6 +401,17 @@ silence was failing launches, which the silence line cannot tell apart.
       *Check:* in a scratch domain with no harness settings, a commit that
       changes a definition surface with no cue on record is refused, and a
       `session-end:` commit with the reckoning open is refused.
+      *Known gap (2026-12-01):* where the gate does ride the harness, it
+      fails open when its runtime is missing. This repository's Claude Code
+      `PreToolUse` hook on `Bash|PowerShell` sets no `onFailure` block, and
+      Claude Code lets an action through when a hook errors, times out or
+      exits non-blocking. When the hook finds no Python that can import
+      `yaml`, it prints an empty line and exits 0, so the commit proceeds
+      unchecked (`review-harness-guardrails-vs-the-floor-2026-12-01`,
+      commit 55fb4a9; `the-harness-bound-path-is-the-least-tested-path`,
+      fourth instance). This item's check is where it gets closed: a gate
+      that cannot run is refused or reported loudly, not passed. It is not
+      patched ad hoc ahead of that check.
 - [ ] **A remote backstop for every domain.** The framework root's CI runs
       the floor on push. Each live domain gets the same, or the watcher's
       check from the first item stands in where a remote has no CI.

@@ -2,7 +2,7 @@
 id: the-harness-bound-path-is-the-least-tested-path
 type: insight
 status: active
-version: 1.2
+version: 1.3
 created: 2026-08-13
 session: 2026-08-13
 source: field
@@ -18,6 +18,12 @@ linked_things:
   - id: claude-gate-5r4-acceptance-2026-08-13
     relation: derived-from
     notes: "Second instance, same day, different mechanism: the reconciled root's session-start step exceeded its per-step budget, so orientation truncated silently under surface-and-continue."
+  - id: review-harness-guardrails-vs-the-floor-2026-12-01
+    relation: derived-from
+    notes: "Fourth instance (2026-12-01): the commit gate's Claude Code PreToolUse hook fails open when its runtime is missing, the harness's documented default."
+  - id: conformance-roadmap
+    relation: supports
+    notes: "Evidence for Phase 1's 'The gate rides in every repository': a gate delivered only through a harness hook is a convenience, and its acceptance check is where fail-open gets closed."
 ---
 
 # The harness-bound path is the least-tested path
@@ -85,3 +91,29 @@ measured per environment. This adds: **availability is not sufficiency.** A
 path can be present, execute, and exit 0 while failing to perform the act
 the contract rests on — so an execution test that only proves the command
 ran is measuring the weaker fact.
+
+## Fourth instance: the gate fails open (2026-12-01)
+
+The commit gate is delivered in this repository by a Claude Code
+`PreToolUse` hook on `Bash|PowerShell` (`.claude/settings.json`). Claude
+Code lets an action through when a hook errors, times out or exits
+non-blocking, unless the hook is configured to block on failure
+(https://code.claude.com/docs/en/hooks). This hook sets no such option. When
+its launcher finds no Python that can import `yaml` within its ten-second
+probe deadline, it prints an empty line and exits 0, so the commit proceeds
+unchecked. Exit 0 again; this time the act the contract depends on is the
+refusal itself. Found by `review-harness-guardrails-vs-the-floor-2026-12-01`
+(commit 55fb4a9, "Testing the operator's framing", qualification (a)).
+
+What it adds to the rule above:
+
+- **A gate delivered through a harness hook is a convenience, not a
+  guarantee.** It inherits the harness's failure default. The git
+  pre-commit hook stands behind it and can be skipped with `--no-verify`;
+  CI on push is the only layer out of the agent's reach.
+- **A gate that cannot run must say so loudly.** Advisory-by-design is right
+  for lifecycle hooks that orient a session. It is wrong for a gate whose
+  whole job is to refuse, where silence reads as a pass.
+- **The fix belongs to an acceptance check, not a patch.** Recorded as a
+  known gap on `conformance-roadmap` Phase 1, "The gate rides in every
+  repository", whose check is where fail-open gets closed.

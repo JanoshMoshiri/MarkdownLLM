@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-01
-generated: 2026-12-01T20:20:43
-generated_from: HEAD@758b342
-coverage: 690
+generated: 2026-12-01T20:47:01
+generated_from: HEAD@55fb4a9
+coverage: 694
 framework_version: 3.51.0
 ---
 
@@ -94,6 +94,7 @@ framework_version: 3.51.0
 - a-layered-harness-is-a-co-author-not-a-substrate --informs--> cowork-integrity-estate-sweep
 - a-layered-harness-is-a-co-author-not-a-substrate --supports--> assistant-register
 - a-literal-date-in-a-fixture-is-a-clock-the-suite-does-not-control --complements--> portability-claims-need-execution-tests
+- a-literal-date-in-a-fixture-is-a-clock-the-suite-does-not-control --supports--> floor-tests-are-calendar-proof
 - a-mechanism-fails-at-its-seams-not-in-its-body --informs--> mechanical-coherence-checks-backlog
 - a-mechanism-fails-at-its-seams-not-in-its-body --informs--> floor-structure-residue
 - a-mechanism-fails-at-its-seams-not-in-its-body --extends--> change-safety-is-defense-in-depth
@@ -202,6 +203,7 @@ framework_version: 3.51.0
 - a-well-kept-record-reads-as-a-governed-world --complements--> a-stated-dismissal-condition-needs-a-reader
 - a-well-kept-record-reads-as-a-governed-world --complements--> a-uniform-answer-is-a-dead-judgment
 - a-well-kept-record-reads-as-a-governed-world --supports--> shared-domain-failures-are-a-framework-signal-without-a-path
+- a-well-kept-record-reads-as-a-governed-world --supports--> closed-loop-operating-state
 - a-wrong-sum-is-indistinguishable-from-a-right-one --informs--> deterministic-calculation
 - a-wrong-sum-is-indistinguishable-from-a-right-one --complements--> divergence-is-an-unrouted-decision
 - a-wrong-sum-is-indistinguishable-from-a-right-one --complements--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
@@ -485,6 +487,8 @@ framework_version: 3.51.0
 - conformance-roadmap --implements--> the-remaining-phase-0-rulings-2026-11-26
 - conformance-roadmap --references--> review-conformance-roadmap-cold-start-2026-11-26-workspace-2
 - conformance-roadmap --references--> out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01
+- conformance-roadmap --references--> harness-guardrails-guard-the-act-the-floor-guards-the-record
+- conformance-roadmap --references--> the-harness-bound-path-is-the-least-tested-path
 - consequence-is-recoverable-only-in-retrospect --informs--> llm-driven-systems-manifesto
 - consequence-is-recoverable-only-in-retrospect --extends--> agents-md-discovery-is-harness-dependent
 - consequence-is-recoverable-only-in-retrospect --complements--> change-safety-is-defense-in-depth
@@ -558,11 +562,13 @@ framework_version: 3.51.0
 - cue-a-dispatch-layer-outside-the-corpus-is-a-second-brain-2026-10-17 --subject--> a-dispatch-layer-outside-the-corpus-is-a-second-brain
 - cue-a-dispatch-layer-outside-the-corpus-is-a-second-brain-retro-2026-09-13 --subject--> a-dispatch-layer-outside-the-corpus-is-a-second-brain
 - cue-a-flat-re-export-shim-is-an-uncollided-namespace-2026-10-08 --subject--> a-flat-re-export-shim-is-an-uncollided-namespace
+- cue-a-literal-date-in-a-fixture-is-a-clock-the-suite-does-not-control-2026-12-01 --subject--> a-literal-date-in-a-fixture-is-a-clock-the-suite-does-not-control
 - cue-a-mechanism-fails-at-its-seams-not-in-its-body-2026-09-14 --subject--> a-mechanism-fails-at-its-seams-not-in-its-body
 - cue-a-preserved-question-is-not-a-done-walk-2026-10-05 --subject--> a-preserved-question-is-not-a-done-walk
 - cue-a-ruling-triages-more-cheaply-than-a-mechanism-retro-2026-09-13 --subject--> a-ruling-triages-more-cheaply-than-a-mechanism
 - cue-a-true-primitive-is-discovered-not-authored-2026-10-20 --subject--> a-true-primitive-is-discovered-not-authored
 - cue-a-uniform-answer-is-a-dead-judgment-2026-10-17 --subject--> a-uniform-answer-is-a-dead-judgment
+- cue-a-well-kept-record-reads-as-a-governed-world-2026-12-01 --subject--> a-well-kept-record-reads-as-a-governed-world
 - cue-a2a-conversations-on-their-own-branch-2026-10-24 --subject--> a2a-conversations-on-their-own-branch
 - cue-a2a-conversations-run-on-their-own-branch-2026-10-09-2026-10-10 --subject--> a2a-conversations-run-on-their-own-branch-2026-10-09
 - cue-a2a-conversations-run-on-their-own-branch-2026-10-09-2026-10-14 --subject--> a2a-conversations-run-on-their-own-branch-2026-10-09
@@ -786,6 +792,7 @@ framework_version: 3.51.0
 - cue-substrate-native-a2a-2026-09-24 --subject--> substrate-native-a2a
 - cue-substrate-native-a2a-2026-09-26 --subject--> substrate-native-a2a
 - cue-substrate-native-a2a-2026-10-01 --subject--> substrate-native-a2a
+- cue-the-harness-bound-path-is-the-least-tested-path-2026-12-01 --subject--> the-harness-bound-path-is-the-least-tested-path
 - cue-the-operating-layer-has-no-quality-loop-2026-09-13 --subject--> the-operating-layer-has-no-quality-loop
 - cue-the-reckoning-2026-10-17 --subject--> the-reckoning
 - cue-the-reckoning-is-the-digestion-beat-2026-10-05-2026-10-08 --subject--> the-reckoning-is-the-digestion-beat-2026-10-05
@@ -1250,6 +1257,11 @@ framework_version: 3.51.0
 - harness-capability-evidence-matrix-2026-08-20 --derived-from--> codex-phase6-post-6r-acceptance-2026-08-16
 - harness-capability-evidence-matrix-2026-08-20 --derived-from--> codex-desktop-session-start-negative-2026-08-14
 - harness-capability-evidence-matrix-2026-08-20 --derived-from--> cowork-remote-phase5-evidence-2026-08-19
+- harness-guardrails-guard-the-act-the-floor-guards-the-record --references--> review-harness-guardrails-vs-the-floor-2026-12-01
+- harness-guardrails-guard-the-act-the-floor-guards-the-record --references--> conformance-roadmap
+- harness-guardrails-guard-the-act-the-floor-guards-the-record --references--> out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01
+- harness-guardrails-guard-the-act-the-floor-guards-the-record --extends--> consequence-is-recoverable-only-in-retrospect
+- harness-guardrails-guard-the-act-the-floor-guards-the-record --complements--> hook-enforcement-has-three-anchors
 - harness-native-onramp-supersedes-desktop --supersedes--> markdownllm-desktop-is-primary-accessible-product
 - harness-native-onramp-supersedes-desktop --derived-from--> the-onramp-is-the-operators-own-sentence
 - harness-native-onramp-supersedes-desktop --informs--> interface-specification
@@ -1978,6 +1990,8 @@ framework_version: 3.51.0
 - the-harness-bound-path-is-the-least-tested-path --supports--> portability-claims-need-execution-tests
 - the-harness-bound-path-is-the-least-tested-path --derived-from--> field-report-2026-08-13-domain-session
 - the-harness-bound-path-is-the-least-tested-path --derived-from--> claude-gate-5r4-acceptance-2026-08-13
+- the-harness-bound-path-is-the-least-tested-path --derived-from--> review-harness-guardrails-vs-the-floor-2026-12-01
+- the-harness-bound-path-is-the-least-tested-path --supports--> conformance-roadmap
 - the-notation-changed-not-the-primitives --extends--> llm-driven-systems-manifesto
 - the-notation-changed-not-the-primitives --references--> thing-specification
 - the-notation-changed-not-the-primitives --references--> orchestration-specification
