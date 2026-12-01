@@ -1,0 +1,63 @@
+---
+id: floor-tests-are-calendar-proof
+type: plan
+status: in-progress
+version: 1.0
+created: 2026-12-01
+priority: high
+tags: [ci, tests, floor, reckoning, time-bomb]
+linked_things:
+  - id: floor-structure-residue
+    relation: references
+    notes: "That plan owns the floor's CI and test-structure residue; this one is a single defect class found in the same pipeline, kept separate because it has its own finish line."
+  - id: the-reckoning
+    relation: references
+    notes: "The failing assertion is the reckoning's session-end close: an age rule in reckon.py made a fixed-date fixture owe an item once the calendar passed it."
+---
+
+# Floor Tests Are Calendar-Proof
+
+## Why this exists
+
+On 2026-12-01 the public repo's `deterministic-floor` workflow went red on
+both pushes of the day (runs 46660428632 on `f21d06d` and 46660597282 on
+`1148966`), on ubuntu-24.04 and windows-2025 alike, at the "Floor self-tests"
+step. 1 failed and 1,215 passed:
+
+`tools/tests/test_cues.py::test_a_session_end_commit_opens_once_the_close_is_met`
+
+Neither push changed code. The cause is the calendar. The `_seed_surface`
+fixture writes an insight dated `created: 2026-08-01` that two live leaves
+cite. `reckon.py` owes a "promote or state why it stays" item on a cited,
+never-promoted insight once it reaches `2 × INTERVALS["insight"]`, which is
+120 days. That fell on 2026-11-29, so the test's close stopped being "met".
+The last green run was on 2026-11-28, at 119 days.
+
+This defect class is wider than one test. About 30 test files carry fixed
+`created: 2026-…` dates, and any of them can cross a 30-, 60- or 120-day rule
+as the real date moves.
+
+**Exposure:** no. This is the framework's own test suite, and no domain rests on it.
+
+## Phases
+
+- [ ] **Phase 1 — green now.** Make the failing test independent of today's
+  date with the smallest change. For example, give the fixture insight
+  `settles_when:` in that test only, which the promotion rule already skips.
+  Run the full floor self-test suite locally. Commit.
+- [ ] **Phase 2 — a fixed "today" through the gate path.** `reckon_report`
+  and `close_report` already accept `today=`, but the commit-gate path the
+  tests use (`_run_staged`) does not pass it through. Add a single
+  test-controllable source of "today" on that path, with no change to
+  production behaviour. Use it in the fixtures. Run the full suite and commit.
+- [ ] **Phase 3 — audit the dated fixtures.** Go through the tests carrying
+  fixed dates. For each one, either pin it to the fixed today or confirm that
+  no age rule can reach it. Name any that can't be fixed cheaply. Commit.
+- [ ] **Done when:** the suite passes locally with the system clock moved
+  forward a year (or an equivalent check), and a pushed commit turns
+  `deterministic-floor` green. Pushing is the operator's act.
+
+## Log
+
+- 2026-12-01 — diagnosed by a delegated read from the substrate bridge
+  session. Plan created there, and the phases handed to a subagent.

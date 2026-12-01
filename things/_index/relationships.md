@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-01
-generated: 2026-12-01T13:49:40
-generated_from: HEAD@f21d06d
-coverage: 684
+generated: 2026-12-01T14:54:35
+generated_from: HEAD@1148966
+coverage: 685
 framework_version: 3.51.0
 ---
 
@@ -1096,6 +1096,8 @@ framework_version: 3.51.0
 - floor-structure-residue --references--> mechanical-coherence-checks-backlog
 - floor-structure-residue --supports--> cumulative-drift-is-invisible-to-per-change-walks
 - floor-structure-residue --implements--> a-declaration-is-inert-until-its-mechanism-is-current
+- floor-tests-are-calendar-proof --references--> floor-structure-residue
+- floor-tests-are-calendar-proof --references--> the-reckoning
 - framework-agent-closes-settled-cues-2026-09-13 --extends--> settled-reasoning-is-standing-authority
 - framework-agent-closes-settled-cues-2026-09-13 --extends--> unattended-cue-carrier-2026-09-12
 - framework-agent-closes-settled-cues-2026-09-13 --implements--> feels-automatic-is-persistence-of-the-question
