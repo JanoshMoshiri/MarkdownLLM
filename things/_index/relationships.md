@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-01
-generated: 2026-12-01T23:24:42
-generated_from: HEAD@0909d82
-coverage: 695
+generated: 2026-12-01T23:25:49
+generated_from: HEAD@c630d1f
+coverage: 696
 framework_version: 3.51.0
 ---
 
@@ -468,7 +468,7 @@ framework_version: 3.51.0
 - conformance-not-determinism --informs--> operating-model-specification
 - conformance-not-determinism --complements--> universal-workflow-methodology
 - conformance-not-determinism --supports--> a-check-is-only-as-trustworthy-as-who-controls-its-inputs
-- conformance-phases-publish-themselves-2026-12-01 --applies-to--> conformance-roadmap
+- conformance-phases-publish-themselves-2026-12-01 --informs--> conformance-roadmap
 - conformance-phases-publish-themselves-2026-12-01 --references--> floor-tests-are-calendar-proof
 - conformance-roadmap --implements--> conformance-not-determinism
 - conformance-roadmap --implements--> work-set-on-trust-has-nothing-to-check-against
@@ -618,6 +618,7 @@ framework_version: 3.51.0
 - cue-coherence-mechanism-build-2026-09-24 --subject--> coherence-mechanism-build
 - cue-coherence-mechanism-build-2026-09-26 --subject--> coherence-mechanism-build
 - cue-composition-is-the-inverse-of-decomposition-2026-10-17 --subject--> composition-is-the-inverse-of-decomposition
+- cue-conformance-phases-publish-themselves-2026-12-01-2026-12-01 --subject--> conformance-phases-publish-themselves-2026-12-01
 - cue-consequence-is-recoverable-only-in-retrospect-2026-10-20 --subject--> consequence-is-recoverable-only-in-retrospect
 - cue-consistency-is-maintained-at-change-not-by-sweeping-2026-10-08 --subject--> consistency-is-maintained-at-change-not-by-sweeping
 - cue-coordination-claim-specification-2026-09-13 --subject--> coordination-claim-specification

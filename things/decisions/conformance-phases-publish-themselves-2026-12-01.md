@@ -12,7 +12,7 @@ exposed: false
 tags: [publication, push, ci, conformance, autonomy, authority]
 linked_things:
   - id: conformance-roadmap
-    relation: applies-to
+    relation: informs
     notes: "Its rule 3 makes a phase done only when its check is green where the builder cannot reach it, in the root's CI. A phase that cannot publish cannot close, so this grant is what lets the roadmap run between the operator's approval points."
   - id: floor-tests-are-calendar-proof
     relation: references

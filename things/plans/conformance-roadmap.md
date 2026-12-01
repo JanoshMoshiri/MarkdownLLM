@@ -2,7 +2,7 @@
 id: conformance-roadmap
 type: plan
 status: in-progress
-version: 1.11
+version: 1.12
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -298,7 +298,9 @@ the places it names; the rest of this plan is context, not instructions.*
    carried from `peer-loops` Phase 5, comes at the end, ahead of protected
    paths. The first check (the watcher validates at the remote ref) is
    drafted and committed on its own as an expected failure, awaiting the
-   operator's approval before any build (rule 1).
+   operator's approval before any build (rule 1). Approved the same day
+   and built in `c630d1f`: the first Phase 1 item is ticked; the gate in
+   every repository and the remote backstop are next.
 3. **What is core and what is not.** Phase 4: each rule's class, each
    specification's standing (tried and tested, or hypothesised), and the
    lighter duty a hypothesis carries. Nothing built. Ruled: every
@@ -386,12 +388,15 @@ silence was failing launches, which the silence line cannot tell apart.
 
 *Pillar 2. The gauge sits where the worker cannot reach it.*
 
-- [ ] **The watcher validates at the remote ref.** Before it wakes a seat,
+- [x] **The watcher validates at the remote ref.** Before it wakes a seat,
       the watcher runs the floor on the record as it stands on the remote. A
       record that fails wakes nobody and is reported.
       *Check:* a test builds a remote holding a ticket turn that fails the
       floor, committed with hooks skipped. The watcher exits with a distinct
       refusal and no wake. The same turn made valid wakes the seat.
+      *Done:* check `0909d82` approved by the operator 2026-12-01 (exit 4,
+      a refused head not recorded as seen); built in `c630d1f`, where the
+      check went green (`standing-watch.md` 0.12).
 - [ ] **The gate rides in every repository.** The cue gate and the
       session-end gate apply to any commit, from any vendor's agent, in every
       domain. Today they ride the harness hook and reach 5 of 19
