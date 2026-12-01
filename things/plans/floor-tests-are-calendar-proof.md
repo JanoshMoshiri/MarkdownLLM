@@ -1,8 +1,8 @@
 ---
 id: floor-tests-are-calendar-proof
 type: plan
-status: in-progress
-version: 1.2
+status: completed
+version: 1.3
 created: 2026-12-01
 priority: high
 tags: [ci, tests, floor, reckoning, time-bomb]
@@ -50,7 +50,7 @@ as the real date moves.
   tests use (`_run_staged`) does not pass it through. Add a single
   test-controllable source of "today" on that path, with no change to
   production behaviour. Use it in the fixtures. Run the full suite and commit.
-- [ ] **Phase 3 — audit the dated fixtures.** Go through the tests carrying
+- [x] **Phase 3 — audit the dated fixtures.** Go through the tests carrying
   fixed dates. For each one, either pin it to the fixed today or confirm that
   no age rule can reach it. Name any that can't be fixed cheaply. Commit.
 - [ ] **Done when:** the suite passes locally with the system clock moved
@@ -82,3 +82,43 @@ as the real date moves.
   the commit's git date and the test dates nothing literally. Three clock
   tests were added to `test_reckon.py`, including the 2026-11-28/11-29 edge.
   Full suite: 1,213 passed, 14 skipped, 0 failed.
+- 2026-12-01 — Phase 3 landed. The audit's instrument is a process-wide clock
+  shift, now committed as `tools/tests/clock_shift/sitecustomize.py` with a
+  "Calendar independence" section in `tools/tests/README.md`. It moves
+  `date.today()`, `datetime.now()` and `date.fromtimestamp()` (file mtimes),
+  and dates every commit a test makes at the shifted "now" through
+  GIT_AUTHOR_DATE and GIT_COMMITTER_DATE. That is the world a future run
+  really sees. A pinned `MDLLM_TODAY` is not moved.
+  Control: the pre-fix `test_cues.py` from `9a0a958` passes at −5 days and
+  fails at +0 and +365, so the shift reproduces the original failure.
+  Full suite under the shift: +30, +120, +240, +365 and +730 days were all
+  1,213 passed, 14 skipped, 0 failed. No fixture in the suite meets an age
+  rule within two years.
+  The first +365 run, before mtimes were shifted, failed one test:
+  `test_stale_trigger_reads_git_history_not_mtime`. That was a harness
+  artefact (a fresh file's mtime read as a year old), not a time bomb.
+  Per-file disposition of the ~30 files with literal dates:
+  - **Pinned to a fixed today.** `test_cues` uses the clock pin. These pass
+    `today=`: `test_reckon` (`_reckon`, `keep`), `test_health`,
+    `test_workflows` and `test_seat`.
+  - **Relative to the run.** `corpus_harness.RECENT`; `_days_ago` in
+    `test_digest_signals`; `test_cohesiveness_sensors`; the commit dates
+    `test_estate_sync` sets from `now()`. Explicit old git dates (the
+    `test_mdllm` stale-trigger tests) are monotone: old stays old.
+  - **No age rule reads the date.** `test_calc` (statement rows), the
+    `test_mdllm` ticket-shape cutover dates (compared to a fixed rule date,
+    not today), `test_membrane` (`source_checked` is displayed, not aged),
+    `test_watch`, `test_strict_yaml`, the template, structural and
+    repository-view tests, and the rest.
+  - **Clock-dependent but tolerant.** The `cmd_reckon` paths in
+    `test_reckon` read the real clock. Their assertions hold either side of
+    their trigger dates (2026-12-20). The shifted runs confirm this, so they
+    were left as they are.
+  Nothing is left that could not be fixed cheaply. Outside this plan's
+  reach: the age rules in `validation.py`, `triggers.py`, `session.py`,
+  `health.py` and `provenance.py` still call `date.today()` directly. Their
+  tests are calendar-proof today, as shown above. Routing them through
+  `clock.today()` is a choice for later, not a defect.
+  The "Done when" box is left open. Its local half is met: the clock-shift
+  runs above stand in for moving the system clock. Its other half, a pushed
+  commit turning `deterministic-floor` green, waits on the operator's push.

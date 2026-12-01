@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-01
-generated: 2026-12-01T15:22:31
-generated_from: HEAD@bd4b189
+generated: 2026-12-01T16:00:02
+generated_from: HEAD@1e482e4
 coverage: 685
 framework_version: 3.51.0
 ---

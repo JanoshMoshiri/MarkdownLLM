@@ -26,6 +26,24 @@ python -m pytest tools/tests -q -n auto
 `@pytest.mark.xdist_group("<reason>")` with the reason in a comment — no
 silent serialisation.
 
+## Calendar independence
+
+A fixture that dates a thing literally (`created: 2026-08-01`) must not meet a
+real-clock age rule: one was green for 119 days and failed CI on the 120th
+(`things/plans/floor-tests-are-calendar-proof.md`). Use one of two cures:
+
+- **Relative dates.** Use `corpus_harness.RECENT` or `today - timedelta(...)`.
+- **A pinned today.** Call `corpus_harness.pin_today(monkeypatch)` to set
+  `MDLLM_TODAY` (read by `markdownllm/clock.py`) to `FIXED_TODAY`, or pass
+  `today=` where the function accepts it.
+
+To check the whole suite against a later calendar, run it with the clock
+shifted:
+
+```
+PYTHONPATH=tools/tests/clock_shift CLOCK_SHIFT_DAYS=365 python -m pytest tools/tests -q -n auto
+```
+
 ## Platform coverage
 
 CI (`.github/workflows/validate.yml`) runs the suite on a
@@ -104,6 +122,7 @@ CLI/integration surface and matches by `-k` keyword.
 | doctor, refresh, cli | test_adapter_cli, test_residual_totality, test_runtime, test_flow_probes |
 | assemble, bundle_service | test_assemble |
 | provenance | test_repository_view, test_mdllm |
+| reckon, clock | test_reckon, test_cues, test_workflows, test_commit_gate |
 
 ## Flow probes
 
