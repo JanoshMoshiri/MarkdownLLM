@@ -2,7 +2,7 @@
 id: floor-tests-are-calendar-proof
 type: plan
 status: in-progress
-version: 1.0
+version: 1.1
 created: 2026-12-01
 priority: high
 tags: [ci, tests, floor, reckoning, time-bomb]
@@ -41,7 +41,7 @@ as the real date moves.
 
 ## Phases
 
-- [ ] **Phase 1 — green now.** Make the failing test independent of today's
+- [x] **Phase 1 — green now.** Make the failing test independent of today's
   date with the smallest change. For example, give the fixture insight
   `settles_when:` in that test only, which the promotion rule already skips.
   Run the full floor self-test suite locally. Commit.
@@ -61,3 +61,9 @@ as the real date moves.
 
 - 2026-12-01 — diagnosed by a delegated read from the substrate bridge
   session. Plan created there, and the phases handed to a subagent.
+- 2026-12-01 — Phase 1 landed. `test_a_session_end_commit_opens_once_the_close_is_met`
+  now commits `settles_when: 2099-12-31` onto the seeded insight before the
+  close. That is the promotion rule's own skip, so the close no longer depends
+  on today. Test-only: `_seed_surface` is unchanged for the other gate tests.
+  Full floor self-tests, run as CI runs them: 1,210 passed, 14 skipped,
+  0 failed (before: 1 failed, 1,209 passed).

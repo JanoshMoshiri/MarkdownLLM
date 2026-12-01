@@ -585,6 +585,14 @@ def test_a_session_end_commit_owes_the_close(tmp_path, capsys, monkeypatch):
 def test_a_session_end_commit_opens_once_the_close_is_met(tmp_path, capsys, monkeypatch):
     from markdownllm.reckon import SESSION_END_ENV
     root = _seed_close(tmp_path)
+    # The seeded insight is cited and dated 2026-08-01, so once the real
+    # calendar passed 2 x INTERVALS["insight"] it owed a promotion item and
+    # this close stopped being met (CI red from 2026-11-29). A declared
+    # `settles_when` is the promotion rule's own skip, so the close under test
+    # is the plan's disposal alone, whatever today is.
+    _dispose(root, "things/surface.md", "status: active",
+             "status: active\nsettles_when: 2099-12-31")
+    _sync_git(root, "commit", "-qam", "the insight states when it settles")
     _dispose(root, "things/done.md", "status: in-progress", "status: completed")
     monkeypatch.setenv(SESSION_END_ENV, "1")
     rc, out = _run_staged(root, capsys)
