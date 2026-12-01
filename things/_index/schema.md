@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-01
-generated: 2026-12-01T16:00:02
-generated_from: HEAD@1e482e4
-coverage: 685
+generated: 2026-12-01T16:45:54
+generated_from: HEAD@9035eff
+coverage: 687
 framework_version: 3.51.0
 ---
 
@@ -14,28 +14,28 @@ framework_version: 3.51.0
 
 | field | things using it |
 |---|---|
-| id | 685 |
-| type | 685 |
-| status | 685 |
-| created | 685 |
-| version | 610 |
-| tags | 577 |
-| linked_things | 431 |
-| subject | 249 |
-| raised_at | 249 |
-| raised_by | 249 |
-| verdict | 249 |
-| verdict_reason | 249 |
-| origin | 244 |
-| session | 237 |
-| confidence | 227 |
+| id | 687 |
+| type | 687 |
+| status | 687 |
+| created | 687 |
+| version | 612 |
+| tags | 579 |
+| linked_things | 432 |
+| subject | 250 |
+| raised_at | 250 |
+| raised_by | 250 |
+| verdict | 250 |
+| verdict_reason | 250 |
+| origin | 245 |
+| session | 238 |
+| confidence | 228 |
 | informed_by | 220 |
 | source | 163 |
 | disposition_reason | 79 |
 | disposition | 78 |
 | priority | 69 |
-| exposed | 57 |
-| decided_by | 55 |
+| exposed | 58 |
+| decided_by | 56 |
 | promoted_to | 44 |
 | settles_when | 43 |
 | authorship | 25 |

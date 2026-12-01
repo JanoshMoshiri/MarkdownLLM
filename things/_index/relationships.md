@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-01
-generated: 2026-12-01T16:00:02
-generated_from: HEAD@1e482e4
-coverage: 685
+generated: 2026-12-01T16:45:54
+generated_from: HEAD@9035eff
+coverage: 687
 framework_version: 3.51.0
 ---
 
@@ -569,6 +569,7 @@ framework_version: 3.51.0
 - cue-ad-hoc-message-loop-2026-11-03 --subject--> ad-hoc-message-loop
 - cue-ad-hoc-message-loop-2026-11-10 --subject--> ad-hoc-message-loop
 - cue-ad-hoc-message-loop-2026-11-27 --subject--> ad-hoc-message-loop
+- cue-ad-hoc-message-loop-2026-12-01 --subject--> ad-hoc-message-loop
 - cue-agentic-workflow-across-tools-needs-a-mechanically-validated-record-2026-11-23 --subject--> agentic-workflow-across-tools-needs-a-mechanically-validated-record
 - cue-agents-cannot-self-install-permission-bearing-hooks-2026-10-22 --subject--> agents-cannot-self-install-permission-bearing-hooks
 - cue-an-agent-in-a-loop-optimises-the-loop-not-the-goal-2026-09-13 --subject--> an-agent-in-a-loop-optimises-the-loop-not-the-goal
@@ -1923,6 +1924,9 @@ framework_version: 3.51.0
 - substrate-review-retrospective-reconciliation-2026-08-20 --documents--> codex-substrate-review-response-2026-08-20
 - substrate-review-retrospective-reconciliation-2026-08-20 --extends--> substrate-review-implementation-evidence-2026-08-20
 - substrate-review-retrospective-reconciliation-2026-08-20 --implements--> change-reconciliation-specification
+- substrate-seats-named-2026-12-01 --extends--> seats-are-named-for-the-clone-not-the-agent-2026-10-30
+- substrate-seats-named-2026-12-01 --references--> the-seat
+- substrate-seats-named-2026-12-01 --references--> ad-hoc-message-loop
 - substrate-totality-residue --derived-from--> independent-substrate-review-2026-08-20-claude
 - substrate-totality-residue --implements--> a-check-run-where-it-cannot-see-mints-a-false-finding
 - substrate-totality-residue --references--> a-wrong-sum-is-indistinguishable-from-a-right-one

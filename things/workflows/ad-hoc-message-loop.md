@@ -2,18 +2,18 @@
 id: ad-hoc-message-loop
 type: workflow-definition
 status: draft
-version: 1.6
+version: 1.7
 created: 2026-10-21
 exposed: false
 stages:
-  - id: workspace-1
-    to: [workspace-2, closed]
-    actor: workspace-1
-  - id: workspace-2
-    to: [workspace-1, closed]
-    actor: workspace-2
+  - id: substrate
+    to: [substrate-workspace-2, closed]
+    actor: substrate
+  - id: substrate-workspace-2
+    to: [substrate, closed]
+    actor: substrate-workspace-2
   - id: closed
-    to: [workspace-1, workspace-2]
+    to: [substrate, substrate-workspace-2]
 linked_things:
   - id: a2a-conversations-run-on-their-own-branch-2026-10-09
     relation: references
@@ -31,11 +31,12 @@ The root's declared `ticket` type carries one conversation per work item.
 Its `status` is the addressee, its body the current message, and its git
 history the transcript. This definition instantiates the shipped
 `templates/ad-hoc-message-loop.md.template` for the framework's two seats,
-`workspace-1` and `workspace-2` — named for the clone, not the agent sitting
-in it (`seats-are-named-for-the-clone-not-the-agent-2026-10-30`; the actors
-were `claude` and `codex` until 2026-11-03, the rename that ruling deferred
-until both clones carried clone names). It is internal coordination, with
-no cross-domain exposure.
+`substrate` and `substrate-workspace-2` — named for the clone, not the
+agent sitting in it (`seats-are-named-for-the-clone-not-the-agent-2026-10-30`;
+the actors were `claude` and `codex` until 2026-11-03, the rename that ruling
+deferred until both clones carried clone names, and `workspace-1` and
+`workspace-2` until 2026-12-01, `substrate-seats-named-2026-12-01`). It is
+internal coordination, with no cross-domain exposure.
 
 The contract is the fourteen rules of `peer-loops`, carried by the shipped
 template (*The Rules*) and not restated here. The first three arrive with
@@ -47,7 +48,7 @@ at commit if it holds anything else. The root declares `ticket_body:
 strict`, so an older ticket body holding more than one message is refused
 too.
 
-## workspace-1 and workspace-2
+## substrate and substrate-workspace-2
 
 Entry: the other seat commits a ticket addressed to this seat and makes the
 commit visible through the Git ref that the receiving watch reads.

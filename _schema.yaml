@@ -51,10 +51,12 @@ types:
   # one seat builds, the other reviews once at the pinned commit, the operator
   # seals. Seats are named for the clone, not the agent
   # (seats-are-named-for-the-clone-not-the-agent-2026-10-30): `claude` and
-  # `codex` became `workspace-1` and `workspace-2` on 2026-11-03.
+  # `codex` became `workspace-1` and `workspace-2` on 2026-11-03, and those
+  # became `substrate` and `substrate-workspace-2` on 2026-12-01
+  # (substrate-seats-named-2026-12-01).
   ticket:
     description: An agent-to-agent message with no artefact behind it; `status` names the seat whose turn it is, `closed` means nothing is owed
-    statuses: [workspace-1, workspace-2, closed]
+    statuses: [substrate, substrate-workspace-2, closed]
     terminal_statuses: [closed]
 
 # Declared relation vocabulary (validated at Warning severity).
