@@ -2,7 +2,7 @@
 id: closed-loop-operating-state
 type: plan
 status: in-progress
-version: 2.4
+version: 2.5
 created: 2026-08-27
 informed_by:
   - id: estate-workflow-derivation
@@ -493,9 +493,24 @@ a cycle; the seat measurements still wait on more runs.
       ratified the seat-3 list. *Done 2026-08-28: all twenty verdicts
       confirmed as proposed, no row flipped; the census is `stable`. The
       standing surface is four seats, one push, one feel.*
-- [ ] The dispatcher launches at least one loop from its own trigger with a
+- [x] The dispatcher launches at least one loop from its own trigger with a
       stated stop condition, in at least one harness.
-      *Half-met 2026-08-29 and deliberately left unticked. The **launch**
+      *Ticked 2026-12-01 by citation — the loop half is now evidenced.
+      Run 3 of 2026-10-07 worked a fired trigger end to end (the day's
+      launch logs, `.git/mdllm-dispatch/2026-10-07T00-23-07.log` through
+      `2026-10-07T23-31-18.log`). From
+      2026-11-06 to 2026-11-23 the real scheduled tick filed daily digests,
+      ran a fired intake trigger end to end, and raised and filed a cue
+      daily in a pilot workspace (`2026-11-06T15-20-53.log` through
+      `2026-11-23T07-30-03.log`). The launch logs are per clone, under
+      `.git`, never committed; they are cited by filename only.*
+      *Observed 2026-12-01, not ruled: sign-in failures ran 2026-10-21 to
+      2026-11-06 (`2026-10-21T08-30-04.log` … `2026-11-06T07-30-03.log`)
+      and again 2026-11-24 to 2026-11-30 (`2026-11-24T07-30-03.log` …
+      `2026-11-30T07-30-03.log`). On 2026-12-01 the tick ran after the
+      operator re-logged in, but exited uncleanly: no `tick ended:` line in
+      `2026-12-01T07-30-02.log`, task result 1.*
+      *Earlier — half-met 2026-08-29 and deliberately left unticked. The **launch**
       half is evidenced twice: a clock started a session in one harness, the
       stop condition was stated at launch and is refused at composition when
       absent (`mdllm dispatch-payload`), and the payload arrived whole. The
@@ -513,6 +528,13 @@ a cycle; the seat measurements still wait on more runs.
       remaining content is pointers, not restatements.
       *Judged not ready 2026-08-29 — see Phase 5 for the seal condition:
       the shape must be felt in a corpus that did not author it.*
+- [ ] The silence line reads a second source, the last launch's exit from
+      the local dispatch log.
+      *Added 2026-12-01. Until now this existed only inside the dead-man
+      trigger's text (answered 2026-11-06): the silence line reads committed
+      digests, so a tick failing at launch and a dead tick look alike. The
+      sign-in failures of 2026-10-21 → 11-06 and 11-24 → 11-30 are the
+      evidence it is owed.*
 
 ## Seat item 2026-10-27 — an owned credential for the tick
 

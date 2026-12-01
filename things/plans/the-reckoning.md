@@ -2,7 +2,7 @@
 id: the-reckoning
 type: plan
 status: in-progress
-version: 1.6
+version: 1.7
 created: 2026-10-05
 session: 2026-10-05
 priority: critical
@@ -30,7 +30,7 @@ triggers:
   - type: time
     condition: "2026-11-30 reached"
     action: surface
-    note: "Answered 2026-11-06 by citation, at the close: the rate line read intake 10 (9 cues, 1 insight), disposed 0, walks 9 of 5 definition-surface changes in the last 7 days; this close emptied the mechanical band (one conflict resolved as superseded) and chased nine settled items, with 37 standing. In the root, disposal does not keep pace with intake this week; the walks do. The four-workspace read is still four separate closes, not one line. Next look four weeks on. Earlier: Four weeks of the rate line (Phase 5): does disposed keep pace with created across the four live workspaces? The two-week question was answered yes on 2026-10-20 — one attended close (2026-10-08) and one tick's draft (2026-10-11), both recorded in Phase 3."
+    note: "Answered 2026-12-01 by citation: `mdllm reckon . --rates` read intake 9 (7 cues, 2 insights), disposed 1, walks 7 of 6 definition-surface changes in the last 7 days, and 0 mechanical / 56 settled / 0 residue standing. Disposal is not keeping pace with intake in the root; the walks are. The four-workspace rate still comes from four separate closes, not one line. The trigger is not re-dated and no hold is set: the operator has not yet ruled on holds. Earlier: Answered 2026-11-06 by citation, at the close: the rate line read intake 10 (9 cues, 1 insight), disposed 0, walks 9 of 5 definition-surface changes in the last 7 days; this close emptied the mechanical band (one conflict resolved as superseded) and chased nine settled items, with 37 standing. In the root, disposal does not keep pace with intake this week; the walks do. The four-workspace read is still four separate closes, not one line. Next look four weeks on. Earlier: Four weeks of the rate line (Phase 5): does disposed keep pace with created across the four live workspaces? The two-week question was answered yes on 2026-10-20 — one attended close (2026-10-08) and one tick's draft (2026-10-11), both recorded in Phase 3."
 ---
 
 # Plan: The Reckoning

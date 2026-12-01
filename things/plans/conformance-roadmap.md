@@ -2,7 +2,7 @@
 id: conformance-roadmap
 type: plan
 status: in-progress
-version: 1.8
+version: 1.9
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -272,6 +272,13 @@ the places it names; the rest of this plan is context, not instructions.*
    send`, and the refusal from 2026-11-28. *Start:* push the commits, let
    the workspace running the loops refresh, and watch the first ticket in
    the new shape cross between two seats.
+   *Progress, 2026-12-01 by citation:* the ticket fix (`ca29c74`,
+   `75fa9f1`) was on origin by 2026-11-28. Four tickets in the new shape
+   ran in the engineering workspace from 2026-11-30 to 2026-12-01 — 12,
+   12, 4 and 1 turns, alternating two seats (seat A / seat B). Every
+   open-turn revision passes the shape check, the largest body is 8.5 KB,
+   and no `## Standing` list has been used yet. Whether any turn was
+   hand-relayed is not recorded.
 2. **Gauges out of reach.** Phase 1. Nothing built. *Start:* the first
    check, report-only, with a first count of how many remotes pass the
    floor today. Open for the operator: what "out of reach" is anchored to.
@@ -307,7 +314,16 @@ the places it names; the rest of this plan is context, not instructions.*
 
 Also owed, from the session of 2026-11-27: an alert when a loop goes quiet
 or runs past its budget (Phase 6). One ticket ran 153 turns against a
-budget of 120, and the dispatcher had been silent about 40 days.
+budget of 120. *Corrected 2026-12-01:* the line here said the dispatcher
+had been silent about 40 days; the launch logs say otherwise. The tick
+ran, but its sign-in failed from 2026-10-21 to 2026-11-06; from 2026-11-06
+to 2026-11-23 it filed daily digests, worked a fired intake trigger and
+raised and filed a cue daily in a pilot workspace; sign-in failed again
+from 2026-11-24 to 2026-11-30; on 2026-12-01 it ran after the operator
+re-logged in and exited uncleanly (no `tick ended:` line, task result 1).
+Logs: `.git/mdllm-dispatch/`, per clone, uncommitted
+(`closed-loop-operating-state` cites the filenames). What looked like
+silence was failing launches, which the silence line cannot tell apart.
 
 ## Phases
 
@@ -388,6 +404,8 @@ of `peer-loops` Phase 5 moved ahead of this phase (the cold review, point
 of this repository's 1,100 commits carry the operator's name as author and
 committer. So "the operator approved" has no mechanical meaning until this
 is decided.
+*Noted 2026-12-01:* dispatch commits — those the unattended tick makes —
+are also authored under the operator's name.
 
 ### Phase 2. Conventions become checks
 

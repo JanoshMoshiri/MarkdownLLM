@@ -2,7 +2,7 @@
 id: cue-carrier
 type: plan
 status: in-progress
-version: 1.7
+version: 1.8
 created: 2026-09-12
 session: 2026-09-12
 priority: high
@@ -174,6 +174,17 @@ is the seeing.
         cue answered by citation names its authority mechanically; only the
         no-decision case (settled reasoning) still carries its authority in
         prose. One more sighting before a field.
+      · *Seen, 2026-12-01 by citation — the dispatch half.* From 2026-11-06
+        to 2026-11-23 the scheduled tick raised a cue and filed it on
+        nearly every run in a pilot workspace — cue commits `3bd59fd`
+        (11-06), `c719aed` (11-07) … `1753caa` (11-23) in that workspace's
+        own repository, reported in the root clone's launch logs
+        (`.git/mdllm-dispatch/2026-11-06T15-20-53.log` through
+        `2026-11-23T07-30-03.log`, uncommitted, cited by filename). The
+        runs proposed verdicts and left the cues open for the operator,
+        as unattended runs must. Both halves of this phase are now seen;
+        the box stays open for the decision it ends on (thing, computed
+        view, or age finding), which is not this note's to make.
 
 - [ ] **Phase 7 — The ask, where the change lands.** *Ruled 2026-10-05:
       `the-verdict-is-asked-where-the-change-lands-2026-10-05`.* Phase 6's
@@ -254,6 +265,9 @@ is the seeing.
             the session-end close. The Windows carrier returned the denial
             and choice instructions on a staged definition change. Live
             Desktop prompt delivery and a post-write preview are still owed.
+            *2026-12-01, annotated by citation:* built for Codex in
+            `e4b639f` (2026-11-06); live Desktop prompt delivery is still
+            owed, so the box stays unticked — partial.
       - [x] (h) The gate runs where the commit lands. *Found 2026-10-15 when
             the framework session committed in a nested workspace on the
             operator's instruction and met no gate: the step read the

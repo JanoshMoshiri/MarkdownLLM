@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-01
-generated: 2026-12-01T16:45:54
-generated_from: HEAD@9035eff
+generated: 2026-12-01T18:33:32
+generated_from: HEAD@7d5301b
 coverage: 687
 framework_version: 3.51.0
 ---

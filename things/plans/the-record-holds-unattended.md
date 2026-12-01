@@ -2,7 +2,7 @@
 id: the-record-holds-unattended
 type: plan
 status: in-progress
-version: 1.0
+version: 1.1
 created: 2026-10-27
 priority: high
 tags: [unattended, pause, refresh, heartbeat, sensors, estate, floor, seat-protocol]
@@ -207,7 +207,7 @@ about whether the foundation keeps its own commitment when nobody is looking.
   command, and the 2026-10 framework retrospective cites the command, not a
   session.
 
-- [ ] **Phase 4 — The gate question, filed to the seat.** *(filed
+- [x] **Phase 4 — The gate question, filed to the seat.** *(filed
   2026-10-27: `the-gate-reads-presence-the-spec-promises-the-walk`,
   `type: conflict`, `status: open`, parties the spec and the 2026-10-05
   ruling. Reading the ruling corrected this phase's premise: presence-per-
@@ -228,6 +228,10 @@ about whether the foundation keeps its own commitment when nobody is looking.
   Nothing in Phases 1–3 waits on it. *Done when:* the conflict is on record
   and listed at session start; its resolution is the operator's and is not
   this plan's.
+  *Ticked 2026-12-01 by citation:* the done-when ("on record and listed")
+  was met on 2026-10-27, when the conflict was filed and the digest listed
+  it. The conflict is now on record; resolved 2026-11-06 (`e346d97`,
+  `the-gate-reads-presence-the-spec-promises-the-walk`).
 
 ## What this plan refuses
 
@@ -254,4 +258,7 @@ about whether the foundation keeps its own commitment when nobody is looking.
   (Phase 2b).
 - [ ] `mdllm estate-check --health` reproduces every figure in the opening
   (Phase 3).
-- [ ] The gate conflict is on record and open (Phase 4).
+- [x] The gate conflict is on record; resolved 2026-11-06 (`e346d97`,
+  `the-gate-reads-presence-the-spec-promises-the-walk`) (Phase 4).
+  *Reworded and ticked 2026-12-01: "open" was the state at filing, not the
+  condition; the filing was met 2026-10-27.*

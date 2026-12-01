@@ -2,7 +2,7 @@
 id: floor-tests-are-calendar-proof
 type: plan
 status: completed
-version: 1.3
+version: 1.4
 created: 2026-12-01
 priority: high
 tags: [ci, tests, floor, reckoning, time-bomb]
@@ -122,3 +122,6 @@ as the real date moves.
   The "Done when" box is left open. Its local half is met: the clock-shift
   runs above stand in for moving the system clock. Its other half, a pushed
   commit turning `deterministic-floor` green, waits on the operator's push.
+- 2026-12-01 — awaiting the operator's push; origin CI still red on
+  `f21d06d`/`1148966`. Status stays `completed`; the open "Done when" box
+  closes when a pushed commit turns `deterministic-floor` green.

@@ -2,7 +2,7 @@
 id: peer-loops
 type: plan
 status: in-progress
-version: 2.5
+version: 2.6
 created: 2026-11-10
 priority: high
 origin: stated
@@ -620,9 +620,14 @@ and fixed before the next one starts.
             27 are pushed, and the workspace running the loops refreshes,
             so its agents have `mdllm ticket send` and the new rules. Until
             then nothing there has changed.
+            *Progress, 2026-12-01 by citation:* the push landed —
+            `ca29c74` and `75fa9f1` were on origin by 2026-11-28 — and the
+            new shape is in use in the engineering workspace (below). Left
+            unticked here; the box is read when the phase closes.
       - [ ] **The five old tickets finish as they are.** Ruled by the
             operator, 2026-11-27. Nobody edits them; they close when their
             work does.
+            *2026-12-01:* the old tickets are closing as their work does.
       - [ ] **The list's budget is read from use.** The sizes the standing
             lists reach are read, and the operator sets the budget. The
             operator could not yet say what the right size is.
@@ -647,6 +652,15 @@ and fixed before the next one starts.
             the change. The check for a stacked body has not yet fired,
             because no ticket born on or after 2026-11-10 had turns. The
             proof still needs a new ticket, with watches armed whole.
+            *Progress, 2026-12-01 by citation, not ticked:* four tickets
+            in the new shape ran in the engineering workspace from
+            2026-11-30 to 2026-12-01 — 12, 12, 4 and 1 turns, alternating
+            two seats (seat A / seat B). Every open-turn revision passes the
+            shape check, the largest body is 8.5 KB, and no `## Standing`
+            list has been used yet. Whether any turn was hand-relayed is
+            not recorded. Whether a crossing in the engineering workspace,
+            rather than between the two substrate clones, counts as this
+            proof is the operator's ruling.
 
 *Phases 2 to 7 were re-cut on 2026-11-14. The earlier Phase 2 is now
 Phase 5, the earlier Phase 4 is folded into Phase 2's proof, and the
