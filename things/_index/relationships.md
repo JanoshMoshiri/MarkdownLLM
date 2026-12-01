@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-01
-generated: 2026-12-01T18:33:32
-generated_from: HEAD@7d5301b
-coverage: 687
+generated: 2026-12-01T18:34:49
+generated_from: HEAD@abc3610
+coverage: 688
 framework_version: 3.51.0
 ---
 
@@ -466,6 +466,8 @@ framework_version: 3.51.0
 - conformance-not-determinism --informs--> operating-model-specification
 - conformance-not-determinism --complements--> universal-workflow-methodology
 - conformance-not-determinism --supports--> a-check-is-only-as-trustworthy-as-who-controls-its-inputs
+- conformance-phases-publish-themselves-2026-12-01 --applies-to--> conformance-roadmap
+- conformance-phases-publish-themselves-2026-12-01 --references--> floor-tests-are-calendar-proof
 - conformance-roadmap --implements--> conformance-not-determinism
 - conformance-roadmap --implements--> work-set-on-trust-has-nothing-to-check-against
 - conformance-roadmap --implements--> a-record-that-only-accumulates-has-no-metabolism
