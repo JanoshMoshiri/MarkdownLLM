@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-01
-generated: 2026-12-01T20:05:01
-generated_from: HEAD@6e42fee
-coverage: 689
+generated: 2026-12-01T20:20:43
+generated_from: HEAD@758b342
+coverage: 690
 framework_version: 3.51.0
 ---
 
@@ -1681,6 +1681,11 @@ framework_version: 3.51.0
 - review-external-conflict-lifecycle-2026-09-08 --references--> belief-revision-specification
 - review-external-conflict-lifecycle-2026-09-08 --references--> retrospective-specification
 - review-external-conflict-lifecycle-2026-09-08 --references--> change-reconciliation-specification
+- review-harness-guardrails-vs-the-floor-2026-12-01 --informs--> conformance-roadmap
+- review-harness-guardrails-vs-the-floor-2026-12-01 --references--> orchestration-specification
+- review-harness-guardrails-vs-the-floor-2026-12-01 --references--> change-reconciliation-specification
+- review-harness-guardrails-vs-the-floor-2026-12-01 --references--> standing-watch-specification
+- review-harness-guardrails-vs-the-floor-2026-12-01 --complements--> review-critical-comparison-2026-10-17-claude
 - review-holistic-substrate-2026-10-21-codex --references--> operating-model-specification
 - review-holistic-substrate-2026-10-21-codex --informs--> change-reconciliation-specification
 - review-holistic-substrate-2026-10-21-codex --informs--> framework-map

@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-01
-generated: 2026-12-01T20:05:01
-generated_from: HEAD@6e42fee
+generated: 2026-12-01T20:20:44
+generated_from: HEAD@758b342
 coverage: 166
 framework_version: 3.51.0
 ---
@@ -129,6 +129,7 @@ framework_version: 3.51.0
 - continuity-across-surfaces-is-the-purpose-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
 - every-spec-stays-and-gauges-come-before-clearing-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
 - review-conformance-roadmap-cold-start-2026-11-26-workspace-2 (pinned @915518243792ad7f0217fd6c82fa6ce098c29afd)
+- review-harness-guardrails-vs-the-floor-2026-12-01 (pinned @758b3428130aa147f6b3344ee68d2c8002d58252)
 - the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 (pinned @8b633511dd7dfbf455efbdd1244eaf0decdbd9ff)
 - the-remaining-phase-0-rulings-2026-11-26 (pinned @a88fee404c97493337fa741d741fe19001e589fa)
 
@@ -539,6 +540,7 @@ framework_version: 3.51.0
 - run-reckoning-phase-4-2026-10 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
 
 ## orchestration-specification
+- review-harness-guardrails-vs-the-floor-2026-12-01 (pinned @758b3428130aa147f6b3344ee68d2c8002d58252)
 - substrate-reconciliation-2026-08-09 (pinned @d327309)
 
 ## peer-loops
@@ -596,6 +598,7 @@ framework_version: 3.51.0
 ## review-critical-comparison-2026-10-17-claude
 - glossary (derived-from)
 - limitations-guide (derived-from)
+- review-harness-guardrails-vs-the-floor-2026-12-01 (pinned @758b3428130aa147f6b3344ee68d2c8002d58252)
 - review-memory-systems-reread-2026-11-09-workspace-1 (pinned @b9bb9a716e928f446d8b9a99ae16b5b52ba605e8)
 - review-substrate-examination-2026-10-24-claude (pinned @68a1d30493c1b8c83a0196bfa7c20720c01849a1)
 
