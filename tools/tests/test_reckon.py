@@ -724,3 +724,52 @@ def test_composition_lists_pairs_sharing_targets_and_discounts_specs(tmp_path):
     shown = [it.thing_id for it in _reckon(root, composition=True)["bands"]["settled"]
              if it.kind == "composition"]
     assert shown[0] == "z1 <> z2" and shown.index("i1 <> i2") < shown.index("i3 <> i4")
+
+
+# ------------------------------------------------------------------ the clock
+# One source of "today" for the age rules (markdownllm/clock.py;
+# floor-tests-are-calendar-proof). Unset it is the system date; set, it is
+# the pinned day; malformed, it refuses rather than falling back silently.
+
+def test_the_clock_is_the_system_date_unless_pinned(monkeypatch):
+    from markdownllm import clock
+    monkeypatch.delenv(clock.TODAY_ENV, raising=False)
+    assert clock.today() == dt.date.today()
+    monkeypatch.setenv(clock.TODAY_ENV, "2026-08-15")
+    assert clock.today() == dt.date(2026, 8, 15)
+
+
+def test_a_malformed_pin_is_refused_not_ignored(monkeypatch):
+    import pytest
+    from markdownllm import clock
+    monkeypatch.setenv(clock.TODAY_ENV, "next tuesday")
+    with pytest.raises(ValueError, match="MDLLM_TODAY"):
+        clock.today()
+
+
+def test_the_reckoning_measures_ages_from_the_pinned_day(tmp_path, monkeypatch):
+    """A cited insight dated 2026-08-01 owes a promotion item at 120 days by
+    the pinned clock, and not before, whatever the calendar says."""
+    from markdownllm import clock
+    root = tmp_path / "dom"
+    (root / "things").mkdir(parents=True)
+    _sync_git(root, "init", "-q")
+    write(root, "things/i.md",
+          "---\nid: i\ntype: insight\nstatus: active\ncreated: 2026-08-01\n---\n# I\n")
+    write(root, "things/n.md",
+          "---\nid: n\ntype: note\nstatus: active\ncreated: 2026-08-01\n"
+          "linked_things:\n  - id: i\n    relation: references\n---\n# N\n")
+    _sync_git(root, "add", "-A")
+    _sync_git(root, "commit", "-q", "-m", "seed")
+
+    def promotion_owed() -> bool:
+        from markdownllm.model import scan
+        from markdownllm.reckon import reckon_report
+        rep = reckon_report(root, scan(root)[0])  # no today=: the clock decides
+        return any(it.thing_id == "i" and it.kind == "insight"
+                   for it in rep["bands"]["settled"])
+
+    monkeypatch.setenv(clock.TODAY_ENV, "2026-11-28")
+    assert not promotion_owed()
+    monkeypatch.setenv(clock.TODAY_ENV, "2026-11-29")
+    assert promotion_owed()

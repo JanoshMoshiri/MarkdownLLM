@@ -2,7 +2,7 @@
 id: floor-tests-are-calendar-proof
 type: plan
 status: in-progress
-version: 1.1
+version: 1.2
 created: 2026-12-01
 priority: high
 tags: [ci, tests, floor, reckoning, time-bomb]
@@ -45,7 +45,7 @@ as the real date moves.
   date with the smallest change. For example, give the fixture insight
   `settles_when:` in that test only, which the promotion rule already skips.
   Run the full floor self-test suite locally. Commit.
-- [ ] **Phase 2 — a fixed "today" through the gate path.** `reckon_report`
+- [x] **Phase 2 — a fixed "today" through the gate path.** `reckon_report`
   and `close_report` already accept `today=`, but the commit-gate path the
   tests use (`_run_staged`) does not pass it through. Add a single
   test-controllable source of "today" on that path, with no change to
@@ -67,3 +67,18 @@ as the real date moves.
   on today. Test-only: `_seed_surface` is unchanged for the other gate tests.
   Full floor self-tests, run as CI runs them: 1,210 passed, 14 skipped,
   0 failed (before: 1 failed, 1,209 passed).
+- 2026-12-01 — Phase 2 landed. New `tools/markdownllm/clock.py`: `today()`
+  returns `MDLLM_TODAY` (YYYY-MM-DD) when set, else `date.today()`; a
+  malformed value raises rather than falling back. Production is unchanged
+  when the variable is unset. The gate path reads it: `reckon_report`,
+  `keep` and `close_report` (through `rep["today"]`) in `reckon.py`, and in
+  `touchpoints.py` the cue window, `raise_cues`, `staged_report` and
+  `raise_staged_cues`. The test harness gains `FIXED_TODAY = 2026-08-15` and
+  `pin_today(monkeypatch)` in `corpus_harness.py`. `test_cues.py` pins it for
+  every test through an autouse fixture, so the Phase 1 `settles_when`
+  workaround is gone: the pin alone keeps the 2026-08-01 fixtures 14 days old.
+  One test, `test_a_cue_created_today_covers_the_days_later_edits`, pins to
+  the run's own day instead, because the carrier compares the cue's day with
+  the commit's git date and the test dates nothing literally. Three clock
+  tests were added to `test_reckon.py`, including the 2026-11-28/11-29 edge.
+  Full suite: 1,213 passed, 14 skipped, 0 failed.

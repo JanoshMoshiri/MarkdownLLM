@@ -21,6 +21,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # that on 2026-08-16, thirty-one days after the date it was written with.
 RECENT = (_dt.date.today() - _dt.timedelta(days=1)).isoformat()
 
+# The other cure for the same defect, for fixtures that keep literal dates:
+# pin the floor's "today" (markdownllm/clock.py, `MDLLM_TODAY`) to a fixed
+# day near them, so every age rule the tool applies measures from that day,
+# not from the calendar. Fixture dates in this suite sit in 2026-01..08; this
+# day is after them and inside every interval the rules use (30/60/120 days)
+# for the 2026-08-01 fixtures. Git commit dates stay real — they are always
+# later than the pin, so a commit a test makes reads as "touched today", which
+# is what it is. (floor-tests-are-calendar-proof; on 2026-11-29 a fixture
+# dated 2026-08-01 aged past the reckoning's 120-day promotion rule.)
+FIXED_TODAY = "2026-08-15"
+
+
+def pin_today(monkeypatch, day: str = FIXED_TODAY) -> _dt.date:
+    """Fix the floor's today for one test; returns it as a date."""
+    from markdownllm.clock import TODAY_ENV
+    monkeypatch.setenv(TODAY_ENV, day)
+    return _dt.date.fromisoformat(day)
+
 import mdllm  # noqa: E402
 
 # Tests that commit (scaffold's nested repo, hook execution) must not depend

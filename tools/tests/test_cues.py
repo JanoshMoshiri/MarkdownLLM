@@ -20,7 +20,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from corpus_harness import _sync_git, all_findings, messages, thing_text, write  # noqa: E402
+import pytest  # noqa: E402
+
+from corpus_harness import (  # noqa: E402
+    FIXED_TODAY, _sync_git, all_findings, messages, pin_today, thing_text, write)
+
+
+@pytest.fixture(autouse=True)
+def _fixed_today(monkeypatch):
+    """Every test here measures ages from FIXED_TODAY, not the calendar: the
+    seeded things carry literal 2026-08-01 dates, and the gate path (cues,
+    the close) reads the floor clock (floor-tests-are-calendar-proof)."""
+    pin_today(monkeypatch)
 
 
 def _head(root: Path) -> str:
@@ -289,7 +300,7 @@ def test_raise_writes_an_open_cue_that_covers_the_change(tmp_path, capsys):
     sha = _modify(root, "things/spine.md", "revise spine")
     rc, out = _run_raise(root, capsys)
     assert rc == 0 and "Raised (1)" in out
-    path = root / "things" / "cues" / f"cue-spine-{dt.date.today().isoformat()}.md"
+    path = root / "things" / "cues" / f"cue-spine-{FIXED_TODAY}.md"
     assert path.exists() and path.as_posix().endswith(out.split("- things/")[-1].split("\n")[0])
     text = path.read_text(encoding="utf-8")
     assert "status: open" in text and "subject: spine" in text
@@ -317,8 +328,8 @@ def test_raise_never_overwrites_a_cue_already_on_disk_today(tmp_path, capsys):
     sha = _modify(root, "things/spine.md", "revise spine")
     cues = root / "things" / "cues"
     cues.mkdir()
-    hand = cues / f"cue-spine-{dt.date.today().isoformat()}.md"
-    hand.write_text(_cue("spine", sha, created=dt.date.today().isoformat()),
+    hand = cues / f"cue-spine-{FIXED_TODAY}.md"
+    hand.write_text(_cue("spine", sha, created=FIXED_TODAY),
                     encoding="utf-8")
     before = hand.read_text(encoding="utf-8")
     rc, out = _run_raise(root, capsys)
@@ -407,7 +418,7 @@ def test_staged_raise_writes_the_cue_pinned_to_head_and_opens_the_gate(tmp_path,
     _touch(root, "things/surface.md", "this is how it needs to be")
     rc, out = _run_staged(root, capsys, raise_=True)
     assert rc == 0 and "Raised (1)" in out
-    today = __import__("datetime").date.today().isoformat()
+    today = FIXED_TODAY
     cue = root / "things" / "cues" / f"cue-surface-{today}.md"
     assert cue.exists()
     text = cue.read_text(encoding="utf-8")
@@ -432,11 +443,15 @@ def test_staged_raise_leaves_a_cue_the_validator_accepts(tmp_path):
     assert messages(all_findings(root), "Error") == []
 
 
-def test_a_cue_created_today_covers_the_days_later_edits(tmp_path, capsys):
+def test_a_cue_created_today_covers_the_days_later_edits(tmp_path, capsys, monkeypatch):
     # One ask per subject per day: the fifth refinement in one sitting is not
     # a fifth dialog, and the carrier agrees after the commit.
+    # The carrier's half matches the cue's day against the commit's git date,
+    # so this test's "today" is the run's own day, not the module pin — it
+    # dates nothing literally, so the calendar cannot reach it.
+    import datetime as dt
+    today = pin_today(monkeypatch, dt.date.today().isoformat()).isoformat()
     root = _seed_surface(tmp_path)
-    today = __import__("datetime").date.today().isoformat()
     sha = _head(root)
     _touch(root, "things/surface.md", "first edit")
     write(root, "things/cue-surface.md",
@@ -476,7 +491,7 @@ def test_staged_raise_prefills_the_walk_with_declared_and_literal_dependants(tmp
     _touch(root, "things/surface.md", "this is how it needs to be")
     rc, out = _run_staged(root, capsys, raise_=True)
     assert rc == 0 and "walk list" in out
-    today = __import__("datetime").date.today().isoformat()
+    today = FIXED_TODAY
     text = (root / "things" / "cues" / f"cue-surface-{today}.md").read_text(encoding="utf-8")
     assert "## The Walk" in text
     assert "- [ ] `leaf0` — linked_things `references`" in text
@@ -585,14 +600,11 @@ def test_a_session_end_commit_owes_the_close(tmp_path, capsys, monkeypatch):
 def test_a_session_end_commit_opens_once_the_close_is_met(tmp_path, capsys, monkeypatch):
     from markdownllm.reckon import SESSION_END_ENV
     root = _seed_close(tmp_path)
-    # The seeded insight is cited and dated 2026-08-01, so once the real
-    # calendar passed 2 x INTERVALS["insight"] it owed a promotion item and
-    # this close stopped being met (CI red from 2026-11-29). A declared
-    # `settles_when` is the promotion rule's own skip, so the close under test
-    # is the plan's disposal alone, whatever today is.
-    _dispose(root, "things/surface.md", "status: active",
-             "status: active\nsettles_when: 2099-12-31")
-    _sync_git(root, "commit", "-qam", "the insight states when it settles")
+    # The seeded insight is cited and dated 2026-08-01. Against the real
+    # calendar it passed 2 x INTERVALS["insight"] on 2026-11-29, owed a
+    # promotion item, and this close stopped being met (CI red). The module's
+    # FIXED_TODAY pin keeps it 14 days old, so the close under test is the
+    # plan's disposal alone, whatever the calendar says.
     _dispose(root, "things/done.md", "status: in-progress", "status: completed")
     monkeypatch.setenv(SESSION_END_ENV, "1")
     rc, out = _run_staged(root, capsys)

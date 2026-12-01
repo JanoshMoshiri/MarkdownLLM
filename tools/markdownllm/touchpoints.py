@@ -22,6 +22,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
+from . import clock
 from .model import ISO_RE, scan
 from .repository_view import RepositoryView, RepositoryViewError
 from .structural_refs import iter_structural_references, scalar_lexeme
@@ -339,7 +340,7 @@ def _cue_baseline(corpus) -> tuple[dt.date, str]:
                 break
     if newest is not None:
         return newest, "the newest retrospective"
-    return (dt.date.today() - dt.timedelta(days=CUE_WINDOW_DAYS),
+    return (clock.today() - dt.timedelta(days=CUE_WINDOW_DAYS),
             f"{CUE_WINDOW_DAYS} days — no retrospective yet")
 
 
@@ -597,7 +598,7 @@ def raise_cues(root: Path, rep: dict) -> list[Path]:
     is left empty: a raise is a question, and only a human, or the framework
     agent citing a ruling, answers it. Never overwrites — a cue already on
     disk today for that subject is kept, whoever raised it."""
-    today = dt.date.today().isoformat()
+    today = clock.today().isoformat()
     cues_dir = root / "things" / "cues"
     written: list[Path] = []
     for r in rep["unraised"]:
@@ -757,7 +758,7 @@ def _inbound_ids(corpus) -> dict[str, list[str]]:
 def staged_report(root: Path, corpus, today: dt.date | None = None) -> dict:
     """The gate's question: definition surfaces changed in the commit in
     hand that no cue on disk covers."""
-    today = today or dt.date.today()
+    today = today or clock.today()
     delta = _delta_against_head(root)
     if delta is None:
         return {"walk_ok": False, "owed": [], "head": "",
@@ -920,7 +921,7 @@ def raise_staged_cues(root: Path, rep: dict) -> list[Path]:
     """Write one open cue per owed subject, pinned to HEAD (the parent of the
     commit the cue will ride in). Never overwrites a cue already on disk
     today for that subject. The verdict is left empty."""
-    today = dt.date.today().isoformat()
+    today = clock.today().isoformat()
     cues_dir = root / "things" / "cues"
     written: list[Path] = []
     for o in rep["owed"]:

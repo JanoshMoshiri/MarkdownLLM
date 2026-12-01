@@ -53,6 +53,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import clock
 from .model import ISO_RE, TERMINAL_STATUSES, is_terminal, origin_is_external, scan
 from .structural_refs import iter_structural_references
 
@@ -168,7 +169,7 @@ def reckon_report(root: Path, corpus, *, today: dt.date | None = None,
     that, and leaves `triggers` to the digest's own triggers line, so the
     hook's bounded scan and walk counts do not grow (the hook once ran 67s
     against a 60s budget because consumers each rescanned)."""
-    today = today or dt.date.today()
+    today = today or clock.today()
     root = Path(root).resolve()
     by_id = {t.id: t for t in corpus.things if t.id}
     # Liveness is graph-keyed, as validate reads it: an inbound edge from a
@@ -646,7 +647,7 @@ def keep(root: Path, corpus, thing_id: str, reason: str,
     and records what it waits on. Without `until`, the next look is one
     interval out for the item's kind. Returns the receipt, or raises
     ValueError when the thing cannot be held."""
-    today = today or dt.date.today()
+    today = today or clock.today()
     t = next((x for x in corpus.things if x.id == thing_id), None)
     if t is None:
         raise ValueError(f"no thing `{thing_id}` in this corpus")
