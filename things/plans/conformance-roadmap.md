@@ -2,7 +2,7 @@
 id: conformance-roadmap
 type: plan
 status: in-progress
-version: 1.15
+version: 1.16
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -582,6 +582,48 @@ silence was failing launches, which the silence line cannot tell apart.
       check from the first item stands in where a remote has no CI.
       *Check:* for each domain remote, a commit made with hooks skipped that
       breaks the floor is reported within one watch interval.
+      *Check drafted (2026-12-02):* `tools/tests/test_conformance_phase1_remote_backstop.py`,
+      commit `1a7d24b`, committed on its own as expected failures, awaiting
+      the operator's approval before any build (rule 1). The root's CI
+      already runs the floor on push, kept as an ordinary test. What is
+      missing: the watcher of the first item validates only as a doorbell.
+      It arms only on a loop definition with declared actors, so a domain
+      with no loop cannot arm it, and nothing watches a domain's remote for
+      the floor's own sake. The check asks for `mdllm watch --floor`, a
+      watch with no definition, role or seat. Each poll runs the floor at
+      the remote head and reports a broken head with item 1's `FLOOR
+      REFUSED` line and exit 4. The check covers one domain under `--once`,
+      the running loop (reported within one one-second interval plus a
+      margin, once, and still watching after), and `--estate`, one watch
+      over every repository the estate-sync walk finds, naming the domain
+      that broke and any domain with no remote. It reports and never
+      blocks: nothing is reverted, pushed or written. That matches item 2's
+      report-only rollout, and it is all a backstop can do once the commit
+      is on the remote.
+      *Design questions, for the operator to rule on before approving:*
+      1. *One watch for the estate, or one per domain?* Recommendation:
+         one, over the same repositories estate-sync walks, so a new domain
+         is covered without anyone arming anything.
+      2. *Who runs it, and where does the report land?* The report is the
+         watch's output and its exit code, so it counts only if something
+         is running. Recommendation: the operator's machine runs it, in the
+         background or as a scheduled `--once`; the watch stays read-only
+         and writes nothing into a domain. Whether it is running is not
+         checkable here and stays the operator's (rule 4).
+      3. *Domains that do get CI?* Recommendation: watch them anyway.
+         Telling whether a domain's CI runs the floor is judgement, and the
+         overlap is cheap. The check adds CI to no domain.
+      4. *A head that already carries Errors* is reported on the first
+         poll. Recommendation: report it. Before the watch is armed across
+         the estate, take the count read-only (rule 5), as the first item
+         already noted for the turn watch.
+      5. *The remote half of item 2's cue question.* Item 2 deferred it
+         here, so the check carries it: a definition-surface change pushed
+         with hooks skipped and no cue in its commits is reported, and the
+         same change carrying its cue is not. No exit code is asserted for
+         it. Recommendation: keep it in this item, report-only like the
+         rest. If the operator strikes it, that class is removed from the
+         check before approval, not by the builder.
 - [ ] **The operator's signed seat.** Carried here from `peer-loops`
       Phase 5 by the ruling of 2026-12-01
       (`out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01`). The
