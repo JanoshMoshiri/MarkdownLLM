@@ -2,7 +2,7 @@
 id: conformance-roadmap
 type: plan
 status: in-progress
-version: 1.13
+version: 1.14
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -65,7 +65,10 @@ linked_things:
     notes: "What Phase 1 builds and what it leaves to the harness: the harness can stop an act before it happens, the floor can only refuse a record, and neither proves who approved what until the signed seat exists."
   - id: the-harness-bound-path-is-the-least-tested-path
     relation: references
-    notes: "The known gap under 'The gate rides in every repository': the gate's harness hook fails open when its runtime is missing."
+    notes: "The known gap under 'The gate rides in every repository': the gate's harness hook failed open when its runtime was missing. Closed 2026-12-02."
+  - id: the-gate-is-git-the-harness-is-convenience-2026-12-02
+    relation: implements
+    notes: "The operator's ruling on item 2's design question: git's hooks are the mechanism, his hand commits are gated too, every path fails closed, the harness keeps the earlier, richer refusal."
 triggers:
   - type: time
     condition: "2026-12-02 reached"
@@ -305,7 +308,9 @@ the places it names; the rest of this plan is context, not instructions.*
    rule 2. Item 2 is open. Why the gate sits in the harness is written
    under it, with the design question and a recommendation for the
    operator to rule on. Its check is committed on its own as expected
-   failures, awaiting approval.
+   failures, awaiting approval. Approved the same day
+   (`the-gate-is-git-the-harness-is-convenience-2026-12-02`) and built in
+   `bce490b`: item 2 is ticked; the remote backstop is next.
 3. **What is core and what is not.** Phase 4: each rule's class, each
    specification's standing (tried and tested, or hypothesised), and the
    lighter duty a hypothesis carries. Nothing built. Ruled: every
@@ -419,7 +424,7 @@ silence was failing launches, which the silence line cannot tell apart.
         until that Error is fixed. This needs flagging, with a count of the
         workspaces whose head carries an Error today, before private
         workspaces adopt the watcher.
-- [ ] **The gate rides in every repository.** The cue gate and the
+- [x] **The gate rides in every repository.** The cue gate and the
       session-end gate apply to any commit, from any vendor's agent, in every
       domain. Today they ride the harness hook and reach 5 of 19
       repositories. The phase first reads why the gate was placed in the
@@ -428,8 +433,23 @@ silence was failing launches, which the silence line cannot tell apart.
       *Check:* in a scratch domain with no harness settings, a commit that
       changes a definition surface with no cue on record is refused, and a
       `session-end:` commit with the reckoning open is refused.
-      *Known gap (2026-12-01):* where the gate does ride the harness, it
-      fails open when its runtime is missing. This repository's Claude Code
+      *Done:* check `191ebd7` approved 2026-12-02; built in `bce490b`.
+      The operator: "I would agree with what you said here, how things are
+      going to work, where the hook needs to go, and that the harness is
+      essentially the convenience of it, not the mechanism"
+      (`the-gate-is-git-the-harness-is-convenience-2026-12-02`). The git
+      `pre-commit` hook runs the cue question as a blocking leg (`cues
+      --staged --view index`); the `commit-msg` hook asks the close of a
+      `session-end:` subject (`cues --message`); both refuse when they
+      cannot run. The operator's hand commits are gated too. The harness
+      gate refuses earlier, as convenience.
+      *Rule 5 count, read 2026-12-02 (read-only, the workspaces under
+      `domain/`, counts only):* of 15 workspaces, all with the previous git hooks installed and all with a clean worktree, none owes a walk on its current worktree (the cue leg would refuse 0 today); 10 carry open or unraised cues, the backlog the cue leg would have refused at the commits that made it; and a `session-end:` commit would be refused by the close leg in all 15, each carrying a reckoning backlog its close has not met. Read-only: `cues --staged`, `cues --message` with a probe subject, and `cues`; no file was written in any workspace. The new legs reach those
+      workspaces only when their hooks are reinstalled through domain
+      refresh; the operator decides the ratchet before that.
+      *Known gap (2026-12-01), closed 2026-12-02 by this item:* where the
+      gate did ride the harness, it failed open when its runtime was
+      missing. This repository's Claude Code
       `PreToolUse` hook on `Bash|PowerShell` sets no `onFailure` block, and
       Claude Code lets an action through when a hook errors, times out or
       exits non-blocking. When the hook finds no Python that can import
@@ -437,8 +457,11 @@ silence was failing launches, which the silence line cannot tell apart.
       unchecked (`review-harness-guardrails-vs-the-floor-2026-12-01`,
       commit 55fb4a9; `the-harness-bound-path-is-the-least-tested-path`,
       fourth instance). This item's check is where it gets closed: a gate
-      that cannot run is refused or reported loudly, not passed. It is not
-      patched ad hoc ahead of that check.
+      that cannot run is refused or reported loudly, not passed. *Closed:*
+      the Claude Code carrier now reports with a `systemMessage` naming the
+      remedy (it cannot tell a commit from a call that mentions one, so it
+      reports rather than refuses), the git hook refuses the commit behind
+      it, and the runner refuses a gate step that errors.
 
       **Why the gate sits in the harness, and what moving it costs.** Read
       2026-12-02, before the check was written.

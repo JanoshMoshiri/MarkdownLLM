@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-02
-generated: 2026-12-02T02:53:32
-generated_from: HEAD@e543741
+generated: 2026-12-02T02:54:10
+generated_from: HEAD@bce490b
 coverage: 707
 framework_version: 3.51.0
 ---
@@ -493,6 +493,7 @@ framework_version: 3.51.0
 - conformance-roadmap --references--> out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01
 - conformance-roadmap --references--> harness-guardrails-guard-the-act-the-floor-guards-the-record
 - conformance-roadmap --references--> the-harness-bound-path-is-the-least-tested-path
+- conformance-roadmap --implements--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - consequence-is-recoverable-only-in-retrospect --informs--> llm-driven-systems-manifesto
 - consequence-is-recoverable-only-in-retrospect --extends--> agents-md-discovery-is-harness-dependent
 - consequence-is-recoverable-only-in-retrospect --complements--> change-safety-is-defense-in-depth
