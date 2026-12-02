@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-02
-generated: 2026-12-02T00:09:41
-generated_from: HEAD@b3a5903
-coverage: 696
+generated: 2026-12-02T00:30:41
+generated_from: HEAD@2fa902f
+coverage: 697
 framework_version: 3.51.0
 ---
 
@@ -296,6 +296,8 @@ framework_version: 3.51.0
 - between-sessions-surface-is-real-2026-09-21 --implements--> a-mechanism-fails-at-its-seams-not-in-its-body
 - between-sessions-surface-is-real-2026-09-21 --implements--> a-true-primitive-is-discovered-not-authored
 - between-sessions-surface-is-real-2026-09-21 --references--> phase-3-run-domain-task-reverted
+- board-skill --references--> derived-index-specification
+- board-skill --references--> conformance-roadmap
 - boundary-disclosure-check --complements--> mechanical-coherence-checks-backlog
 - boundary-disclosure-check --implements--> independent-review-2026-07-14-fable
 - boundary-disclosure-check --extends--> provenance-specification
