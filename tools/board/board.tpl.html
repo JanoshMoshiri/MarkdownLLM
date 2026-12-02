@@ -1,0 +1,145 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: header, publication-health strip, filters, then a horizontally scrolling row of lanes; cards sorted by priority then staleness. */
+:root{
+  --bg:#f3f4f2; --panel:#e8eae6; --card:#ffffff; --fg:#1c211e; --muted:#5d6660; --line:#d3d7d1;
+  --accent:#1f6f5c; --accent-soft:#d7ebe4;
+  --crit:#b3261e; --high:#b45f06; --med:#5a6b8c; --low:#7b857f; --rev-bg:#fff4dc; --ok:#2e7d4f;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif; --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151917; --panel:#1d2220; --card:#242a27; --fg:#e7ebe8; --muted:#9aa49e; --line:#343c38;
+  --accent:#5cc3a6; --accent-soft:#1f3a32; --crit:#ff8a80; --high:#f0a55a; --med:#9fb1d6; --low:#8f9a94; --rev-bg:#3a3220; --ok:#6fd39a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151917; --panel:#1d2220; --card:#242a27; --fg:#e7ebe8; --muted:#9aa49e; --line:#343c38;
+  --accent:#5cc3a6; --accent-soft:#1f3a32; --crit:#ff8a80; --high:#f0a55a; --med:#9fb1d6; --low:#8f9a94; --rev-bg:#3a3220; --ok:#6fd39a; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 32px}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+h1{font-family:var(--display);font-weight:600;font-size:1.6rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:68ch;line-height:1.45}
+.stats{display:flex;gap:18px;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.stats b{display:block;font-family:var(--display);font-size:1.35rem;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.health{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:14px}
+.h{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.h .k{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;gap:6px;align-items:center}
+.h .v{font-weight:500;line-height:1.35}
+.light{width:8px;height:8px;border-radius:50%;flex:none}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+select,input[type=search]{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:400 .85rem var(--body)}
+input[type=search]{min-width:0;flex:1 1 180px;max-width:280px}
+select:focus-visible,input:focus-visible,.card:focus-visible,.showall:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;align-items:start}
+.lane{background:var(--panel);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lane h2{font-family:var(--display);font-size:.95rem;font-weight:600;margin:2px 2px 0;display:flex;justify-content:space-between;align-items:baseline}
+.lane h2 span{font-family:var(--mono);font-size:.78rem;color:var(--muted);font-weight:400}
+.lane p.hint{margin:0 2px 4px;color:var(--muted);font-size:.76rem;line-height:1.35}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%}
+.card.rev{background:var(--rev-bg)}
+.card .ti{font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:5px;font-size:.72rem}
+.tag{border-radius:4px;padding:1px 6px;background:var(--bg);color:var(--muted);font-family:var(--mono)}
+.p-critical{color:var(--crit);font-weight:600}.p-high{color:var(--high);font-weight:600}.p-medium{color:var(--med)}.p-low{color:var(--low)}
+.warn{color:var(--crit)}
+.ok{color:var(--ok)}
+.more{display:none;font-family:var(--mono);font-size:.72rem;color:var(--muted);overflow-wrap:anywhere;border-top:1px dashed var(--line);padding-top:6px}
+.card[aria-expanded="true"] .more{display:block}
+.showall{background:none;border:0;color:var(--accent);font:500 .8rem var(--body);cursor:pointer;padding:4px}
+.empty{color:var(--muted);font-size:.8rem;padding:6px 2px}
+footer{margin-top:18px;color:var(--muted);font-size:.78rem;line-height:1.5;max-width:90ch}
+@media (prefers-reduced-motion: no-preference){.card{transition:border-color .12s}.card:hover{border-color:var(--accent)}}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>__TITLE__</h1>
+    <p class="sub">__SUB__</p>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="health" aria-label="Publication health">
+__HEALTH__
+</div>
+<div class="filters">
+  <label for="prio" class="tag">priority</label>
+  <select id="prio"><option value="">any</option><option value="critical">critical</option><option value="high">high+</option><option value="medium">medium+</option></select>
+  <label for="ty" class="tag">type</label>
+  <select id="ty"><option value="">any</option></select>
+  <input type="search" id="q" placeholder="Search titles and ids" aria-label="Search titles and ids">
+</div>
+<div class="board" id="board"></div>
+<footer>__FOOTER__</footer>
+</div>
+
+<script>
+const DATA = __DATA__;
+const LANES = [
+  ["review","Review due","A review trigger has fired. Decide: continue, pause, re-date or close."],
+  ["doing","Doing","Active and touched in the last 21 days."],
+  ["waiting","Waiting","Blocked, or a ticket sitting in a seat."],
+  ["stalled","Stalled","Says in progress, but nothing has moved in more than 21 days."],
+  ["decide","Decide","Open cues and conflicts waiting for a ruling."],
+  ["paused","Paused","Deliberately set down."],
+  ["backlog","Backlog","Not started."],
+  ["done","Done","Completed or closed in the last 7 days, or finished in a commit not yet published."]
+];
+const PR = {critical:0,high:1,medium:2,low:3,"":4};
+const state = {prio:"", ty:"", q:"", open:new Set()};
+const fmt = d => d ? new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}) : "";
+const tySel = document.getElementById("ty");
+[...new Set(DATA.map(c=>c.t))].sort().forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t;tySel.appendChild(o)});
+function pass(c){
+  if(state.prio && PR[c.p||""]>PR[state.prio]) return false;
+  if(state.ty && c.t!==state.ty) return false;
+  if(state.q){const q=state.q.toLowerCase(); if(!(c.ti.toLowerCase().includes(q)||c.id.toLowerCase().includes(q))) return false;}
+  return true;
+}
+function card(c){
+  const b=document.createElement("button"); b.type="button";
+  b.className="card"+(c.c==="review"?" rev":"");
+  b.setAttribute("aria-expanded", state.open.has(c.path));
+  const bits=[];
+  if(c.p) bits.push(`<span class="tag p-${c.p}">${c.p}</span>`);
+  bits.push(`<span class="tag">${c.t} · ${c.s}</span>`);
+  if(c.repo) bits.push(`<span class="tag">${c.repo}</span>`);
+  if(c.stage) bits.push(`<span class="tag">stage ${c.stage}</span>`);
+  if(c.ready) bits.push(`<span class="tag ok">agent-ready</span>`);
+  if(c.fired) bits.push(`<span class="tag warn">review fired ${fmt(c.fired)}</span>`);
+  if(c.soon) bits.push(`<span class="tag">trigger ${fmt(c.soon)}</span>`);
+  if(c.cue) bits.push(`<span class="tag">cue owed</span>`);
+  if(c.ph) bits.push(`<span class="tag">${c.ph.includes("P") ? "items " : "phases "}${c.ph}</span>`);
+  if(c.local) bits.push(`<span class="tag warn">committed locally, not yet published</span>`);
+  if(c.age!=null) bits.push(`<span class="tag ${c.age>40?"warn":""}">untouched ${c.age}d</span>`);
+  b.innerHTML=`<div class="ti"></div><div class="meta">${bits.join("")}</div><div class="more"></div>`;
+  b.querySelector(".more").textContent="id: "+c.id+" · "+c.path;
+  b.querySelector(".ti").textContent=c.ti.replace(/^Plan:\s*/,"");
+  b.onclick=()=>{state.open.has(c.path)?state.open.delete(c.path):state.open.add(c.path); b.setAttribute("aria-expanded", state.open.has(c.path));};
+  return b;
+}
+const expanded=new Set();
+function render(){
+  const vis=DATA.filter(pass);
+  const board=document.getElementById("board"); board.innerHTML="";
+  LANES.forEach(([k,name,hint])=>{
+    const cs=vis.filter(c=>c.c===k).sort((a,b)=>(PR[a.p||""]-PR[b.p||""])||((b.age??0)-(a.age??0)));
+    const lane=document.createElement("section"); lane.className="lane"; lane.setAttribute("aria-label",name);
+    lane.innerHTML=`<h2>${name}<span>${cs.length}</span></h2><p class="hint">${hint}</p>`;
+    const cap=expanded.has(k)?cs.length:12;
+    cs.slice(0,cap).forEach(c=>lane.appendChild(card(c)));
+    if(!cs.length){const e=document.createElement("div");e.className="empty";e.textContent="Nothing here with these filters.";lane.appendChild(e);}
+    if(cs.length>12){const m=document.createElement("button");m.className="showall";m.type="button";
+      m.textContent=expanded.has(k)?"Show fewer":`Show all ${cs.length}`;
+      m.onclick=()=>{expanded.has(k)?expanded.delete(k):expanded.add(k);render();};lane.appendChild(m);}
+    board.appendChild(lane);
+  });
+  const cnt=k=>vis.filter(c=>c.c===k).length;
+  document.getElementById("stats").innerHTML=`<div><b>${vis.length}</b>open items</div><div><b>${cnt("review")}</b>review due</div><div><b>${cnt("doing")}</b>doing</div><div><b>${cnt("stalled")}</b>stalled</div>`;
+}
+document.getElementById("prio").onchange=e=>{state.prio=e.target.value;render()};
+tySel.onchange=e=>{state.ty=e.target.value;render()};
+document.getElementById("q").oninput=e=>{state.q=e.target.value;render()};
+render();
+</script>

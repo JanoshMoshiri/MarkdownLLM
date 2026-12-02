@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-02
-generated: 2026-12-02T00:31:43
-generated_from: HEAD@1585d21
-coverage: 697
+generated: 2026-12-02T01:39:12
+generated_from: HEAD@191ebd7
+coverage: 698
 framework_version: 3.51.0
 ---
 
@@ -222,6 +222,7 @@ framework_version: 3.51.0
 - ad-hoc-message-loop --implements--> standing-watch-specification
 - ad-hoc-message-loop --implements--> peer-loops
 - adoption-reopens-birth-gaps --extends--> a-ruling-triages-more-cheaply-than-a-mechanism
+- agent-ready-is-an-owner-field-2026-12-02 --informs--> board-skill
 - agentic-workflow-across-tools-needs-a-mechanically-validated-record --extends--> continuity-across-surfaces-is-the-purpose-2026-11-23
 - agentic-workflow-across-tools-needs-a-mechanically-validated-record --complements--> conformance-not-determinism
 - agentic-workflow-across-tools-needs-a-mechanically-validated-record --informs--> conformance-roadmap

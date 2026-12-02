@@ -2,7 +2,7 @@
 id: board-skill
 type: plan
 status: in-progress
-version: 1.0
+version: 1.2
 created: 2026-12-02
 priority: high
 tags: [orchestration, board, seat, derived-view, skill]
@@ -55,17 +55,61 @@ decision record:
 **Exposure:** no. The skill is framework tooling. Each seat's board stays
 private to that seat.
 
+## What the builder does
+
+`python tools/board/build.py --root <repo> [--include <repo>]... --out <file>
+[--title <text>]`, run with an interpreter that can import `yaml` (the route
+`sh tools/mdllm.sh` selects; the repository `.venv` is one). It reads, and
+writes only the `--out` file; it never publishes and never touches a repo.
+
+- **Reads.** Per repository: the records through the floor's own `scan`
+  (types `plan`, `workflow-run`, `ticket`, `cue`, `conflict`, under `things/`,
+  skipping `/imports/`); the last commit date per file from `git log`; the
+  floor's trigger evaluation (`evaluate_results`); the floor's cue report
+  (`cues_report`); and the files in `<upstream>..HEAD` for publication.
+  "Today" is `markdownllm.clock.today()`, so `MDLLM_TODAY` pins it.
+- **Lanes** (first matching rule wins). A terminal status (`completed`,
+  `cancelled`, `closed`, `resolved`, `answered`, `abandoned`) goes to Done, only
+  if touched in the last 7 days or in an unpublished commit, else dropped.
+  Then: `ticket` to Waiting; `cue` or `conflict` to Decide; a record with a
+  fired trigger to Review due; `blocked` to Waiting; `paused` to Paused;
+  `in-progress` or `active` to Doing if touched within 21 days, else Stalled;
+  anything else to Backlog.
+- **Runs as stage cards.** An explicit `workflow-run` shows its
+  `current_stage`. A `workflow-definition` with a `carrier` makes every thing
+  of the carrier type a run of it (workflow-state.md, Carrier Binding): the
+  card shows `stage <status>`, mapped through `carrier.map` when present,
+  resolved by the floor's own `workflows.carrier_types` and `stage_of`. A
+  seat's dispatches are read this way.
+- **Badges.** priority; type and status; `stage <current_stage>` on a
+  `workflow-run`; `agent-ready` when the record says `agent_ready: true`;
+  review fired (date of the fired time trigger); trigger (date, within 30
+  days); cue owed (changed with no reconciliation cue raised); committed
+  locally, not yet published; untouched N days; and the repository name when
+  more than one repository is in scope.
+- **Phase counts.** `phases x/y` from `- [x] **Phase` lines, replaced by
+  `items P0 a/b ...` when the body has `### Phase N` sections.
+- **Output.** One self-contained HTML page: header from the scope and date,
+  health tiles (publication per repository, triggers, cues, workflow runs),
+  filters, the lanes, and a footer listing triggers due within 7 days.
+- **Agent-ready.** The board reads an optional boolean `agent_ready: true` on
+  the owning record and never stores it; the name and meaning are fixed by
+  `agent-ready-is-an-owner-field-2026-12-02`.
+
 ## Phases
 
-- [ ] **Phase 1, harvest.** Take the working substrate board builder (built
+- [x] **Phase 1, harvest.** Take the working substrate board builder (built
   2026-12-01 in the board session) as the starting point, rather than writing
   a new one. Record what it reads, how it sorts records into lanes, and what
-  it outputs.
-- [ ] **Phase 2, generalise.** Add scope as a parameter (which repositories to
+  it outputs. Done 2026-12-02: the builder and its template live in
+  `tools/board/` (`build.py`, `board.tpl.html`); the account is under
+  "What the builder does".
+- [x] **Phase 2, generalise.** Add scope as a parameter (which repositories to
   read, and which seat's own records). Add workflow-run stages as a source.
   Read agent-ready flags from owner records. Add the local-only/published
   badge. Keep the output a single self-contained page suitable for a private
-  artifact.
+  artifact. Done 2026-12-02: `--root`, repeatable `--include`, `--out`; every
+  input derived; tests in `tools/tests/test_board_builder.py`.
 - [ ] **Phase 3, the skill.** A command or skill that any seat can invoke to
   regenerate and republish its board from its records, and that stores only
   the board's address in the seat. Ship it the way `/orient` and `/watch` are
@@ -78,3 +122,9 @@ private to that seat.
 
 - 2026-12-02: created at the substrate bridge on the operator's request,
   relayed from a private seat. The build is delegated.
+- 2026-12-02: Phases 1 and 2 built. Harvested the substrate builder into
+  `tools/board/`; scope is `--root` plus `--include`; today, triggers, cues,
+  publication and record reading all come from the floor and git, none copied
+  by hand; workflow-run stages and an optional `agent_ready` boolean are shown.
+  Phase 3 (the skill and its harness projection) is next.
+- 2026-12-02: carrier-bound runs added on the coordinator's correction: things of a definition's carrier type show as stage cards, via the floor's carrier resolution.
