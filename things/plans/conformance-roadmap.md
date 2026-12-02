@@ -2,7 +2,7 @@
 id: conformance-roadmap
 type: plan
 status: in-progress
-version: 1.12
+version: 1.13
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -301,6 +301,11 @@ the places it names; the rest of this plan is context, not instructions.*
    operator's approval before any build (rule 1). Approved the same day
    and built in `c630d1f`: the first Phase 1 item is ticked; the gate in
    every repository and the remote backstop are next.
+   *Progress, 2026-12-02:* the operator accepted item 1's close under
+   rule 2. Item 2 is open. Why the gate sits in the harness is written
+   under it, with the design question and a recommendation for the
+   operator to rule on. Its check is committed on its own as expected
+   failures, awaiting approval.
 3. **What is core and what is not.** Phase 4: each rule's class, each
    specification's standing (tried and tested, or hypothesised), and the
    lighter duty a hypothesis carries. Nothing built. Ruled: every
@@ -396,7 +401,24 @@ silence was failing launches, which the silence line cannot tell apart.
       refusal and no wake. The same turn made valid wakes the seat.
       *Done:* check `0909d82` approved by the operator 2026-12-01 (exit 4,
       a refused head not recorded as seen); built in `c630d1f`, where the
-      check went green (`standing-watch.md` 0.12).
+      check went green (`standing-watch.md` 0.12). *Closed* by the
+      operator on 2026-12-02 under rule 2, on reading the check's diff:
+      "yes i accept". The reading covers the xfail markers removed from
+      `tools/tests/test_conformance_phase1_watcher_floor.py` and the
+      adjusted `TestTicketLoop::test_a_reserved_type_could_never_carry_a_ticket`
+      in `tools/tests/test_watch.py`.
+      *Left open by the build (noted 2026-12-02, not fixed here):*
+      - **`/watch` has no instruction for exit 4.** The command
+        `templates/commands/watch.md` lists exits 0 to 3 only, so a seat
+        woken by a refused head has no step to take. The command is
+        projected into the harness adapters, so fixing it moves the adapter
+        hashes, and every seat then refreshes its projection.
+      - **The refusal reads the whole corpus.** The watcher refuses on any
+        Error at the remote head, not only on the thing that would wake. A
+        workspace that carries an unrelated Error has every turn refused
+        until that Error is fixed. This needs flagging, with a count of the
+        workspaces whose head carries an Error today, before private
+        workspaces adopt the watcher.
 - [ ] **The gate rides in every repository.** The cue gate and the
       session-end gate apply to any commit, from any vendor's agent, in every
       domain. Today they ride the harness hook and reach 5 of 19
@@ -417,6 +439,106 @@ silence was failing launches, which the silence line cannot tell apart.
       fourth instance). This item's check is where it gets closed: a gate
       that cannot run is refused or reported loudly, not passed. It is not
       patched ad hoc ahead of that check.
+
+      **Why the gate sits in the harness, and what moving it costs.** Read
+      2026-12-02, before the check was written.
+
+      *Why it was put there.*
+      1. *It was built to put the walk in the agent's hands at the moment
+         of change.* The refusal arrives in the tool's own channel, and its
+         text sends the agent to walk the dependants and to ask the operator
+         through the harness's native choice prompt only for the residue
+         (`the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05`;
+         `change-reconciliation.md` → The Walk, Where The Change Lands). A
+         git hook cannot open a choice prompt. It can only print. Claude
+         Code's deny envelope adds the name of its own prompt tool
+         (`AskUserQuestion`), and Codex's names `request_user_input_async`.
+         The floor's text is the same in both, so a git hook's output would
+         reach the agent too, since a failed `git commit` prints into the
+         same tool result. What the harness adds is that prompt tool's name,
+         and a refusal that comes before the commit is run.
+      2. *The git-level refusal was held back on purpose.* The first
+         ruling: "Making the git pre-commit hook itself refuse is a separate
+         flip, not taken here, because it would also gate every hand edit
+         the operator makes"
+         (`the-verdict-is-asked-where-the-change-lands-2026-10-05`, Where it
+         binds). The ruling that superseded it kept that: "the git-level
+         refusal is still a separate flip, not taken". So the gate was
+         placed in the harness to aim it at the agent, not because git could
+         not carry it.
+      3. *The session-end gate needs the commit message.* The pre-commit
+         hook runs before git collects the message, so it cannot tell a
+         `session-end:` commit from any other. The harness reads the
+         subject off the command line (`lifecycle_runner.is_session_end_commit`)
+         and sets `MDLLM_GATE_SESSION_END` for the step. On the git side
+         only the `commit-msg` hook sees the message, and today it runs the
+         disclosure-boundary check and nothing else (`hook_contract.py`).
+      4. *It reads the worktree, not the index.* A `PreToolUse` hook fires
+         before `git add -A && git commit` has staged anything, so
+         `cues --staged` diffs the worktree against HEAD
+         (`touchpoints.py`, the gate's header comment). A git hook would
+         read the index, which is the exact candidate.
+      5. *Its failure policy is the opposite of the floor's.* The harness
+         binding is `surface-and-continue`: "a gate that cannot run does
+         not refuse" (`harness_ports.LifecycleBinding`), and the close
+         opens on a floor error because "a broken reckoning must not lock
+         the repository" (`touchpoints._close_refuses`). Both are pinned by
+         tests (`test_commit_gate.py`). The git pre-commit hook fails
+         closed: with no interpreter that can import `yaml` it prints
+         "validation floor unavailable … commit blocked" and exits 1
+         (`hook_contract.HOOK_BODY`). The known gap above comes from this
+         policy, not from a slip in the code.
+
+      *What moving it costs.*
+      - Every hand commit is gated too, the operator's included. That is
+        the cost the first ruling named. Nothing mechanical tells a person
+        from an agent until the signed seat exists (*Why it mattered*,
+        below).
+      - Git hooks can be skipped with `--no-verify`, and they are local to a
+        clone (`install-hook` per clone; `doctor` reports a missing one).
+        CI and the watcher catch only what they check. Today they run the
+        floor's Errors. A missing cue is not an Error; it is a question
+        about a commit and its parent. So the remote half needs the cue
+        question asked of a commit against its parent, which belongs with
+        the next item.
+      - The fail-open choices in point 5 need a ruling. They are either
+        reversed in the git path, or kept as named exceptions.
+      - Where an adapter is installed, the gate runs twice: the harness
+        refuses first with its richer text, and the git hook refuses
+        behind it. The two must agree, or the agent gets told two
+        different things.
+      - The added leg costs a corpus scan, but `mdllm precommit` runs its
+        legs concurrently, so the hook's wall time is the slowest leg, not
+        the total.
+
+      *The design question the build answers.* Does the git hook take the
+      refusal, with `pre-commit` asking the cue question of the staged
+      candidate and `commit-msg` asking the close of a `session-end:`
+      message? That would be mechanical, would work for every vendor and in
+      every repository, and could be skipped with `--no-verify`, which the
+      remote has to catch. The harness hook would then keep only what it
+      does better: refusing before the commit runs, prefilling the walk,
+      and naming the native prompt. Within that: (a) are the operator's
+      hand commits gated as well, or exempted, and by what mark; (b) does
+      the gate fail closed in every path, with the harness hook on a
+      missing runtime reporting loudly rather than refusing, since the git
+      hook refuses behind it; (c) does the reckoning's "broken floor opens"
+      exception survive.
+
+      *Recommendation, the session's, for the operator to rule on.* Yes:
+      the git hooks take the refusal, and they fail closed like the rest of
+      the floor. The harness hook stays as the early, richer refusal. When
+      its runtime is missing it says so loudly, and the git hook behind it
+      refuses. The operator's hand commits are gated too, because raising
+      the cue is one command and a gate that can be stepped around is the
+      gap this phase exists to close. The signed seat, at the end of this
+      phase, is where an exemption for the operator could later be
+      anchored. The remote half (the cue question asked of a pushed commit)
+      goes in the next item's check, not this one.
+
+      *The check:* `tools/tests/test_conformance_phase1_gate_everywhere.py`,
+      committed on its own as expected failures, awaiting the operator's
+      approval before any build (rule 1).
 - [ ] **A remote backstop for every domain.** The framework root's CI runs
       the floor on push. Each live domain gets the same, or the watcher's
       check from the first item stands in where a remote has no CI.
