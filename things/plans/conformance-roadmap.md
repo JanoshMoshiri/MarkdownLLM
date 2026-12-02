@@ -2,7 +2,7 @@
 id: conformance-roadmap
 type: plan
 status: in-progress
-version: 1.14
+version: 1.15
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -443,6 +443,21 @@ silence was failing launches, which the silence line cannot tell apart.
       `session-end:` subject (`cues --message`); both refuse when they
       cannot run. The operator's hand commits are gated too. The harness
       gate refuses earlier, as convenience.
+      *Closed* by the operator on 2026-12-02 under rule 2, on reading the
+      diffs of the tests changed outside the check: "I accept it". The check
+      file lost only its xfail markers. The changed tests all reverse the
+      old fail-open behaviour into the ruled fail-closed one, and none was
+      loosened: `test_commit_gate.py` (a gate that cannot run now refuses;
+      no floor gives a loud `systemMessage`, not an empty allow; a remedy
+      test and the frozen `legacy-gated-v2` tests added),
+      `test_repository_transactions.py` (five legs, not four), and the Claude
+      golden settings fixture.
+      *Rollout ruled 2026-12-02:* report-only first. The operator: "we just
+      have it as reporting at first, and then we can get a feel for it and
+      we can tune as we go." When the new legs reach the 15 workspaces by
+      domain refresh, they report what they would refuse and let the commit
+      through. The count of would-be refusals decides the tuning before
+      they block. The framework root keeps blocking.
       *Rule 5 count, read 2026-12-02 (read-only, the workspaces under
       `domain/`, counts only):* of 15 workspaces, all with the previous git hooks installed and all with a clean worktree, none owes a walk on its current worktree (the cue leg would refuse 0 today); 10 carry open or unraised cues, the backlog the cue leg would have refused at the commits that made it; and a `session-end:` commit would be refused by the close leg in all 15, each carrying a reckoning backlog its close has not met. Read-only: `cues --staged`, `cues --message` with a probe subject, and `cues`; no file was written in any workspace. The new legs reach those
       workspaces only when their hooks are reinstalled through domain
