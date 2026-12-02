@@ -320,10 +320,11 @@ def test_real_hook_blocks_index_mutation_between_subchecks(
         encoding="utf-8").splitlines()]
     # The legs run CONCURRENTLY since the precommit coordinator (floor-
     # sprint-1 F11), so execution order is nondeterministic; the invariant
-    # is that all four legs ran and every one observed the SAME frozen
-    # candidate despite the mid-floor mutation.
+    # is that every leg ran and every one observed the SAME frozen
+    # candidate despite the mid-floor mutation. Five legs since the cue gate
+    # joined them (the-gate-is-git-the-harness-is-convenience-2026-12-02).
     assert sorted(row[0] for row in rows) == [
-        "boundary", "candidates", "coherence", "validate"]
+        "boundary", "candidates", "coherence", "cues", "validate"]
     assert len({row[1] for row in rows}) == 1
     assert {row[2] for row in rows} == {"one frozen candidate"}
     assert _git(repo, "show", f":{candidate.name}").stdout == "mutated mid-floor\n"

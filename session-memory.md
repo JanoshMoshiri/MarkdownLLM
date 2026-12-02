@@ -2,7 +2,7 @@
 id: session-memory-specification
 type: specification
 status: evolving
-version: 1.12
+version: 1.13
 created: 2026-05-27
 linked_things:
   - id: thing-specification
@@ -227,8 +227,12 @@ one queue, never a wall (*The Reckoning* → The Close, below):
   unraised (`templates/cue.md.template`); a definition surface's the commit gate
   raises with you.
 
-Where the harness projects the commit gate, the `session-end:` commit is refused
-until the close is met: the mechanical band applied, and ten decisions recorded
+The git `commit-msg` hook refuses a `session-end:` commit until the close is
+met (`mdllm cues --message`, since 2026-12-02 — for every hand, with no harness
+settings; a harness that projects the commit gate refuses it earlier, reading
+the subject off the command line). A close the floor cannot read refuses too:
+the gate fails closed (`the-gate-is-git-the-harness-is-convenience-2026-12-02`).
+Met means: the mechanical band applied, and ten decisions recorded
 today while a backlog stands, or the band emptied. `validate`'s disposition Info
 findings name the same items; the close orders them. An unattended session applies
 the mechanical band and drafts the rest; it never answers.
@@ -361,8 +365,9 @@ One queue, oldest first: the residue leads, at most four of it, so the
 operator meets one native prompt per close; then the time-bound kinds — a
 workflow the work keeps travelling, an open cue, a fired trigger; then the
 longest-waiting of the rest. A decision is any disposition moved today,
-committed since midnight or in the delta in hand. *Attended*, the commit gate
-refuses a `session-end:` commit until the close is met
+committed since midnight or in the delta in hand. *Attended*, the git
+`commit-msg` hook (and, earlier, the harness's commit gate) refuses a
+`session-end:` commit until the close is met
 (`orchestration.md` → `pre-commit:gate`). *Unattended*, the dispatcher's tick
 applies the mechanical band, drafts a decision for each owed item under
 `## Reckoning` in its digest and files the residue as seat items; the next

@@ -7,12 +7,16 @@ mutates anything, and each pays its own interpreter start — so the wall time
 was the SUM of four legs when their independence makes it the MAX (the
 consolidated remedy's 3C: one transaction implemented as several programs).
 
+Since 2026-12-02 a fifth leg rides with them: the cue gate (`cues --staged
+--view index`), blocking — the git hook, not the harness, is where the cue
+question is enforced (`the-gate-is-git-the-harness-is-convenience-2026-12-02`).
+
 ``mdllm precommit`` composes the existing legs without reimplementing them:
 each child is the same CLI command with the same arguments and inherits the
 same frozen-index environment, so per-leg output and semantics are
 byte-identical to the sequential hook. The coordinator only decides
 scheduling (concurrent), presentation (canonical order: boundary → validate
-→ coherence → candidates), and the combined exit.
+→ coherence → cues → candidates), and the combined exit.
 
 When invoked outside an already-frozen hook environment (a direct operator
 run), the coordinator freezes the index itself and performs the same final
@@ -49,6 +53,16 @@ _LEGS: tuple[tuple[str, tuple[str, ...], bool, str], ...] = (
     ("coherence", ("--quiet", "--view", "index"), True,
      "mdllm: coherence Errors — a generated artifact (kernel/index) or the "
      "spec catalog is stale. Regenerate and re-commit; the floor is not "
+     "bypassed."),
+    # The cue gate (the-gate-is-git-the-harness-is-convenience-2026-12-02):
+    # a definition surface staged with no staged cue refuses here, for every
+    # hand and every vendor's agent. Exit 1 is the refusal; exit 2 is a gate
+    # that could not ask, and refuses too (fail closed). The harness's
+    # PreToolUse gate asks the same question earlier, as convenience.
+    ("cues", ("--staged", "--view", "index"), True,
+     "mdllm: a definition surface changes with no cue on record — commit "
+     "blocked. Walk it: `mdllm cues . --staged --raise`, judge each line, "
+     "stage the cue with the change, and commit again; the floor is not "
      "bypassed."),
     ("candidates", ("--view", "index"), False, ""),
 )

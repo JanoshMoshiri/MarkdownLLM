@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-02
-generated: 2026-12-02T01:39:12
-generated_from: HEAD@191ebd7
-coverage: 698
+generated: 2026-12-02T02:53:32
+generated_from: HEAD@e543741
+coverage: 707
 framework_version: 3.51.0
 ---
 
@@ -307,6 +307,7 @@ framework_version: 3.51.0
 - boundary-respect-was-interpretation-not-enforcement --complements--> live-agent-handoff-is-for-new-output-not-known-implementation
 - boundary-respect-was-interpretation-not-enforcement --supports--> phase-3-run-domain-task-reverted
 - boundary-respect-was-interpretation-not-enforcement --challenges--> llm-driven-systems-manifesto
+- change-reconciliation-specification --references--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - change-reconciliation-specification --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - change-reconciliation-specification --references--> a-preserved-question-is-not-a-done-walk
 - change-reconciliation-specification --references--> the-verdict-is-asked-where-the-change-lands-2026-10-05
@@ -608,6 +609,7 @@ framework_version: 3.51.0
 - cue-change-reconciliation-specification-2026-10-16 --subject--> change-reconciliation-specification
 - cue-change-reconciliation-specification-2026-10-17 --subject--> change-reconciliation-specification
 - cue-change-reconciliation-specification-2026-11-06 --subject--> change-reconciliation-specification
+- cue-change-reconciliation-specification-2026-12-02 --subject--> change-reconciliation-specification
 - cue-change-reconciliation-specification-own-tail-2026-09-13 --subject--> change-reconciliation-specification
 - cue-change-reconciliation-specification-retro-2026-09-13 --subject--> change-reconciliation-specification
 - cue-change-safety-is-defense-in-depth-2026-10-17 --subject--> change-safety-is-defense-in-depth
@@ -644,6 +646,7 @@ framework_version: 3.51.0
 - cue-estate-mechanics-guide-2026-10-05 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-10-08 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-10-20 --subject--> estate-mechanics-guide
+- cue-estate-mechanics-guide-2026-12-02 --subject--> estate-mechanics-guide
 - cue-estate-retrospective-synthesis-2026-08-2026-09-13 --subject--> estate-retrospective-synthesis-2026-08
 - cue-estate-workflow-derivation-2026-09-13 --subject--> estate-workflow-derivation
 - cue-estate-workflow-derivation-2026-10-17 --subject--> estate-workflow-derivation
@@ -694,12 +697,14 @@ framework_version: 3.51.0
 - cue-git-workflow-specification-2026-09-26 --subject--> git-workflow-specification
 - cue-git-workflow-specification-2026-09-27 --subject--> git-workflow-specification
 - cue-git-workflow-specification-2026-10-17 --subject--> git-workflow-specification
+- cue-git-workflow-specification-2026-12-02 --subject--> git-workflow-specification
 - cue-git-workflow-specification-retro-2026-09-13 --subject--> git-workflow-specification
 - cue-glossary-2026-10-20 --subject--> glossary
 - cue-glossary-2026-10-27 --subject--> glossary
 - cue-hard-hook-vocabulary-contradicts-observable-trigger-insight-2026-09-13 --subject--> hard-hook-vocabulary-contradicts-observable-trigger-insight
 - cue-hard-hooks-require-observable-agent-caused-triggers-2026-09-13 --subject--> hard-hooks-require-observable-agent-caused-triggers
 - cue-hard-invariants-encode-a-semantic-assumption-2026-10-22 --subject--> hard-invariants-encode-a-semantic-assumption
+- cue-harness-guardrails-guard-the-act-the-floor-guards-the-record-2026-12-02 --subject--> harness-guardrails-guard-the-act-the-floor-guards-the-record
 - cue-harness-native-onramp-supersedes-desktop-2026-09-13 --subject--> harness-native-onramp-supersedes-desktop
 - cue-holistic-review-rulings-2026-10-21-2026-10-23 --subject--> holistic-review-rulings-2026-10-21
 - cue-independent-review-2026-07-14-fable-2026-10-20 --subject--> independent-review-2026-07-14-fable
@@ -739,6 +744,7 @@ framework_version: 3.51.0
 - cue-operator-guide-2026-11-06 --subject--> operator-guide
 - cue-operator-guide-2026-11-10 --subject--> operator-guide
 - cue-operator-guide-2026-11-27 --subject--> operator-guide
+- cue-operator-guide-2026-12-02 --subject--> operator-guide
 - cue-operator-guide-cloud-2026-09-24 --references--> codex-cloud-workspace
 - cue-operator-guide-cloud-2026-09-24 --subject--> operator-guide
 - cue-operator-queue-2026-08-28-2026-09-13 --subject--> operator-queue-2026-08-28
@@ -751,6 +757,7 @@ framework_version: 3.51.0
 - cue-orchestration-specification-2026-10-17 --subject--> orchestration-specification
 - cue-orchestration-specification-2026-10-18 --subject--> orchestration-specification
 - cue-orchestration-specification-2026-11-06 --subject--> orchestration-specification
+- cue-orchestration-specification-2026-12-02 --subject--> orchestration-specification
 - cue-orient-and-reconciliation-are-the-corpus-two-sides-2026-10-20 --subject--> orient-and-reconciliation-are-the-corpus-two-sides
 - cue-protecting-one-budget-displaces-the-failure-into-the-other-2026-09-24 --subject--> protecting-one-budget-displaces-the-failure-into-the-other
 - cue-protecting-one-budget-displaces-the-failure-into-the-other-2026-09-26 --subject--> protecting-one-budget-displaces-the-failure-into-the-other
@@ -776,6 +783,7 @@ framework_version: 3.51.0
 - cue-session-memory-specification-2026-10-05 --subject--> session-memory-specification
 - cue-session-memory-specification-2026-10-07 --subject--> session-memory-specification
 - cue-session-memory-specification-2026-10-08 --subject--> session-memory-specification
+- cue-session-memory-specification-2026-12-02 --subject--> session-memory-specification
 - cue-session-memory-specification-own-tail-2026-09-13 --subject--> session-memory-specification
 - cue-session-start-hardening-2026-09-13 --subject--> session-start-hardening
 - cue-session-start-hardening-2026-10-20 --subject--> session-start-hardening
@@ -798,6 +806,7 @@ framework_version: 3.51.0
 - cue-substrate-native-a2a-2026-09-26 --subject--> substrate-native-a2a
 - cue-substrate-native-a2a-2026-10-01 --subject--> substrate-native-a2a
 - cue-the-harness-bound-path-is-the-least-tested-path-2026-12-01 --subject--> the-harness-bound-path-is-the-least-tested-path
+- cue-the-harness-bound-path-is-the-least-tested-path-2026-12-02 --subject--> the-harness-bound-path-is-the-least-tested-path
 - cue-the-operating-layer-has-no-quality-loop-2026-09-13 --subject--> the-operating-layer-has-no-quality-loop
 - cue-the-reckoning-2026-10-17 --subject--> the-reckoning
 - cue-the-reckoning-is-the-digestion-beat-2026-10-05-2026-10-08 --subject--> the-reckoning-is-the-digestion-beat-2026-10-05
@@ -1525,6 +1534,7 @@ framework_version: 3.51.0
 - operator-seat-and-harness-native-onramp --informs--> a-surface-without-a-floor-accumulates-repairs-not-progress
 - operator-seat-and-harness-native-onramp --references--> claude-code-cloud-first-session-2026-09-24
 - orchestration-specification --extends--> thing-specification
+- orchestration-specification --references--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - orchestration-specification --informs--> estate-git-sync
 - orchestration-specification --complements--> write-thing-specification
 - orchestration-specification --complements--> git-workflow-specification
@@ -1985,6 +1995,14 @@ framework_version: 3.51.0
 - the-first-retrospective-is-the-one-the-floor-cannot-chase --extends--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
 - the-first-retrospective-is-the-one-the-floor-cannot-chase --complements--> a-uniform-answer-is-a-dead-judgment
 - the-first-retrospective-is-the-one-the-floor-cannot-chase --supports--> existence-is-not-currency
+- the-gate-is-git-the-harness-is-convenience-2026-12-02 --informs--> conformance-roadmap
+- the-gate-is-git-the-harness-is-convenience-2026-12-02 --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
+- the-gate-is-git-the-harness-is-convenience-2026-12-02 --references--> the-verdict-is-asked-where-the-change-lands-2026-10-05
+- the-gate-is-git-the-harness-is-convenience-2026-12-02 --informs--> change-reconciliation-specification
+- the-gate-is-git-the-harness-is-convenience-2026-12-02 --informs--> orchestration-specification
+- the-gate-is-git-the-harness-is-convenience-2026-12-02 --informs--> session-memory-specification
+- the-gate-is-git-the-harness-is-convenience-2026-12-02 --references--> out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01
+- the-gate-is-git-the-harness-is-convenience-2026-12-02 --references--> the-harness-bound-path-is-the-least-tested-path
 - the-gate-reads-presence-the-spec-promises-the-walk --references--> change-reconciliation-specification
 - the-gate-reads-presence-the-spec-promises-the-walk --references--> the-verdict-is-asked-where-the-change-lands-2026-10-05
 - the-gate-reads-presence-the-spec-promises-the-walk --references--> cue-carrier

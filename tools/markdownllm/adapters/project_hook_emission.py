@@ -112,6 +112,60 @@ def unavailable_text(moment: str) -> str:
             "or mdllm.py was found.")
 
 
+def gate_unavailable_text(moment: str) -> str:
+    """What a gate's carrier says when it finds no floor to run. Loud, not a
+    refusal: with no interpreter the carrier cannot tell a commit from a
+    shell call that only mentions one, so it reports — and the git
+    pre-commit hook, which fails closed, refuses the commit itself
+    (the-gate-is-git-the-harness-is-convenience-2026-12-02)."""
+    return (unavailable_text(moment) + " The harness gate cannot ask its "
+            "question here, so it reports instead of refusing; the git "
+            "pre-commit hook refuses the commit itself (fail closed). Run "
+            "`mdllm runtime-probe .` for a per-candidate report, and install "
+            "PyYAML where the floor runs.")
+
+
+def gate_unavailable_envelope(moment: str) -> str:
+    """The loud no-floor report of a gate: a ``systemMessage`` the harness
+    shows. Never silence — silence was the 2026-12-01 known gap."""
+    return json.dumps({"systemMessage": gate_unavailable_text(moment)},
+                      separators=(",", ":"))
+
+
+def legacy_startup_context_bindings() -> tuple[LifecycleBinding, ...]:
+    """The bindings as every seat carried them from the startup-context
+    envelope (2026-10-18) to the gate's move to git (2026-12-02): literals,
+    so the frozen `legacy-gated-v2` projection keeps reproducing those
+    installs' bytes after the live bindings move."""
+    return (
+        LifecycleBinding(
+            moment="session-start",
+            steps=(LifecycleStep("estate-sync", protected_seconds=75,
+                                 protected_characters=450),
+                   LifecycleStep("session-start", protected_seconds=25,
+                                 protected_characters=6000)),
+            delivery="context", total_timeout_seconds=105,
+            runner_reserve_seconds=5, output_limit_characters=9800,
+            output_reserve_characters=200),
+        LifecycleBinding(
+            moment="post-write",
+            steps=(LifecycleStep("validate", (DOMAIN_ROOT_ARG, "--quiet"),
+                                 protected_seconds=100,
+                                 protected_characters=1900),),
+            delivery="feedback", total_timeout_seconds=105,
+            runner_reserve_seconds=5, output_limit_characters=2200,
+            output_reserve_characters=200),
+        LifecycleBinding(
+            moment="pre-commit",
+            steps=(LifecycleStep("cues", (DOMAIN_ROOT_ARG, "--staged"),
+                                 protected_seconds=100,
+                                 protected_characters=1900),),
+            delivery="gate", total_timeout_seconds=105,
+            runner_reserve_seconds=5, output_limit_characters=2200,
+            output_reserve_characters=200),
+    )
+
+
 def gate_envelope(event: str, text: str) -> str:
     """The refusal envelope of a gate delivery: the harness is told to deny
     the tool call and the model reads ``text`` as the reason. Claude Code's

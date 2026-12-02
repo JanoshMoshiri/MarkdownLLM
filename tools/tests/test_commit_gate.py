@@ -53,7 +53,10 @@ def test_binding_is_declared_as_a_gate_on_the_staged_cue_question():
     assert gate.steps == (hp.LifecycleStep(
         "cues", (hp.DOMAIN_ROOT_ARG, "--staged"),
         protected_seconds=100, protected_characters=1900),)
-    assert gate.failure == "surface-and-continue"  # a gate that cannot run opens
+    # The carrier with no floor surfaces and continues (loudly); a gate whose
+    # step runs and fails refuses — the runner's fail-closed rule
+    # (the-gate-is-git-the-harness-is-convenience-2026-12-02).
+    assert gate.failure == "surface-and-continue"
     assert hp.LIFECYCLE_INTENTS["pre-commit"] == ("cues",)
 
 
@@ -72,8 +75,15 @@ def test_claude_renders_a_pretooluse_group_on_the_shell_tools():
     assert "MDLLM_HOOK_INPUT=$(cat)" in cmd
     assert 'case "$MDLLM_HOOK_INPUT" in *git*commit*) ;; *) exit 0 ;; esac' in cmd
     assert "printf '%s' \"$MDLLM_HOOK_INPUT\" | mdllm_python" in cmd
-    # No floor: an empty line (allow), never a refusal.
-    assert "printf '%s\\n' ''" in cmd
+    # No floor: loud, never silent — a systemMessage naming the remedy, and
+    # not a refusal (the carrier cannot tell a commit from a call that only
+    # mentions one; the git pre-commit hook refuses behind it). Until
+    # 2026-12-02 this was an empty line, which Claude reads as allow.
+    assert "printf '%s\\n' ''" not in cmd
+    assert '{"systemMessage":"MarkdownLLM pre-commit could not run' in cmd
+    assert "the git pre-commit hook refuses the commit itself" in cmd
+    assert "mdllm runtime-probe ." in cmd
+    assert "permissionDecision" not in cmd
     assert "CLAUDE_PROJECT_DIR" in cmd
 
 
@@ -208,15 +218,39 @@ def test_dispatch_opens_when_the_commit_carries_its_cue(tmp_path, monkeypatch, c
     assert recorded[0]["outcome"] == "passed"
 
 
-def test_dispatch_opens_and_attests_failed_when_the_floor_cannot_run(
+def test_dispatch_refuses_and_attests_failed_when_the_floor_cannot_run(
         tmp_path, monkeypatch, capsys):
-    # A broken floor must not lock the repository: exit 2 (scan failure) or
-    # 124 (timeout) opens the gate and leaves a failed attestation for doctor.
+    # A gate that cannot run fails closed
+    # (the-gate-is-git-the-harness-is-convenience-2026-12-02, reversing "a
+    # broken floor must not lock the repository"): exit 2 (scan failure),
+    # 124 (timeout) or 127 (no launch) refuses the commit and still leaves a
+    # failed attestation for doctor.
     for rc in (2, 124, 127):
         code, calls, recorded, out = _dispatch(
             tmp_path, monkeypatch, capsys, stdin=_commit_input(), rc=rc)
-        assert code == 0 and calls == [("pre-commit", True)], rc
+        assert code == 0 and calls == [("pre-commit", False)], rc
+        assert out.strip() == "env:pre-commit:False", rc
         assert recorded[0]["outcome"] == "failed", rc
+
+
+def test_a_gate_that_cannot_run_names_the_remedy(tmp_path, monkeypatch, capsys):
+    texts = []
+
+    class _TextPort(_Port):
+        def format_lifecycle_output(self, moment, text, passed):
+            texts.append(text)
+            return super().format_lifecycle_output(moment, text, passed)
+
+    monkeypatch.setattr(sys, "stdin", io.StringIO(_commit_input()))
+    monkeypatch.setattr(lr, "execute_lifecycle",
+                        lambda root, binding: _execution(2))
+    monkeypatch.setattr(lr, "record_execution_attestation",
+                        lambda *a, **kw: None)
+    lr.dispatch_lifecycle_event(
+        tmp_path, CTX.binding("pre-commit"), harness="fake-harness",
+        definition_hash="sha256:pinned", output_port=_TextPort())
+    assert "refused, not passed" in texts[0]
+    assert "cues=2" in texts[0] and "mdllm doctor ." in texts[0]
 
 
 # ------------------------------------------------- the other harnesses
@@ -537,3 +571,39 @@ def test_dispatch_runs_the_floor_where_the_commit_lands(tmp_path, monkeypatch, c
         definition_hash="sha256:pinned", output_port=_Port())
     assert ran == [ws]
     capsys.readouterr()
+
+
+def test_legacy_gated_v2_projection_is_frozen_migration_input():
+    # The gated generation over the startup-context envelope: what every
+    # seat carried from 2026-10-18 to the gate's move to git (2026-12-02),
+    # its carrier printing an empty line (allow) when it found no floor.
+    # Frozen the day that line became loud.
+    expected = {
+        ".": (7589, "e646f1f151eb968564e5605ea3e605d918739edad4cb8e3879a74d566c89c729"),
+        "../..": (7601, "21bf6e0ed07255699a35e4edc75a8bd1bf21675ca24a9fb522b42d097d75f7cc"),
+    }
+    for framework_root_rel, frozen in expected.items():
+        definitions = CLAUDE_CODE.legacy_definitions(
+            hp.HarnessContext(framework_root_rel=framework_root_rel))
+        projection = next(item.owned_fragment for item in definitions
+                          if item.legacy_id == "legacy-gated-v2")
+        assert b"printf '%s\\\\n' ''" in projection  # JSON-escaped
+        assert (len(projection), hashlib.sha256(projection).hexdigest()) == frozen
+
+
+def test_gated_v2_seat_is_recognised_and_refreshes_into_the_loud_shape(tmp_path):
+    definitions = CLAUDE_CODE.legacy_definitions(CTX)
+    fragment_bytes = next(item.owned_fragment for item in definitions
+                          if item.legacy_id == "legacy-gated-v2")
+    dst = tmp_path / SETTINGS_PATH
+    dst.parent.mkdir(parents=True)
+    dst.write_text(json.dumps(json.loads(fragment_bytes), indent=2) + "\n",
+                   encoding="utf-8")
+    fragment = CLAUDE_CODE.inspect(tmp_path, CTX).fragments[0]
+    assert fragment.present and fragment.current is False
+    assert fragment.legacy_id == "legacy-gated-v2"
+    target = target_for_adapter(CLAUDE_CODE, CTX)
+    plan = preflight_install(tmp_path, [target], refresh_legacy=True)
+    assert not plan.refused, plan.decisions
+    apply_install(plan)
+    assert CLAUDE_CODE.inspect(tmp_path, CTX).fragments[0].current is True

@@ -72,7 +72,7 @@ flowchart TD
         boundary terms. The commit lands; post-commit autopush transports it only
         under literal true policy, with published, disabled, debt or REJECTED
         outcomes. Branching off the mechanical rail, the cue
-        advisory and, where the harness projects it, the commit gate feed the
+        advisory and the commit gate (git's pre-commit hook; earlier, the harness's) feed the
         agent's walk of the dependants — Cue, Assimilate, Walk, Seal — with the
         human ruling only on what the walk cannot settle. A REJECTED push
         is divergence on the push side, routed by the operator and never forced.
@@ -102,7 +102,7 @@ The mental model: the left rail is mechanical, the right rail is human.
 `candidates` makes the cue *question* unavoidable for all four candidate
 classes, and `cues` keeps it unavoidable — a modified reasoned-from thing
 stays in every session-start digest until a `type: cue` thing records its
-walk. Where the harness projects the commit gate, the agent's commit waits
+walk. Wherever the floor's git hooks are installed, a commit waits
 for that walk; the agent marks each dependant and the verdict, and the
 driver rules only on what the walk cannot settle. A recorded walk that
 found nothing is a result; a change nobody walked was drift. Autopush is transport of
@@ -228,7 +228,7 @@ is caught.)
 
 | Boundary | The floor — asks · gathers · transports | The human — decides · routes |
 |---|---|---|
-| **Commit** | `candidates` asks the cue · `cues --staged` gates the agent's commit until the walk is recorded · `cues` holds it until then · `autopush` transports | the residue of the walk (a change of meaning, a contradiction) · route rejected pushes |
+| **Commit** | `candidates` asks the cue · `cues --staged` gates every commit until the walk is recorded · `cues` holds it until then · `autopush` transports | the residue of the walk (a change of meaning, a contradiction) · route rejected pushes |
 | **Membrane** | `estate-sync` freshens · `imports-check` detects drift | exposure call · verified flip |
 | **Epoch** | cadence clocks (60d domain / 30d estate) · dated triggers | retrospectives · estate rulings, routed home via porch |
 | **Release** | release-walk Assimilate, estate-wide | walk judgement · the deliberate push |

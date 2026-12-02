@@ -322,7 +322,6 @@ class TestWhatMustStillCommit:
 
 class TestTheGateRidesInEveryRepository:
 
-    @XFAIL
     def test_a_definition_surface_change_with_no_cue_is_refused(self, domain):
         _restate_the_surface(domain)
         before = _head(domain)
@@ -332,7 +331,6 @@ class TestTheGateRidesInEveryRepository:
         # The refusal names what owes the walk, as the harness refusal does.
         assert SURFACE_ID in _out(result)
 
-    @XFAIL
     def test_a_session_end_commit_with_the_reckoning_open_is_refused(
             self, domain_with_open_close):
         _touch_the_note(domain_with_open_close)
@@ -360,7 +358,6 @@ class TestTheGateFailsClosed:
         assert "validation floor unavailable" in _out(result)
         assert "commit blocked" in _out(result)
 
-    @XFAIL
     def test_the_harness_gate_is_not_silent_when_no_floor_interpreter_runs(
             self, domain, tmp_path):
         sh = _sh()

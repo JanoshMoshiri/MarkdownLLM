@@ -12,7 +12,10 @@ complete enforcement boundary.  The one exception is ``gate`` delivery
 the harness's hook input, runs the binding only for the tool call the gate
 guards (a ``git commit``), and hands the adapter a refusal when the gate's
 step exits 1 — the adapter turns that into the harness's deny envelope.  A
-gate whose step cannot run opens, and is attested failed.
+gate whose step cannot run refuses too, names the remedy, and is attested
+failed: the gate fails closed (the-gate-is-git-the-harness-is-convenience-
+2026-12-02). The gate is convenience; git's own pre-commit and commit-msg
+hooks are the mechanism and ask the same questions at the commit.
 """
 
 from __future__ import annotations
@@ -524,6 +527,14 @@ def gate_root(command: str, cwd: str, project_root: Path) -> Path:
     return top
 
 
+GATE_COULD_NOT_RUN = (
+    "[gate: the floor could not ask its question ({codes}) — the commit is "
+    "refused, not passed: a gate that cannot run fails closed. Run "
+    "`mdllm doctor .` (and `mdllm runtime-probe .` for the interpreter), fix "
+    "the cause, and commit again. The git pre-commit hook asks the same "
+    "question at the commit and refuses behind this one.]")
+
+
 def dispatch_lifecycle_event(root: Path, binding: LifecycleBinding, *,
                              harness: str, definition_hash: str,
                              output_port: LifecycleOutputPort) -> int:
@@ -586,13 +597,24 @@ def dispatch_lifecycle_event(root: Path, binding: LifecycleBinding, *,
     outcome_ok = execution.passed
     if binding.delivery == "gate":
         # The gate's step speaks in exit codes: 1 refuses, 0 opens, anything
-        # else is a floor or runner error — which opens too (a broken floor
-        # must not lock the repository) and is attested failed.
+        # else is a floor or runner error — which refuses too, loudly, with
+        # the remedy named, and is attested failed. A gate that cannot run
+        # fails closed (the-gate-is-git-the-harness-is-convenience-2026-12-02
+        # reversed "a broken floor opens"); a gate that ran no step at all
+        # (admission refused) is a gate that could not run.
         denied = any(step.returncode == 1 for step in execution.steps)
-        outcome_ok = all(step.returncode in (0, 1) for step in execution.steps)
+        outcome_ok = bool(execution.steps) and all(
+            step.returncode in (0, 1) for step in execution.steps)
+        text = execution.text
+        if not outcome_ok:
+            codes = ", ".join(f"{step.operation}={step.returncode}"
+                              for step in execution.steps) or "no step ran"
+            text = _bounded_structurally(
+                GATE_COULD_NOT_RUN.format(codes=codes) + "\n\n" + text,
+                binding.output_limit_characters)
         execution = LifecycleExecution(
             moment=execution.moment, steps=execution.steps,
-            text=execution.text, passed=not denied)
+            text=text, passed=not denied and outcome_ok)
 
     details = [
         f"{step.operation}={step.returncode}" for step in execution.steps]

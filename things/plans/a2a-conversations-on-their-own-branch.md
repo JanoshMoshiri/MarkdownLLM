@@ -86,8 +86,9 @@ The reasons each phase exists, so a later session does not re-derive them:
   ../..` in the entry file; the tracked hook settings resolve
   `../../tools/mdllm.py` from the project root). A working copy anywhere
   but beside the workspace, at the same depth, loses the floor: doctor
-  fails, session start cannot name the version, the commit gate opens
-  silently. Beside the workspace it is found — but the estate walks
+  fails, session start cannot name the version, the harness's commit gate
+  cannot run (it opened silently until 2026-12-02; it now reports, and the
+  git hook refuses). Beside the workspace it is found — but the estate walks
   (`estate-sync`, `triggers --estate`, `estate-check`, the bundle) would
   then count it as a second repository.
 - **The git hook's embedded route** is relative when installed from the main

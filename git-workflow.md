@@ -2,7 +2,7 @@
 id: git-workflow-specification
 type: specification
 status: evolving
-version: "1.14"
+version: "1.15"
 created: 2026-05-19
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -559,7 +559,11 @@ The write skill should be aware of commit points. After modifying things, the ag
 
 Validation **is** the pre-commit boundary: the git pre-commit hook
 (`mdllm install-hook`) runs full mechanical validation and blocks any commit
-carrying Errors — the floor is the hook, not the agent's diligence. The agent
+carrying Errors — the floor is the hook, not the agent's diligence. The same
+hook refuses a staged definition-surface change with no staged cue, and the
+`commit-msg` hook refuses a `session-end:` commit while the reckoning's close
+is unmet; both fail closed
+(`the-gate-is-git-the-harness-is-convenience-2026-12-02`). The agent
 also runs `mdllm validate` after writes so findings are fixed in the same
 operation rather than discovered at the commit boundary. Warnings are noted
 in the commit message body.

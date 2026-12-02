@@ -2,11 +2,14 @@
 id: orchestration-specification
 type: specification
 status: evolving
-version: 1.28
+version: 1.29
 created: 2026-05-20
 linked_things:
   - id: thing-specification
     relation: extends
+  - id: the-gate-is-git-the-harness-is-convenience-2026-12-02
+    relation: references
+    notes: "The commit gate's anchor moved from harness-session to git-fs: the pre-commit hook asks the cue question, the commit-msg hook asks the close, both fail closed"
   - id: estate-git-sync
     relation: informs
     notes: "Hard hook 4 (session-start:estate-sync) and the sharpened network-call rule landed from this plan"
@@ -36,7 +39,7 @@ linked_things:
 
 <!-- kernel -->
 **Hard hooks — always active by config (enforcement depends on anchor — see below):**
-1. `post-write:commit` — after creating/modifying any frontmatter `.md`, commit to the **owning repo** (walk up to the nearest `.git`) before completing the response. The git pre-commit hook (`mdllm install-hook`) freezes one candidate tree/root pin; its boundary, validation, coherence, and cue legs — composed by `mdllm precommit`, which runs them concurrently — construct views from that same pin, and a final tree comparison rejects index movement. Ambient worktree bytes cannot substitute for staged bytes. **The publication leg:** the post-commit hook calls `mdllm autopush`, which sends only when the owning repo declares literal `git: autopush: true`. False, absent, malformed, or unknown policy is off. Bounded, never forces; a rejected push is divergence on the push side — surfaced, never resolved (`autopush-requires-explicit-authority`).
+1. `post-write:commit` — after creating/modifying any frontmatter `.md`, commit to the **owning repo** (walk up to the nearest `.git`) before completing the response. The git pre-commit hook (`mdllm install-hook`) freezes one candidate tree/root pin; its boundary, validation, coherence, and cue legs — composed by `mdllm precommit`, which runs them concurrently — construct views from that same pin, and a final tree comparison rejects index movement. Ambient worktree bytes cannot substitute for staged bytes. The cue leg blocks: a staged definition surface with no staged cue is refused, for every hand. The `commit-msg` hook runs the disclosure boundary on the message and refuses a `session-end:` commit while the reckoning's close is unmet. Every leg fails closed — a hook that cannot run its floor refuses and names the remedy (`the-gate-is-git-the-harness-is-convenience-2026-12-02`). **The publication leg:** the post-commit hook calls `mdllm autopush`, which sends only when the owning repo declares literal `git: autopush: true`. False, absent, malformed, or unknown policy is off. Bounded, never forces; a rejected push is divergence on the push side — surfaced, never resolved (`autopush-requires-explicit-authority`).
 2. `pre-domain-scaffold:isolate` — new domain, in order: preflight outer and target state → `git init` in domain dir → add exactly the domain path to framework `.gitignore` → commit only that delta while preserving unrelated index state → commit domain files to the domain repo → create remote + push. Never commit domain files to the framework repo. Mechanised: transactional `mdllm scaffold <path>` performs the local steps with optimistic HEAD checks and compare-and-swap rollback while state remains transaction-owned; after the outer isolation commit, later failures retain an explicit recoverable state instead of erasing committed truth. The remote stays human.
 3. `session-start:version-check` — two directions, both at session start. **Downward** (domain ← local framework): read `{framework_root}/.markdownllm` version vs `framework_version_seen`; on mismatch surface, run validation, offer `domain-refresh.md`. **Upward** (local framework ← published source): compare the local `.markdownllm` version against the *cached* upstream version (git's remote-tracking state, e.g. `git show origin/main:.markdownllm` — the check itself never requires the network); if behind, surface an **advisory, non-blocking** notice for the operator to act on. `mdllm doctor` reports both.
 4. `session-start:estate-sync` — sync before orienting (orientation reads the log sync updates): plain `mdllm estate-sync` walks root + `domain(s)/*` repos — `git fetch` + `pull --ff-only`, bounded, `GIT_TERMINAL_PROMPT=0`, degrading offline to an advisory line. A shallow clone's history is completed in the same walk (`git fetch --unshallow` — transport of state already real, like a fast-forward), and a branch with no upstream is compared with its single same-name remote ref, read-only; history the walk cannot complete is reported `SHALLOW`, because every git-reading check answers wrongly from a truncated stream. Reports per repo: synced/up-to-date/ahead-unpushed/DIVERGED/SHALLOW/offline/dirty/local-only. Divergence and dirty trees reported, never resolved; never pushes, never merges. Session end: `estate-sync --status` reports publication debt (unpushed commits). A *required* network call at session start stays forbidden; this is a bounded attempt, not a gate. An operator-requested fresh manual rerun uses `estate-sync --require-fresh`, whose nonzero cached/unresolved outcome gives a restricted harness an approval signal without changing lifecycle behavior.
@@ -123,7 +126,7 @@ accepted state unverifiable. That is a recovery property, not proof it ran.
 | `session-start:estate-sync` | interpretation → harness-session (adapter) | interpretation (adapters bind it where installed) | Moderate — orientation reads a stale log; an unpulled checkout orients on a past domain |
 | `session-start`, `session-end` | harness-session | interpretation | **Moderate** — the state is regenerable from git, but the session *acts on the misread live*: two 2026-08-08 field incidents (an orientation the operator could not follow; a write made without the workflow skill's authorisation step) trace to skipped session-start steps |
 | `post-write` | interpretation (act) — git-fs is only the pre-commit drift net | interpretation (`PostToolUse` adapter exists) | Moderate — cascades missed |
-| `pre-commit:gate` (the walk at the agent's commit; the close at a `session-end:` commit) | harness-session (adapter) | ⚙️ Claude Code and Codex `PreToolUse` adapters where installed and active. The gate refuses the commit when a staged definition change owes a cue. The floor prefills the checklist and the refusal directs the agent to the harness's choice prompt for the operator's rulings (`change-reconciliation.md` → The Walk, Where The Change Lands). A `session-end:` commit is also refused until the reckoning's close is met. The runner reads the subject from the command and flags the same step (`session-memory.md` → The Reckoning). Elsewhere interpretation (`candidates` advisory, the digest, `mdllm reckon --close`) | Moderate — the walk waits for the retrospective and the backlog grows, which is the drift the gate exists to end |
+| `pre-commit:gate` (the walk at any commit; the close at a `session-end:` commit) | git/fs (since 2026-12-02; harness-session before) | ⚙️ git hooks: `pre-commit` runs `cues --staged --view index` and refuses a staged definition change that owes a cue; `commit-msg` runs `cues --message` and refuses a `session-end:` commit until the reckoning's close is met (`session-memory.md` → The Reckoning). Both fail closed. The Claude Code and Codex `PreToolUse` adapters, where installed, ask the same questions earlier as convenience: they refuse before the commit runs, prefill the checklist and name the harness's choice prompt for the operator's rulings (`change-reconciliation.md` → The Walk, Where The Change Lands); with no floor to run they report loudly and the git hook refuses behind them | **Can't**, where the hooks are installed — the commit is blocked; `--no-verify` or a clone without hooks leaves the walk to the digest and the retrospective |
 | `post-commit` | git/fs | ⚙️ git hook invokes `mdllm autopush`; a send occurs only under literal `git.autopush: true` | Low — publication debt, surfaced by `estate-sync --status` |
 | `on-create`, `on-status-change`, `on-error`, `retrospective` | interpretation (semantic) | interpretation — no mechanical detector possible | Moderate — downstream not cascaded |
 | reasoning prompts (`cascade-completion`, `evaluate-triggers`, `surface-attention`, `detect-conflicts`, `session-orientation`, `domain-velocity`, `review-schema-coherence`, `review-skill-coherence`, `session-end-continuity`) | interpretation | interpretation — they *are* reasoning | Low–Moderate |
@@ -131,16 +134,18 @@ accepted state unverifiable. That is a recovery property, not proof it ran.
 Two consequences fall out:
 
 1. **Three git hooks are mechanically enforced today** (`mdllm install-hook`):
-   `pre-commit` validation + coherence (blocks), the `commit-msg` disclosure
-   boundary (blocks), and `post-commit` autopush (invokes the fail-closed
-   publication policy, never blocks). The
-   two blocking legs guard accepted state and disclosure. The publication leg
+   `pre-commit` validation + coherence + the cue gate (blocks), the
+   `commit-msg` disclosure boundary + the session-end close (blocks), and
+   `post-commit` autopush (invokes the fail-closed publication policy, never
+   blocks). The two blocking hooks guard accepted state, the walk, the close
+   and disclosure, and both refuse when they cannot run. The publication leg
    transports what they passed only when affirmative repo policy authorizes the
    send. *(This consequence said "only
    pre-commit" for four releases after the other two legs landed — a
    review-loop finding; the table above is the census, and it was wrong too.)*
-2. **Adapters touch only the session-lifecycle rows**, the lowest-consequence rows
-   in the table. Keeping adapters optional is not a compromise — it is what keeps
+2. **Adapters touch only the session-lifecycle rows and the gate's early
+   refusal**, the lowest-consequence rows in the table — the gate itself is
+   git's. Keeping adapters optional is not a compromise — it is what keeps
    MarkdownLLM a portable *substrate* rather than a harness-specific tool. The
    moment an adapter became *required*, the framework would stop being
    harness-agnostic.

@@ -2,9 +2,12 @@
 id: change-reconciliation-specification
 type: specification
 status: draft
-version: "1.11"
+version: "1.12"
 created: 2026-06-13
 linked_things:
+  - id: the-gate-is-git-the-harness-is-convenience-2026-12-02
+    relation: references
+    notes: "The gate is git's: the pre-commit hook asks the cue question of the staged candidate and the commit-msg hook asks the close, for every hand; the harness refuses earlier as convenience; every path fails closed"
   - id: the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
     relation: references
     notes: "The ruling behind The Walk Runs On Detection: the agent walks on detection within four bounds, the driver rules on the residue through the harness's own prompt, and the agent's commit waits for the walk's record"
@@ -202,11 +205,19 @@ the change does.
 
 ### The Walk, Where The Change Lands
 
-The carrier made the question persist; it did not make the walk happen. Where
-a harness projects the `pre-commit` lifecycle moment (`orchestration.md` → the
-hook table), `mdllm cues --staged` runs before the agent's `git commit`.
-Claude Code and Codex both project this check on their shell tool. Stage
-the candidate in a separate call so the gate can read it:
+The carrier made the question persist; it did not make the walk happen. The
+gate does. Since 2026-12-02 it is git's (`the-gate-is-git-the-harness-is-convenience-2026-12-02`): the
+`pre-commit` hook that `mdllm install-hook` writes runs `mdllm cues --staged
+--view index` against the staged candidate and refuses the commit while a
+definition surface changes with no staged cue — for every commit, from any
+hand and any vendor's agent, the operator's own included, with no harness
+settings. The harness is the convenience: where it projects the `pre-commit`
+lifecycle moment (`orchestration.md` → the hook table), the same question
+runs before the agent's `git commit` is even attempted, reading the worktree
+because `git add` may not have run yet. Claude Code and Codex both project it
+on their shell tool; it refuses earlier, with the walk prefilled and the
+harness's own prompt tool named. Either way the refusal's text is the same
+floor's:
 
 - **The gate.** A definition surface changed in the commit in hand with no
   cue on disk for it is a refusal: the commit does not go through, and the
@@ -236,6 +247,14 @@ the candidate in a separate call so the gate can read it:
   listing reads the same exemption back off the commit stream. A data thing
   with fan-in: the digest and scan 4. A second edit of the same subject the
   same day: the agent's judgement, not the gate's.
+- **It fails closed.** A gate that cannot ask its question refuses and names
+  the remedy (`mdllm doctor .`): no interpreter that imports `yaml`, git
+  failing although there is a HEAD, a candidate that cannot be frozen, a
+  corpus that cannot be scanned. A first commit has no HEAD and modifies
+  nothing, so it opens. A harness carrier that finds no floor at all reports
+  loudly instead of refusing — it cannot tell a commit from a call that only
+  mentions one — and the git hook refuses the commit behind it. Until
+  2026-12-02 every one of these opened.
 - **Unattended.** The same refusal, the other instruction: raise the
   checklist with proposed revisions beneath it, apply nothing, file it. The
   dispatcher's tick marks its launches (`MDLLM_UNATTENDED`) and the floor
@@ -243,10 +262,10 @@ the candidate in a separate call so the gate can read it:
 - **What it proves.** The commit carries the walk — each touchpoint named
   with its mark — and the revisions beside it. What it cannot prove is that
   the agent read what it marked consistent; the retrospective's scan 4
-  samples that, and every revision is a visible, reversible commit. A seat
-  whose harness has no active gate, or who commits by hand, keeps
-  the `candidates` advisory and the digest, and the retrospective remains the
-  net.
+  samples that, and every revision is a visible, reversible commit. A clone
+  whose git hooks are not installed (or a commit made with `--no-verify`)
+  keeps the `candidates` advisory and the digest, and the retrospective
+  remains the net; `doctor` reports a missing or stale hook.
 
 ### External Inflections — The Inbound Edge
 
@@ -418,7 +437,7 @@ is **one-time realignment**: a domain that accumulated change before the
 discipline was adopted is twisted once, swept once, and reconciled at each change
 thereafter. The second is **recurring maintenance**: the walk at the change is
 the agent's, and an expert will sometimes edit by hand with no agent in the
-room, or in a seat whose harness projects no gate (see *The Walk Runs On
+room, or in a clone whose git hooks are not installed (see *The Walk Runs On
 Detection*), and those changes land un-reconciled. The change-time
 net cannot catch what was never handed to it, so the same backward pass runs
 periodically — bound to the `retrospective` hook (`retrospective.md` →
@@ -444,7 +463,7 @@ The split follows the framework's standard division of labour:
 | Prose references the indexes miss | Deterministic floor (textual) | `mdllm touchpoints` literal tier + corpus grep for the thing's canonical name |
 | Pinned dependents that are now behind | Deterministic floor | `mdllm provenance` Freshness check (Info) |
 | The cue question waits until it is answered | Deterministic floor | `mdllm cues` — open `type: cue` things plus reasoned-from modifications since the newest retrospective that no cue covers; the same line in every session-start digest (*The Cue Persists*); `mdllm cues --raise` writes the open cue thing for every unraised modification — the raise is mechanical, the verdict never is |
-| The walk runs where the change lands | Harness gate (where an adapter projects `pre-commit`) + **the agent** (the walk) + **the human** (the residue) | `mdllm cues --staged` behind the harness's own pre-tool hook: the agent's commit is refused while a definition surface changes with no walk on record; `--staged --raise` prefills the dependants as a checklist; the refusal names the native choice prompt for what the agent may not settle; an unattended run assimilates and files (*The Walk, Where The Change Lands*) |
+| The walk runs where the change lands | Deterministic floor (the git `pre-commit` hook) + harness gate as convenience (where an adapter projects `pre-commit`) + **the agent** (the walk) + **the human** (the residue) | `mdllm cues --staged --view index` in the git pre-commit hook: any commit is refused while a staged definition surface has no staged cue, and a gate that cannot ask refuses (fail closed); the harness's pre-tool hook asks the same question earlier, before the commit runs; `--staged --raise` prefills the dependants as a checklist; the refusal names the native choice prompt for what the agent may not settle; an unattended run assimilates and files (*The Walk, Where The Change Lands*) |
 | The answer carries a receipt | Floor (shape) + **the human** (verdict), or the framework agent citing the human's decision | `type: cue` — `verdict` from the two-value set and a `verdict_reason`; Error without them; `informed_by` pins the ruling that covers it. The verdict itself is never mechanised |
 | A rule change leaves a supersede mark | Floor (shape) + agent (judgement) | `belief-revision.md` supersede protocol |
 | Does each touch point still hold? | **Agent (semantic)** | `validate.thing.md` Layer 2 — the Walk |
@@ -471,14 +490,16 @@ through to the next and what survives them all is rare and cheap to catch late
    the dark region before any change is made.
 2. **The structural floor at commit** — `validate`, `coherence`, the
    candidates advisory: false facts cannot land. Reaches the declared tier.
-3. **The walk gate, where the commit lands** — `cues --staged` behind the
-   harness's pre-tool hook: a definition surface cannot change without its
-   walk on record, and the walk reaches the declared and literal tiers with
-   the agent reading the conceptual one. Binds where an adapter projects
-   `pre-commit`; elsewhere the question is still asked and persisted.
+3. **The walk gate, where the commit lands** — `cues --staged` in the git
+   pre-commit hook, and earlier behind the harness's pre-tool hook where an
+   adapter projects `pre-commit`: a definition surface cannot change without
+   its walk on record, and the walk reaches the declared and literal tiers
+   with the agent reading the conceptual one. Binds wherever the floor's
+   hooks are installed; a commit made with `--no-verify` is the remote's to
+   catch.
 4. **The cue that waits** — `mdllm cues` and the session-start digest: a
-   modification the gate did not reach (a fan-in subject, a harness with no
-   gate, an unattended run) stays listed until walked.
+   modification the gate did not reach (a fan-in subject, a clone with no
+   hooks, a skipped hook, an unattended run) stays listed until walked.
 5. **The retrospective's backward pass** — scan 4 answers whatever the period
    left unraised, from a baseline; the net beneath the net.
 6. **The floor's sixty-day cadence check** — fires only when the retrospective

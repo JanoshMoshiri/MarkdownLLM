@@ -672,9 +672,12 @@ def build_cli() -> argparse.ArgumentParser:
                         "--raise writes the open cue, never the verdict; exit 0 always. "
                         "--staged reads the commit in hand instead: definition "
                         "surfaces changed with no walk on record; exit 1 while one "
-                        "is owed — the harness's pre-commit gate refuses the commit "
-                        "on that and tells the agent to walk the dependants now, "
-                        "asking the operator only for what it may not settle")
+                        "is owed — the git pre-commit hook refuses the commit on "
+                        "that (--view index), and the harness's gate refuses it "
+                        "earlier and tells the agent to walk the dependants now, "
+                        "asking the operator only for what it may not settle; "
+                        "--message asks the close of a session-end: commit "
+                        "(the git commit-msg hook)")
     cu.add_argument("path", nargs="?", default=".")
     cu.add_argument("--raise", dest="raise_", action="store_true",
                     help="write an open `type: cue` thing for every unraised "
@@ -689,6 +692,16 @@ def build_cli() -> argparse.ArgumentParser:
                          "literal dependants as a walk checklist, and exits 0 — the "
                          "judgement on each line is the agent's, the ruling on what "
                          "it may not settle is the operator's")
+    cu.add_argument("--view", choices=("worktree", "index"), default="worktree",
+                    help="with --staged: where the commit in hand is read. "
+                         "worktree (the harness, before `git add`): a cue on "
+                         "disk covers; index (the git pre-commit hook): the "
+                         "frozen staged candidate, and only a staged cue covers")
+    cu.add_argument("--message", metavar="FILE",
+                    help="the git commit-msg half of the gate: when FILE's "
+                         "subject is `session-end:`, ask the reckoning's close "
+                         "and exit 1 while it is unmet; any other subject exits "
+                         "0. Fails closed: exit 2 when it cannot ask")
     cu.add_argument("--since", help="baseline date (YYYY-MM-DD); default: the newest "
                     "retrospective's period end, else 30 days")
     cu.set_defaults(fn=cmd_cues)

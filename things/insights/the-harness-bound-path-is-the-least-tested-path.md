@@ -94,6 +94,10 @@ ran is measuring the weaker fact.
 
 ## Fourth instance: the gate fails open (2026-12-01)
 
+*Closed 2026-12-02 (`the-gate-is-git-the-harness-is-convenience-2026-12-02`): the carrier now reports loudly with a
+`systemMessage`, the git pre-commit hook asks the same question and fails
+closed, and a gate step that errors refuses.*
+
 The commit gate is delivered in this repository by a Claude Code
 `PreToolUse` hook on `Bash|PowerShell` (`.claude/settings.json`). Claude
 Code lets an action through when a hook errors, times out or exits

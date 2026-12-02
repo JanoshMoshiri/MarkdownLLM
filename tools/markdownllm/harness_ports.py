@@ -94,10 +94,16 @@ class LifecycleBinding:
     deliberately non-enforcing: harness hooks surface failures, while the Git
     pre-commit hook remains the complete enforcement boundary. The one
     exception is ``gate`` delivery: its step speaks in exit codes (1 refuses,
-    0 opens, anything else opens and is attested failed), and the adapter
-    translates a refusal into the harness's own deny envelope for the tool
-    call it precedes. ``failure`` still means what it says — a gate that
-    cannot run does not refuse.
+    0 opens, anything else refuses too and is attested failed — a gate whose
+    step cannot run fails closed), and the adapter translates a refusal into
+    the harness's own deny envelope for the tool call it precedes.
+    ``failure`` names what the harness *carrier* does when it finds no floor
+    to run at all: it surfaces, loudly, and continues — for a gate, because
+    the carrier cannot then tell a commit from a call that mentions one, and
+    the git hook behind it refuses the commit (fail closed;
+    the-gate-is-git-the-harness-is-convenience-2026-12-02). Until 2026-12-02
+    a gate whose step failed opened ("a broken floor must not lock the
+    repository"); that reading is reversed.
     """
 
     moment: str
@@ -147,8 +153,12 @@ class LifecycleBinding:
 # delivery that may refuse the harness action it precedes — the agent's
 # `git commit` while a definition surface changes with no cue on disk — so
 # the cue verdict is asked through the harness's own prompt where the change
-# lands. It guards the agent's tool call; the git hook stays the boundary for
-# every commit, from any hand.
+# lands. It guards the agent's tool call, and is convenience: since
+# 2026-12-02 the git pre-commit hook asks the same cue question of the staged
+# candidate and the commit-msg hook asks the close of a `session-end:`
+# message, for every commit from any hand
+# (the-gate-is-git-the-harness-is-convenience-2026-12-02). The harness gate
+# refuses earlier, prefills the walk and names the native prompt.
 LIFECYCLE_BINDINGS: tuple[LifecycleBinding, ...] = (
     # Output on a context delivery is allocated reader-first — the last
     # step is the one the model acts on, so it takes what it needs before

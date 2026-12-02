@@ -661,9 +661,12 @@ def _walkable(text: str) -> str:
     return without_disposition(_without_generated(text.replace("\r\n", "\n")))
 
 
-def _authored_change(root: Path, rel: str) -> bool:
+def _authored_change(root: Path, rel: str,
+                     view: RepositoryView | None = None) -> bool:
     """Did the walkable part of `rel` change against HEAD? True when HEAD
-    cannot say (a new path, no HEAD) — the gate then asks rather than assumes."""
+    cannot say (a new path, no HEAD) — the gate then asks rather than assumes.
+    With an index view the candidate is the staged blob (the git hook's
+    question), else the worktree file (the harness's question)."""
     try:
         r = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=root,
                            capture_output=True, timeout=20)
@@ -673,8 +676,11 @@ def _authored_change(root: Path, rel: str) -> bool:
         return True
     before = r.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
     try:
-        after = (root / rel).read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
-    except OSError:
+        if view is not None and view.immutable:
+            after = view.read_text(rel).replace("\r\n", "\n")
+        else:
+            after = (root / rel).read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+    except (OSError, RepositoryViewError):
         return True
     return _walkable(before) != _walkable(after)
 
@@ -718,17 +724,43 @@ def _dependants(corpus, target: str) -> list[tuple[str, str]]:
     return sorted(declared) + sorted(literal)
 
 
-def _delta_against_head(root: Path):
-    """Staged and unstaged tracked changes against HEAD, or None when git
-    cannot say (no HEAD yet, not a repository) — the gate then opens and
-    says it could not look rather than minting a refusal."""
+class GateCannotLook(RuntimeError):
+    """The gate's question could not be asked although there is a HEAD to ask
+    it against — git failed, or the candidate could not be read. The gate
+    refuses on this (fail closed,
+    `the-gate-is-git-the-harness-is-convenience-2026-12-02`)."""
+
+
+def _has_head(root: Path) -> bool:
     try:
-        r = subprocess.run(["git", "diff", "HEAD", "--name-status", "-z", "-M"],
+        r = subprocess.run(["git", "rev-parse", "--verify", "-q", "HEAD"],
                            cwd=root, capture_output=True, timeout=20)
-    except Exception:
+    except Exception as exc:
+        raise GateCannotLook(f"git rev-parse failed: {type(exc).__name__}") from exc
+    return r.returncode == 0
+
+
+def _delta_against_head(root: Path, view: RepositoryView | None = None):
+    """The commit in hand against HEAD: with an index view, the frozen staged
+    tree (the git hook's exact candidate); else staged and unstaged tracked
+    changes in the worktree (the harness asks before `git add` has run).
+    None when there is no HEAD yet — a first commit adds everything, so
+    nothing is modified and the gate opens. Any other failure raises
+    `GateCannotLook`: the gate fails closed."""
+    if not _has_head(root):
         return None
+    if view is not None and view.immutable and view.tree_sha:
+        argv = ["git", "diff-tree", "-r", "-z", "-M", "--name-status",
+                "HEAD", view.tree_sha]
+    else:
+        argv = ["git", "diff", "HEAD", "--name-status", "-z", "-M"]
+    try:
+        r = subprocess.run(argv, cwd=root, capture_output=True, timeout=20)
+    except Exception as exc:
+        raise GateCannotLook(f"git diff failed: {type(exc).__name__}") from exc
     if r.returncode != 0:
-        return None
+        raise GateCannotLook("git diff failed: "
+                             + r.stderr.decode("utf-8", "replace").strip()[:200])
     return _parse_name_status_z(r.stdout)
 
 
@@ -755,18 +787,24 @@ def _inbound_ids(corpus) -> dict[str, list[str]]:
     return out
 
 
-def staged_report(root: Path, corpus, today: dt.date | None = None) -> dict:
+def staged_report(root: Path, corpus, today: dt.date | None = None,
+                  view: RepositoryView | None = None) -> dict:
     """The gate's question: definition surfaces changed in the commit in
-    hand that no cue on disk covers."""
+    hand that no cue covers. With an index view (the git pre-commit hook)
+    the commit in hand is the staged candidate and a cue covers only when it
+    is staged too; without one (the harness, before `git add`) it is the
+    worktree and a cue on disk covers. Raises `GateCannotLook` when git
+    cannot answer although there is a HEAD."""
     today = today or clock.today()
-    delta = _delta_against_head(root)
+    delta = _delta_against_head(root, view)
     if delta is None:
         return {"walk_ok": False, "owed": [], "head": "",
                 "unattended": bool(os.environ.get(UNATTENDED_ENV))}
+    index_mode = view is not None and view.immutable
     changed = {rel for state, _, rel in delta if state.startswith("M")}
     in_delta = ({rel for _, _, rel in delta}
                 | {old for _, old, _ in delta if old}
-                | _untracked(root))
+                | (set() if index_mode else _untracked(root)))
     cues_by_subject: dict[str, list[dict]] = {}
     by_path = {}
     for t in corpus.things:
@@ -803,7 +841,7 @@ def staged_report(root: Path, corpus, today: dt.date | None = None) -> dict:
         if any(c["created"] == today or (c["path"] and c["path"] in in_delta)
                for c in cues_by_subject.get(t.id, [])):
             continue
-        if not _authored_change(root, rel):
+        if not _authored_change(root, rel, view):
             continue  # a regenerated block, or a disposition recorded: no claim moved
         if inbound is None:
             inbound = _inbound_ids(corpus)
@@ -950,10 +988,12 @@ def raise_staged_cues(root: Path, rep: dict) -> list[Path]:
 
 def _close_refuses(root: Path, corpus) -> bool:
     """The gate's second question, asked only of a `session-end:` commit (the
-    lifecycle runner sets the flag from the command it guards): has this
-    close given the reckoning what it owes? Prints the close's short form
-    and returns True to refuse. A floor error opens — a broken reckoning must
-    not lock the repository."""
+    lifecycle runner sets the flag from the command it guards; the git
+    `commit-msg` hook sets it from the message itself): has this close given
+    the reckoning what it owes? Prints the close's short form and returns
+    True to refuse. A floor error refuses too and names the remedy — the
+    gate fails closed (`the-gate-is-git-the-harness-is-convenience-2026-12-02`
+    reversed the 2026-10 "a broken reckoning must not lock the repository")."""
     from .reckon import SESSION_END_ENV, close_report, close_text, reckon_report
     if not os.environ.get(SESSION_END_ENV):
         return False
@@ -962,16 +1002,32 @@ def _close_refuses(root: Path, corpus) -> bool:
         cr = close_report(root, corpus, rep,
                           unattended=bool(os.environ.get(UNATTENDED_ENV)))
     except Exception as exc:
-        print(f"## The close — could not look ({type(exc).__name__}); the gate opens")
-        return False
+        print(f"## The close — could not look ({type(exc).__name__}: {exc})")
+        print("- the gate refuses: a close it cannot read is not a close that "
+              "is met (fail closed, "
+              "`the-gate-is-git-the-harness-is-convenience-2026-12-02`). "
+              "Run `mdllm reckon . --close` to see the error, and "
+              "`mdllm doctor .` for the floor's health.")
+        return True
     print()
     for ln in close_text(cr, gate=True):
         print(ln)
     return not cr["met"]
 
 
-def _cmd_cues_staged(args, root: Path, corpus) -> int:
-    rep = staged_report(root, corpus)
+def _cmd_cues_staged(args, root: Path, corpus,
+                     view: RepositoryView | None = None) -> int:
+    try:
+        rep = staged_report(root, corpus, view=view)
+    except GateCannotLook as exc:
+        print("## The cue question — could not look")
+        print(f"- {exc}")
+        print("- the gate refuses: a question it cannot ask is not a question "
+              "answered (fail closed, "
+              "`the-gate-is-git-the-harness-is-convenience-2026-12-02`). "
+              "Run `mdllm doctor .` for the floor's health, fix the cause, "
+              "and commit again.")
+        return 2
     for ln in staged_text(rep):
         print(ln)
     if not rep["owed"]:
@@ -994,6 +1050,43 @@ def _cmd_cues_staged(args, root: Path, corpus) -> int:
     return 1
 
 
+def message_subject(path: Path) -> str:
+    """The subject git will record: the first line of the message file that
+    is neither blank nor a comment."""
+    with path.open(encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            text = line.strip()
+            if text and not text.startswith("#"):
+                return text
+    return ""
+
+
+def _cmd_cues_message(root: Path, message: Path) -> int:
+    """The git `commit-msg` half of the gate: the close, asked of a
+    `session-end:` message. The `pre-commit` hook cannot see the message
+    (git has not collected it), so the second question rides here
+    (`the-gate-is-git-the-harness-is-convenience-2026-12-02`). Any other
+    subject is not this question's: exit 0 without a scan. Fails closed:
+    an unreadable message or a corpus that cannot be scanned refuses."""
+    from .reckon import SESSION_END_ENV
+    try:
+        subject = message_subject(message)
+    except OSError as exc:
+        print(f"mdllm: the commit message could not be read ({exc}) — the "
+              "close cannot be asked; commit blocked.")
+        return 2
+    if not subject.startswith("session-end:"):
+        return 0
+    try:
+        corpus, _ = scan(root)
+    except Exception as exc:
+        print(f"mdllm: cues cannot scan {root}: {exc} — the close cannot be "
+              "asked; commit blocked. Run `mdllm doctor .`.")
+        return 2
+    os.environ[SESSION_END_ENV] = "1"
+    return 1 if _close_refuses(root, corpus) else 0
+
+
 def cmd_cues(args) -> int:
     """Advisory, exit 0 always: the cue question, read back off the commit
     stream and held until answered. Reports; with `--raise` writes the open
@@ -1001,13 +1094,23 @@ def cmd_cues(args) -> int:
     exception is `--staged`, the gate's question for the commit in hand,
     which exits 1 while a definition surface changes with no cue on disk."""
     root = Path(args.path).resolve()
+    message = getattr(args, "message", None)
+    if message:
+        return _cmd_cues_message(root, Path(message))
+    view = None
+    if getattr(args, "staged", False) and getattr(args, "view", "worktree") == "index":
+        try:
+            view = RepositoryView.index(root)
+        except RepositoryViewError as exc:
+            print(f"mdllm: cues cannot freeze the staged candidate in {root}: {exc}")
+            return 2
     try:
-        corpus, _ = scan(root)
+        corpus, _ = scan(root, view)
     except Exception as exc:
         print(f"mdllm: cues cannot scan {root}: {exc}")
         return 2
     if getattr(args, "staged", False):
-        return _cmd_cues_staged(args, root, corpus)
+        return _cmd_cues_staged(args, root, corpus, view)
     since = None
     raw = getattr(args, "since", None)
     if raw:

@@ -45,8 +45,9 @@ from ..harness_ports import (
     LifecycleBinding, ManagedFragment,
 )
 from .project_hook_emission import (
-    LEGACY_SH_RESOLVE_V2, gate_envelope,
+    LEGACY_SH_RESOLVE_V2, gate_envelope, gate_unavailable_envelope,
     legacy_2200_bindings as _legacy_2200_bindings,
+    legacy_startup_context_bindings as _legacy_startup_context_bindings,
 )
 from .project_hook_emission import (
     HASH_PLACEHOLDER, LEGACY_SH_RESOLVE_V1, binding_hash_payload,
@@ -248,13 +249,32 @@ class ClaudeCodeAdapter:
                 {"hooks": self._hooks(
                     HarnessContext(context.framework_root_rel,
                                    bindings=_legacy_2200_bindings()),
-                    resolve_fragment=LEGACY_SH_RESOLVE_V2)},
+                    resolve_fragment=LEGACY_SH_RESOLVE_V2,
+                    legacy_gate_opens=True)},
+                separators=(",", ":")) + "\n").encode("utf-8"),
+        )
+        # The gated generation over the startup-context envelope
+        # (2026-10-18 → 2026-12-02): the gate's carrier printed an empty
+        # line and opened when it found no floor — the known gap the gate's
+        # move to git closed (the-gate-is-git-the-harness-is-convenience-
+        # 2026-12-02). Recognised so a seat refreshes into the loud shape
+        # with an explicit, reviewed `--refresh-legacy`.
+        gated_v2_definition = LegacyDefinition(
+            legacy_id="legacy-gated-v2",
+            path=SETTINGS_PATH,
+            owned_fragment=(json.dumps(
+                {"hooks": self._hooks(
+                    HarnessContext(context.framework_root_rel,
+                                   bindings=_legacy_startup_context_bindings()),
+                    resolve_fragment=LEGACY_SH_RESOLVE_V2,
+                    legacy_gate_opens=True)},
                 separators=(",", ":")) + "\n").encode("utf-8"),
         )
         definitions.append(output_tail_definition)
         definitions.append(two_moment_v1_definition)
         definitions.append(two_moment_v2_definition)
         definitions.append(gated_v1_definition)
+        definitions.append(gated_v2_definition)
         return tuple(definitions)
 
     def _two_moment_hooks(self, context: HarnessContext,
@@ -285,7 +305,8 @@ class ClaudeCodeAdapter:
     def _definition_hash(self, context: HarnessContext,
                          binding: LifecycleBinding, *,
                          include_output: bool = True,
-                         resolve_fragment: str | None = None) -> str:
+                         resolve_fragment: str | None = None,
+                         legacy_gate_opens: bool = False) -> str:
         """Hash the complete owned definition with a stable hash placeholder.
 
         The literal attestation hash is excluded from its own input, so an
@@ -295,7 +316,8 @@ class ClaudeCodeAdapter:
         event = _DELIVERY_EVENT[binding.delivery]
         group: dict = {"hooks": [
             self._handler(context, binding.moment, HASH_PLACEHOLDER,
-                          resolve_fragment=resolve_fragment)]}
+                          resolve_fragment=resolve_fragment,
+                          legacy_gate_opens=legacy_gate_opens)]}
         matcher = _group_matcher(binding)
         if matcher is not None:
             group = {"matcher": matcher, "hooks": group["hooks"]}
@@ -367,7 +389,8 @@ class ClaudeCodeAdapter:
 
     def _command(self, ctx: HarnessContext, moment: str,
                  definition_hash: str, *,
-                 resolve_fragment: str | None = None) -> str:
+                 resolve_fragment: str | None = None,
+                 legacy_gate_opens: bool = False) -> str:
         """One sh command entering the neutral ordered runner exactly once.
 
         Shell form in sh dialect is the portable carrier established by live
@@ -384,12 +407,21 @@ class ClaudeCodeAdapter:
         construction that can honour an ordered binding.
         """
         gate = ctx.binding(moment).delivery == "gate"
-        # A gate with no floor opens: an empty line is "allow" to Claude, and
-        # refusing every commit because no interpreter was found would turn a
-        # missing floor into a locked repository. The doctor reports the
-        # missing floor; the gate does not.
-        unavailable = "" if gate else self.format_lifecycle_output(
-            moment, unavailable_text(moment), False)
+        # A gate with no floor is loud, never silent: a systemMessage the
+        # harness shows, naming the remedy. It does not refuse — with no
+        # interpreter the carrier cannot tell a commit from a shell call that
+        # only mentions one — and the git pre-commit hook, which fails
+        # closed, refuses the commit behind it
+        # (the-gate-is-git-the-harness-is-convenience-2026-12-02). Until
+        # then it printed an empty line, which Claude reads as allow: the
+        # 2026-12-01 known gap; `legacy_gate_opens` reproduces those bytes
+        # for recognition only.
+        if gate:
+            unavailable = ("" if legacy_gate_opens
+                           else gate_unavailable_envelope(moment))
+        else:
+            unavailable = self.format_lifecycle_output(
+                moment, unavailable_text(moment), False)
         return posix_event_command(
             root_line=('ROOT="${CLAUDE_PROJECT_DIR'
                        ':-$(git rev-parse --show-toplevel)}"'),
@@ -402,16 +434,19 @@ class ClaudeCodeAdapter:
 
     def _handler(self, ctx: HarnessContext, moment: str,
                  definition_hash: str, *,
-                 resolve_fragment: str | None = None) -> dict:
+                 resolve_fragment: str | None = None,
+                 legacy_gate_opens: bool = False) -> dict:
         return {
             "type": "command",
             "command": self._command(ctx, moment, definition_hash,
-                                     resolve_fragment=resolve_fragment),
+                                     resolve_fragment=resolve_fragment,
+                                     legacy_gate_opens=legacy_gate_opens),
             "timeout": HANDLER_TIMEOUT_SECONDS,
         }
 
     def _hooks(self, ctx: HarnessContext, *,
-               resolve_fragment: str | None = None) -> dict:
+               resolve_fragment: str | None = None,
+               legacy_gate_opens: bool = False) -> dict:
         """The managed hook groups: one handler per binding, each entering
         the neutral runner once; a gate's group carries its matcher. The
         live projection passes no fragment; a frozen legacy passes its own."""
@@ -421,8 +456,10 @@ class ClaudeCodeAdapter:
             handler = self._handler(
                 ctx, binding.moment,
                 self._definition_hash(ctx, binding,
-                                      resolve_fragment=resolve_fragment),
-                resolve_fragment=resolve_fragment)
+                                      resolve_fragment=resolve_fragment,
+                                      legacy_gate_opens=legacy_gate_opens),
+                resolve_fragment=resolve_fragment,
+                legacy_gate_opens=legacy_gate_opens)
             group: dict = {"hooks": [handler]}
             matcher = _group_matcher(binding)
             if matcher is not None:

@@ -185,13 +185,16 @@ MDLLM_FROZEN_INDEX_TREE="$(git write-tree)" || {{
 }}
 MDLLM_FROZEN_INDEX_ROOT="$ROOT"
 export MDLLM_FROZEN_INDEX_TREE MDLLM_FROZEN_INDEX_ROOT
-# All four floor legs — boundary, validate, coherence (blocking) and the
-# change-reconciliation candidates advisory (never blocking) — run
-# CONCURRENTLY against the frozen candidate through one coordinator. The
-# legs are the same CLI commands with the same arguments and inherit the
-# frozen-index environment above; per-leg output, messages, and semantics
-# are unchanged (mdllm precommit composes, never reimplements). Wall time
-# is the slowest leg, not the sum of four (floor-sprint-1 F11 / remedy 3C).
+# All five floor legs — boundary, validate, coherence, the cue gate
+# (blocking) and the change-reconciliation candidates advisory (never
+# blocking) — run CONCURRENTLY against the frozen candidate through one
+# coordinator. The legs are the same CLI commands with the same arguments
+# and inherit the frozen-index environment above; per-leg output, messages,
+# and semantics are unchanged (mdllm precommit composes, never
+# reimplements). Wall time is the slowest leg, not the sum (floor-sprint-1
+# F11 / remedy 3C). The cue gate is git's since 2026-12-02: a definition
+# surface staged with no staged cue is refused here, for every hand
+# (the-gate-is-git-the-harness-is-convenience-2026-12-02).
 mdllm_python "$MDLLM" precommit "$ROOT" || exit 1
 MDLLM_CURRENT_INDEX_TREE="$(git write-tree)" || {{
   echo "mdllm: could not re-read the staged candidate — commit blocked."
@@ -231,10 +234,16 @@ exit 0
 
 # The commit MESSAGE is a surface pre-commit structurally cannot see (git has
 # not collected it yet) — and it is where honour-system disclosure failures
-# actually live. Same portable preamble as HOOK_BODY; $1 is the message file.
+# actually live, and where a `session-end:` commit names itself. Same
+# portable preamble as HOOK_BODY; $1 is the message file. Two legs: the
+# disclosure boundary, then the reckoning's close for a `session-end:`
+# subject (the-gate-is-git-the-harness-is-convenience-2026-12-02). It fails
+# closed like pre-commit: no floor, no commit.
 COMMIT_MSG_HOOK_BODY = """#!/bin/sh
 # mdllm commit-msg: disclosure-boundary check on the commit message
-# (boundary-disclosure-check plan). Local .boundary-terms only; absent => no-op.
+# (boundary-disclosure-check plan; local .boundary-terms only, absent => no
+# terms) and the session-end close (a session-end: subject is refused while
+# the reckoning's close is unmet).
 ROOT="$(git rev-parse --show-toplevel)"
 MDLLM_ROUTE="{rel}"
 case "$MDLLM_ROUTE" in
@@ -243,11 +252,18 @@ case "$MDLLM_ROUTE" in
 esac
 {resolve}
 if [ -z "$PY" ] || [ ! -f "$MDLLM" ]; then
-  exit 0  # no floor available: the pre-commit hook already reported/blocked
+  echo "mdllm: validation floor unavailable (no interpreter with PyYAML, or $MDLLM not found) — commit blocked."
+  echo "Run \\`mdllm runtime-probe .\\` (or \\`python <framework>/tools/mdllm.py runtime-probe .\\`) for a per-candidate report."
+  exit 1
 fi
 mdllm_python "$MDLLM" boundary "$ROOT" --message "$1" --quiet || {{
   echo ""
   echo "mdllm: the commit MESSAGE crosses the disclosure boundary — commit blocked."
+  exit 1
+}}
+mdllm_python "$MDLLM" cues "$ROOT" --message "$1" || {{
+  echo ""
+  echo "mdllm: a session-end: commit with the reckoning's close unmet — commit blocked. Run \\`mdllm reckon . --close --apply\\`, settle what it owes, and commit again; the floor is not bypassed."
   exit 1
 }}
 """

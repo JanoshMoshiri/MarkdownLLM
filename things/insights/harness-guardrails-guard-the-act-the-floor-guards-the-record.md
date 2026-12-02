@@ -58,9 +58,9 @@ conclusion standing:
   Permission rules are deterministic pattern matches, the sandbox is
   enforced by the operating system, and managed policy outlives every
   session on the machine.
-- **The floor is not wholly vendor-neutral.** Its commit gate is delivered
-  by the harnesses' `PreToolUse` adapters, and the git pre-commit hook can
-  be skipped with `--no-verify`. Only CI on push is out of the agent's
+- **The floor is not wholly vendor-neutral.** Its commit gate was delivered
+  by the harnesses' `PreToolUse` adapters until 2026-12-02; it is now the
+  git hooks' (`the-gate-is-git-the-harness-is-convenience-2026-12-02`), and a git hook can be skipped with `--no-verify`. Only CI on push is out of the agent's
   reach, and only as far as the remote's protection allows.
 - **The harness answers in the user's place, not the model's.** Permission
   hooks, Claude Code's auto-mode classifier and Codex's reviewer settle an
