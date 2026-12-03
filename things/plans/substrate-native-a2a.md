@@ -1,8 +1,8 @@
 ---
 id: substrate-native-a2a
 type: plan
-status: in-progress
-version: 1.8
+status: completed
+version: 1.9
 created: 2026-09-19
 priority: high
 informed_by:
@@ -53,13 +53,6 @@ linked_things:
   - id: a-floor-rule-reads-the-need-it-forbids-as-a-slip
     relation: references
     notes: "What the note ruling taught about reading a deferral's evidence: the agent read the write as a slip against the rule, the operator as the need; harvested at the 2026-11-06 close."
-triggers:
-  - type: time
-    condition: "2026-11-19 reached"
-    action: "Answered 2026-11-06 by citation: the two wake failures on record were fixed (5862d17 — the seat-aware self-wake and the /watch binding), a note on a held ticket rings its addressee (e870acd), and the watch hands over the message and watches as the declared seat (6aa23c3), released as 3.51.0 on 2026-11-03. The live round trip with no human relay — a Claude Code seat rising on /watch with the message in hand — is still unrun and was put to the operator at this close. Earlier: Answered 2026-10-17 from the evidence read of 2026-10-14: yes. Real writer/reviewer turns ran through `mdllm watch` in the busiest live workspace — a review conversation on 2026-10-08 woke its writer on exit 0. The failure this question called the interesting one also happened, on the other side: on 2026-10-11 no watch was running for the second seat, process exit started no turn, and the pickup came through the operator's chat — the doorbell rang and nobody rose, a seat problem and not a channel problem, as predicted. `seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15` and `the-seat` Phase 4 answer it. Ask at this date: has a pair with declared seats run one conversation end to end, both sides rising on exit 0? Earlier: has Phase 4 run one real writer/reviewer turn through `mdllm watch` in the engineering domain? If not, establish which: the command was never armed, was armed and never woke, or woke and the turn was hand-relayed anyway. The third is the interesting failure — it would mean the doorbell rings and nobody rises, which is a seat problem and not a channel problem. Re-date once answered."
-disposition: keep-active
-disposition_reason: "Held by the ruling of 2026-11-23 (every-spec-stays-and-gauges-come-before-clearing-2026-11-23, decision 4): fired triggers stand until the gauges run. The operator is taking the streams one at a time from 2026-11-28 (conformance-roadmap, Work Streams); the roadmap's own two-week check falls on 2026-12-02. Corrected 2026-12-03: that ruling is superseded and the roadmap cancelled (drop-what-was-not-felt-2026-12-03), so no gauge will sort this; whether the plan is felt is read when it is trimmed."
-settles_when: 2026-12-02
 ---
 
 # Substrate-Native A2A: The Turn Belongs To The Domain, The Wake Belongs To The Harness
@@ -446,3 +439,15 @@ status-keyed board.
       (2026-10-01).
 - [ ] One ticket round trip has crossed Claude Code → Codex → Claude Code with
       no human relay, and the Codex timeout question has a measured answer.
+
+## Log
+
+- 2026-12-03: Folded into peer-loops 2026-12-03 on the operator's ruling
+  (`drop-what-was-not-felt-2026-12-03`). Built: `stages[].actor`, `mdllm
+  watch` with `--run` and `--exit-on-wake`, the turn-taking kernel line, the
+  self-wake for a turn that never left, `standing-watch.md`, and the ticket
+  (Phases 0–3, 6's floor half, 7's shipped shape). The felt leftovers — a
+  full round trip with no human relay, and Codex's wait timeout — move to
+  `peer-loops` → Folded In 2026-12-03. Retiring `spec-watcher.sh`, the
+  domain topology choice and the seal are dropped as not felt. Trigger and
+  hold removed.

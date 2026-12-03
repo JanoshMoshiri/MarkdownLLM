@@ -1,8 +1,8 @@
 ---
 id: coherence-mechanism-build
 type: plan
-status: paused
-version: 1.3
+status: completed
+version: 1.4
 created: 2026-08-11
 priority: high
 tags: [coherence, floor, derivation, probes, sequencing]
@@ -194,3 +194,13 @@ gate stands).
 ## Disposition 2026-10-20 (the reckoning)
 
 **Paused.** Phase 4 is standing by its own text: exit when the loop insight is dismissed and one post-release cold read returns zero findings. The 2026-10-17 critical comparison was that cold read and returned findings, so the condition is unmet and no work is in flight.
+
+## Log
+
+- 2026-12-03: Built: the root entry file's derivable facts deleted, derived
+  or checked (Phase 1), the felt commit-boundary checks (Phase 2), and seven
+  flow probes in `tools/tests/test_flow_probes.py`, run in CI (Phase 3).
+  Closed on the operator's ruling (`drop-what-was-not-felt-2026-12-03`),
+  from `paused`. Phase 4's exit, a post-release cold read returning zero
+  fix-residue findings, is dropped: it was a standing condition, not felt
+  work.

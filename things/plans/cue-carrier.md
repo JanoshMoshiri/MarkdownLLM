@@ -1,8 +1,8 @@
 ---
 id: cue-carrier
 type: plan
-status: in-progress
-version: 1.8
+status: completed
+version: 1.9
 created: 2026-09-12
 session: 2026-09-12
 priority: high
@@ -297,3 +297,15 @@ is the seeing.
       record (5e48421, 589fcbf).
 - [x] Phase 6 has at least one real observation recorded — five, and the
       loop's first closure. Phase 6 stays open for the dispatch-run sighting.
+
+## Log
+
+- 2026-12-03: Built: the `cue` type and its validation, `mdllm cues` with
+  `--raise` and the digest line, and the commit gate that refuses a
+  definition-surface change until its walk is on record — in Claude Code, in
+  Codex's `PreToolUse` since `e4b639f`, and in the repository where the
+  commit lands (Phases 0–5, 7 a–d, f, h). Closed on the operator's ruling
+  (`drop-what-was-not-felt-2026-12-03`). Dropped as not felt: Phase 6's
+  choice of form (the cue stays a thing, as used), 7(e)'s sighting of the
+  dialog with the operator present, and 7(g)'s live Codex Desktop prompt
+  delivery.

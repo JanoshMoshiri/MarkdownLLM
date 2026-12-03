@@ -1,8 +1,8 @@
 ---
 id: floor-structure-residue
 type: plan
-status: in-progress
-version: 1.3
+status: completed
+version: 1.4
 created: 2026-08-20
 priority: medium
 tags: [clean-architecture, solid, tests, ci, perimeter, refactor, review-residue]
@@ -31,9 +31,6 @@ linked_things:
   - id: a-declaration-is-inert-until-its-mechanism-is-current
     relation: implements
     notes: "Item 7's generalisation: the estate's hooks were three releases stale, so a current autopush declaration would have been unreadable by every installed byte. The item is the tool-side repair; the insight is the rule."
-disposition: keep-active
-disposition_reason: "One box left, a supply-chain decision by its own text (the legacy hook upgrade path and the Node 20 action bump) that stays open rather than being repaired in passing; the legacy path exists (adapter-install --refresh-legacy). Decide the action bump at the January retrospective."
-settles_when: 2027-01-18
 ---
 
 # Floor Structure Residue
@@ -202,3 +199,16 @@ release surface's own platform is a defect, not a quirk.
       than built here. *(2026-08-22: sprint 2 proposed no new checks; the
       fitness-gate exactness test is a test-suite invariant, not an
       `mdllm coherence` check.)*
+
+## Log
+
+- 2026-12-03: Built: the fitness gate inverted, the adapter duplication
+  collapsed, the hook byte contract moved to a leaf, half the test monolith
+  split, the worktree walk pruned, Windows in the CI matrix, the three
+  perimeter restatements corrected, and a legacy upgrade path
+  (`adapter-install --refresh-legacy`). Closed on the operator's ruling
+  (`drop-what-was-not-felt-2026-12-03`). The remaining monolith lifts, the
+  smaller same-family items, the concurrent-hook test's race and `boundary
+  --history` on Windows are dropped as not felt. Still owed and noted here
+  only: CI's pinned actions still run on Node 20, a supply-chain decision for
+  the operator. Hold removed.

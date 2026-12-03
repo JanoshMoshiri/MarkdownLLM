@@ -1,8 +1,8 @@
 ---
 id: the-record-holds-unattended
 type: plan
-status: in-progress
-version: 1.1
+status: completed
+version: 1.2
 created: 2026-10-27
 priority: high
 tags: [unattended, pause, refresh, heartbeat, sensors, estate, floor, seat-protocol]
@@ -11,10 +11,6 @@ informed_by:
     commit: 992bf04ddf69bc44bd8ef7d16985c7dc0e2cfe6d
   - id: closed-loop-operating-state
     commit: 992bf04ddf69bc44bd8ef7d16985c7dc0e2cfe6d
-triggers:
-  - type: time
-    condition: "2026-11-24 reached"
-    action: "surface — has one paused workspace been brought current by an unattended run and resumed at zero cost (Phase 1's Done line), and does every session start in any repo now say when the dispatcher last filed (Phase 2)? If neither, name what the operator's attention was pulled to instead; this plan exists because that pull is the standing condition, not a surprise. Re-date once answered."
 linked_things:
   - id: llm-driven-systems-manifesto
     relation: implements
@@ -52,9 +48,6 @@ linked_things:
   - id: the-record-answers-the-direction-question-first
     relation: supports
     notes: "The session that wrote this plan predicted the operator's choice from the session's own record at better than 95% by the operator's reckoning. The record answered; the plan is what the record asked for."
-disposition: keep-active
-disposition_reason: "Held by the ruling of 2026-11-23 (every-spec-stays-and-gauges-come-before-clearing-2026-11-23, decision 4): fired triggers stand until the gauges run. The operator is taking the streams one at a time from 2026-11-28 (conformance-roadmap, Work Streams); the roadmap's own two-week check falls on 2026-12-02. Corrected 2026-12-03: that ruling is superseded and the roadmap cancelled (drop-what-was-not-felt-2026-12-03), so no gauge will sort this; whether the plan is felt is read when it is trimmed."
-settles_when: 2026-12-02
 ---
 
 # The Record Holds Unattended
@@ -262,3 +255,14 @@ about whether the foundation keeps its own commitment when nobody is looking.
   `the-gate-reads-presence-the-spec-promises-the-walk`) (Phase 4).
   *Reworded and ticked 2026-12-01: "open" was the state at filing, not the
   condition; the filing was met 2026-10-27.*
+
+## Log
+
+- 2026-12-03: Built: drift measured against the domain's pin (`PIN-BEHIND`,
+  Info not Error), the dispatcher-silence line in `estate-sync` with
+  `--silence-exit`, `mdllm estate-check --health`, and the gate conflict
+  filed and since resolved (Phases 0, 1a, 2a–c, 3, 4). Closed on the
+  operator's ruling (`drop-what-was-not-felt-2026-12-03`). Dropped as not
+  felt: an unattended run refreshing a paused workspace, a watch ringing the
+  operator on silence, and a retrospective citing `--health`. Trigger and
+  hold removed.

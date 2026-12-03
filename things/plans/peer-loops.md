@@ -2,7 +2,7 @@
 id: peer-loops
 type: plan
 status: in-progress
-version: 2.8
+version: 2.9
 created: 2026-11-10
 priority: high
 origin: stated
@@ -22,10 +22,10 @@ linked_things:
     notes: "The cited survey of the field this plan was revised against before it was agreed. Its eight ranked changes are the source of the four small pieces of code below; its refusals of this plan's refusals are answered in What This Plan Refuses."
   - id: substrate-native-a2a
     relation: extends
-    notes: "That plan built the channel: the watch, the ticket, the wake. This one is about what goes in the channel and who may start it. Its owed live round trip is this plan's Phase 1 proof."
+    notes: "That plan built the channel: the watch, the ticket, the wake. This one is about what goes in the channel and who may start it. Its owed live round trip is this plan's Phase 1 proof. Completed 2026-12-03; its felt leftovers are folded in here."
   - id: the-seat
     relation: extends
-    notes: "The seat, the stall ring and the turn budget are that plan's and are used here as built. This plan adds the operator as a seat, and reads who sits where from the seats' own commits."
+    notes: "The seat, the stall ring and the turn budget are that plan's and are used here as built. This plan adds the operator as a seat, and reads who sits where from the seats' own commits. Completed 2026-12-03; its felt leftovers are folded in here."
   - id: standing-watch-specification
     relation: extends
     notes: "Phase 1 changes what a wake carries: two reminder lines and the last few turns, beside the message it already delivers. Phase 2 adds a line to the wake on a star run; Phase 3 and Phase 7 add rows to its harness bindings."
@@ -74,6 +74,12 @@ linked_things:
   - id: run-membership-is-realisation-2026-09-22
     relation: references
     notes: "A ticket joins a lane by declaring `implements: <run>`, the membership edge that ruling made the watch's scope. The Scope section uses it as built."
+  - id: a-ring-is-calibrated-on-the-healthy-rhythm-not-the-failures
+    relation: references
+    notes: "Came with the-seat's ring, folded in 2026-12-03: the window is the healthy rhythm's tail and the ceiling silences the forgotten. Read it before any change to the ring."
+  - id: a-never-crossed-gate-hides-the-defects-behind-it
+    relation: references
+    notes: "Came with substrate-native-a2a's round trip, folded in 2026-12-03: a ring or a round trip that has never fired cannot tell broken from never-run."
 triggers:
   - type: time
     condition: "2026-11-24 reached"
@@ -812,6 +818,43 @@ earlier Phase 5 is now Phase 7.*
             kind on a git-backed record would be one of very few
             published data points.
 
+## Folded In 2026-12-03
+
+On the operator's ruling (`drop-what-was-not-felt-2026-12-03`), the
+unfinished work of `the-seat` and `substrate-native-a2a` is carried here,
+and both plans are completed. Only what is felt came across.
+
+- [ ] **The watch's state works in a linked worktree.** `state_path_for`
+      in `tools/markdownllm/watch.py` (line 218 at `ee2aa6e`) keys the
+      state file and lock by definition, role and run — the role is the
+      seat's name only when no `--role` is passed — and writes them under
+      `<root>/.git/mdllm-watch/`. In a linked worktree `.git` is a file,
+      so that path cannot be made. Key by seat and branch under
+      `git rev-parse --git-dir`. Phase 3's worktree per seat stands on it.
+      *(the-seat Phase 4.)*
+- [ ] **The ring has never been seen firing.** The stall ring
+      (`mdllm seat --stall-exit`, `estate-sync --silence-exit`) and the
+      turn-budget line are built. Neither has rung an operator who was not
+      in a session, and no conversation has been concluded on the budget
+      line. Read it from the record when it happens; the loop alert in
+      Phase 1 is where any change is scoped. *(the-seat Phases 7 and 8.)*
+- [ ] **The entry file asks for the seat.** The generated session-start
+      block still has no line telling an agent to declare its seat before
+      taking a turn. *(the-seat Phase 5.)*
+- [ ] **A full round trip with no human relay.** None is on the record:
+      not Claude Code → Codex → Claude Code on a ticket, and not writer →
+      reviewer → writer on an artefact. This is Phase 1's proof, already
+      named there. *(substrate-native-a2a Phases 4 and 7.)*
+- [ ] **Codex's wait timeout, measured.** Whether a Codex session can hold
+      a blocking `mdllm watch --exit-on-wake` across a long wait has never
+      been tested. Record the number on the first Codex leg; if it cannot,
+      the fallback is a fresh `codex exec` launched on the watcher's exit.
+      *(substrate-native-a2a Phase 7.)*
+
+Dropped, not carried: retiring `spec-watcher.sh`, a domain's choice of
+watch topology, the seat plan's two-week watch, and both plans' seal
+phases.
+
 ## Order Of Work, And What Is Still Open
 
 *Added 2026-11-16. The operator asked for the approach to be examined
@@ -940,3 +983,12 @@ from a fresh context, and how many of the extra findings are real.
       hub from a single turn.
 - [ ] The three baseline measures have been read again after the change,
       and the reading is in the record whichever way it came out.
+
+## Log
+
+- 2026-12-03: `the-seat` and `substrate-native-a2a` folded in on the
+  operator's ruling (`drop-what-was-not-felt-2026-12-03`): five felt
+  leftovers under Folded In 2026-12-03 — the watch's state path in a linked
+  worktree, the ring never seen firing, the entry file's seat line, a full
+  round trip with no human relay, and Codex's wait timeout. Both plans are
+  completed.

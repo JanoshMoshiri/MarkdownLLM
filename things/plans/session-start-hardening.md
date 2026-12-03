@@ -1,8 +1,8 @@
 ---
 id: session-start-hardening
 type: plan
-status: in-progress
-version: 1.7
+status: completed
+version: 1.8
 created: 2026-08-19
 priority: high
 tags: [session-start, tier-0, emission, kernel, gates, adapters, hardening, evidence]
@@ -234,3 +234,14 @@ is not the disappearance of variance; Phase 5's ladder still owes the second
 harness. Its findings were independently reached and acted on the same day
 by the parent session (`close:` 379f497, `ruling:` cb192bf), which is its own
 small evidence that the walk reads the record rather than the session.
+
+## Log
+
+- 2026-12-03: Built: Tier 0 emitted whole with an integrity trailer or
+  loudly deferred, the contract-bound attestation, the computed digest, the
+  `orient` bound prompt typed as `/orient`, and the hook envelope retuned so
+  the digest lands whole; the `/orient` acceptance met 2026-10-20 (Phases
+  0–4 and 6). Closed on the operator's ruling
+  (`drop-what-was-not-felt-2026-12-03`). Phase 5 — the cross-harness re-test
+  ladder, the insight re-scores and its two tripwires — was not felt and is
+  dropped; if one bites, it is scoped fresh.

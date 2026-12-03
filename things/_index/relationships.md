@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-03
-generated: 2026-12-03T19:41:06
-generated_from: HEAD@3ee6fed
+generated: 2026-12-03T19:46:50
+generated_from: HEAD@ee2aa6e
 coverage: 728
 framework_version: 3.51.0
 ---
@@ -1609,6 +1609,8 @@ framework_version: 3.51.0
 - peer-loops --references--> cross-vendor-review-eval-opens-the-live-scope-2026-11-13
 - peer-loops --references--> continuity-across-surfaces-is-the-purpose-2026-11-23
 - peer-loops --references--> run-membership-is-realisation-2026-09-22
+- peer-loops --references--> a-ring-is-calibrated-on-the-healthy-rhythm-not-the-failures
+- peer-loops --references--> a-never-crossed-gate-hides-the-defects-behind-it
 - phase-3-run-domain-task-reverted --informs--> mcp-domain-server-design
 - phase-3-run-domain-task-reverted --supports--> cross-domain-handoff-is-built-inbound-only
 - phase-3-run-domain-task-reverted --supports--> cross-domain-handoff-is-verified-external-input

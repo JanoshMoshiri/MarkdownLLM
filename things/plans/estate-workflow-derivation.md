@@ -1,8 +1,8 @@
 ---
 id: estate-workflow-derivation
 type: plan
-status: in-progress
-version: 1.4
+status: completed
+version: 1.5
 created: 2026-08-27
 priority: high
 tags: [derivation, universal-workflow, workflow-definitions, estate, closed-loop-gate]
@@ -35,13 +35,6 @@ linked_things:
   - id: estate-retrospective-synthesis-2026-08
     relation: derived-from
     notes: "F4 supplies the zero-run class and its named candidates; the inventory below is the dated re-count."
-triggers:
-  - type: time
-    condition: "2026-11-18 reached"
-    action: "Answered 2026-11-06 by citation: no emergent workflow (mdllm workflows --emergent on 2026-11-06: none — nothing repeats across three days); one authored definition did arrive from repeated practice — eval-cycle, the operator's evidence-led traceability loop written as a workflow-definition on 2026-10-30 with its first run pinned to the governing revision — which is derivation by authoring from use, not the unbound path this plan watches. Earlier: Answered 2026-10-22 by citation: no workspace has bound or written an emergent workflow, and the framework root has none to offer (mdllm workflows --emergent on 2026-10-22: nothing repeats across three days; review-holistic-substrate-2026-10-21-codex F6 notes the multi-day filter is deliberate and the operator kept it, holistic-review-rulings-2026-10-21); the two stale mirrors remain unchecked — the review's audit-time estate-check could check none of the enumerated imports in the two consumer clones (F3), which the operator ruled waits on his own trust grants. Re-dated to 2026-11-04. Earlier — answered 2026-10-08, re-conditioned: the residual 'process gaps ruled by their domains' now has a floor read. `mdllm workflows --emergent` names each workspace's enacted process and the unbound definition that already describes it (`workflows-emerge-from-use-2026-10-07`), and the reckoning hands it to the domain agent. Ask at this date: has a workspace bound or written one, and have the two stale mirrors been re-synced? Earlier: the MVP was met 2026-08-28, so this fires on the residuals, not the gate. Report whether the two stale mirrors (residual 2) have been re-synced and re-flipped by the operator — nothing mechanical will detect them while imports-check coverage is 0/101 and 0/43 — and whether the three recorded process gaps have been ruled by their domains. Re-conditioned from the original MVP chase, which its own outcome answered."
-disposition: keep-active
-disposition_reason: "Held by the ruling of 2026-11-23 (every-spec-stays-and-gauges-come-before-clearing-2026-11-23, decision 4): fired triggers stand until the gauges run. The operator is taking the streams one at a time from 2026-11-28 (conformance-roadmap, Work Streams); the roadmap's own two-week check falls on 2026-12-02. Corrected 2026-12-03: that ruling is superseded and the roadmap cancelled (drop-what-was-not-felt-2026-12-03), so no gauge will sort this; whether the plan is felt is read when it is trimmed."
-settles_when: 2026-12-02
 ---
 
 # Estate Workflow Derivation
@@ -348,3 +341,14 @@ behind it.
       named rather than closed. The gate asked that no unattended session
       execute an *undeclared* process; it did not ask that every declared
       process be gap-free, and three are not.
+
+## Log
+
+- 2026-12-03: Built: the MVP, met 2026-08-28 — all seven owned workflow
+  definitions declare their derivation from the base method, the worked
+  pattern reaches domains by refresh, and the three process gaps it surfaced
+  are recorded for their domains. Closed on the operator's ruling
+  (`drop-what-was-not-felt-2026-12-03`). WP4, a derivation-coverage sensor
+  and a serve-side counterpart to `imports-check`, was not felt and is
+  dropped; the recorded gaps and stale mirrors stay each domain's own.
+  Trigger and hold removed.

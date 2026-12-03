@@ -1,8 +1,8 @@
 ---
 id: workflows-emerge-from-use
 type: plan
-status: in-progress
-version: 1.3
+status: completed
+version: 1.4
 created: 2026-10-07
 session: 2026-10-05
 priority: critical
@@ -17,14 +17,6 @@ linked_things:
   - id: the-reckoning
     relation: references
     notes: "The reckoning dissolves an inferred workflow nothing moves through, and carries the emerged candidate as an item for the agent."
-triggers:
-  - type: time
-    condition: "2026-11-18 reached"
-    action: surface
-    note: "Answered 2026-11-06 by citation: no emergent workflow (mdllm workflows --emergent on 2026-11-06: none — nothing repeats across three days); one authored definition did arrive from repeated practice — eval-cycle, the operator's evidence-led traceability loop written as a workflow-definition on 2026-10-30 with its first run pinned to the governing revision — which is derivation by authoring from use, not the unbound path this plan watches. Earlier: Answered 2026-10-22: no workflow emerged in the framework root (mdllm workflows --emergent: none — nothing repeats across three days; two authored definitions, the floor-development one with five runs and no carrier), and none is reported bound in a live workspace; the actor question stands and the close is the actor. Next look 2026-11-04: has a workflow emerged in a live workspace, and has the agent followed one when working on its carrier type? If neither, the actor is the problem."
-disposition: keep-active
-disposition_reason: "Held by the ruling of 2026-11-23 (every-spec-stays-and-gauges-come-before-clearing-2026-11-23, decision 4): fired triggers stand until the gauges run. The operator is taking the streams one at a time from 2026-11-28 (conformance-roadmap, Work Streams); the roadmap's own two-week check falls on 2026-12-02. Corrected 2026-12-03: that ruling is superseded and the roadmap cancelled (drop-what-was-not-felt-2026-12-03), so no gauge will sort this; whether the plan is felt is read when it is trimmed."
-settles_when: 2026-12-02
 ---
 
 # Plan: Workflows Emerge From Use
@@ -84,3 +76,13 @@ semantics and checks. A Codex binding before Claude Code proves it.
 - [ ] The agent follows it when working on its carrier type, unprompted.
 - [ ] A departure revised it once, and the revision is on the record.
 - [ ] A quiet workspace shows none, honestly.
+
+## Log
+
+- 2026-12-03: Built: `mdllm workflows --emergent` and `--draft`, carrier
+  binding, the generated workflows block in the entry file, and departures
+  and dissolution carried by the reckoning (Phases 0–5). Closed on the
+  operator's ruling (`drop-what-was-not-felt-2026-12-03`). Phase 6, four
+  weeks watching for a workflow nobody defined, is dropped: none has emerged
+  (none on 2026-11-06) and no one has felt its absence. Trigger and hold
+  removed.

@@ -1,8 +1,8 @@
 ---
 id: the-seat
 type: plan
-status: in-progress
-version: 1.4
+status: completed
+version: 1.5
 created: 2026-10-15
 session: 2026-10-15
 priority: critical
@@ -26,14 +26,6 @@ linked_things:
   - id: a-ring-is-calibrated-on-the-healthy-rhythm-not-the-failures
     relation: references
     notes: "What Phase 7's calibration correction taught: the window is the healthy rhythm's tail, the ceiling silences the forgotten; harvested at the 2026-11-06 close."
-triggers:
-  - type: time
-    condition: "2026-11-20 reached"
-    action: surface
-    note: "Answered 2026-11-06 by citation: both clones had declared seats by 2026-11-02 — and the first declaration was wrong by naming, caught by an occupant change, not by the digest (seats-are-named-for-the-clone-not-the-agent-2026-10-30); the root vocabulary followed on 2026-11-03 (ad-hoc-message-loop 1.4, release 3.51.0). Whether any generated block was rewritten in turns is still unread; the second clone's log is on this machine since the merge of 2026-11-02, so the next look reads it. Earlier: Two weeks: has every clone that takes turns declared its seat (the digest says), and since the release carrying the guard, has any generated block been rewritten in turns by two clones? If seats are still undeclared, the digest line is being read past — say so."
-disposition: keep-active
-disposition_reason: "Held by the ruling of 2026-11-23 (every-spec-stays-and-gauges-come-before-clearing-2026-11-23, decision 4): fired triggers stand until the gauges run. The operator is taking the streams one at a time from 2026-11-28 (conformance-roadmap, Work Streams); the roadmap's own two-week check falls on 2026-12-02. Corrected 2026-12-03: that ruling is superseded and the roadmap cancelled (drop-what-was-not-felt-2026-12-03), so no gauge will sort this; whether the plan is felt is read when it is trimmed."
-settles_when: 2026-12-02
 ---
 
 # Plan: The Seat
@@ -184,3 +176,13 @@ block's output before the next release.
 - [ ] A conversation at its turn budget is concluded or re-budgeted on the
       floor's line, not on someone noticing (Phase 8).
 - [ ] The loop's own record reads as conversations, one per work item.
+
+## Log
+
+- 2026-12-03: Folded into peer-loops 2026-12-03 on the operator's ruling
+  (`drop-what-was-not-felt-2026-12-03`). Built: `mdllm seat`, the
+  framework-kernel guard, the ticket as a work item, the stall ring and the
+  turn budget (Phases 0–3, 7, 8). The felt leftovers — the watch's state
+  path, the ring never seen firing, the entry file's seat line — move to
+  `peer-loops` → Folded In 2026-12-03; Phase 6's watch is dropped. Trigger
+  and hold removed.
