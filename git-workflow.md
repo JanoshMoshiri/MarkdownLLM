@@ -2,7 +2,7 @@
 id: git-workflow-specification
 type: specification
 status: evolving
-version: "1.16"
+version: "1.17"
 created: 2026-05-19
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -316,6 +316,15 @@ read velocity. This is what `mdllm estate-sync` mechanises and the
   line — "orienting from last-fetched state" — and the session proceeds. A
   session start must never *require* the network (orchestration.md, the
   upward version check's doctrine, which this sharpens rather than violates).
+  The advisory names the cause only where the evidence names it, and says
+  `undiagnosed` otherwise. One case is named that the host itself blurs:
+  GitHub answers "Repository not found" both for a repository that does not
+  exist and for a private one the presented account cannot see, so on an
+  https remote the line reads *not visible to the signed-in account* — with
+  the active `gh` login and the other signed-in logins when gh's own config
+  file names them offline — and suggests the switch. It never switches; the
+  account is the operator's choice
+  (`a-remote-fetched-before-and-not-found-now-is-a-credential-change`).
 - **Lifecycle fallback and manual freshness are distinct.** Plain
   `estate-sync` is the non-blocking lifecycle form. When the operator
   explicitly requests fresh state, `estate-sync --require-fresh` returns

@@ -51,6 +51,156 @@ def test_estate_sync_classifies_transport_without_inventing_authentication():
         assert _classify_fetch_failure(stderr) == expected
 
 
+# ---------------------------------------------------------------------------
+# "Repository not found" from GitHub on an https remote: the host answered, so
+# it is reachable; for a private repo it means the presented account cannot
+# see it. Named as such, with the active gh login when it is readable offline
+# (2026-12-03: nine repos reported `undiagnosed` on a two-account machine).
+# ---------------------------------------------------------------------------
+
+_HOSTS_YML = (
+    "github.com:\n"
+    "    git_protocol: https\n"
+    "    users:\n"
+    "        owner-account:\n"
+    "            oauth_token: gho_NEVER_PRINT_THIS\n"
+    "        org-account:\n"
+    "    user: owner-account\n"
+)
+
+
+def _not_found_git(url, stderr, tracked=True):
+    import subprocess
+
+    def completed(args, rc=0, stdout="", err=""):
+        return subprocess.CompletedProcess(args, rc, stdout, err)
+
+    def fake_git(_repo, *args, **kwargs):
+        if args == ("remote",):
+            return completed(args, stdout="origin\n")
+        if args == ("remote", "get-url", "origin"):
+            return completed(args, stdout=url + "\n")
+        if args[:1] == ("for-each-ref",):
+            return completed(args, stdout=(
+                "refs/remotes/origin/main\n" if tracked else ""))
+        if args == ("rev-parse", "--git-dir"):
+            return completed(args, stdout=".git\n")
+        if args == ("rev-parse", "--verify", "-q", "HEAD"):
+            return completed(args, stdout="abc\n")
+        if args == ("config", "--local", "--get", "mdllm.sync"):
+            return completed(args, rc=1)
+        if args == ("symbolic-ref", "-q", "--short", "HEAD"):
+            return completed(args, stdout="main\n")
+        if args == ("fetch", "--quiet"):
+            return completed(args, rc=128, err=stderr)
+        if args == ("rev-list", "--left-right", "--count",
+                    "HEAD...@{upstream}"):
+            return completed(args, stdout="0 0\n")
+        if args == ("status", "--porcelain"):
+            return completed(args)
+        raise AssertionError(args)
+
+    return fake_git
+
+
+_NOT_FOUND = ("remote: Repository not found.\n"
+              "fatal: repository 'https://github.com/an-org/private.git/' "
+              "not found")
+
+
+def _gh_present(monkeypatch, tmp_path, hosts=_HOSTS_YML):
+    from markdownllm import sync as sync_mod
+    cfg = tmp_path / "gh-config"
+    cfg.mkdir()
+    if hosts is not None:
+        (cfg / "hosts.yml").write_text(hosts, encoding="utf-8")
+    monkeypatch.setenv("GH_CONFIG_DIR", str(cfg))
+    monkeypatch.setattr(sync_mod.shutil, "which",
+                        lambda name: "/usr/bin/gh" if name == "gh" else None)
+
+
+def test_estate_sync_names_repository_not_found_as_an_account_it_cannot_see(
+        tmp_path, monkeypatch):
+    from markdownllm import sync as sync_mod
+    _gh_present(monkeypatch, tmp_path)
+    monkeypatch.setattr(sync_mod, "_git", _not_found_git(
+        "https://github.com/an-org/private.git", _NOT_FOUND))
+    res = sync_mod.sync_repo(tmp_path)
+
+    assert res.state is sync_mod.SyncState.FETCH_FAILED
+    assert res.detail.startswith(
+        "not visible to the signed-in account `owner-account`")
+    assert "Repository not found" in res.detail
+    assert "this clone has fetched it before" in res.detail
+    assert "`gh auth switch --user org-account`" in res.detail
+    assert "undiagnosed" not in res.detail
+    assert "gho_" not in res.detail          # never a token
+
+
+def test_estate_sync_not_visible_degrades_to_generic_hint_without_gh(
+        tmp_path, monkeypatch):
+    from markdownllm import sync as sync_mod
+    monkeypatch.setattr(sync_mod.shutil, "which", lambda name: None)
+    monkeypatch.setattr(sync_mod, "_git", _not_found_git(
+        "https://github.com/an-org/private.git", _NOT_FOUND, tracked=False))
+    res = sync_mod.sync_repo(tmp_path)
+
+    assert res.state is sync_mod.SyncState.FETCH_FAILED
+    assert res.detail.startswith("not visible to the signed-in account (")
+    assert "switch account (e.g. `gh auth switch`) and retry" in res.detail
+    assert "fetched it before" not in res.detail
+
+
+def test_estate_sync_not_visible_with_one_gh_account_names_it_only(
+        tmp_path, monkeypatch):
+    from markdownllm import sync as sync_mod
+    _gh_present(monkeypatch, tmp_path, hosts=(
+        "github.com:\n    users:\n        solo:\n    user: solo\n"))
+    monkeypatch.setattr(sync_mod, "_git", _not_found_git(
+        "https://github.com/an-org/private.git",
+        "fatal: unable to access 'https://github.com/an-org/private.git/': "
+        "The requested URL returned error: 404"))
+    res = sync_mod.sync_repo(tmp_path)
+
+    assert res.detail.startswith("not visible to the signed-in account `solo`")
+    assert "gh auth login" in res.detail     # nothing to switch to
+
+
+def test_estate_sync_not_found_on_ssh_or_other_host_stays_undiagnosed(
+        tmp_path, monkeypatch):
+    from markdownllm import sync as sync_mod
+    _gh_present(monkeypatch, tmp_path)
+    for url in ("git@github.com:an-org/private.git",
+                "https://gitlab.example/an-org/private.git"):
+        monkeypatch.setattr(sync_mod, "_git", _not_found_git(url, _NOT_FOUND))
+        res = sync_mod.sync_repo(tmp_path)
+        assert res.state is sync_mod.SyncState.FETCH_FAILED
+        assert res.detail.startswith("undiagnosed (remote: Repository not found.)")
+
+
+def test_autopush_names_repository_not_found_as_an_account_it_cannot_see(
+        tmp_path, monkeypatch):
+    import subprocess
+    from markdownllm import sync as sync_mod
+    _bare, clone = _seed_bare_pair(tmp_path)
+    _sync_git(clone, "remote", "set-url", "origin",
+              "https://github.com/an-org/private.git")
+    _gh_present(monkeypatch, tmp_path)
+    original = sync_mod._git
+
+    def fake(repo, *args, **kwargs):
+        if args[:1] == ("push",):
+            return subprocess.CompletedProcess(args, 128, "", _NOT_FOUND)
+        return original(repo, *args, **kwargs)
+
+    monkeypatch.setattr(sync_mod, "_git", fake)
+    res = sync_mod.autopush_repo(clone)
+    assert res["state"] == "fetch-failed"
+    assert res["detail"].startswith(
+        "not visible to the signed-in account `owner-account`")
+    assert "publication debt" in res["detail"]
+
+
 def test_estate_sync_discovery_walks_root_and_domain_children(tmp_path):
     from markdownllm.sync import discover_repos
     _sync_git(tmp_path, "init", "-q")
