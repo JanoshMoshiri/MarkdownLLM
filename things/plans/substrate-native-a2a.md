@@ -2,7 +2,7 @@
 id: substrate-native-a2a
 type: plan
 status: completed
-version: 1.9
+version: 1.10
 created: 2026-09-19
 priority: high
 informed_by:
@@ -451,3 +451,8 @@ status-keyed board.
   `peer-loops` → Folded In 2026-12-03. Retiring `spec-watcher.sh`, the
   domain topology choice and the seal are dropped as not felt. Trigger and
   hold removed.
+- 2026-12-03: Correction to the line above. A full round trip with no human
+  relay is on the record after all: Claude Code to a Hermes seat and back, on
+  one ticket in the engineering workspace, 2026-11-30 (evidence in `peer-loops`
+  → Folded In 2026-12-03). What moves to peer-loops is the Codex leg and its
+  wait timeout, not the round trip itself.

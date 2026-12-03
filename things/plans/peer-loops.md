@@ -2,7 +2,7 @@
 id: peer-loops
 type: plan
 status: in-progress
-version: 2.9
+version: 2.10
 created: 2026-11-10
 priority: high
 origin: stated
@@ -841,10 +841,29 @@ and both plans are completed. Only what is felt came across.
 - [ ] **The entry file asks for the seat.** The generated session-start
       block still has no line telling an agent to declare its seat before
       taking a turn. *(the-seat Phase 5.)*
-- [ ] **A full round trip with no human relay.** None is on the record:
-      not Claude Code → Codex → Claude Code on a ticket, and not writer →
-      reviewer → writer on an artefact. This is Phase 1's proof, already
-      named there. *(substrate-native-a2a Phases 4 and 7.)*
+- [x] **A full round trip with no human relay.** *On the record —
+      corrected 2026-12-03 after the operator doubted the first wording,
+      which said none was.* In the engineering workspace on 2026-11-30, a
+      Claude Code session ran one ticket to the other seat, a Hermes agent
+      on a remote host, and back, with nobody passing a message. The
+      operator asked for one thing at 23:32 UTC. The Claude seat wrote its
+      turn with `mdllm ticket send` (a private workspace commit, 23:33:50),
+      woke the other seat itself by resuming its session over SSH with the
+      turn as its query (23:34), and armed `mdllm watch --exit-on-wake` for
+      its own side (23:34:47). The other seat answered at 23:54:29 (a
+      private workspace commit). The watch woke the Claude seat at 23:55:27,
+      on its first poll after the push, and it closed the ticket at 23:55:57
+      (a private workspace commit). No message from the operator lands in
+      that session's transcript between 23:34 and 23:55. The same pattern
+      carried that day's other tickets between the two seats, including
+      operator rulings and a phone test he ran himself. Those were gates,
+      not relays. What the record does not yet show is the Codex harness as
+      the other leg, or a substrate-clone crossing. Codex is the next item;
+      the substrate-clone crossing is Phase 1's proof. Two things the
+      sighting teaches: the wake was the sending agent's own SSH call, not
+      a watch on the receiving side, and a watch left unscoped woke on
+      another lane's note before the right turn arrived (the Scope section).
+      *(substrate-native-a2a Phases 4 and 7.)*
 - [ ] **Codex's wait timeout, measured.** Whether a Codex session can hold
       a blocking `mdllm watch --exit-on-wake` across a long wait has never
       been tested. Record the number on the first Codex leg; if it cannot,
@@ -992,3 +1011,9 @@ from a fresh context, and how many of the extra findings are real.
   worktree, the ring never seen firing, the entry file's seat line, a full
   round trip with no human relay, and Codex's wait timeout. Both plans are
   completed.
+- 2026-12-03: Folded In item 4 corrected and ticked. The first wording said
+  no round trip without a human relay was on the record. The operator doubted
+  it, and the record shows one: a ticket in the engineering workspace on
+  2026-11-30 went from a Claude Code seat to a Hermes seat and back in 22
+  minutes, with the sender waking the other seat over SSH and the watch waking
+  the sender. Codex as the other leg is still owed (item 5).
