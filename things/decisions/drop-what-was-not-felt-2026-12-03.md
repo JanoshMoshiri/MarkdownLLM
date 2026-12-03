@@ -2,14 +2,14 @@
 id: drop-what-was-not-felt-2026-12-03
 type: decision
 status: made
-version: 1.1
+version: 1.2
 created: 2026-12-03
 session: 2026-12-03
 decided_by: human
 confidence: high
 origin: stated
 exposed: false
-tags: [roadmap, conformance, metabolism, deploy-when-felt, clearing, publication, authority, peer-loops]
+tags: [roadmap, conformance, metabolism, deploy-when-felt, clearing, publication, authority, peer-loops, consolidation, board, amended]
 informed_by:
   - id: conformance-roadmap
     commit: e4ceeca676772770c429da2052256e2f7100b0e6
@@ -79,6 +79,8 @@ Phase 6.
 
 1. **Drop what wasn't felt.** A plan, phase or item whose problem nobody
    has felt is dropped. It is not parked, and nothing waits to resume it.
+   *(Amended later the same day for every plan but the conformance
+   roadmap — see Amendment 2026-12-03 below.)*
 2. **Scope it fresh when the pain comes.** If a dropped piece's problem is
    felt later, it is scoped then, from that pain, in its own plan. Nobody
    picks up the old text and carries on.
@@ -133,3 +135,43 @@ see that things have moved on." Both are superseded by this decision:
 `the-remaining-phase-0-rulings-2026-11-26` (its 2027-01-31 bet and rule 11
 contradict point 6) and `out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01`
 (it reasons from the ended grant and orders a cancelled phase).
+
+## Amendment 2026-12-03 — Consolidate, Do Not Drop
+
+Later on 2026-12-03 the operator corrected how points 1 and 2 were being
+read. They had been applied as "drop the plans that are stale or off the
+priorities he had named". He said not to drop them: "I don't want to lose
+any of them." The priorities he had given were "just the things in my head
+at that time", not a cut list. And he named the way forward: "What I want is
+to work systematically through the work that's on the board." Consolidating
+plans that carry the same work is fine.
+
+So, from this amendment on:
+
+1. **The conformance cancellation stands.** Point 4 is unchanged: the
+   conformance roadmap is cancelled, its built pieces stay built, and so
+   do points 3 and 5–7.
+2. **No other plan is dropped for being stale or for being off the named
+   priorities.** Not being felt yet, or not being on the list in someone's
+   head that day, is not a reason to lose the work.
+3. **Plans are consolidated without loss.** Where two plans carry the same
+   work, one is the carrier. The merged plan is not deleted: it gets
+   `status: completed`, a version bump and one dated Log line naming its
+   carrier. The carrier gets every open box, wait and useful evidence
+   pointer as a new section, with a link back; long evidence may stay in
+   the old file behind a pointer. The four folds approved the same day
+   (`7326abc`, `c4c7533`, `2615f08`, `4e826f5`) follow this rule.
+4. **The work is walked systematically from the board.** What to do next is
+   read from the board, item by item, not from a list held in mind on one
+   day.
+
+Points 1 and 2 above keep their text as the record of what was first
+ruled. For any plan other than the conformance roadmap they are read
+through this amendment.
+
+**Not re-ruled here.** The closes in `6b3ec02` (eight plans completed, and
+`the-seat` and `substrate-native-a2a` folded into `peer-loops`) were made
+under the first reading and stand as made. The items their Log lines list
+as dropped are still in those plans' bodies as unchecked boxes, so nothing
+is lost. Whether any of them goes back on the board is read when the board
+is walked.
