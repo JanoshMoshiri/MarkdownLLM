@@ -469,7 +469,7 @@ silence was failing launches, which the silence line cannot tell apart.
       `commit-msg` close leg ran, blocking, wherever a workspace had
       reinstalled its hooks since. The read-only count above stands: no
       workspace owed a walk on its worktree when it was taken.
-      *Fixed 2026-12-03:* the two new legs now follow each repository's
+      *Fixed 2026-12-03 in `4d8da05`:* the two new legs now follow each repository's
       git gate, `options: {git_gate: report|block}` in its schema, read at
       HEAD. The framework root declares `block` (and blocks undeclared);
       any other repository, undeclared, prints a marked `mdllm
