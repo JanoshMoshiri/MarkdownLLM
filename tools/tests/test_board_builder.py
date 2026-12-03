@@ -100,7 +100,7 @@ def _cards(root: Path, tmp_path: Path, *extra: str):
     rc = board.main(["--root", str(root), "--out", str(out), *extra])
     assert rc == 0
     page = out.read_text(encoding="utf-8")
-    raw = re.search(r"const DATA = (\[.*?\]);\nconst LANES", page, re.S).group(1)
+    raw = re.search(r"const DATA = (\[.*?\]);\nconst HEALTH", page, re.S).group(1)
     return page, {c["id"]: c for c in json.loads(raw.replace("<\\/", "</"))}
 
 
@@ -171,3 +171,85 @@ def test_builder_writes_only_the_out_file(repo, tmp_path):
     after = subprocess.run(["git", "status", "--porcelain"], cwd=repo,
                            capture_output=True, text=True).stdout
     assert before == after
+
+
+def _second_repo(tmp_path: Path) -> Path:
+    other = tmp_path / "other"
+    (other / "things").mkdir(parents=True)
+    _sync_git(other, "init", "-q", "-b", "main")
+    _plan(other, "o-plan", "in-progress")
+    _commit(other, "seed", day="2026-08-10")
+    return other
+
+
+def test_domain_filter_lists_every_repo_in_scope(repo, tmp_path):
+    page, cards = _cards(repo, tmp_path, "--include", str(_second_repo(tmp_path)))
+    sel = re.search(r'<select id="dom">(.*?)</select>', page, re.S)
+    assert sel, "no domain dropdown with two repositories in scope"
+    opts = re.findall(r'<option value="([^"]*)">([^<]*)</option>', sel.group(1))
+    assert opts == [("", "All domains"), ("scope", "scope"), ("other", "other")]
+    # Cards are filtered on the same name the badge shows, and carry it as
+    # a data attribute for the page script.
+    assert {c["repo"] for c in cards.values()} == {"scope", "other"}
+    assert "state.dom" in page and "b.dataset.repo" in page
+
+
+def test_domain_filter_reaches_the_health_tiles(repo, tmp_path):
+    page, _ = _cards(repo, tmp_path, "--include", str(_second_repo(tmp_path)))
+    assert 'data-repo="scope"' in page and 'data-repo="other"' in page
+    raw = re.search(r"const HEALTH = (\{.*?\});\n", page, re.S).group(1)
+    health = json.loads(raw.replace("<\\/", "</"))
+    runs = health["runs"]
+    assert set(runs) == {"", "scope", "other"}
+    assert "0 active run(s)" in runs["other"][1]
+
+
+def test_domain_filter_is_absent_with_one_repo(repo, tmp_path):
+    page, cards = _cards(repo, tmp_path)
+    assert '<select id="dom">' not in page
+    assert all(c["repo"] == "" for c in cards.values())
+
+
+def test_review_card_says_why_its_trigger_fired(repo, tmp_path):
+    _plan(repo, "p-why", "in-progress",
+          "triggers:\n  - type: time\n    condition: \"2026-08-02 reached\"\n"
+          "    action: surface\n    note: \"Two weeks in: is it moving?\"\n")
+    _commit(repo, "add p-why", day="2026-08-12")
+    page, cards = _cards(repo, tmp_path)
+    assert cards["p-why"]["c"] == "review"
+    assert cards["p-why"]["why"] == "2026-08-02 reached: Two weeks in: is it moving?"
+    assert cards["p-fired"]["why"] == "2026-08-01 reached"  # no note: condition only
+    assert cards["p-doing"]["why"] == ""
+    assert 'class="why"' in page
+
+
+def test_answered_cues_collapse_below_real_done_work(repo, tmp_path):
+    write(repo, "things/cues/c-1.md", thing_text(
+        "id: c-1\ntype: cue\nstatus: answered\nversion: 1.0\ncreated: 2026-08-01",
+        "# Cue one\n"))
+    _plan(repo, "p-done", "completed")
+    _commit(repo, "done things", day="2026-08-12")
+    page, cards = _cards(repo, tmp_path)
+    assert cards["c-1"]["c"] == "done" and cards["p-done"]["c"] == "done"
+    # The page script splits Done into real records and a collapsed count.
+    assert "answered cue" in page and "cuesOpen" in page
+
+
+def test_done_cards_drop_priority_and_lanes_sort_by_priority(repo, tmp_path):
+    page, _ = _cards(repo, tmp_path)
+    assert 'if(c.p && c.c!=="done")' in page
+    # Unknown or absent priority sorts last, never NaN.
+    assert "PR[a.p]??4" in page
+
+
+def test_age_ignores_frontmatter_only_commits(repo, tmp_path):
+    # A bulk disposition pass rewrites p-old's frontmatter only.
+    p = repo / "things/plans/p-old.md"
+    p.write_text(p.read_text(encoding="utf-8").replace(
+        "status: in-progress", "status: in-progress\ndisposition: keep-active"),
+        encoding="utf-8")
+    _commit(repo, "reckon: bulk", day="2026-08-14")
+    _, cards = _cards(repo, tmp_path)
+    assert cards["p-old"]["age"] == 1        # any commit still drives lanes
+    assert cards["p-old"]["bage"] == 75      # body last changed 2026-06-01
+    assert cards["p-doing"]["bage"] == 5     # body edited 2026-08-10

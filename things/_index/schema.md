@@ -3,9 +3,9 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-02
-generated: 2026-12-02T23:58:56
-generated_from: HEAD@1b24b95
+created: 2026-12-03
+generated: 2026-12-03T20:02:57
+generated_from: HEAD@e4ceeca
 coverage: 714
 framework_version: 3.51.0
 ---
