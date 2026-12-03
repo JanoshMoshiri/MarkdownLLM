@@ -53,7 +53,7 @@ linked_things:
     relation: supports
     notes: "The session that wrote this plan predicted the operator's choice from the session's own record at better than 95% by the operator's reckoning. The record answered; the plan is what the record asked for."
 disposition: keep-active
-disposition_reason: "Held by the ruling of 2026-11-23 (every-spec-stays-and-gauges-come-before-clearing-2026-11-23, decision 4): fired triggers stand until the gauges run. The operator is taking the streams one at a time from 2026-11-28 (conformance-roadmap, Work Streams); the roadmap's own two-week check falls on 2026-12-02."
+disposition_reason: "Held by the ruling of 2026-11-23 (every-spec-stays-and-gauges-come-before-clearing-2026-11-23, decision 4): fired triggers stand until the gauges run. The operator is taking the streams one at a time from 2026-11-28 (conformance-roadmap, Work Streams); the roadmap's own two-week check falls on 2026-12-02. Corrected 2026-12-03: that ruling is superseded and the roadmap cancelled (drop-what-was-not-felt-2026-12-03), so no gauge will sort this; whether the plan is felt is read when it is trimmed."
 settles_when: 2026-12-02
 ---
 

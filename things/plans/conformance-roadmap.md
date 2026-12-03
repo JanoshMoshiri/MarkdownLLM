@@ -1,8 +1,8 @@
 ---
 id: conformance-roadmap
 type: plan
-status: in-progress
-version: 1.17
+status: cancelled
+version: 1.18
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -69,18 +69,24 @@ linked_things:
   - id: the-gate-is-git-the-harness-is-convenience-2026-12-02
     relation: implements
     notes: "The operator's ruling on item 2's design question: git's hooks are the mechanism, his hand commits are gated too, every path fails closed, the harness keeps the earlier, richer refusal."
-triggers:
-  - type: time
-    condition: "2026-12-02 reached"
-    action: surface
-    note: "Two weeks in. The Phase 0 rulings were made on 2026-11-21 and 2026-11-23. Is Phase 1's first check committed and approved, and is it green or red? If nothing has moved, say what stopped it: the check was not written, or it was written and not approved. A roadmap that sits is the accumulation Phase 3 exists to end."
-  - type: time
-    condition: "2027-01-31 reached"
-    action: surface
-    note: "The dated bet of critique 4, ruled 2026-11-26. Nothing in the accumulated record is cleared by hand until the gauges run. Is Phase 3's gauge running? If not, the operator rules on the bet again."
+  - id: drop-what-was-not-felt-2026-12-03
+    relation: references
+    notes: "The ruling that cancelled this plan on 2026-12-03: dropped, not parked; what was built and fixes a felt problem stays."
 ---
 
 # The Conformance Roadmap
+
+> **Cancelled 2026-12-03 by the operator's ruling**
+> (`drop-what-was-not-felt-2026-12-03`). Not parked: nothing here waits to
+> be resumed. "When the pain comes and when you feel it, it's the time to
+> scope it." What stays built, because it fixes a felt problem: Phase 1
+> item 1, the watcher validates at the remote ref (`c630d1f`), and item 2,
+> the git gate (`bce490b`, `4d8da05`), which reports in the workspaces and
+> blocks at the framework root. Anything else in this plan is scoped fresh,
+> in its own plan, if and when its pain is felt. The alert for a loop that
+> goes quiet or runs past its budget (Phase 6) returns to `peer-loops`; the
+> operator's signed seat returns there unscheduled. Its two triggers were
+> removed with the cancellation. The rest of this file is kept as history.
 
 ## What This Is
 
@@ -598,8 +604,8 @@ silence was failing launches, which the silence line cannot tell apart.
       check from the first item stands in where a remote has no CI.
       *Check:* for each domain remote, a commit made with hooks skipped that
       breaks the floor is reported within one watch interval.
-      *Check drafted (2026-12-02):* `tools/tests/test_conformance_phase1_remote_backstop.py`,
-      commit `1a7d24b`, committed on its own as expected failures, awaiting
+      *Check drafted (2026-12-02):* `tools/tests/test_conformance_phase1_remote_backstop.py`
+      (deleted 2026-12-03 with the plan), commit `1a7d24b`, committed on its own as expected failures, awaiting
       the operator's approval before any build (rule 1). The root's CI
       already runs the floor on push, kept as an ordinary test. What is
       missing: the watcher of the first item validates only as a doorbell.

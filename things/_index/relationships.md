@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-02
-generated: 2026-12-02T23:58:56
-generated_from: HEAD@1b24b95
-coverage: 714
+created: 2026-12-03
+generated: 2026-12-03T14:10:53
+generated_from: HEAD@e4ceeca
+coverage: 717
 framework_version: 3.51.0
 ---
 
@@ -472,6 +472,7 @@ framework_version: 3.51.0
 - conformance-not-determinism --informs--> operating-model-specification
 - conformance-not-determinism --complements--> universal-workflow-methodology
 - conformance-not-determinism --supports--> a-check-is-only-as-trustworthy-as-who-controls-its-inputs
+- conformance-phases-publish-themselves-2026-12-01 --superseded-by--> drop-what-was-not-felt-2026-12-03
 - conformance-phases-publish-themselves-2026-12-01 --informs--> conformance-roadmap
 - conformance-phases-publish-themselves-2026-12-01 --references--> floor-tests-are-calendar-proof
 - conformance-roadmap --implements--> conformance-not-determinism
@@ -494,6 +495,7 @@ framework_version: 3.51.0
 - conformance-roadmap --references--> harness-guardrails-guard-the-act-the-floor-guards-the-record
 - conformance-roadmap --references--> the-harness-bound-path-is-the-least-tested-path
 - conformance-roadmap --implements--> the-gate-is-git-the-harness-is-convenience-2026-12-02
+- conformance-roadmap --references--> drop-what-was-not-felt-2026-12-03
 - consequence-is-recoverable-only-in-retrospect --informs--> llm-driven-systems-manifesto
 - consequence-is-recoverable-only-in-retrospect --extends--> agents-md-discovery-is-harness-dependent
 - consequence-is-recoverable-only-in-retrospect --complements--> change-safety-is-defense-in-depth
@@ -626,6 +628,7 @@ framework_version: 3.51.0
 - cue-coherence-mechanism-build-2026-09-26 --subject--> coherence-mechanism-build
 - cue-composition-is-the-inverse-of-decomposition-2026-10-17 --subject--> composition-is-the-inverse-of-decomposition
 - cue-conformance-phases-publish-themselves-2026-12-01-2026-12-01 --subject--> conformance-phases-publish-themselves-2026-12-01
+- cue-conformance-phases-publish-themselves-2026-12-01-2026-12-03 --subject--> conformance-phases-publish-themselves-2026-12-01
 - cue-consequence-is-recoverable-only-in-retrospect-2026-10-20 --subject--> consequence-is-recoverable-only-in-retrospect
 - cue-consistency-is-maintained-at-change-not-by-sweeping-2026-10-08 --subject--> consistency-is-maintained-at-change-not-by-sweeping
 - cue-coordination-claim-specification-2026-09-13 --subject--> coordination-claim-specification
@@ -655,6 +658,7 @@ framework_version: 3.51.0
 - cue-estate-workflow-derivation-2026-10-17 --subject--> estate-workflow-derivation
 - cue-eval-cycle-2026-11-09 --subject--> eval-cycle
 - cue-eval-cycle-2026-11-13 --subject--> eval-cycle
+- cue-every-spec-stays-and-gauges-come-before-clearing-2026-11-23-2026-12-03 --subject--> every-spec-stays-and-gauges-come-before-clearing-2026-11-23
 - cue-evidence-and-eval-backlog-2026-09-24 --subject--> evidence-and-eval-backlog
 - cue-evidence-and-eval-backlog-2026-09-26 --subject--> evidence-and-eval-backlog
 - cue-evidence-and-eval-backlog-2026-10-17 --subject--> evidence-and-eval-backlog
@@ -944,6 +948,10 @@ framework_version: 3.51.0
 - domain-specification-guide --references--> trigger-specification
 - domain-specification-guide --references--> reasoning-lenses-specification
 - domain-specification-guide --complements--> validate-thing-specification
+- drop-what-was-not-felt-2026-12-03 --supersedes--> every-spec-stays-and-gauges-come-before-clearing-2026-11-23
+- drop-what-was-not-felt-2026-12-03 --supersedes--> conformance-phases-publish-themselves-2026-12-01
+- drop-what-was-not-felt-2026-12-03 --informs--> conformance-roadmap
+- drop-what-was-not-felt-2026-12-03 --informs--> peer-loops
 - emitted-content-is-read-instructed-content-is-economised --extends--> session-start-loses-to-the-first-request
 - emitted-content-is-read-instructed-content-is-economised --supports--> an-honest-ledger-replicates-full-compliance-does-not
 - emitted-content-is-read-instructed-content-is-economised --informs--> pretooluse-action-boundary-gate
@@ -1005,6 +1013,7 @@ framework_version: 3.51.0
 - every-reader-class-needs-its-own-kernel --informs--> a-generated-surface-collapses-its-walk
 - every-reader-class-needs-its-own-kernel --supports--> operative-rules-are-a-small-fraction-of-spec-prose
 - every-reader-class-needs-its-own-kernel --supports--> a-true-primitive-is-discovered-not-authored
+- every-spec-stays-and-gauges-come-before-clearing-2026-11-23 --superseded-by--> drop-what-was-not-felt-2026-12-03
 - every-spec-stays-and-gauges-come-before-clearing-2026-11-23 --informs--> conformance-roadmap
 - every-spec-stays-and-gauges-come-before-clearing-2026-11-23 --complements--> continuity-across-surfaces-is-the-purpose-2026-11-23
 - every-spec-stays-and-gauges-come-before-clearing-2026-11-23 --informs--> peer-loops

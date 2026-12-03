@@ -1,8 +1,8 @@
 ---
 id: conformance-phases-publish-themselves-2026-12-01
 type: decision
-status: made
-version: 1.0
+status: superseded
+version: 1.1
 created: 2026-12-01
 session: 2026-12-01
 decided_by: Janosh Moshiri
@@ -11,6 +11,9 @@ origin: stated
 exposed: false
 tags: [publication, push, ci, conformance, autonomy, authority]
 linked_things:
+  - id: drop-what-was-not-felt-2026-12-03
+    relation: superseded-by
+    notes: "2026-12-03: the conformance roadmap was cancelled, so this grant ends. Pushing the framework root is the operator's word only again."
   - id: conformance-roadmap
     relation: informs
     notes: "Its rule 3 makes a phase done only when its check is green where the builder cannot reach it, in the root's CI. A phase that cannot publish cannot close, so this grant is what lets the roadmap run between the operator's approval points."
@@ -20,6 +23,10 @@ linked_things:
 ---
 
 # Conformance Phases Publish Themselves
+
+> **Superseded 2026-12-03** by `drop-what-was-not-felt-2026-12-03`. The
+> conformance roadmap was cancelled and this grant ended with it. Pushing the
+> framework root goes back to the operator's word only.
 
 ## Context
 

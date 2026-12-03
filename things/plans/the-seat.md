@@ -32,7 +32,7 @@ triggers:
     action: surface
     note: "Answered 2026-11-06 by citation: both clones had declared seats by 2026-11-02 — and the first declaration was wrong by naming, caught by an occupant change, not by the digest (seats-are-named-for-the-clone-not-the-agent-2026-10-30); the root vocabulary followed on 2026-11-03 (ad-hoc-message-loop 1.4, release 3.51.0). Whether any generated block was rewritten in turns is still unread; the second clone's log is on this machine since the merge of 2026-11-02, so the next look reads it. Earlier: Two weeks: has every clone that takes turns declared its seat (the digest says), and since the release carrying the guard, has any generated block been rewritten in turns by two clones? If seats are still undeclared, the digest line is being read past — say so."
 disposition: keep-active
-disposition_reason: "Held by the ruling of 2026-11-23 (every-spec-stays-and-gauges-come-before-clearing-2026-11-23, decision 4): fired triggers stand until the gauges run. The operator is taking the streams one at a time from 2026-11-28 (conformance-roadmap, Work Streams); the roadmap's own two-week check falls on 2026-12-02."
+disposition_reason: "Held by the ruling of 2026-11-23 (every-spec-stays-and-gauges-come-before-clearing-2026-11-23, decision 4): fired triggers stand until the gauges run. The operator is taking the streams one at a time from 2026-11-28 (conformance-roadmap, Work Streams); the roadmap's own two-week check falls on 2026-12-02. Corrected 2026-12-03: that ruling is superseded and the roadmap cancelled (drop-what-was-not-felt-2026-12-03), so no gauge will sort this; whether the plan is felt is read when it is trimmed."
 settles_when: 2026-12-02
 ---
 

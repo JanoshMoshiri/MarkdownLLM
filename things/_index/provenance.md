@@ -3,10 +3,10 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-12-02
-generated: 2026-12-02T23:58:56
-generated_from: HEAD@1b24b95
-coverage: 167
+created: 2026-12-03
+generated: 2026-12-03T14:10:53
+generated_from: HEAD@e4ceeca
+coverage: 169
 framework_version: 3.51.0
 ---
 
@@ -125,8 +125,12 @@ framework_version: 3.51.0
 ## conformance-not-determinism
 - every-spec-stays-and-gauges-come-before-clearing-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
 
+## conformance-phases-publish-themselves-2026-12-01
+- drop-what-was-not-felt-2026-12-03 (pinned @e4ceeca676772770c429da2052256e2f7100b0e6)
+
 ## conformance-roadmap
 - continuity-across-surfaces-is-the-purpose-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
+- drop-what-was-not-felt-2026-12-03 (pinned @e4ceeca676772770c429da2052256e2f7100b0e6)
 - every-spec-stays-and-gauges-come-before-clearing-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
 - review-conformance-roadmap-cold-start-2026-11-26-workspace-2 (pinned @915518243792ad7f0217fd6c82fa6ce098c29afd)
 - review-harness-guardrails-vs-the-floor-2026-12-01 (pinned @758b3428130aa147f6b3344ee68d2c8002d58252)
@@ -257,6 +261,9 @@ framework_version: 3.51.0
 ## eval-record-2026
 - review-substrate-examination-2026-10-24-claude (pinned @68a1d30493c1b8c83a0196bfa7c20720c01849a1)
 - run-eval-cycle-0-polar-baseline-2026-10 (pinned @0f403e54abb8cda4f4dc2ddbd36e28f7ee7547c4)
+
+## every-spec-stays-and-gauges-come-before-clearing-2026-11-23
+- drop-what-was-not-felt-2026-12-03 (pinned @e4ceeca676772770c429da2052256e2f7100b0e6)
 
 ## evidence-and-eval-backlog
 - review-memory-systems-reread-2026-11-09-workspace-1 (pinned @b9bb9a716e928f446d8b9a99ae16b5b52ba605e8)
@@ -544,6 +551,7 @@ framework_version: 3.51.0
 - substrate-reconciliation-2026-08-09 (pinned @d327309)
 
 ## peer-loops
+- drop-what-was-not-felt-2026-12-03 (pinned @e4ceeca676772770c429da2052256e2f7100b0e6)
 - every-spec-stays-and-gauges-come-before-clearing-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
 - review-agent-coordination-leaders-2026-11-13-workspace-2 (pinned @2adf194f657f2e1f815185ae477282c2b941552e)
 - review-agent-swarms-scaling-limit-2026-11-16-workspace-2 (pinned @20c56827419e9c4a58174f1ac6c008ba0b650281)

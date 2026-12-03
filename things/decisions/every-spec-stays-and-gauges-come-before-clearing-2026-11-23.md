@@ -1,8 +1,8 @@
 ---
 id: every-spec-stays-and-gauges-come-before-clearing-2026-11-23
 type: decision
-status: made
-version: 1.0
+status: superseded
+version: 1.1
 created: 2026-11-23
 session: 2026-11-18/23
 decided_by: human
@@ -22,6 +22,9 @@ informed_by:
   - id: peer-loops
     commit: 6d4e504ee2727305d65fae9b303c63698f14311c
 linked_things:
+  - id: drop-what-was-not-felt-2026-12-03
+    relation: superseded-by
+    notes: "2026-12-03: the conformance roadmap this ruling served was dropped. Clearing by hand is allowed again: drop what wasn't felt, scope it fresh when the pain comes, keep built pieces that fix a felt problem."
   - id: conformance-roadmap
     relation: informs
     notes: "The Phase 0 rulings on the order of work, on doctrine and on the open plans."
@@ -40,6 +43,10 @@ linked_things:
 ---
 
 # Every Spec Stays, And The Gauges Come Before Any Clearing
+
+> **Superseded 2026-12-03** by `drop-what-was-not-felt-2026-12-03`: the
+> conformance roadmap was dropped, so its bet that nothing is cleared by hand
+> before the gauges run goes with it.
 
 ## Context
 

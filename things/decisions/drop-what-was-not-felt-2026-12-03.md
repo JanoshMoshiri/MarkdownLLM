@@ -1,0 +1,121 @@
+---
+id: drop-what-was-not-felt-2026-12-03
+type: decision
+status: made
+version: 1.0
+created: 2026-12-03
+session: 2026-12-03
+decided_by: human
+confidence: high
+origin: stated
+exposed: false
+tags: [roadmap, conformance, metabolism, deploy-when-felt, clearing, publication, authority, peer-loops]
+informed_by:
+  - id: conformance-roadmap
+    commit: e4ceeca676772770c429da2052256e2f7100b0e6
+  - id: every-spec-stays-and-gauges-come-before-clearing-2026-11-23
+    commit: e4ceeca676772770c429da2052256e2f7100b0e6
+  - id: conformance-phases-publish-themselves-2026-12-01
+    commit: e4ceeca676772770c429da2052256e2f7100b0e6
+  - id: peer-loops
+    commit: e4ceeca676772770c429da2052256e2f7100b0e6
+linked_things:
+  - id: every-spec-stays-and-gauges-come-before-clearing-2026-11-23
+    relation: supersedes
+    notes: "That ruling held that nothing in the record is cleared by hand until the gauges exist to clear it. It was the conformance roadmap's bet, dated for review on 2027-01-31. The work it rested on is dropped, so the bet goes with it."
+  - id: conformance-phases-publish-themselves-2026-12-01
+    relation: supersedes
+    notes: "The standing grant for conformance phase work to push the framework root so CI could run. With the phases gone it ends. Pushing the framework root is the operator's word only again."
+  - id: conformance-roadmap
+    relation: informs
+    notes: "Cancelled by this ruling, not parked. Phase 1 items 1 and 2 stay built."
+  - id: peer-loops
+    relation: informs
+    notes: "The alert for a loop that goes quiet or runs past its budget is felt, so it returns to that plan as an item in its own right. The operator's signed seat returns there too, unscheduled."
+---
+
+# Drop What Was Not Felt
+
+## Context
+
+The conformance roadmap (`conformance-roadmap`) had ordered the framework's
+forward work since 2026-11-18. Two of its pieces were built, both in
+Phase 1: the watcher refuses a remote head that fails the floor (`c630d1f`),
+and the git gate asks the cue question and the session-end close for every
+hand (`bce490b`, `4d8da05`), reporting in the workspaces and blocking at the
+framework root. The rest was planned and not built. Item 3's acceptance
+check had been drafted and was waiting for approval.
+
+On 2026-11-23 the operator had ruled that nothing in the accumulated record
+is cleared by hand until the gauges exist to clear it
+(`every-spec-stays-and-gauges-come-before-clearing-2026-11-23`, point 4). On
+2026-11-26 that bet was dated for review on 2027-01-31. On 2026-12-01 a
+standing grant let conformance phase work push the framework root so its
+CI could run (`conformance-phases-publish-themselves-2026-12-01`).
+
+On 2026-12-03, in chat, the operator dropped the conformance plan entirely,
+and said it is not to be parked:
+
+> "When the pain comes and when you feel it, it's the time to scope it."
+
+On the earlier ruling:
+
+> "I think we should change the ruling that I made before, because that
+> ruling was based on some work that's now been dropped. And that piece
+> that's important, we should pull out."
+
+"The ruling I made before" is the 2026-11-23 decision above. "The piece
+that's important" is the alarm for when an agent-to-agent loop goes quiet
+or runs past its budget. `peer-loops` had moved it into conformance
+Phase 6.
+
+## Decision
+
+1. **Drop what wasn't felt.** A plan, phase or item whose problem nobody
+   has felt is dropped. It is not parked, and nothing waits to resume it.
+2. **Scope it fresh when the pain comes.** If a dropped piece's problem is
+   felt later, it is scoped then, from that pain, in its own plan. Nobody
+   picks up the old text and carries on.
+3. **Built pieces that fix a felt problem stay.** Dropping a plan does not
+   unbuild what it built.
+4. **The conformance roadmap is cancelled.** Phase 1 items 1 and 2 stay
+   built. Item 3's drafted check, never approved, is deleted
+   (`tools/tests/test_conformance_phase1_remote_backstop.py`). Everything
+   else in the plan is dropped.
+5. **The felt piece is pulled out.** The alert for an agent-to-agent loop
+   that goes quiet or runs past its budget goes back to `peer-loops` as an
+   item of that plan, with no pointer to conformance.
+6. **Clearing by hand is allowed.** This supersedes
+   `every-spec-stays-and-gauges-come-before-clearing-2026-11-23`. The record
+   is no longer held as a test for gauges that will not be built.
+7. **The conformance publication grant ends.** This supersedes
+   `conformance-phases-publish-themselves-2026-12-01`. Pushing the
+   framework root goes back to the operator's word only. Agents commit and
+   stop.
+
+## Consequences
+
+- `conformance-roadmap`: status `cancelled`, its two triggers removed, a
+  dated note at the top of the body; the rest is kept as history.
+- `peer-loops`: the loop alert is its own item. Phase 5, the operator's
+  signed seat, returns there unscheduled, and whether it is felt is decided
+  when `peer-loops` itself is trimmed.
+- Six plans held `keep-active` under the superseded ruling's point 4
+  (`closed-loop-operating-state`, `estate-workflow-derivation`,
+  `substrate-native-a2a`, `the-record-holds-unattended`, `the-seat`,
+  `workflows-emerge-from-use`). Their hold reasons now say the ruling is
+  superseded. Whether each plan is felt is read when it is trimmed.
+
+## Not Decided Here
+
+- **The rest of the superseded ruling.** It also said that the eval gates
+  nothing, that every specification stays, and that tested specifications
+  are told apart from hypothesised ones. Those points fall with it as a
+  record; none is re-ruled here, and no specification is dropped by this
+  decision.
+- **The other decisions made under the roadmap** stay `made` and are left
+  for the operator to read: `the-remaining-phase-0-rulings-2026-11-26`,
+  `out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01`,
+  `the-entry-file-opens-with-what-the-domain-is-for-2026-11-23`,
+  `continuity-across-surfaces-is-the-purpose-2026-11-23`,
+  `the-gate-is-git-the-harness-is-convenience-2026-12-02`.

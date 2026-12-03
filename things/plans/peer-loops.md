@@ -2,7 +2,7 @@
 id: peer-loops
 type: plan
 status: in-progress
-version: 2.7
+version: 2.8
 created: 2026-11-10
 priority: high
 origin: stated
@@ -635,8 +635,9 @@ and fixed before the next one starts.
             growth across every domain is still wanted. The roadmap's
             first version of this fix promised one; the refusal checks one
             domain at a time.
-      - [ ] **Later:** an alert when a loop goes quiet or runs past its
-            budget (conformance roadmap Phase 6).
+      - [ ] **The loop alert, not yet scheduled.** An alert when a loop
+            goes quiet or runs past its budget. It is felt, and it is this
+            plan's to scope and build (`drop-what-was-not-felt-2026-12-03`).
       - [ ] **Proof.** One ticket crosses between the two substrate clones
             with a note landing mid-task, and no body grows past a page.
             *Since 2026-11-27:* the ticket is one created from 2026-11-28,
@@ -759,6 +760,10 @@ earlier Phase 5 is now Phase 7.*
       paths, which stands on it. It no longer waits behind the star lane.
       The items below are kept for the record; the work and its check are
       tracked there, and the boxes here are ticked when that item closes.
+      *Returned here 2026-12-03, unscheduled.* The conformance roadmap was
+      cancelled (`drop-what-was-not-felt-2026-12-03`), so this phase is
+      this plan's again and is no longer tracked anywhere else. Whether it
+      is felt is decided when this plan is trimmed, not here.
       - [ ] The operator declares a seat and creates a signing key the
             agents cannot use. This is the operator's act and no agent
             does it for them.
@@ -819,6 +824,10 @@ nothing, and the cross-vendor review question is no longer pursued
 is now the conformance roadmap's. "The order" and "What the eval's result
 changes here" are kept below as they stood from 2026-11-16 to 2026-11-21.
 The open points from the critical reading still stand.*
+
+*Corrected 2026-12-03. The conformance roadmap was cancelled
+(`drop-what-was-not-felt-2026-12-03`), so this plan's order of work is its
+own again and is not set yet. It is decided when this plan is trimmed.*
 
 **The order.** The review-catch eval runs first. Nothing in Phases 2 to
 8 is built until its first two cycles have been reflected on. Meanwhile

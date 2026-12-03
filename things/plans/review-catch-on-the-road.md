@@ -2,7 +2,7 @@
 id: review-catch-on-the-road
 type: plan
 status: paused
-version: 1.2
+version: 1.3
 created: 2026-11-16
 priority: high
 origin: stated
@@ -41,7 +41,8 @@ instruction, the runner and the scorer. Phases 5 to 8 are not run. Nothing
 is concluded from the one boxed pass or the two smoke reviews. Whether the
 plan closes outright is the operator's, and is not yet ruled. The isolated
 machine is proposed as the clean surface for the cold pickup in the
-conformance roadmap's Phase 7.
+conformance roadmap's Phase 7. *2026-12-03:* that roadmap is cancelled
+(`drop-what-was-not-felt-2026-12-03`), so the proposal has no home now.
 
 ## What This Is
 
