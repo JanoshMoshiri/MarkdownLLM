@@ -1,8 +1,8 @@
 ---
 id: public-docs-face-build
 type: plan
-status: paused
-version: 1.9
+status: in-progress
+version: 1.10
 created: 2026-08-13
 priority: high
 tags: [documentation, accessibility, derivation, publication, pages, visibility]
@@ -37,6 +37,12 @@ linked_things:
   - id: evidence-and-eval-backlog
     relation: references
     notes: "Its Bucket 3 owns the authored evidence content (limitations, the why-not-CLAUDE.md answer, concurrency, the Obsidian claim test). This plan owns none of that writing."
+  - id: drop-what-was-not-felt-2026-12-03
+    relation: references
+    notes: "The ruling the 2026-12-03 resumption runs under: the docs pass the felt test, and the checks they need are built here rather than waiting on gauges that will not come."
+  - id: review-docs-scoping-2026-12-03-claude
+    relation: references
+    notes: "The scoping the 2026-12-03 resumption rests on: every docs statement marked generate / check / keep-written, the statements wrong today, and the seven phases below."
   - id: scaffold-declares-visibility
     relation: references
     notes: "Its parked consideration — whether visibility becomes a declared frontmatter fact — is the same axis as this plan's selector question, at domain birth rather than at the framework's own face."
@@ -370,8 +376,61 @@ hand-written again?*
       *(2026-09-22 — answer 1, the site links out:
       [[public-face-links-out-not-hosts-2026-09-22]])*
 - [ ] Phase 4: decomposition-or-digest judged, or consciously declined
+      *(2026-12-03: now Phase D7 below)*
 - [ ] accDescr check routed to the backlog and accepted or rejected by its gate
+      *(2026-12-03: built here as part of Phase D2 instead — see below)*
 - [ ] The deferred compatibility-table question asked once Phase 7 closes
+      *(2026-12-03: now Phase D6 below)*
+
+## Resumed 2026-12-03 — the drift phases
+
+The operator resumed this plan on 2026-12-03, after the conformance roadmap
+was cancelled ([[drop-what-was-not-felt-2026-12-03]]). The docs pass the
+felt test that conformance failed. The first non-developer operator lost 90
+minutes on arrival, and copies of tool-owned facts keep drifting: the day
+after the git gate changed to report in workspaces, the README, glossary,
+limitations page and docs home page still said a commit is refused
+everywhere.
+
+A read-only scoping at `e4ceeca` marked every statement in the
+human-facing docs as one of three things: generate (the tool can produce
+it), check (the tool can catch it disagreeing), or keep written (judgement
+no authority owns). It also listed what is wrong today:
+[[review-docs-scoping-2026-12-03-claude]]. Its seven phases continue this
+plan. Each is about one session, and each has a check that fails on
+`e4ceeca` and passes when it lands.
+
+**Ownership changes with the ruling.** The checks these phases need are
+built here, not routed to `mechanical-coherence-checks-backlog`. That
+backlog was the sole owner of new coherence checks while every check waited
+on conformance's gauges, and with those gone the owner is the work that
+feels the drift. Harness capability claims stay with the vendor plan's
+Phase 7, as above. D2 and D6 check adapter lists against the registry; they
+never write a claim.
+
+- [ ] **D1 — The gate, told once.** The tool writes one "what runs at every
+      commit" block from the hook legs in code. The six restatements (README,
+      limitations, glossary, docs home page) point to it or are corrected.
+      The estate-mechanics commit diagram is checked against the legs, and
+      the glossary and limitations pages gain the edges that let the next
+      change's walk reach them. *Started 2026-12-03.*
+- [ ] **D2 — The map and the adapters.** Framework-map View 4 and the
+      operator guide's adapter list are checked against the adapter
+      registry, View 2's drawn edges against frontmatter, and View 3's
+      accDescr against the subcommands.
+- [ ] **D3 — The newcomer path.** Links, anchors, commands and flags named
+      in the docs are checked. The glossary's "defined in" column is
+      checked, and its substrate and seat rows are fixed.
+- [ ] **D4 — The wording rulings, by hand** ("workspace", "operator", from
+      the 2026-10-20 rulings). Done when a one-off count reaches zero.
+- [ ] **D5 — The operator guide to its shape.** The toolbox moves to its
+      own page, plan statuses are generated, and restated defaults are
+      dropped: from 54 KB to under 25 KB.
+- [ ] **D6 — The README compatibility table** is derived from the adapter
+      registry. The calculation reference gains frontmatter. A guard checks
+      the catalog is complete.
+- [ ] **D7 — The size and entry gap** (the old Phase 4): a decision for the
+      operator, not a build.
 
 ## What this plan deliberately does not do
 

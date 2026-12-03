@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-03
-generated: 2026-12-03T14:10:53
-generated_from: HEAD@e4ceeca
+generated: 2026-12-03T14:37:53
+generated_from: HEAD@2018629
 coverage: 169
 framework_version: 3.51.0
 ---
@@ -565,6 +565,7 @@ framework_version: 3.51.0
 
 ## public-docs-face-build
 - public-face-links-out-not-hosts-2026-09-22 (pinned @cdcdb36442c992692b684721050062c51930cc8c)
+- review-docs-scoping-2026-12-03-claude (pinned @e4ceeca676772770c429da2052256e2f7100b0e6)
 
 ## public-docs-face-is-derived-not-restated
 - cue-framework-map-2026-09-22 (pinned @35aae16b2c185b6aa2d63c20d8eabae8d9432f28)

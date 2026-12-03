@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-03
-generated: 2026-12-03T14:10:53
-generated_from: HEAD@e4ceeca
-coverage: 717
+generated: 2026-12-03T14:37:53
+generated_from: HEAD@2018629
+coverage: 718
 framework_version: 3.51.0
 ---
 
@@ -1644,6 +1644,8 @@ framework_version: 3.51.0
 - public-docs-face-build --references--> coherence-mechanism-build
 - public-docs-face-build --references--> mechanical-coherence-checks-backlog
 - public-docs-face-build --references--> evidence-and-eval-backlog
+- public-docs-face-build --references--> drop-what-was-not-felt-2026-12-03
+- public-docs-face-build --references--> review-docs-scoping-2026-12-03-claude
 - public-docs-face-build --references--> scaffold-declares-visibility
 - public-docs-face-is-derived-not-restated --informs--> scaffold-declares-visibility
 - public-docs-face-is-derived-not-restated --informs--> a-generated-surface-collapses-its-walk
@@ -1714,6 +1716,7 @@ framework_version: 3.51.0
 - review-critical-comparison-2026-10-17-claude --references--> framework-retrospective-2026-10
 - review-critical-comparison-2026-10-17-claude --references--> harness-native-onramp-supersedes-desktop
 - review-critical-comparison-2026-10-17-claude --references--> llm-driven-systems-manifesto
+- review-docs-scoping-2026-12-03-claude --informs--> public-docs-face-build
 - review-documentation-audit-2026-10-20-claude --references--> review-critical-comparison-2026-10-17-claude
 - review-documentation-audit-2026-10-20-claude --informs--> glossary
 - review-documentation-audit-2026-10-20-claude --informs--> limitations-guide
