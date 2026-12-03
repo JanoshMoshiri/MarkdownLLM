@@ -101,11 +101,88 @@ def touch_map(repo: Path) -> dict[str, str]:
     return touched
 
 
-def trigger_dates(repo: Path, today: dt.date):
-    """(fired, upcoming, counts): thing id -> ISO date, from the floor's own
-    evaluation. A fired time trigger carries the date its condition names."""
+_HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+
+
+def _fm_end(text: str) -> int:
+    """1-based line number of the closing frontmatter fence; 0 if none."""
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return 0
+    for n, ln in enumerate(lines[1:], start=2):
+        if ln.strip() == "---":
+            return n
+    return 0
+
+
+def body_map(repo: Path) -> dict[str, str]:
+    """Path -> date of the last commit that changed the file's body, not only
+    its frontmatter. A bulk pass that rewrites dispositions or triggers on
+    every record no longer makes every record look freshly touched.
+
+    One ``git log -p -U0`` over ``things``, newest first. For each file the
+    closing fence's line number is known at HEAD; walking back, a commit
+    whose every hunk ends before the fence (old and new side) only touched
+    frontmatter, so the fence moves by the commit's net line delta and the
+    walk continues. The first commit with a hunk reaching the fence or below
+    is the last body change. A creation is a body change by this rule."""
+    out = git(repo, "log", "-p", "-U0", "--no-renames", "--no-color",
+              "--format=@@@%cs", "--", "things")
+    fence: dict[str, int] = {}
+    found: dict[str, str] = {}
+    day, path, hunks = "", "", []
+
+    def settle() -> None:
+        if not path or path in found:
+            return
+        if path not in fence:
+            f = repo / path
+            try:
+                fence[path] = _fm_end(f.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError):
+                fence[path] = 0
+        fe = fence[path]
+        if not hunks:  # mode change or binary: no line evidence, skip
+            return
+        old_fe = fe - sum(d - b for _, b, _, d in hunks)
+        for a, b, c, d in hunks:
+            if fe == 0 or c + max(d, 1) - 1 >= fe or a + max(b, 1) - 1 >= old_fe:
+                found[path] = day
+                return
+        fence[path] = old_fe
+
+    for ln in out.splitlines():
+        if ln.startswith("@@@"):
+            settle()
+            day, path, hunks = ln[3:], "", []
+        elif ln.startswith("diff --git "):
+            settle()
+            path, hunks = "", []
+        elif ln.startswith("+++ "):
+            tgt = ln[4:].strip()
+            path = tgt[2:] if tgt.startswith("b/") else ""
+        elif ln.startswith("--- ") and not path:
+            src = ln[4:].strip()
+            path = src[2:] if src.startswith("a/") else ""
+        elif ln.startswith("@@ "):
+            m = _HUNK.match(ln)
+            if m:
+                a, b, c, d = m.groups()
+                hunks.append((int(a), 1 if b is None else int(b),
+                              int(c), 1 if d is None else int(d)))
+    settle()
+    return found
+
+
+def trigger_dates(repo: Path, today: dt.date, metas: dict[str, dict] | None = None):
+    """(fired, upcoming, why): thing id -> ISO date, from the floor's own
+    evaluation, and thing id -> why each fired trigger fired (its condition,
+    with the declaration's `note` when it has one). A fired time trigger
+    carries the date its condition names."""
+    metas = metas or {}
     fired: dict[str, str] = {}
     upcoming: dict[str, str] = {}
+    why: dict[str, list[str]] = {}
     for r in evaluate_results(repo):
         if r.thing_id.startswith("_"):
             continue
@@ -114,12 +191,22 @@ def trigger_dates(repo: Path, today: dt.date):
             day = m.group(0) if m else today.isoformat()
             if r.thing_id not in fired or day < fired[r.thing_id]:
                 fired[r.thing_id] = day
+            decl = {}
+            trs = (metas.get(r.thing_id) or {}).get("triggers")
+            if isinstance(trs, list) and 0 <= r.trigger_index < len(trs) \
+                    and isinstance(trs[r.trigger_index], dict):
+                decl = trs[r.trigger_index]
+            text = str(r.condition if r.condition is not None else r.trigger_type)
+            note = str(decl.get("note") or "").strip()
+            if note:
+                text = f"{text}: {note}"
+            why.setdefault(r.thing_id, []).append(text)
         elif (r.outcome is TriggerOutcome.NOT_FIRED and r.timing == "upcoming"
               and r.days_until is not None):
             day = (today + dt.timedelta(days=r.days_until)).isoformat()
             if r.thing_id not in upcoming or day < upcoming[r.thing_id]:
                 upcoming[r.thing_id] = day
-    return fired, upcoming
+    return fired, upcoming, {k: " · ".join(v) for k, v in why.items()}
 
 
 def cue_owed(repo: Path, corpus) -> tuple[set[str], int]:
@@ -173,8 +260,10 @@ def stage_label(t: str, s: str, meta: dict, bound: dict) -> str:
 def read_repo(repo: Path, label: str, today: dt.date) -> dict:
     pub = publication(repo)
     touched = touch_map(repo)
-    fired, upcoming = trigger_dates(repo, today)
+    body = body_map(repo)
     corpus, _ = scan(repo)
+    fired, upcoming, why = trigger_dates(
+        repo, today, {str(th.meta.get("id")): th.meta for th in corpus.things})
     owed, open_cues = cue_owed(repo, corpus)
     # Carrier binding (workflow-state.md): every thing of a definition's
     # carrier type is a run of it, and its status (through `map`) is its stage.
@@ -199,6 +288,14 @@ def read_repo(repo: Path, label: str, today: dt.date) -> dict:
             age = (today - dt.date.fromisoformat(stamp[:10])).days
         except ValueError:
             age = None
+        # Age of the last body change: what the "unchanged" badge shows.
+        # Lanes keep the any-commit age, because a status change (to
+        # in-progress, to completed) is real movement and lives in frontmatter.
+        bstamp = body.get(rel) or stamp
+        try:
+            bage = (today - dt.date.fromisoformat(bstamp[:10])).days
+        except ValueError:
+            bage = age
         is_local = rel in pub["local"]
         if s in TERMINAL or (t in bound and is_terminal(corpus.schema, meta)):
             if not (is_local or (age is not None and age <= DONE_DAYS)):
@@ -211,8 +308,9 @@ def read_repo(repo: Path, label: str, today: dt.date) -> dict:
         cards.append({
             "c": col, "id": i, "t": html.escape(t), "s": html.escape(s),
             "p": html.escape(str(meta.get("priority") or "")),
-            "ti": str(title)[:150], "age": age, "path": rel,
+            "ti": str(title)[:150], "age": age, "bage": bage, "path": rel,
             "fired": fired.get(i, ""), "soon": upcoming.get(i, ""),
+            "why": why.get(i, "")[:400],
             "cue": i in owed, "local": is_local, "ph": phase_counts(th.body),
             "stage": html.escape(stage_label(t, s, meta, bound)),
             "ready": meta.get("agent_ready") is True,
@@ -222,49 +320,77 @@ def read_repo(repo: Path, label: str, today: dt.date) -> dict:
             "upcoming": upcoming, "owed": len(owed), "open_cues": open_cues}
 
 
-def health_tile(light: str, key: str, text: str) -> str:
-    return (f'  <div class="h"><span class="k"><span class="light" '
+def health_tile(light: str, key: str, text: str, attr: str = "") -> str:
+    return (f'  <div class="h"{attr}><span class="k"><span class="light" '
             f'style="background:var({light})"></span>{html.escape(key)}</span>'
             f'<span class="v">{text}</span></div>')
 
 
+def _agg_tiles(repos: list[dict], cards: list[dict]) -> dict[str, tuple[str, str]]:
+    """The estate-wide tiles (triggers, cues, runs) for one set of repos:
+    tile key -> (light, text)."""
+    nf = sum(len(r["fired"]) for r in repos)
+    nu = sum(len(r["upcoming"]) for r in repos)
+    owed = sum(r["owed"] for r in repos)
+    opened = sum(r["open_cues"] for r in repos)
+    runs = sum(1 for c in cards if c["stage"] and c["c"] != "done")
+    return {
+        "triggers": ("--high" if nf else "--ok",
+                     f"{nf} record(s) with a fired trigger; {nu} more within "
+                     f"30 days (<code>mdllm triggers .</code>)."),
+        "cues": ("--high" if owed or opened else "--ok",
+                 f"{owed} record(s) changed with no cue raised; {opened} raised "
+                 f"and unanswered (<code>mdllm cues .</code>)."),
+        "runs": ("--ok", f"{runs} active run(s), each shown at its current stage."),
+    }
+
+
+_AGG_NAMES = {"triggers": "Triggers", "cues": "Reconciliation cues",
+              "runs": "Workflow runs"}
+
+
 def build(roots: list[Path], title: str, today: dt.date) -> tuple[str, list[dict]]:
     repos = [read_repo(r, r.name, today) for r in roots]
+    multi = len(repos) > 1
     cards = []
     for rp in repos:
         for c in rp["cards"]:
-            c["repo"] = html.escape(rp["label"]) if len(repos) > 1 else ""
+            c["repo"] = html.escape(rp["label"]) if multi else ""
             cards.append(c)
     tiles = []
     for rp in repos:
         p = rp["pub"]
-        name = f"Repository {rp['label']}" if len(repos) > 1 else "Repository"
+        name = f"Repository {rp['label']}" if multi else "Repository"
+        # The domain filter hides other repositories' publication tiles; the
+        # attribute value is the badge text (already escaped), escaped again
+        # for the attribute so the DOM value equals the badge string.
+        attr = (f' data-repo="{html.escape(html.escape(rp["label"]))}"'
+                if multi else "")
         if not p["ref"]:
             tiles.append(health_tile("--med", name,
                 f"No remote ref for <code>{html.escape(p['branch'])}</code> "
-                f"at <code>{p['head']}</code>; publication cannot be read."))
+                f"at <code>{p['head']}</code>; publication cannot be read.", attr))
         elif p["ahead"]:
             tiles.append(health_tile("--high", name,
                 f"{p['ahead']} commit(s) ahead of {html.escape(p['ref'])} at "
-                f"<code>{p['head']}</code>: committed locally, not yet published."))
+                f"<code>{p['head']}</code>: committed locally, not yet published.",
+                attr))
         else:
             tiles.append(health_tile("--ok", name,
                 f"In sync with {html.escape(p['ref'])} at <code>{p['head']}</code>. "
-                f"Nothing unpublished."))
-    nf = sum(len(r["fired"]) for r in repos)
-    nu = sum(len(r["upcoming"]) for r in repos)
-    tiles.append(health_tile("--high" if nf else "--ok", "Triggers",
-        f"{nf} record(s) with a fired trigger; {nu} more within 30 days "
-        f"(<code>mdllm triggers .</code>)."))
-    owed = sum(r["owed"] for r in repos)
-    opened = sum(r["open_cues"] for r in repos)
-    tiles.append(health_tile("--high" if owed or opened else "--ok",
-        "Reconciliation cues",
-        f"{owed} record(s) changed with no cue raised; {opened} raised and "
-        f"unanswered (<code>mdllm cues .</code>)."))
-    runs = sum(1 for c in cards if c["stage"] and c["c"] != "done")
-    tiles.append(health_tile("--ok", "Workflow runs",
-        f"{runs} active run(s), each shown at its current stage."))
+                f"Nothing unpublished.", attr))
+    # Estate-wide tiles, plus the same tiles per repository so the page can
+    # swap them when the domain filter narrows the board.
+    health: dict[str, dict[str, tuple[str, str]]] = {k: {} for k in _AGG_NAMES}
+    scopes = [("", repos, cards)]
+    if multi:
+        scopes += [(html.escape(rp["label"]), [rp], rp["cards"]) for rp in repos]
+    for key, rs, cs in scopes:
+        for k, v in _agg_tiles(rs, cs).items():
+            health[k][key] = v
+    for k, name in _AGG_NAMES.items():
+        light, text = health[k][""]
+        tiles.append(health_tile(light, name, text, f' data-agg="{k}"'))
     heads = ", ".join(f"{html.escape(r['label'])} <code>{r['pub']['head']}</code>"
                       for r in repos)
     sub = (f"Open work read from local HEAD ({heads}) on {today.isoformat()}: "
@@ -280,10 +406,22 @@ def build(roots: list[Path], title: str, today: dt.date) -> tuple[str, list[dict
             'record changed with no reconciliation cue raised. "Agent-ready" '
             'is read from the owning record and never stored here.' + up)
     data = json.dumps(cards, ensure_ascii=False).replace("</", "<\\/")
+    hdata = json.dumps(health, ensure_ascii=False).replace("</", "<\\/")
+    # The domain filter: one option per repository in scope, named as the
+    # card badge names it; absent when only one repository is in scope.
+    domains = ""
+    if multi:
+        opts = "".join(
+            f'<option value="{html.escape(html.escape(rp["label"]))}">'
+            f'{html.escape(rp["label"])}</option>' for rp in repos)
+        domains = ('<label for="dom" class="tag">domain</label>\n  '
+                   f'<select id="dom"><option value="">All domains</option>{opts}</select>')
     page = TEMPLATE.read_text(encoding="utf-8")
     for key, val in (("__TITLE__", html.escape(title)), ("__SUB__", sub),
-                     ("__HEALTH__", "\n".join(tiles)), ("__FOOTER__", foot)):
+                     ("__HEALTH__", "\n".join(tiles)), ("__FOOTER__", foot),
+                     ("__DOMAINS__", domains)):
         page = page.replace(key, val)
+    page = page.replace("__HEALTH_DATA__", hdata)
     page = page.replace("__DATA__", data)  # last: data may hold marker text
     return page, cards
 

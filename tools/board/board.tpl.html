@@ -24,6 +24,7 @@ h1{font-family:var(--display);font-weight:600;font-size:1.6rem;margin:0;letter-s
 .stats b{display:block;font-family:var(--display);font-size:1.35rem;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
 .health{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:14px}
 .h{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.h[hidden]{display:none}
 .h .k{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;gap:6px;align-items:center}
 .h .v{font-weight:500;line-height:1.35}
 .light{width:8px;height:8px;border-radius:50%;flex:none}
@@ -39,6 +40,7 @@ select:focus-visible,input:focus-visible,.card:focus-visible,.showall:focus-visi
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%}
 .card.rev{background:var(--rev-bg)}
 .card .ti{font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.card .why{font-size:.78rem;line-height:1.35;color:var(--fg);border-left:2px solid var(--high);padding-left:6px;overflow-wrap:anywhere}
 .meta{display:flex;flex-wrap:wrap;gap:5px;font-size:.72rem}
 .tag{border-radius:4px;padding:1px 6px;background:var(--bg);color:var(--muted);font-family:var(--mono)}
 .p-critical{color:var(--crit);font-weight:600}.p-high{color:var(--high);font-weight:600}.p-medium{color:var(--med)}.p-low{color:var(--low)}
@@ -68,6 +70,7 @@ __HEALTH__
   <select id="prio"><option value="">any</option><option value="critical">critical</option><option value="high">high+</option><option value="medium">medium+</option></select>
   <label for="ty" class="tag">type</label>
   <select id="ty"><option value="">any</option></select>
+  __DOMAINS__
   <input type="search" id="q" placeholder="Search titles and ids" aria-label="Search titles and ids">
 </div>
 <div class="board" id="board"></div>
@@ -76,6 +79,7 @@ __HEALTH__
 
 <script>
 const DATA = __DATA__;
+const HEALTH = __HEALTH_DATA__;
 const LANES = [
   ["review","Review due","A review trigger has fired. Decide: continue, pause, re-date or close."],
   ["doing","Doing","Active and touched in the last 21 days."],
@@ -87,22 +91,24 @@ const LANES = [
   ["done","Done","Completed or closed in the last 7 days, or finished in a commit not yet published."]
 ];
 const PR = {critical:0,high:1,medium:2,low:3,"":4};
-const state = {prio:"", ty:"", q:"", open:new Set()};
+const state = {prio:"", ty:"", dom:"", q:"", open:new Set()};
 const fmt = d => d ? new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}) : "";
 const tySel = document.getElementById("ty");
 [...new Set(DATA.map(c=>c.t))].sort().forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t;tySel.appendChild(o)});
 function pass(c){
   if(state.prio && PR[c.p||""]>PR[state.prio]) return false;
   if(state.ty && c.t!==state.ty) return false;
+  if(state.dom && c.repo!==state.dom) return false;
   if(state.q){const q=state.q.toLowerCase(); if(!(c.ti.toLowerCase().includes(q)||c.id.toLowerCase().includes(q))) return false;}
   return true;
 }
 function card(c){
   const b=document.createElement("button"); b.type="button";
   b.className="card"+(c.c==="review"?" rev":"");
+  if(c.repo) b.dataset.repo=c.repo;
   b.setAttribute("aria-expanded", state.open.has(c.path));
   const bits=[];
-  if(c.p) bits.push(`<span class="tag p-${c.p}">${c.p}</span>`);
+  if(c.p && c.c!=="done") bits.push(`<span class="tag p-${c.p}">${c.p}</span>`);
   bits.push(`<span class="tag">${c.t} · ${c.s}</span>`);
   if(c.repo) bits.push(`<span class="tag">${c.repo}</span>`);
   if(c.stage) bits.push(`<span class="tag">stage ${c.stage}</span>`);
@@ -112,34 +118,55 @@ function card(c){
   if(c.cue) bits.push(`<span class="tag">cue owed</span>`);
   if(c.ph) bits.push(`<span class="tag">${c.ph.includes("P") ? "items " : "phases "}${c.ph}</span>`);
   if(c.local) bits.push(`<span class="tag warn">committed locally, not yet published</span>`);
-  if(c.age!=null) bits.push(`<span class="tag ${c.age>40?"warn":""}">untouched ${c.age}d</span>`);
-  b.innerHTML=`<div class="ti"></div><div class="meta">${bits.join("")}</div><div class="more"></div>`;
+  if(c.bage!=null) bits.push(`<span class="tag ${c.bage>40?"warn":""}" title="Days since the record's body last changed; commits that touched only its frontmatter are not counted.">body unchanged ${c.bage}d</span>`);
+  b.innerHTML=`<div class="ti"></div>${c.why?'<div class="why"></div>':""}<div class="meta">${bits.join("")}</div><div class="more"></div>`;
   b.querySelector(".more").textContent="id: "+c.id+" · "+c.path;
   b.querySelector(".ti").textContent=c.ti.replace(/^Plan:\s*/,"");
+  if(c.why) b.querySelector(".why").textContent="Fired: "+c.why;
   b.onclick=()=>{state.open.has(c.path)?state.open.delete(c.path):state.open.add(c.path); b.setAttribute("aria-expanded", state.open.has(c.path));};
   return b;
 }
 const expanded=new Set();
+let cuesOpen=false;
 function render(){
   const vis=DATA.filter(pass);
   const board=document.getElementById("board"); board.innerHTML="";
   LANES.forEach(([k,name,hint])=>{
-    const cs=vis.filter(c=>c.c===k).sort((a,b)=>(PR[a.p||""]-PR[b.p||""])||((b.age??0)-(a.age??0)));
+    // Priority first (critical, high, medium, low, none), then staleness.
+    const cs=vis.filter(c=>c.c===k).sort((a,b)=>((PR[a.p]??4)-(PR[b.p]??4))||((b.age??0)-(a.age??0)));
+    // In Done, answered cues would crowd out finished work: real records
+    // first, the cues behind one count that expands.
+    const real=k==="done"?cs.filter(c=>c.t!=="cue"):cs;
+    const cues=k==="done"?cs.filter(c=>c.t==="cue"):[];
     const lane=document.createElement("section"); lane.className="lane"; lane.setAttribute("aria-label",name);
     lane.innerHTML=`<h2>${name}<span>${cs.length}</span></h2><p class="hint">${hint}</p>`;
-    const cap=expanded.has(k)?cs.length:12;
-    cs.slice(0,cap).forEach(c=>lane.appendChild(card(c)));
+    const cap=expanded.has(k)?real.length:12;
+    real.slice(0,cap).forEach(c=>lane.appendChild(card(c)));
     if(!cs.length){const e=document.createElement("div");e.className="empty";e.textContent="Nothing here with these filters.";lane.appendChild(e);}
-    if(cs.length>12){const m=document.createElement("button");m.className="showall";m.type="button";
-      m.textContent=expanded.has(k)?"Show fewer":`Show all ${cs.length}`;
+    if(real.length>12){const m=document.createElement("button");m.className="showall";m.type="button";
+      m.textContent=expanded.has(k)?"Show fewer":`Show all ${real.length}`;
       m.onclick=()=>{expanded.has(k)?expanded.delete(k):expanded.add(k);render();};lane.appendChild(m);}
+    if(cues.length){const m=document.createElement("button");m.className="showall";m.type="button";
+      m.setAttribute("aria-expanded",cuesOpen);
+      m.textContent=(cuesOpen?"Hide ":"")+`${cues.length} answered cue${cues.length>1?"s":""}`;
+      m.onclick=()=>{cuesOpen=!cuesOpen;render();};lane.appendChild(m);
+      if(cuesOpen) cues.forEach(c=>lane.appendChild(card(c)));}
     board.appendChild(lane);
   });
   const cnt=k=>vis.filter(c=>c.c===k).length;
   document.getElementById("stats").innerHTML=`<div><b>${vis.length}</b>open items</div><div><b>${cnt("review")}</b>review due</div><div><b>${cnt("doing")}</b>doing</div><div><b>${cnt("stalled")}</b>stalled</div>`;
+  // Health tiles follow the domain filter: other repositories' publication
+  // tiles hide, and the aggregate tiles show the chosen repository's figures.
+  document.querySelectorAll(".h[data-repo]").forEach(h=>{h.hidden=!!state.dom && h.dataset.repo!==state.dom;});
+  document.querySelectorAll(".h[data-agg]").forEach(h=>{
+    const v=(HEALTH[h.dataset.agg]||{})[state.dom]; if(!v) return;
+    h.querySelector(".light").style.background=`var(${v[0]})`; h.querySelector(".v").innerHTML=v[1];
+  });
 }
 document.getElementById("prio").onchange=e=>{state.prio=e.target.value;render()};
 tySel.onchange=e=>{state.ty=e.target.value;render()};
+const domSel=document.getElementById("dom");
+if(domSel) domSel.onchange=e=>{state.dom=e.target.value;render()};
 document.getElementById("q").oninput=e=>{state.q=e.target.value;render()};
 render();
 </script>
