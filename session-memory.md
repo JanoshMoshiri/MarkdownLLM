@@ -2,7 +2,7 @@
 id: session-memory-specification
 type: specification
 status: evolving
-version: 1.13
+version: 1.14
 created: 2026-05-27
 linked_things:
   - id: thing-specification
@@ -232,6 +232,10 @@ met (`mdllm cues --message`, since 2026-12-02 — for every hand, with no harnes
 settings; a harness that projects the commit gate refuses it earlier, reading
 the subject off the command line). A close the floor cannot read refuses too:
 the gate fails closed (`the-gate-is-git-the-harness-is-convenience-2026-12-02`).
+The git hook's refusal follows the repository's git gate
+(`options: {git_gate: report|block}`, `orchestration.md` → `pre-commit:gate`):
+the framework root blocks; any other repository, undeclared, prints what it
+would refuse as a marked report-only line and lets the commit through.
 Met means: the mechanical band applied, and ten decisions recorded
 today while a backlog stands, or the band emptied. `validate`'s disposition Info
 findings name the same items; the close orders them. An unattended session applies
@@ -367,8 +371,8 @@ workflow the work keeps travelling, an open cue, a fired trigger; then the
 longest-waiting of the rest. A decision is any disposition moved today,
 committed since midnight or in the delta in hand. *Attended*, the git
 `commit-msg` hook (and, earlier, the harness's commit gate) refuses a
-`session-end:` commit until the close is met
-(`orchestration.md` → `pre-commit:gate`). *Unattended*, the dispatcher's tick
+`session-end:` commit until the close is met, where the git gate blocks, and
+reports it elsewhere (`orchestration.md` → `pre-commit:gate`). *Unattended*, the dispatcher's tick
 applies the mechanical band, drafts a decision for each owed item under
 `## Reckoning` in its digest and files the residue as seat items; the next
 attended close adopts what still holds, by citation. Retrospective scans 5

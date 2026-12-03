@@ -2,7 +2,7 @@
 id: estate-mechanics-guide
 type: guide
 status: evolving
-version: 1.7
+version: 1.8
 created: 2026-08-04
 linked_things:
   - id: git-workflow-specification
@@ -102,8 +102,10 @@ The mental model: the left rail is mechanical, the right rail is human.
 `candidates` makes the cue *question* unavoidable for all four candidate
 classes, and `cues` keeps it unavoidable — a modified reasoned-from thing
 stays in every session-start digest until a `type: cue` thing records its
-walk. Wherever the floor's git hooks are installed, a commit waits
-for that walk; the agent marks each dependant and the verdict, and the
+walk. Wherever the floor's git hooks are installed and the repository's
+git gate blocks (the framework root, or a workspace declaring
+`options: {git_gate: block}`), a commit waits for that walk — elsewhere the
+hook reports the walk owed and the commit lands; the agent marks each dependant and the verdict, and the
 driver rules only on what the walk cannot settle. A recorded walk that
 found nothing is a result; a change nobody walked was drift. Autopush is transport of
 floor-validated state — bounded, never forcing, and enabled only by literal
@@ -228,7 +230,7 @@ is caught.)
 
 | Boundary | The floor — asks · gathers · transports | The human — decides · routes |
 |---|---|---|
-| **Commit** | `candidates` asks the cue · `cues --staged` gates every commit until the walk is recorded · `cues` holds it until then · `autopush` transports | the residue of the walk (a change of meaning, a contradiction) · route rejected pushes |
+| **Commit** | `candidates` asks the cue · `cues --staged` gates every commit until the walk is recorded (reports instead, under a `report` git gate) · `cues` holds it until then · `autopush` transports | the residue of the walk (a change of meaning, a contradiction) · route rejected pushes |
 | **Membrane** | `estate-sync` freshens · `imports-check` detects drift | exposure call · verified flip |
 | **Epoch** | cadence clocks (60d domain / 30d estate) · dated triggers | retrospectives · estate rulings, routed home via porch |
 | **Release** | release-walk Assimilate, estate-wide | walk judgement · the deliberate push |

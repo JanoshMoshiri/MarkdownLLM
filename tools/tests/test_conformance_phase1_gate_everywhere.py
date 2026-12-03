@@ -102,6 +102,11 @@ NOTE_REL = "things/a-note.md"
 SCHEMA = {
     "schema_version": 1,
     "domain": "conformance-scratch",
+    # The rollout ruled 2026-12-02 made the two new legs report-only by
+    # default outside the framework root; this scratch domain declares the
+    # blocking gate the check was written against. The report-only default
+    # is pinned in test_git_gate_report_only.py.
+    "options": {"git_gate": "block"},
     "types": {
         "plan": {"statuses": ["not-started", "in-progress", "completed",
                               "cancelled"],

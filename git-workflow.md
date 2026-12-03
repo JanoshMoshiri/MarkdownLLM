@@ -2,7 +2,7 @@
 id: git-workflow-specification
 type: specification
 status: evolving
-version: "1.15"
+version: "1.16"
 created: 2026-05-19
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -563,7 +563,10 @@ carrying Errors — the floor is the hook, not the agent's diligence. The same
 hook refuses a staged definition-surface change with no staged cue, and the
 `commit-msg` hook refuses a `session-end:` commit while the reckoning's close
 is unmet; both fail closed
-(`the-gate-is-git-the-harness-is-convenience-2026-12-02`). The agent
+(`the-gate-is-git-the-harness-is-convenience-2026-12-02`). Those two refuse
+per the repository's git gate (`options: {git_gate: report|block}`, read at
+HEAD): the framework root blocks, and any other repository, undeclared,
+reports what it would refuse and lets the commit through. The agent
 also runs `mdllm validate` after writes so findings are fixed in the same
 operation rather than discovered at the commit boundary. Warnings are noted
 in the commit message body.

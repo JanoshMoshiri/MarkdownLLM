@@ -26,6 +26,13 @@ options:
   # rather than blocks, because release and CI flows legitimately commit here
   # outside a domain session. The regulated domains declare strict.
   session_gate: warn
+  # The git gate (conformance Phase 1 item 2, rollout ruled 2026-12-02): the
+  # git hooks' cue leg (pre-commit) and session-end close leg (commit-msg)
+  # refuse here. Undeclared, the framework root blocks anyway and every other
+  # repository reports what it would refuse and lets the commit through;
+  # a workspace flips to `block` by declaring it. Read from HEAD, so a change
+  # to this line governs the commit after the one that records it.
+  git_gate: block
 
 # `description:` is optional and, where present, is rendered into the entry
 # file's generated types block — the schema documenting its own vocabulary

@@ -23,7 +23,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import clock
-from .model import ISO_RE, scan
+from .model import ISO_RE, load_schema, scan
 from .repository_view import RepositoryView, RepositoryViewError
 from .structural_refs import iter_structural_references, scalar_lexeme
 
@@ -1050,6 +1050,71 @@ def _cmd_cues_staged(args, root: Path, corpus,
     return 1
 
 
+# The git gate's mode (conformance Phase 1 item 2, rollout ruled 2026-12-02):
+# whether the two legs item 2 added to git's hooks — the cue question in
+# `pre-commit`, the close in `commit-msg` — refuse the commit or report what
+# they would refuse and let it through. Every workspace hook runs the framework
+# root's LIVE tool (`MDLLM_ROUTE="../../tools/mdllm.py"`), so a leg added here
+# reaches every workspace at once, not at its next domain refresh: the mode is
+# decided here, per repository, never by the installed hook bytes.
+GIT_GATE_OPTION = "git_gate"
+GIT_GATE_MODES = ("report", "block")
+REPORT_ONLY_PREFIX = "mdllm (report-only):"
+
+
+def git_gate_mode(root: Path) -> tuple[str, str]:
+    """(`report` | `block`, why) for the git hooks' cue and close legs here.
+
+    Declared per repository in the schema beside `session_gate`:
+    `options: {git_gate: report|block}`. Read from HEAD, not from the
+    candidate: the gate a commit faces is the one already on record, so no
+    commit loosens its own gate, and a flip takes effect from the commit
+    after the one that records it. Undeclared, the framework root (the
+    `.markdownllm` sentinel — the one definition every consumer uses) blocks
+    and every other repository reports: the operator's ruling of 2026-12-02,
+    report-only first in the workspaces, tuned from the counts, the framework
+    root keeps blocking. A declaration that cannot be read, or that names
+    neither mode, blocks: the gate fails closed on its own setting too."""
+    root = Path(root).resolve()
+    if (root / ".markdownllm").is_file():
+        default, whose = "block", "the framework root"
+    else:
+        default, whose = "report", "a repository that is not the framework root"
+    try:
+        head = RepositoryView.commit(root, "HEAD")
+    except RepositoryViewError:
+        return default, (f"undeclared, and no commit yet to declare it; "
+                         f"{whose} defaults to `{default}`")
+    try:
+        schema = load_schema(root, head)
+    except Exception as exc:
+        return "block", (f"the schema at HEAD could not be read "
+                         f"({type(exc).__name__}); the gate fails closed")
+    options = schema.get("options") if isinstance(schema, dict) else None
+    declared = (options.get(GIT_GATE_OPTION)
+                if isinstance(options, dict) else None)
+    if declared is None:
+        return default, f"undeclared; {whose} defaults to `{default}`"
+    if declared in GIT_GATE_MODES:
+        return str(declared), f"declared `{GIT_GATE_OPTION}: {declared}` at HEAD"
+    return "block", (f"`{GIT_GATE_OPTION}: {declared!r}` names neither "
+                     "`report` nor `block`; the gate fails closed")
+
+
+def report_only_lines(would: str, remedy: str, why: str) -> list[str]:
+    """What a report-only leg prints in place of its refusal. One marked,
+    greppable prefix, so the would-be refusals the operator tunes from can be
+    counted from any captured hook output."""
+    return [
+        "",
+        f"{REPORT_ONLY_PREFIX} this commit would have been refused — {would}; "
+        f"it was let through. {remedy}",
+        f"{REPORT_ONLY_PREFIX} `{GIT_GATE_OPTION}: report` here ({why}); "
+        f"declare `options: {{{GIT_GATE_OPTION}: block}}` in the schema to "
+        "make it refuse.",
+    ]
+
+
 def message_subject(path: Path) -> str:
     """The subject git will record: the first line of the message file that
     is neither blank nor a comment."""
@@ -1067,24 +1132,55 @@ def _cmd_cues_message(root: Path, message: Path) -> int:
     (git has not collected it), so the second question rides here
     (`the-gate-is-git-the-harness-is-convenience-2026-12-02`). Any other
     subject is not this question's: exit 0 without a scan. Fails closed:
-    an unreadable message or a corpus that cannot be scanned refuses."""
+    an unreadable message or a corpus that cannot be scanned refuses.
+
+    Whether a refusal refuses is the repository's git gate
+    (`git_gate_mode`): under `report` the close is still asked and its
+    answer printed, then a marked report-only line replaces the refusal and
+    the exit is 0 — decided here, because the installed `commit-msg` bytes
+    turn any non-zero exit into a block and are not rewritten until a
+    repository reinstalls its hooks."""
     from .reckon import SESSION_END_ENV
     try:
         subject = message_subject(message)
     except OSError as exc:
         print(f"mdllm: the commit message could not be read ({exc}) — the "
-              "close cannot be asked; commit blocked.")
-        return 2
+              "close cannot be asked.")
+        return _message_gate(root, 2, "the close could not be asked: the "
+                             "commit message could not be read", _DOCTOR)
     if not subject.startswith("session-end:"):
         return 0
     try:
         corpus, _ = scan(root)
     except Exception as exc:
         print(f"mdllm: cues cannot scan {root}: {exc} — the close cannot be "
-              "asked; commit blocked. Run `mdllm doctor .`.")
-        return 2
+              "asked. Run `mdllm doctor .`.")
+        return _message_gate(root, 2, "the close could not be asked: the "
+                             "corpus could not be scanned", _DOCTOR)
     os.environ[SESSION_END_ENV] = "1"
-    return 1 if _close_refuses(root, corpus) else 0
+    if _close_refuses(root, corpus):
+        return _message_gate(root, 1, "a `session-end:` commit with the "
+                             "reckoning's close unmet",
+                             "Settle it with `mdllm reckon . --close --apply`.")
+    return 0
+
+
+_DOCTOR = "Run `mdllm doctor .` for the floor's health and fix the cause."
+
+
+def _message_gate(root: Path, code: int, would: str, remedy: str) -> int:
+    """The commit-msg leg's refusal, passed through the repository's git
+    gate: `block` keeps `code`; `report` prints the marked line and opens.
+    A mode that cannot be read blocks (fail closed)."""
+    try:
+        mode, why = git_gate_mode(root)
+    except Exception as exc:  # the gate's own setting: fail closed
+        mode, why = "block", f"the gate's mode could not be read ({exc})"
+    if mode != "report":
+        return code
+    for ln in report_only_lines(would, remedy, why):
+        print(ln)
+    return 0
 
 
 def cmd_cues(args) -> int:

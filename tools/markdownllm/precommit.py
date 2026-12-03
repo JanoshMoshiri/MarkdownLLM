@@ -8,8 +8,13 @@ was the SUM of four legs when their independence makes it the MAX (the
 consolidated remedy's 3C: one transaction implemented as several programs).
 
 Since 2026-12-02 a fifth leg rides with them: the cue gate (`cues --staged
---view index`), blocking — the git hook, not the harness, is where the cue
-question is enforced (`the-gate-is-git-the-harness-is-convenience-2026-12-02`).
+--view index`) — the git hook, not the harness, is where the cue question is
+asked (`the-gate-is-git-the-harness-is-convenience-2026-12-02`). Whether its
+answer refuses is the repository's git gate (`touchpoints.git_gate_mode`):
+the framework root blocks; every other repository reports what it would
+refuse and lets the commit through unless it declares
+`options: {git_gate: block}` (the rollout ruled 2026-12-02: report-only
+first in the workspaces, tuned from the counts).
 
 ``mdllm precommit`` composes the existing legs without reimplementing them:
 each child is the same CLI command with the same arguments and inherits the
@@ -57,7 +62,9 @@ _LEGS: tuple[tuple[str, tuple[str, ...], bool, str], ...] = (
     # The cue gate (the-gate-is-git-the-harness-is-convenience-2026-12-02):
     # a definition surface staged with no staged cue refuses here, for every
     # hand and every vendor's agent. Exit 1 is the refusal; exit 2 is a gate
-    # that could not ask, and refuses too (fail closed). The harness's
+    # that could not ask, and refuses too (fail closed). Both are governed by
+    # the repository's git gate (_GATE_GOVERNED below): under `report` they
+    # print a marked line and let the commit through. The harness's
     # PreToolUse gate asks the same question earlier, as convenience.
     ("cues", ("--staged", "--view", "index"), True,
      "mdllm: a definition surface changes with no cue on record — commit "
@@ -66,6 +73,26 @@ _LEGS: tuple[tuple[str, tuple[str, ...], bool, str], ...] = (
      "bypassed."),
     ("candidates", ("--view", "index"), False, ""),
 )
+
+# The legs conformance Phase 1 item 2 added, whose refusal the repository's
+# declared git gate governs — every other blocking leg blocked before item 2
+# and blocks regardless. Name → (what it would have refused, its remedy).
+_GATE_GOVERNED: dict[str, tuple[str, str]] = {
+    "cues": ("a definition surface changes with no cue on record",
+             "Walk it with `mdllm cues . --staged --raise`."),
+}
+_CANNOT_ASK = ("the cue question could not be asked (exit {code})",
+               "Run `mdllm doctor .` for the floor's health and fix the cause.")
+
+
+def _gate_mode(root: Path) -> tuple[str, str]:
+    """The repository's git gate, read only when a governed leg refused.
+    A mode that cannot be read blocks (fail closed)."""
+    try:
+        from .touchpoints import git_gate_mode
+        return git_gate_mode(root)
+    except Exception as exc:
+        return "block", f"the gate's mode could not be read ({exc})"
 
 
 def _git_write_tree(root: Path) -> str | None:
@@ -126,6 +153,16 @@ def cmd_precommit(args) -> int:
         if text.strip():
             print(text.rstrip("\n"))
         if blocking and code != 0:
+            if name in _GATE_GOVERNED:
+                mode, why = _gate_mode(root)
+                if mode == "report":
+                    from .touchpoints import report_only_lines
+                    would, remedy = (_GATE_GOVERNED[name] if code == 1 else
+                                     (_CANNOT_ASK[0].format(code=code),
+                                      _CANNOT_ASK[1]))
+                    for ln in report_only_lines(would, remedy, why):
+                        print(ln)
+                    continue
             print("")
             print(message)
             blocked = True

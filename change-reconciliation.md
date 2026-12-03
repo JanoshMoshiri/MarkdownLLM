@@ -2,7 +2,7 @@
 id: change-reconciliation-specification
 type: specification
 status: draft
-version: "1.12"
+version: "1.13"
 created: 2026-06-13
 linked_things:
   - id: the-gate-is-git-the-harness-is-convenience-2026-12-02
@@ -217,7 +217,16 @@ runs before the agent's `git commit` is even attempted, reading the worktree
 because `git add` may not have run yet. Claude Code and Codex both project it
 on their shell tool; it refuses earlier, with the walk prefilled and the
 harness's own prompt tool named. Either way the refusal's text is the same
-floor's:
+floor's.
+
+Whether git's leg refuses is the repository's **git gate**, declared in its
+schema beside `session_gate`: `options: {git_gate: report|block}`, read at
+HEAD so no commit loosens its own gate. The framework root blocks. Any other
+repository, undeclared, asks the same question and prints a marked
+`mdllm (report-only):` line naming what it would have refused, then lets the
+commit through — the operator's rollout of 2026-12-02: report-only first in
+the workspaces, the would-be refusals counted, tuned before a workspace
+declares `block`. The harness's earlier refusal is not governed by it.
 
 - **The gate.** A definition surface changed in the commit in hand with no
   cue on disk for it is a refusal: the commit does not go through, and the
@@ -254,7 +263,9 @@ floor's:
   nothing, so it opens. A harness carrier that finds no floor at all reports
   loudly instead of refusing — it cannot tell a commit from a call that only
   mentions one — and the git hook refuses the commit behind it. Until
-  2026-12-02 every one of these opened.
+  2026-12-02 every one of these opened. Under a `report` git gate a leg that
+  cannot ask says so in its report-only line and lets the commit through;
+  a git gate whose declaration cannot be read, or names neither mode, blocks.
 - **Unattended.** The same refusal, the other instruction: raise the
   checklist with proposed revisions beneath it, apply nothing, file it. The
   dispatcher's tick marks its launches (`MDLLM_UNATTENDED`) and the floor
@@ -463,7 +474,7 @@ The split follows the framework's standard division of labour:
 | Prose references the indexes miss | Deterministic floor (textual) | `mdllm touchpoints` literal tier + corpus grep for the thing's canonical name |
 | Pinned dependents that are now behind | Deterministic floor | `mdllm provenance` Freshness check (Info) |
 | The cue question waits until it is answered | Deterministic floor | `mdllm cues` — open `type: cue` things plus reasoned-from modifications since the newest retrospective that no cue covers; the same line in every session-start digest (*The Cue Persists*); `mdllm cues --raise` writes the open cue thing for every unraised modification — the raise is mechanical, the verdict never is |
-| The walk runs where the change lands | Deterministic floor (the git `pre-commit` hook) + harness gate as convenience (where an adapter projects `pre-commit`) + **the agent** (the walk) + **the human** (the residue) | `mdllm cues --staged --view index` in the git pre-commit hook: any commit is refused while a staged definition surface has no staged cue, and a gate that cannot ask refuses (fail closed); the harness's pre-tool hook asks the same question earlier, before the commit runs; `--staged --raise` prefills the dependants as a checklist; the refusal names the native choice prompt for what the agent may not settle; an unattended run assimilates and files (*The Walk, Where The Change Lands*) |
+| The walk runs where the change lands | Deterministic floor (the git `pre-commit` hook) + harness gate as convenience (where an adapter projects `pre-commit`) + **the agent** (the walk) + **the human** (the residue) | `mdllm cues --staged --view index` in the git pre-commit hook: any commit is refused while a staged definition surface has no staged cue, and a gate that cannot ask refuses (fail closed) — where the git gate blocks (the framework root, or `options: {git_gate: block}`); elsewhere the same answer is reported and the commit let through; the harness's pre-tool hook asks the same question earlier, before the commit runs; `--staged --raise` prefills the dependants as a checklist; the refusal names the native choice prompt for what the agent may not settle; an unattended run assimilates and files (*The Walk, Where The Change Lands*) |
 | The answer carries a receipt | Floor (shape) + **the human** (verdict), or the framework agent citing the human's decision | `type: cue` — `verdict` from the two-value set and a `verdict_reason`; Error without them; `informed_by` pins the ruling that covers it. The verdict itself is never mechanised |
 | A rule change leaves a supersede mark | Floor (shape) + agent (judgement) | `belief-revision.md` supersede protocol |
 | Does each touch point still hold? | **Agent (semantic)** | `validate.thing.md` Layer 2 — the Walk |
@@ -495,11 +506,13 @@ through to the next and what survives them all is rare and cheap to catch late
    adapter projects `pre-commit`: a definition surface cannot change without
    its walk on record, and the walk reaches the declared and literal tiers
    with the agent reading the conceptual one. Binds wherever the floor's
-   hooks are installed; a commit made with `--no-verify` is the remote's to
-   catch.
+   hooks are installed and the git gate blocks; under `report` it names the
+   walk owed and the commit lands, so net 4 holds it; a commit made with
+   `--no-verify` is the remote's to catch.
 4. **The cue that waits** — `mdllm cues` and the session-start digest: a
    modification the gate did not reach (a fan-in subject, a clone with no
-   hooks, a skipped hook, an unattended run) stays listed until walked.
+   hooks, a skipped hook, a report-only git gate, an unattended run) stays
+   listed until walked.
 5. **The retrospective's backward pass** — scan 4 answers whatever the period
    left unraised, from a baseline; the net beneath the net.
 6. **The floor's sixty-day cadence check** — fires only when the retrospective

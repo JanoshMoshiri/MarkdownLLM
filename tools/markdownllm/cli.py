@@ -55,10 +55,15 @@ unqualified heading — a hand list drifts; argparse does not):
                        the LOCAL gitignored .boundary-terms file.
                        Absent file => silent no-op (CI never enforces this).
   install-hook [path]  Install the three mdllm git hooks: pre-commit
-                       (boundary + validate + coherence + candidates via one
-                       concurrent `precommit` coordinator; the first three
-                       block), commit-msg (disclosure boundary, blocking),
-                       post-commit (autopush publication leg, never blocking).
+                       (boundary + validate + coherence + the cue gate +
+                       candidates via one concurrent `precommit` coordinator;
+                       all but candidates block), commit-msg (disclosure
+                       boundary, blocking; the session-end close), post-commit
+                       (autopush publication leg, never blocking). The cue
+                       gate and the close follow the repository's git gate:
+                       the framework root blocks, other repositories report
+                       unless their schema declares `options: {git_gate:
+                       block}`.
   precommit [path]     The pre-commit legs run concurrently against one
                        frozen candidate tree; composes the individual
                        commands without changing their semantics.
@@ -677,7 +682,11 @@ def build_cli() -> argparse.ArgumentParser:
                         "earlier and tells the agent to walk the dependants now, "
                         "asking the operator only for what it may not settle; "
                         "--message asks the close of a session-end: commit "
-                        "(the git commit-msg hook)")
+                        "(the git commit-msg hook). The git hooks' refusal "
+                        "follows the repository's git gate: the framework root "
+                        "blocks, any other repository reports and lets the "
+                        "commit through unless its schema declares "
+                        "`options: {git_gate: block}`")
     cu.add_argument("path", nargs="?", default=".")
     cu.add_argument("--raise", dest="raise_", action="store_true",
                     help="write an open `type: cue` thing for every unraised "
@@ -701,7 +710,10 @@ def build_cli() -> argparse.ArgumentParser:
                     help="the git commit-msg half of the gate: when FILE's "
                          "subject is `session-end:`, ask the reckoning's close "
                          "and exit 1 while it is unmet; any other subject exits "
-                         "0. Fails closed: exit 2 when it cannot ask")
+                         "0. Fails closed: exit 2 when it cannot ask. Under "
+                         "`git_gate: report` (the default outside the framework "
+                         "root) a refusal is printed as a marked report-only "
+                         "line and exits 0")
     cu.add_argument("--since", help="baseline date (YYYY-MM-DD); default: the newest "
                     "retrospective's period end, else 30 days")
     cu.set_defaults(fn=cmd_cues)
@@ -788,9 +800,11 @@ def build_cli() -> argparse.ArgumentParser:
     bd.set_defaults(fn=cmd_boundary)
 
     pc = sub.add_parser("precommit", help="the pre-commit legs (boundary + "
-                        "validate + coherence + candidates) run concurrently "
-                        "against one frozen candidate tree; composes the "
-                        "individual commands without changing their semantics")
+                        "validate + coherence + the cue gate + candidates) run "
+                        "concurrently against one frozen candidate tree; "
+                        "composes the individual commands without changing "
+                        "their semantics; the cue gate refuses or reports per "
+                        "the repository's git gate")
     pc.add_argument("path", nargs="?", default=".")
     pc.set_defaults(fn=cmd_precommit)
 

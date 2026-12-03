@@ -2,7 +2,7 @@
 id: the-gate-is-git-the-harness-is-convenience-2026-12-02
 type: decision
 status: made
-version: 1.0
+version: 1.1
 created: 2026-12-02
 session: 2026-12-02
 decided_by: Janosh Moshiri
@@ -110,6 +110,15 @@ essentially the convenience of it, not the mechanism."*
 - Every existing repository keeps its old hooks until it reinstalls them
   (`mdllm install-hook`; `doctor` reports the hook body STALE). Rolling the
   new hooks out is domain refresh's, not this build's.
+  *Corrected 2026-12-03:* true of the `commit-msg` close
+  only. Every workspace's old `pre-commit` hook already runs the framework
+  root's live `mdllm precommit` (`MDLLM_ROUTE="../../tools/mdllm.py"`), so
+  the cue leg blocked in every workspace from `bce490b`, before any
+  refresh. The rollout the operator ruled next (report-only first in the
+  workspaces, the framework root blocking; `conformance-roadmap`, item 2)
+  is now each repository's git gate, `options: {git_gate: report|block}`,
+  read at HEAD: the framework root blocks, any other repository reports
+  until it declares `block`.
 - Every Claude Code seat's projection moves; the previous one is
   recognised as `legacy-gated-v2` and refreshes with
   `mdllm adapter-install . --harness claude-code --refresh-legacy`. The

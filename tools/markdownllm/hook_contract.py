@@ -239,6 +239,14 @@ exit 0
 # disclosure boundary, then the reckoning's close for a `session-end:`
 # subject (the-gate-is-git-the-harness-is-convenience-2026-12-02). It fails
 # closed like pre-commit: no floor, no commit.
+# Whether the close leg, and pre-commit's cue leg, refuse or only report is
+# NOT in these bytes: it is the repository's git gate, read by the live tool
+# (`touchpoints.git_gate_mode`) — the framework root blocks, every other
+# repository reports unless its schema declares `options: {git_gate: block}`.
+# Installed hooks run the framework root's live tool, so the mode is decided
+# there and these bodies (and every installed copy's currency) are unchanged;
+# the in-body comments still describe the blocking shape, which is the
+# framework root's.
 COMMIT_MSG_HOOK_BODY = """#!/bin/sh
 # mdllm commit-msg: disclosure-boundary check on the commit message
 # (boundary-disclosure-check plan; local .boundary-terms only, absent => no

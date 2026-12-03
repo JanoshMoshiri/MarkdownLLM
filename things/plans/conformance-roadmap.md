@@ -2,7 +2,7 @@
 id: conformance-roadmap
 type: plan
 status: in-progress
-version: 1.16
+version: 1.17
 created: 2026-11-18
 priority: critical
 origin: stated
@@ -454,14 +454,30 @@ silence was failing launches, which the silence line cannot tell apart.
       golden settings fixture.
       *Rollout ruled 2026-12-02:* report-only first. The operator: "we just
       have it as reporting at first, and then we can get a feel for it and
-      we can tune as we go." When the new legs reach the 15 workspaces by
-      domain refresh, they report what they would refuse and let the commit
-      through. The count of would-be refusals decides the tuning before
-      they block. The framework root keeps blocking.
+      we can tune as we go." In the workspaces the new legs report what
+      they would refuse and let the commit through. The count of would-be
+      refusals decides the tuning before they block. The framework root
+      keeps blocking.
       *Rule 5 count, read 2026-12-02 (read-only, the workspaces under
-      `domain/`, counts only):* of 15 workspaces, all with the previous git hooks installed and all with a clean worktree, none owes a walk on its current worktree (the cue leg would refuse 0 today); 10 carry open or unraised cues, the backlog the cue leg would have refused at the commits that made it; and a `session-end:` commit would be refused by the close leg in all 15, each carrying a reckoning backlog its close has not met. Read-only: `cues --staged`, `cues --message` with a probe subject, and `cues`; no file was written in any workspace. The new legs reach those
+      `domain/`, counts only):* of 15 workspaces, all with the previous git hooks installed and all with a clean worktree, none owes a walk on its current worktree (the cue leg would refuse 0 today); 10 carry open or unraised cues, the backlog the cue leg would have refused at the commits that made it; and a `session-end:` commit would be refused by the close leg in all 15, each carrying a reckoning backlog its close has not met. Read-only: `cues --staged`, `cues --message` with a probe subject, and `cues`; no file was written in any workspace.
+      *Corrected 2026-12-03:* this note said the new legs reach the
       workspaces only when their hooks are reinstalled through domain
-      refresh; the operator decides the ratchet before that.
+      refresh. That was wrong. Every workspace's `pre-commit` hook resolves
+      `MDLLM_ROUTE="../../tools/mdllm.py"`, the framework root's live tool,
+      and calls its `mdllm precommit` coordinator, so the cue leg ran, and
+      blocked, in every workspace from `bce490b` until the fix below; the
+      `commit-msg` close leg ran, blocking, wherever a workspace had
+      reinstalled its hooks since. The read-only count above stands: no
+      workspace owed a walk on its worktree when it was taken.
+      *Fixed 2026-12-03:* the two new legs now follow each repository's
+      git gate, `options: {git_gate: report|block}` in its schema, read at
+      HEAD. The framework root declares `block` (and blocks undeclared);
+      any other repository, undeclared, prints a marked `mdllm
+      (report-only):` line naming what it would have refused and lets the
+      commit through. A workspace flips to blocking by declaring `block`,
+      one at a time, from the counts. Every other leg blocks everywhere, as
+      before item 2. Nothing records the would-be refusals beyond the
+      printed line, so a count reads captured hook output.
       *Known gap (2026-12-01), closed 2026-12-02 by this item:* where the
       gate did ride the harness, it failed open when its runtime was
       missing. This repository's Claude Code

@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-02
-generated: 2026-12-02T02:54:10
-generated_from: HEAD@bce490b
-coverage: 707
+generated: 2026-12-02T23:58:56
+generated_from: HEAD@1b24b95
+coverage: 714
 framework_version: 3.51.0
 ---
 
@@ -611,6 +611,7 @@ framework_version: 3.51.0
 - cue-change-reconciliation-specification-2026-10-17 --subject--> change-reconciliation-specification
 - cue-change-reconciliation-specification-2026-11-06 --subject--> change-reconciliation-specification
 - cue-change-reconciliation-specification-2026-12-02 --subject--> change-reconciliation-specification
+- cue-change-reconciliation-specification-2026-12-02-git-gate-report-only --subject--> change-reconciliation-specification
 - cue-change-reconciliation-specification-own-tail-2026-09-13 --subject--> change-reconciliation-specification
 - cue-change-reconciliation-specification-retro-2026-09-13 --subject--> change-reconciliation-specification
 - cue-change-safety-is-defense-in-depth-2026-10-17 --subject--> change-safety-is-defense-in-depth
@@ -648,6 +649,7 @@ framework_version: 3.51.0
 - cue-estate-mechanics-guide-2026-10-08 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-10-20 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-12-02 --subject--> estate-mechanics-guide
+- cue-estate-mechanics-guide-2026-12-02-git-gate-report-only --subject--> estate-mechanics-guide
 - cue-estate-retrospective-synthesis-2026-08-2026-09-13 --subject--> estate-retrospective-synthesis-2026-08
 - cue-estate-workflow-derivation-2026-09-13 --subject--> estate-workflow-derivation
 - cue-estate-workflow-derivation-2026-10-17 --subject--> estate-workflow-derivation
@@ -699,6 +701,7 @@ framework_version: 3.51.0
 - cue-git-workflow-specification-2026-09-27 --subject--> git-workflow-specification
 - cue-git-workflow-specification-2026-10-17 --subject--> git-workflow-specification
 - cue-git-workflow-specification-2026-12-02 --subject--> git-workflow-specification
+- cue-git-workflow-specification-2026-12-02-git-gate-report-only --subject--> git-workflow-specification
 - cue-git-workflow-specification-retro-2026-09-13 --subject--> git-workflow-specification
 - cue-glossary-2026-10-20 --subject--> glossary
 - cue-glossary-2026-10-27 --subject--> glossary
@@ -746,6 +749,7 @@ framework_version: 3.51.0
 - cue-operator-guide-2026-11-10 --subject--> operator-guide
 - cue-operator-guide-2026-11-27 --subject--> operator-guide
 - cue-operator-guide-2026-12-02 --subject--> operator-guide
+- cue-operator-guide-2026-12-02-git-gate-report-only --subject--> operator-guide
 - cue-operator-guide-cloud-2026-09-24 --references--> codex-cloud-workspace
 - cue-operator-guide-cloud-2026-09-24 --subject--> operator-guide
 - cue-operator-queue-2026-08-28-2026-09-13 --subject--> operator-queue-2026-08-28
@@ -759,6 +763,7 @@ framework_version: 3.51.0
 - cue-orchestration-specification-2026-10-18 --subject--> orchestration-specification
 - cue-orchestration-specification-2026-11-06 --subject--> orchestration-specification
 - cue-orchestration-specification-2026-12-02 --subject--> orchestration-specification
+- cue-orchestration-specification-2026-12-02-git-gate-report-only --subject--> orchestration-specification
 - cue-orient-and-reconciliation-are-the-corpus-two-sides-2026-10-20 --subject--> orient-and-reconciliation-are-the-corpus-two-sides
 - cue-protecting-one-budget-displaces-the-failure-into-the-other-2026-09-24 --subject--> protecting-one-budget-displaces-the-failure-into-the-other
 - cue-protecting-one-budget-displaces-the-failure-into-the-other-2026-09-26 --subject--> protecting-one-budget-displaces-the-failure-into-the-other
@@ -785,6 +790,7 @@ framework_version: 3.51.0
 - cue-session-memory-specification-2026-10-07 --subject--> session-memory-specification
 - cue-session-memory-specification-2026-10-08 --subject--> session-memory-specification
 - cue-session-memory-specification-2026-12-02 --subject--> session-memory-specification
+- cue-session-memory-specification-2026-12-02-git-gate-report-only --subject--> session-memory-specification
 - cue-session-memory-specification-own-tail-2026-09-13 --subject--> session-memory-specification
 - cue-session-start-hardening-2026-09-13 --subject--> session-start-hardening
 - cue-session-start-hardening-2026-10-20 --subject--> session-start-hardening
@@ -806,6 +812,7 @@ framework_version: 3.51.0
 - cue-substrate-native-a2a-2026-09-24 --subject--> substrate-native-a2a
 - cue-substrate-native-a2a-2026-09-26 --subject--> substrate-native-a2a
 - cue-substrate-native-a2a-2026-10-01 --subject--> substrate-native-a2a
+- cue-the-gate-is-git-the-harness-is-convenience-2026-12-02-2026-12-02 --subject--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - cue-the-harness-bound-path-is-the-least-tested-path-2026-12-01 --subject--> the-harness-bound-path-is-the-least-tested-path
 - cue-the-harness-bound-path-is-the-least-tested-path-2026-12-02 --subject--> the-harness-bound-path-is-the-least-tested-path
 - cue-the-operating-layer-has-no-quality-loop-2026-09-13 --subject--> the-operating-layer-has-no-quality-loop
