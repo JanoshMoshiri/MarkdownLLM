@@ -2,7 +2,7 @@
 id: public-docs-face-build
 type: plan
 status: in-progress
-version: 1.10
+version: 1.11
 created: 2026-08-13
 priority: high
 tags: [documentation, accessibility, derivation, publication, pages, visibility]
@@ -408,12 +408,17 @@ feels the drift. Harness capability claims stay with the vendor plan's
 Phase 7, as above. D2 and D6 check adapter lists against the registry; they
 never write a claim.
 
-- [ ] **D1 — The gate, told once.** The tool writes one "what runs at every
+- [x] **D1 — The gate, told once.** The tool writes one "what runs at every
       commit" block from the hook legs in code. The six restatements (README,
       limitations, glossary, docs home page) point to it or are corrected.
       The estate-mechanics commit diagram is checked against the legs, and
       the glossary and limitations pages gain the edges that let the next
-      change's walk reach them. *Started 2026-12-03.*
+      change's walk reach them. *Started 2026-12-03.* **Done 2026-12-03:**
+      check `f512622` (27 tests in `test_docs_commit_legs.py`, all failing
+      at `7c65e7d`), build `6411cb1` (the `commit-legs` block in the
+      operator guide, written by `mdllm docs` and refused stale by
+      `docs --check` and the coherence leg; diagram 1 checked by
+      `docs_blocks`; first-hour step 3 corrected too).
 - [ ] **D2 — The map and the adapters.** Framework-map View 4 and the
       operator guide's adapter list are checked against the adapter
       registry, View 2's drawn edges against frontmatter, and View 3's
