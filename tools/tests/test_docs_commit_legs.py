@@ -45,13 +45,6 @@ from markdownllm.model import SEV_ERROR, SEV_WARNING, parse_frontmatter  # noqa:
 from markdownllm.touchpoints import _dependants  # noqa: E402
 from markdownllm.yaml_loader import load_yaml  # noqa: E402
 
-# The check, committed before the build: every test here fails at 7c65e7d
-# (27 of 27, recorded in the commit that adds this file). Strict, so a test
-# that passes before the build is itself a failure. The build commit removes
-# this mark and nothing else in the assertions.
-pytestmark = pytest.mark.xfail(
-    strict=True, reason="D1 not built yet: the check precedes the build")
-
 FW_ROOT = Path(__file__).resolve().parents[2]
 ROWS = db.rows_from_parser(build_cli())
 BLOCK = "commit-legs"

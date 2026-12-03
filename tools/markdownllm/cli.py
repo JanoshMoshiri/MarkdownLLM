@@ -328,7 +328,8 @@ def build_cli() -> argparse.ArgumentParser:
         a.set_defaults(fn=cmd_ticket)
 
     dc = sub.add_parser("docs", help="regenerate the derived blocks in docs/ "
-                                       "(the operator-guide toolbox, the "
+                                       "(the operator-guide toolbox and what "
+                                       "runs at every commit, the "
                                        "framework-map edge list) from the live "
                                        "tool and spec frontmatter")
     dc.add_argument("path", nargs="?", default=".")

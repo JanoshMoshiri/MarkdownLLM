@@ -179,7 +179,9 @@ it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
 ## What is claimed, and what isn't
 
 - **Shown:** typed records validated at every commit; a change to what other
-  records rely on refused until a recorded question names every dependant,
+  records rely on stopped at the commit, wherever the repository's gate is set
+  to block, until a recorded question names every dependant
+  ([what runs at every commit](docs/operator-guide.md#what-runs-at-every-commit)),
   and that question held open at each session start until it is answered;
   decisions pinned to the commits they rest on; a workspace's whole history
   readable in git. The framework runs itself this way. Shown in two recorded
@@ -215,10 +217,12 @@ it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
 **Why not just a `CLAUDE.md` and a notes folder?** Often you should —
 [limitations](docs/limitations.md) says when. The folder fails one specific way:
 when a rule changes, nothing knows which notes relied on it, and the agent reads
-whichever it opens. Here the commit is refused until a recorded question names
-every note that relied on the rule; the agent walks them, you rule on what it
-may not settle, and the question stays open at every session start until it
-is answered.
+whichever it opens. Here the commit that changes the rule asks which notes
+relied on it, and where the workspace's gate is set to block it waits until a
+recorded question names every one of them
+([what runs at every commit](docs/operator-guide.md#what-runs-at-every-commit));
+the agent walks them, you rule on what it may not settle, and the question
+stays open at every session start until it is answered.
 
 **Do I need to understand the specs?** No. They are written for the agent. You
 need to know your own workspace.

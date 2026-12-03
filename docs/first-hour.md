@@ -2,7 +2,7 @@
 id: first-hour-guide
 type: guide
 status: evolving
-version: 1.8
+version: 1.9
 created: 2026-06-12
 linked_things:
   - id: operator-guide
@@ -160,12 +160,15 @@ session" and the agent runs the same steps.
    log` in the workspace shows each step.
 3. **Change something other records rely on.** Ask for a rule to change — "our
    payment terms are 14 days now, not 30" — where the rule lives in the
-   workspace's skills or a record others link to. Where the tool runs the commit
-   gate (Claude Code does), the agent cannot commit that change until it has read
-   every record that depends on it. It tells you which still hold, which it
-   revised, and asks you only what it may not settle — "do existing invoices keep
-   30 days?" Your answer is committed with the change. That refusal is the point:
-   nothing a later session relies on changes silently. ([walk](glossary.md#walk))
+   workspace's skills or a record others link to. The agent reads every record
+   that depends on it before the change is final; where the commit gate is set
+   to refuse, the commit waits until that walk's question is on record
+   ([what runs at every commit](operator-guide.md#what-runs-at-every-commit)
+   says where git refuses and where it only reports). It tells you which still
+   hold, which it revised, and asks you only what it may not settle — "do
+   existing invoices keep 30 days?" Your answer is committed with the change.
+   That walk is the point: nothing a later session relies on changes silently.
+   ([walk](glossary.md#walk))
 4. **End: `/end-session`.** The close: anything worth keeping becomes a lesson
    on record, up to ten open items are decided, and the ones only you can rule on
    come to you as one question with options. The session ends in a commit;

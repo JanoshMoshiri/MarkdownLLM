@@ -2,7 +2,7 @@
 id: limitations-guide
 type: guide
 status: draft
-version: 1.3
+version: 1.4
 created: 2026-10-18
 tags: [limitations, positioning, when-not-to-use, prior-art, memory-systems]
 linked_things:
@@ -21,6 +21,12 @@ linked_things:
   - id: glossary
     relation: complements
     notes: "The vocabulary this file avoids is translated there."
+  - id: change-reconciliation-specification
+    relation: references
+    notes: "The why-not-a-notes-folder answer is this spec's walk and gate, told for a newcomer. Declared 2026-12-03 (public-docs-face-build D1) so a change to the gate's rule walks this page: 4d8da05 changed where the gate refuses and its walk never reached it."
+  - id: orchestration-specification
+    relation: references
+    notes: "The hard hooks behind 'a refused commit'. Declared with the edge above, for the same reason."
 ---
 
 # Limitations — when not to use this, and why not just a notes folder
@@ -62,8 +68,12 @@ around.
   belief-revision theory say the general case cannot be automated, and the
   model-only resolvers in the field are retreating from it. If you want a
   system that quietly decides, pick one that does.
-- **Teams who will not accept a refused commit.** The pre-commit gate
-  protects the record and repels the newcomer in the same motion. The one
+- **Teams who will not accept a refused commit.** The floor refuses a
+  commit that breaks the workspace's structure, and where the workspace's gate
+  is set to block, one that changes what other records rely on until a
+  recorded question names every dependant
+  ([what runs at every commit](operator-guide.md#what-runs-at-every-commit)).
+  That protects the record and repels the newcomer in the same motion. The one
   non-author operator onboarded so far lost ninety minutes to the vocabulary
   (hence the [glossary](glossary.md)). Expect that cost.
 
@@ -80,10 +90,13 @@ notes were written against it. The rule changes. In a notes folder nothing
 knows that the seven exist. The agent reads whichever note it opens, and the
 harness documentation is candid about what happens when notes disagree: it
 "may pick one arbitrarily". With the floor installed, the rule is a
-*definition surface*: the commit that changes it is refused until a question
-naming the seven dependants is on record; the agent reads each one and marks
+*definition surface*: the commit that changes it asks a question naming the
+seven dependants, and where the workspace's gate is set to block it waits
+until that question is on record
+([what runs at every commit](operator-guide.md#what-runs-at-every-commit));
+the agent reads each one and marks
 it as still holding, revised, or needing a human's ruling; the question
-persists as a file, re-listed at every session start, until it is answered;
+persists, re-listed at every session start, until it is answered;
 the human rules on the one the agent may not settle; and the ruling is
 committed. That is the whole difference. It costs a file per question and a
 slower commit, and it is only worth paying when the record will be reasoned

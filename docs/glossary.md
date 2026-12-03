@@ -2,7 +2,7 @@
 id: glossary
 type: guide
 status: draft
-version: 1.2
+version: 1.3
 created: 2026-10-18
 tags: [glossary, vocabulary, prior-art, onboarding, positioning]
 linked_things:
@@ -21,6 +21,12 @@ linked_things:
   - id: documentation-rulings-2026-10-20
     relation: implements
     notes: "v1.1 carries the wording ruling: workspace outward, 'the folder' for what you open, 'your workspaces' for the estate, operator for the human role."
+  - id: change-reconciliation-specification
+    relation: references
+    notes: "The walk, the cue and the walk gate rows translate this spec. Declared 2026-12-03 (public-docs-face-build D1) so a change to the gate's rule walks this page: 4d8da05 changed where the gate refuses and its walk never reached the walk-gate row."
+  - id: orchestration-specification
+    relation: references
+    notes: "The hard hooks the walk-gate row describes. Declared with the edge above, for the same reason."
 ---
 
 # Glossary — the coined words, their plain names, and where each came from
@@ -57,7 +63,7 @@ can link a word at its first use (`glossary.md#walk`).
 |---|---|---|---|
 | <a id="definition-surface"></a>**definition surface** | a record other records reason from — a spec, a rule, a guide, an insight with dependants | "load-bearing requirement"; a schema or policy document | `change-reconciliation.md` |
 | <a id="walk"></a>**walk** | impact analysis: reading every dependant of a changed definition and recording whether it still holds | IBM DOORS suspect links; Doyle's truth-maintenance system (1979) | `change-reconciliation.md` |
-| <a id="walk-gate"></a>**walk gate** (commit gate) | a pre-commit refusal: a change to a definition surface cannot be committed until its walk is on record | *no found precedent at the version-control boundary* — DOORS does this inside a requirements tool | `change-reconciliation.md` |
+| <a id="walk-gate"></a>**walk gate** (commit gate) | a pre-commit question: is a cue naming the dependants of a changed definition surface on record? It refuses the commit where the repository's git gate is set to block and only reports elsewhere ([what runs at every commit](operator-guide.md#what-runs-at-every-commit)) | *no found precedent at the version-control boundary* — DOORS does this inside a requirements tool | `change-reconciliation.md` |
 | <a id="cue"></a>**cue** | an open reconciliation item, kept as a file until its walk is recorded; the agent answers it, the operator rules only on what the agent may not settle | a DOORS suspect-link flag; a Wikidata constraint-violation report | `change-reconciliation.md` |
 | <a id="inflection"></a>**inflection** | a walk's verdict that the change altered a dependant's meaning | a breaking change; an impact-analysis finding | `change-reconciliation.md` |
 | <a id="seal"></a>**seal** | the last step of a walk: the revisions and the answered cue committed together | closing a change ticket | `change-reconciliation.md` |
