@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-03
-generated: 2026-12-03T14:37:53
-generated_from: HEAD@2018629
-coverage: 718
+generated: 2026-12-03T17:38:55
+generated_from: HEAD@7c65e7d
+coverage: 719
 framework_version: 3.51.0
 ---
 
@@ -1724,6 +1724,7 @@ framework_version: 3.51.0
 - review-documentation-audit-2026-10-20-claude --informs--> operator-guide
 - review-documentation-audit-2026-10-20-claude --informs--> change-reconciliation-specification
 - review-documentation-audit-2026-10-20-claude --informs--> session-start-hardening
+- review-doorbell-diagnosis-2026-12-03-claude --informs--> peer-loops
 - review-external-conflict-lifecycle-2026-09-08 --informs--> circulation-is-not-disposition
 - review-external-conflict-lifecycle-2026-09-08 --references--> belief-revision-specification
 - review-external-conflict-lifecycle-2026-09-08 --references--> retrospective-specification
