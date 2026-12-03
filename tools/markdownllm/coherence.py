@@ -30,10 +30,6 @@ from .repository_view import RepositoryView, RepositoryViewError
 from .skill_vocabulary import skill_vocabulary_findings
 from .yaml_loader import load_yaml
 
-# The framework-map count check reads the file that registers the subparsers
-# (truth = the `sub.add_parser(` calls) — the CLI module beside this one.
-CLI_REGISTRY_FILE = Path(__file__).resolve().parent / "cli.py"
-
 # Framework-owned record templates live outside a downstream domain schema.
 # `artifact` is the framework domain's one additional lifecycle (reviews and
 # evidence); reserved types remain tool-owned.
@@ -825,25 +821,10 @@ def coherence_findings(root: Path, window: int,
                     "DRIFT — spec kernel blocks changed since kernel.md was "
                     "generated; run `mdllm kernel` and commit the result"))
 
-        # framework-map subcommand count <-> the actual CLI surface. The map's
-        # own "Keeping This Map Honest" note already pins View 3 to `mdllm
-        # --help`; this makes that pin mechanical so the hand-drawn count can't
-        # silently drift when a subcommand lands — the exact repeat-offender the
-        # 2026-06d retrospective said to make checkable. Truth = the subparser
-        # registration calls in this file, one per subcommand.
-        fmap = root / "docs" / "framework-map.md"
-        fmap_text = _view_text(fmap, view)
-        cli_text = _view_text(CLI_REGISTRY_FILE, view)
-        if fmap_text is not None and cli_text is not None:
-            actual = len(re.findall(r"sub\.add_parser\(",
-                                    cli_text))
-            stated = re.search(r"(\d+)\s+mechanical subcommands",
-                               fmap_text)
-            if stated and int(stated.group(1)) != actual:
-                findings.append(Finding(SEV_WARNING, "framework-map.md",
-                    f"says {stated.group(1)} mechanical subcommands but the CLI "
-                    f"defines {actual} — update the count and View 3 in the same "
-                    f"commit the subcommand landed"))
+        # The framework map's stated counts are checked by `docs_blocks`
+        # (`_map_count_findings`, public-docs-face-build D2) at every
+        # occurrence, against the same CLI rows the toolbox is built from.
+        # The Warning that stood here read only the first count on the page.
 
     return findings
 

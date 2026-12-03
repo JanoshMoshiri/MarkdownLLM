@@ -49,13 +49,6 @@ from markdownllm.harness_ports import AdapterCapabilities  # noqa: E402
 from markdownllm.model import (Finding, SEV_ERROR, SEV_WARNING,  # noqa: E402
                                load_schema)
 
-# The check, committed before the build: every test here fails at 2eb3847
-# (recorded in the commit that adds this file). Strict, so a test that passes
-# before the build is itself a failure. The build commit removes this mark
-# and nothing else in the assertions.
-pytestmark = pytest.mark.xfail(
-    strict=True, reason="D2 not built yet: the check precedes the build")
-
 FW_ROOT = Path(__file__).resolve().parents[2]
 ROWS = db.rows_from_parser(build_cli())
 NAMES = db.subcommand_names(ROWS)
