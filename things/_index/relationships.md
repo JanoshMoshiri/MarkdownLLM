@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-03
-generated: 2026-12-03T17:38:55
-generated_from: HEAD@7c65e7d
-coverage: 719
+generated: 2026-12-03T17:49:03
+generated_from: HEAD@736d834
+coverage: 722
 framework_version: 3.51.0
 ---
 
@@ -646,6 +646,7 @@ framework_version: 3.51.0
 - cue-domain-refresh-specification-2026-10-27 --subject--> domain-refresh-specification
 - cue-domain-specification-guide-2026-09-15 --subject--> domain-specification-guide
 - cue-domain-specification-guide-2026-09-26 --subject--> domain-specification-guide
+- cue-drop-what-was-not-felt-2026-12-03-2026-12-03 --subject--> drop-what-was-not-felt-2026-12-03
 - cue-emitted-content-is-read-instructed-content-is-economised-2026-10-17 --subject--> emitted-content-is-read-instructed-content-is-economised
 - cue-estate-mechanics-guide-2026-09-12 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-10-05 --subject--> estate-mechanics-guide
@@ -769,6 +770,7 @@ framework_version: 3.51.0
 - cue-orchestration-specification-2026-12-02 --subject--> orchestration-specification
 - cue-orchestration-specification-2026-12-02-git-gate-report-only --subject--> orchestration-specification
 - cue-orient-and-reconciliation-are-the-corpus-two-sides-2026-10-20 --subject--> orient-and-reconciliation-are-the-corpus-two-sides
+- cue-out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01-2026-12-03 --subject--> out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01
 - cue-protecting-one-budget-displaces-the-failure-into-the-other-2026-09-24 --subject--> protecting-one-budget-displaces-the-failure-into-the-other
 - cue-protecting-one-budget-displaces-the-failure-into-the-other-2026-09-26 --subject--> protecting-one-budget-displaces-the-failure-into-the-other
 - cue-protecting-one-budget-displaces-the-failure-into-the-other-2026-10-17 --subject--> protecting-one-budget-displaces-the-failure-into-the-other
@@ -824,6 +826,7 @@ framework_version: 3.51.0
 - cue-the-reckoning-is-the-digestion-beat-2026-10-05-2026-10-08 --subject--> the-reckoning-is-the-digestion-beat-2026-10-05
 - cue-the-record-answers-the-direction-question-first-2026-10-27 --subject--> the-record-answers-the-direction-question-first
 - cue-the-remaining-phase-0-rulings-2026-11-26-2026-11-27 --subject--> the-remaining-phase-0-rulings-2026-11-26
+- cue-the-remaining-phase-0-rulings-2026-11-26-2026-12-03 --subject--> the-remaining-phase-0-rulings-2026-11-26
 - cue-the-substrate-is-a-discipline-prosthesis-2026-10-08 --subject--> the-substrate-is-a-discipline-prosthesis
 - cue-the-verdict-is-asked-where-the-change-lands-2026-10-05-2026-10-05 --subject--> the-verdict-is-asked-where-the-change-lands-2026-10-05
 - cue-thing-specification-2026-09-12 --subject--> thing-specification
@@ -950,6 +953,8 @@ framework_version: 3.51.0
 - domain-specification-guide --complements--> validate-thing-specification
 - drop-what-was-not-felt-2026-12-03 --supersedes--> every-spec-stays-and-gauges-come-before-clearing-2026-11-23
 - drop-what-was-not-felt-2026-12-03 --supersedes--> conformance-phases-publish-themselves-2026-12-01
+- drop-what-was-not-felt-2026-12-03 --supersedes--> the-remaining-phase-0-rulings-2026-11-26
+- drop-what-was-not-felt-2026-12-03 --supersedes--> out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01
 - drop-what-was-not-felt-2026-12-03 --informs--> conformance-roadmap
 - drop-what-was-not-felt-2026-12-03 --informs--> peer-loops
 - emitted-content-is-read-instructed-content-is-economised --extends--> session-start-loses-to-the-first-request
@@ -1569,6 +1574,7 @@ framework_version: 3.51.0
 - orient-and-reconciliation-are-the-corpus-two-sides --implements--> llm-driven-systems-manifesto
 - origin-external-conflates-ingestion-with-import --informs--> provenance-specification
 - origin-external-conflates-ingestion-with-import --informs--> cross-domain-sync-catchup
+- out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01 --superseded-by--> drop-what-was-not-felt-2026-12-03
 - out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01 --informs--> conformance-roadmap
 - out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01 --references--> peer-loops
 - partial-coverage-quiets-the-uncovered-steps --extends--> emitted-content-is-read-instructed-content-is-economised
@@ -2090,6 +2096,7 @@ framework_version: 3.51.0
 - the-record-holds-unattended --informs--> judgement-checks-need-a-suppression-list-which-is-itself-drift
 - the-record-holds-unattended --references--> the-gate-reads-presence-the-spec-promises-the-walk
 - the-record-holds-unattended --supports--> the-record-answers-the-direction-question-first
+- the-remaining-phase-0-rulings-2026-11-26 --superseded-by--> drop-what-was-not-felt-2026-12-03
 - the-remaining-phase-0-rulings-2026-11-26 --informs--> conformance-roadmap
 - the-remaining-phase-0-rulings-2026-11-26 --extends--> every-spec-stays-and-gauges-come-before-clearing-2026-11-23
 - the-remaining-phase-0-rulings-2026-11-26 --informs--> review-catch-on-the-road

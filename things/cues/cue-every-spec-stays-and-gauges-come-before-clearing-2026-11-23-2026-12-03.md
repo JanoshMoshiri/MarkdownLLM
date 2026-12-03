@@ -1,14 +1,17 @@
 ---
 id: cue-every-spec-stays-and-gauges-come-before-clearing-2026-11-23-2026-12-03
 type: cue
-status: open
+status: answered
 version: 1.0
 created: 2026-12-03
 subject: every-spec-stays-and-gauges-come-before-clearing-2026-11-23
 raised_at: e4ceeca676772770c429da2052256e2f7100b0e6
 raised_by: "floor — mdllm cues --staged --raise"
-verdict:
-verdict_reason:
+verdict: inflection
+verdict_reason: "The operator ruled 2026-12-03 to supersede the-remaining-phase-0-rulings-2026-11-26 by drop-what-was-not-felt-2026-12-03; every other dependant was revised or held in 2018629."
+informed_by:
+  - id: drop-what-was-not-felt-2026-12-03
+    commit: 2018629af183f2da4b4e2a4d6f12b0bd95b3feb0
 tags: [cue, raised-mechanically, commit-boundary]
 ---
 
@@ -26,7 +29,7 @@ agent may not settle is the operator's
 ## The Walk
 - [x] `conformance-roadmap` — linked_things `implements` — revised — cancelled in this commit (status, dated note at the top, both triggers removed, including the 2027-01-31 bet this ruling carried); rule 8 left as history
 - [x] `drop-what-was-not-felt-2026-12-03` — linked_things `supersedes`; informed_by pin — consistent — the superseding decision, written in this commit
-- [ ] `the-remaining-phase-0-rulings-2026-11-26` — linked_things `extends` — owed to the operator — it dated this ruling's bet ("nothing is cleared by hand carries a date: 2027-01-31") and ruled rule 11 ("guidance is retired by the gauges, never by hand"); both now contradict the superseding decision, and its order of work names phases that no longer exist. That is a change of meaning, so it is not revised here; the brief left it `made` and reported. Recommendation: supersede it by `drop-what-was-not-felt-2026-12-03`, keeping only "outtake first" and "the ticket fix goes ahead" if the operator still holds them.
+- [x] `the-remaining-phase-0-rulings-2026-11-26` — linked_things `extends` — ruling — the operator, 2026-12-03: "let's just change the ruling straight away because we can see that things have moved on." Superseded by `drop-what-was-not-felt-2026-12-03` (status `superseded`, `superseded-by` link, dated note; the inverse `supersedes` link on the new decision). Its 2027-01-31 bet and rule 11 fall with it; no part of it is kept.
 - [x] `closed-loop-operating-state` — names it in the body — revised — disposition_reason: a dated line that this ruling is superseded and no gauge will sort the hold (this commit); whether the plan is felt is read at its trim
 - [x] `estate-workflow-derivation` — names it in the body — revised — disposition_reason, the same dated line (this commit)
 - [x] `peer-loops` — names it in the body — revised — the order-of-work note: a dated correction that the order is this plan's own again, not set (this commit); the loop alert and Phase 5 brought home, version 2.8
@@ -52,3 +55,7 @@ proposed revisions here (`unattended-cue-carrier-2026-09-12`).
 *Held open 2026-12-03.* Every line is marked but one, and that one is a
 change of meaning in another decision, so it is the operator's. The cue
 waits in the digest until the operator rules on it.
+
+*Answered 2026-12-03.* The operator ruled in chat: "let's just change the ruling straight away because we can see that things have moved on." The owed line
+is marked `ruling`; the supersession is in the commit that carries this
+answer.

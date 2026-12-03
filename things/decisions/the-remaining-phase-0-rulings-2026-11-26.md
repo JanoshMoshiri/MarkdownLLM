@@ -1,8 +1,8 @@
 ---
 id: the-remaining-phase-0-rulings-2026-11-26
 type: decision
-status: made
-version: 1.1
+status: superseded
+version: 1.2
 created: 2026-11-26
 session: 2026-11-18/26
 decided_by: human
@@ -16,6 +16,9 @@ informed_by:
   - id: agentic-workflow-across-tools-needs-a-mechanically-validated-record
     commit: a88fee404c97493337fa741d741fe19001e589fa
 linked_things:
+  - id: drop-what-was-not-felt-2026-12-03
+    relation: superseded-by
+    notes: "2026-12-03: the conformance roadmap these rulings ordered was cancelled. The 2027-01-31 bet and rule 11 (guidance retired by the gauges, never by hand) contradict the new ruling, which allows clearing by hand."
   - id: conformance-roadmap
     relation: informs
     notes: "Rules on the items Phase 0 left open and on the points under The Session's Critique"
@@ -31,6 +34,9 @@ linked_things:
 ---
 
 # The Remaining Phase 0 Rulings
+
+> **Superseded 2026-12-03** by `drop-what-was-not-felt-2026-12-03`. The
+> operator, in chat: "let's just change the ruling straight away because we can see that things have moved on."
 
 ## Context
 

@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-03
-generated: 2026-12-03T17:38:55
-generated_from: HEAD@7c65e7d
-coverage: 169
+generated: 2026-12-03T17:49:03
+generated_from: HEAD@736d834
+coverage: 170
 framework_version: 3.51.0
 ---
 
@@ -228,6 +228,13 @@ framework_version: 3.51.0
 
 ## domain-specification-guide
 - substrate-reconciliation-2026-08-09 (pinned @d327309)
+
+## drop-what-was-not-felt-2026-12-03
+- cue-conformance-phases-publish-themselves-2026-12-01-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
+- cue-drop-what-was-not-felt-2026-12-03-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
+- cue-every-spec-stays-and-gauges-come-before-clearing-2026-11-23-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
+- cue-out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
+- cue-the-remaining-phase-0-rulings-2026-11-26-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
 
 ## emitted-content-is-read-instructed-content-is-economised
 - retrospective-cadence-is-a-dated-chase-2026-09-13 (pinned @43dc588d461076773ff3a65b66537d2610bb03d5)

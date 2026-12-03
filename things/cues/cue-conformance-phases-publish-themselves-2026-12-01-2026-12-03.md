@@ -1,14 +1,17 @@
 ---
 id: cue-conformance-phases-publish-themselves-2026-12-01-2026-12-03
 type: cue
-status: open
+status: answered
 version: 1.0
 created: 2026-12-03
 subject: conformance-phases-publish-themselves-2026-12-01
 raised_at: e4ceeca676772770c429da2052256e2f7100b0e6
 raised_by: "floor — mdllm cues --staged --raise"
-verdict:
-verdict_reason:
+verdict: inflection
+verdict_reason: "The operator ruled 2026-12-03 to supersede out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01 by drop-what-was-not-felt-2026-12-03; the other dependant was written in 2018629."
+informed_by:
+  - id: drop-what-was-not-felt-2026-12-03
+    commit: 2018629af183f2da4b4e2a4d6f12b0bd95b3feb0
 tags: [cue, raised-mechanically, commit-boundary]
 ---
 
@@ -25,7 +28,7 @@ agent may not settle is the operator's
 
 ## The Walk
 - [x] `drop-what-was-not-felt-2026-12-03` — linked_things `supersedes`; informed_by pin — consistent — the superseding decision, written in this commit
-- [ ] `out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01` — names it in the body — owed to the operator — its Decision says the grant "lets phase work reach" CI; with the grant ended and the roadmap cancelled, the ruling it records (option C, the order of Phase 1, the signed seat carried into it) no longer governs anything. Whether it is superseded too is the operator's: the brief for this commit left every other conformance decision `made` and reported. Recommendation: supersede it by `drop-what-was-not-felt-2026-12-03`; the signed seat is back in `peer-loops` Phase 5, unscheduled.
+- [x] `out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01` — names it in the body — ruling — the operator, 2026-12-03: "let's just change the ruling straight away because we can see that things have moved on." Superseded by `drop-what-was-not-felt-2026-12-03` (status `superseded`, `superseded-by` link, dated note; the inverse `supersedes` link on the new decision). The signed seat stays in `peer-loops` Phase 5, unscheduled.
 Mark each line: `consistent` — holds as written; `revised` — a
 restatement-level edit in this commit (say what); `ruling` — the operator's
 answer, in their words, to a question you could not settle. The conceptual
@@ -42,3 +45,7 @@ proposed revisions here (`unattended-cue-carrier-2026-09-12`).
 *Held open 2026-12-03.* Every line is marked but one, and that one is a
 change of meaning in another decision, so it is the operator's. The cue
 waits in the digest until the operator rules on it.
+
+*Answered 2026-12-03.* The operator ruled in chat: "let's just change the ruling straight away because we can see that things have moved on." The owed line
+is marked `ruling`; the supersession is in the commit that carries this
+answer.

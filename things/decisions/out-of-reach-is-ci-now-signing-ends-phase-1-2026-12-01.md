@@ -1,8 +1,8 @@
 ---
 id: out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01
 type: decision
-status: made
-version: 1.0
+status: superseded
+version: 1.1
 created: 2026-12-01
 session: 2026-12-01
 decided_by: Janosh Moshiri
@@ -11,6 +11,9 @@ origin: stated
 exposed: false
 tags: [conformance, out-of-reach, ci, signing, operator-seat, protected-paths, authority]
 linked_things:
+  - id: drop-what-was-not-felt-2026-12-03
+    relation: superseded-by
+    notes: "2026-12-03: the phase this ruling ordered was cancelled with the conformance roadmap, and the push grant it reasoned from ended. The signed seat is back in peer-loops Phase 5, unscheduled."
   - id: conformance-roadmap
     relation: informs
     notes: "Answers Phase 1's open question, what \"out of reach\" is anchored to, and reorders the phase: the three items that need no signing start now on CI, and the operator's signed seat becomes the phase's last item, ahead of protected paths."
@@ -20,6 +23,9 @@ linked_things:
 ---
 
 # Out Of Reach Is CI Now; The Operator's Signed Seat Ends Phase 1
+
+> **Superseded 2026-12-03** by `drop-what-was-not-felt-2026-12-03`. The
+> operator, in chat: "let's just change the ruling straight away because we can see that things have moved on."
 
 ## Context
 

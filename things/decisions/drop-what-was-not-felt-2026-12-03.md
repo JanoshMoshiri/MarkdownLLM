@@ -2,7 +2,7 @@
 id: drop-what-was-not-felt-2026-12-03
 type: decision
 status: made
-version: 1.0
+version: 1.1
 created: 2026-12-03
 session: 2026-12-03
 decided_by: human
@@ -26,6 +26,12 @@ linked_things:
   - id: conformance-phases-publish-themselves-2026-12-01
     relation: supersedes
     notes: "The standing grant for conformance phase work to push the framework root so CI could run. With the phases gone it ends. Pushing the framework root is the operator's word only again."
+  - id: the-remaining-phase-0-rulings-2026-11-26
+    relation: supersedes
+    notes: "Added 2026-12-03 on the operator's ruling. Its 2027-01-31 bet and rule 11, guidance retired by the gauges and never by hand, contradict point 6 here; its order of work names phases that no longer exist."
+  - id: out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01
+    relation: supersedes
+    notes: "Added 2026-12-03 on the operator's ruling. It reasons from the ended push grant and orders a cancelled phase. The signed seat it carried is back in peer-loops Phase 5, unscheduled."
   - id: conformance-roadmap
     relation: informs
     notes: "Cancelled by this ruling, not parked. Phase 1 items 1 and 2 stay built."
@@ -114,8 +120,16 @@ Phase 6.
   record; none is re-ruled here, and no specification is dropped by this
   decision.
 - **The other decisions made under the roadmap** stay `made` and are left
-  for the operator to read: `the-remaining-phase-0-rulings-2026-11-26`,
-  `out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01`,
+  for the operator to read:
   `the-entry-file-opens-with-what-the-domain-is-for-2026-11-23`,
   `continuity-across-surfaces-is-the-purpose-2026-11-23`,
   `the-gate-is-git-the-harness-is-convenience-2026-12-02`.
+
+## Later The Same Day
+
+On 2026-12-03 the operator ruled on the two decisions this record had left
+`made` and owed: "let's just change the ruling straight away because we can
+see that things have moved on." Both are superseded by this decision:
+`the-remaining-phase-0-rulings-2026-11-26` (its 2027-01-31 bet and rule 11
+contradict point 6) and `out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01`
+(it reasons from the ended grant and orders a cancelled phase).
