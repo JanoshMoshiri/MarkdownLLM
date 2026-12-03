@@ -2,7 +2,7 @@
 id: the-record-holds-unattended
 type: plan
 status: completed
-version: 1.2
+version: 1.3
 created: 2026-10-27
 priority: high
 tags: [unattended, pause, refresh, heartbeat, sensors, estate, floor, seat-protocol]
@@ -32,7 +32,7 @@ linked_things:
     notes: "The doorbell. Phase 2's outward half is a watch armed on the dispatch digest's age — the condition declared, the floor polling the remote, the operator woken — with no new mechanism."
   - id: framework-upward-signal
     relation: complements
-    notes: "Paused; its aggregation line is the same read Phase 3 makes, with the opposite subject — that plan asks what the domains say about the framework, this one asks what the estate's own health signals are. Neither builds a registry."
+    notes: "Paused; its aggregation line is the same read Phase 3 makes, with the opposite subject — that plan asks what the domains say about the framework, this one asks what the estate's own health signals are. Neither builds a registry. Note 2026-12-03: that plan is completed, folded into the insight shared-domain-failures-are-a-framework-signal-without-a-path, which now carries its sketch and open phases."
   - id: consistency-is-maintained-at-change-not-by-sweeping
     relation: implements
     notes: "Phase 1's refresh lands at the pin bump — one deliberate change with its cue — never as a sweep across paused domains."

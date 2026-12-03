@@ -3,14 +3,14 @@ id: cowork-integrity-estate-sweep
 type: plan
 status: completed
 completed: 2026-08-08
-version: 1.2
+version: 1.3
 created: 2026-08-08
 priority: critical
 tags: [integrity, cowork, harness, adapters, estate, audit, sweep]
 linked_things:
   - id: framework-upward-signal
     relation: references
-    notes: "That plan parked with a pre-agreed deploy trigger: 'the next same-problem-in-N-domains rediscovery'. This breach is that trigger fired — the same defect class surfaced independently in three domains of the regulated deployment in one day, and the upward path it needs still does not exist. The prevention phase must say whether this sweep un-parks it."
+    notes: "That plan parked with a pre-agreed deploy trigger: 'the next same-problem-in-N-domains rediscovery'. This breach is that trigger fired — the same defect class surfaced independently in three domains of the regulated deployment in one day, and the upward path it needs still does not exist. The prevention phase must say whether this sweep un-parks it. Note 2026-12-03: that plan is completed, folded into the insight shared-domain-failures-are-a-framework-signal-without-a-path, which now carries the sketch, the trigger and the record that this sweep fired it."
   - id: pretooluse-action-boundary-gate
     relation: references
     notes: "Paused plan directly relevant to prevention: a mechanical gate at the tool boundary is one of the candidate shapes for making the Tier-0 contract enforceable rather than hoped."

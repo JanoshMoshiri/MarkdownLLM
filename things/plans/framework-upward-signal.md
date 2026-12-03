@@ -1,8 +1,8 @@
 ---
 id: framework-upward-signal
 type: plan
-status: paused
-version: 1.1
+status: completed
+version: 1.2
 created: 2026-08-05
 priority: medium
 tags: [membrane, estate, upward-signal, aggregation, spec-when-foreseeable]
@@ -81,3 +81,13 @@ today). Until then this stays a parked spec with its evidence attached.
 ## Disposition 2026-10-20 (the reckoning)
 
 **Paused.** Phase 1's aggregation line now exists mechanically — `mdllm reckon` bands disposition per workspace and the session-start digest carries the rate (`the-reckoning` Phase 2) — so the remaining gap is Phase 0's upward route for a domain-side finding. No actor at the root; look again at the next retrospective.
+
+## Log
+
+- 2026-12-03: Folded into the insight
+  `shared-domain-failures-are-a-framework-signal-without-a-path` on the
+  operator's approval of 2026-12-03. Nothing was built here (step 1 is
+  practice; part of step 2's read arrived through `reckon`). The doctrine
+  constraints, the sketch, the deploy trigger, the record that it fired on
+  2026-08-08, and Phases 0–2 as open items now live in that insight's body
+  under "The sketch".

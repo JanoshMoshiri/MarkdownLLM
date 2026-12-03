@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-03
-generated: 2026-12-03T20:13:42
-generated_from: HEAD@c4c7533
-coverage: 728
+generated: 2026-12-03T20:16:07
+generated_from: HEAD@2615f08
+coverage: 729
 framework_version: 3.51.0
 ---
 
@@ -807,6 +807,7 @@ framework_version: 3.51.0
 - cue-session-start-hardening-2026-09-13 --subject--> session-start-hardening
 - cue-session-start-hardening-2026-10-20 --subject--> session-start-hardening
 - cue-session-start-loses-to-the-first-request-2026-10-22 --subject--> session-start-loses-to-the-first-request
+- cue-shared-domain-failures-are-a-framework-signal-without-a-path-2026-12-03 --subject--> shared-domain-failures-are-a-framework-signal-without-a-path
 - cue-standing-watch-specification-2026-09-22 --subject--> standing-watch-specification
 - cue-standing-watch-specification-2026-09-24 --subject--> standing-watch-specification
 - cue-standing-watch-specification-2026-09-26 --subject--> standing-watch-specification
@@ -1908,6 +1909,7 @@ framework_version: 3.51.0
 - settled-reasoning-is-standing-authority --informs--> operator-queue-2026-08-28
 - shared-domain-failures-are-a-framework-signal-without-a-path --references--> divergence-is-an-unrouted-decision
 - shared-domain-failures-are-a-framework-signal-without-a-path --complements--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
+- shared-domain-failures-are-a-framework-signal-without-a-path --references--> framework-upward-signal
 - some-changes-are-verifiable-only-by-publishing --extends--> portability-claims-need-execution-tests
 - some-changes-are-verifiable-only-by-publishing --derived-from--> run-floor-sprint-2-2026-08
 - some-changes-are-verifiable-only-by-publishing --informs--> floor-structure-residue
