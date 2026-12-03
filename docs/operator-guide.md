@@ -2,7 +2,7 @@
 id: operator-guide
 type: guide
 status: draft
-version: 2.3
+version: 2.4
 created: 2026-06-11
 linked_things:
   - id: domain-specification-guide
@@ -234,7 +234,7 @@ hook, CI, or the agent — but all of them are yours to invoke directly.
 | `coherence` | `mdllm coherence [--window WINDOW] [--quiet] [--view {worktree,index}] [path]` | dark-region checks: generated-artifact freshness, catalog/filesystem, stale labels |
 | `cues` | `mdllm cues [--raise] [--staged] [--view {worktree,index}] [--message FILE] [--since SINCE] [path]` | the cue question, persisted: open `type: cue` things awaiting a human verdict, plus reasoned-from things modified since the last retrospective that no cue covers; session-start emits the same line every session — reports; --raise writes the open cue, never the verdict; exit 0 always. --staged reads the commit in hand instead: definition surfaces changed with no walk on record; exit 1 while one is owed — the git pre-commit hook refuses the commit on that (--view index), and the harness's gate refuses it earlier and tells the agent to walk the dependants now, asking the operator only for what it may not settle; --message asks the close of a session-end: commit (the git commit-msg hook). The git hooks' refusal follows the repository's git gate: the framework root blocks, any other repository reports and lets the commit through unless its schema declares `options: {git_gate: block}` |
 | `dispatch-payload` | `mdllm dispatch-payload [--scope REPO] [--stop-condition TEXT] [--launch-context TEXT] [path]` | compose the dispatch launch TEXT for a scheduler tick: resolved inputs + the standing dispatch prompt emitted whole, with an integrity trailer. Read-only — prints and exits, writes nothing, so it is safe inside a shell substitution on any host |
-| `docs` | `mdllm docs [--check] [path]` | regenerate the derived blocks in docs/ (the operator-guide toolbox, the framework-map edge list) from the live tool and spec frontmatter |
+| `docs` | `mdllm docs [--check] [path]` | regenerate the derived blocks in docs/ (the operator-guide toolbox and what runs at every commit, the framework-map edge list) from the live tool and spec frontmatter |
 | `doctor` | `mdllm doctor [--harness {all,claude,claude-code,codex,cowork,openclaw,perplexity}] [path]` | probe the environment: floor prerequisites, history completeness (shallow clones), hook execution, framework version drift |
 | `domain-kernel` | `mdllm domain-kernel [--check] [path]` | generate/refresh a domain AGENTS.md's managed operative blocks |
 | `estate-check` | `mdllm estate-check [--health] [paths ...]` | operator-axis batch of imports-check over consumer roots — named explicitly, or (no args) the local clones the estate-sync walk finds; ephemeral per-consumer reads, never an index |
@@ -289,7 +289,7 @@ line, or a line for a subcommand that no longer exists, is a coherence Error.
 - **`coherence`** — After adding or removing a spec, or on suspected drift between a generated surface and its source. Corpus-general (generated artifacts, managed blocks — including this guide's — stale `stable` labels, dead vocabulary); the framework-only checks switch on at a `.markdownllm` root. Runs in the pre-commit hook, so you rarely type it.
 - **`cues`** — When the digest's *Reconciliation cues* line is long and you want the full list, or before a retrospective (it is scan 4's work list); `--raise` when you would rather the floor wrote the open questions than remember to — a tick runs it, and only the verdicts are left for you. `--staged` is the commit gate; you rarely type it — when it refuses an agent's commit, the agent walks the dependants of what it changed, revises what no longer holds, and asks you through the harness's own prompt only for a touchpoint it may not settle. Most walks never reach you.
 - **`dispatch-payload`** — Only when hand-checking what a scheduled tick will hand a session, or composing the one-line command a host's job entry runs. It refuses to compose a launch with no stop condition. Registering the job stays your act — it is permission-bearing.
-- **`docs`** — Framework maintenance after a CLI or spec change: regenerates the derived blocks in `docs/` — this table, and the map's edge list. You edit the authored lines (these bullets, the map's drawings); the blocks you never touch. `--check` is what the hook runs.
+- **`docs`** — Framework maintenance after a CLI, hook or spec change: regenerates the derived blocks in `docs/` — this table, the commit legs below, and the map's edge list. You edit the authored lines (these bullets, the map's drawings); the blocks you never touch. `--check` is what the hook runs.
 - **`doctor`** — New machine, new harness, after a refresh, or "is the floor actually on here?" With `--harness`, support, configuration, currency, trust, runtime and real-event execution are reported as independent facts — a runnable command never counts as an executed lifecycle event.
 - **`domain-kernel`** — After a refresh, or when coherence reports a drifted managed block in a domain's AGENTS.md.
 - **`estate-check`** — The estate-wide sync question, when you run more than one domain. Coverage `0/n` means the routes are not trusted in this clone, not that the imports are unverifiable. `--health` before a retrospective, or whenever you would otherwise ask an agent "how are my workspaces doing": maintenance share, fired-trigger backlog, retrospective age, open ratios, cue precision and dispatch age per repo, as figures the floor computes — never measured by hand again.
@@ -299,7 +299,7 @@ line, or a line for a subcommand that no longer exists, is a coherence Error.
 - **`harness-event`** — Never by hand. The installed project hook calls it to run one ordered lifecycle binding and record hash-bound execution evidence — what `doctor` correlates a real event against.
 - **`imports-check`** — "Are my imports still honest?" — after a session in any producing domain, or on suspicion. `stale` means the source moved; `diverged` means the mirror did.
 - **`index`** — Suspected index drift, or after bulk edits.
-- **`install-hook`** — Once per domain repo at floor adoption, and again to pick up a newer hook body. Pre-commit composes the boundary, validate, coherence, cue-gate and candidates legs concurrently against one frozen candidate (all but candidates block); commit-msg checks the disclosure boundary and refuses a `session-end:` commit while the reckoning's close is unmet; both refuse when they cannot run; post-commit is autopush, off unless declared. The cue gate and the close block in the framework root; in a workspace they report what they would refuse (a `mdllm (report-only):` line) and let the commit through until its schema declares `options: {git_gate: block}`.
+- **`install-hook`** — Once per domain repo at floor adoption, and again to pick up a newer hook body. What the three hooks then run at every commit, and which of their legs refuse in which repository, is generated from the tool below: [What runs at every commit](#what-runs-at-every-commit).
 - **`kernel`** — Framework maintenance after any spec change. CI and the hook run `--check` for you.
 - **`mcp-serve`** — Stdio you rarely run by hand — the consumer's client spawns it. `--http` when a porch should outlive its callers, loopback-only until the OAuth 2.1 leg; `--token` mints a per-run bearer for tunnelled probes. Serves `exposed: true` things only, after the consumer has reviewed and trusted the exact `.mcp.json` entry.
 - **`precommit`** — Never by hand; it is what the pre-commit hook runs. To see one leg's verdict without committing, run that command itself.
@@ -321,6 +321,39 @@ line, or a line for a subcommand that no longer exists, is a coherence Error.
 - **`ticket`** — Rarely by hand: it is how an agent writes its turn on a ticket. `send` replaces the message, keeps the standing list (`--add` an item, `--drop` one that no longer holds), sets whose turn it is, and refuses a body in any other shape or over budget; `new` opens a ticket in that shape. Type it yourself when you want to start a ticket or put a ruling on one, and the agents carry it from there. It never commits for you.
 - **`worklog`** — Reviewing recent session history — an on-demand view, sessions split on `session-end:` commits; `--write` saves a gitignored local snapshot. Not a committed file.
 Requires Python 3.10+ and PyYAML (`tiktoken` optional, for `tokens`).
+
+### What runs at every commit
+
+This is the one place the docs say what the floor's git hooks run and where
+each leg refuses. It is generated from the hook legs in the tool by
+`mdllm docs`, and the pre-commit coherence leg refuses a commit where it has
+drifted. Every other page that mentions the commit gate links here instead
+of restating it. A harness adapter can ask the cue question before git
+runs; the git gate below does not govern that earlier refusal (see
+*Harness adapters*, next).
+
+<!-- generated:commit-legs -->
+
+| Hook | Leg | Refuses the commit | When it refuses |
+|---|---|---|---|
+| `pre-commit` | `mdllm boundary --quiet` | always | staged content crosses the disclosure boundary |
+| `pre-commit` | `mdllm validate --quiet --view index` | always | validation Errors |
+| `pre-commit` | `mdllm coherence --quiet --view index` | always | coherence Errors — a generated artifact (kernel/index) or the spec catalog is stale |
+| `pre-commit` | `mdllm cues --staged --view index` | per the git gate | a definition surface changes with no cue on record |
+| `pre-commit` | `mdllm candidates --view index` | never | — |
+| `commit-msg` | `mdllm boundary --message FILE --quiet` | always | the commit MESSAGE crosses the disclosure boundary |
+| `commit-msg` | `mdllm cues --message FILE` | per the git gate | a session-end: commit with the reckoning's close unmet |
+| `post-commit` | `mdllm autopush` | never | — |
+
+`pre-commit` and `commit-msg` also refuse the commit when the hook cannot find an interpreter that imports PyYAML, or cannot find the tool; `post-commit` does nothing in that case.
+
+**The git gate.** A leg marked *per the git gate* refuses only where the repository's git gate is `block`. A repository declares it in its schema as `options: {git_gate: report|block}`. It is read at HEAD, so no commit changes its own gate: a change takes effect from the commit after the one that records it.
+
+Undeclared, the framework root uses `block` and every other repository uses `report`. A declaration that cannot be read, or names neither mode, uses `block`.
+
+Under `report` the leg still asks its question and prints its answer, then two lines beginning `mdllm (report-only):` name what it would have refused, and the commit goes through.
+
+<!-- /generated:commit-legs -->
 
 ### Harness adapters
 

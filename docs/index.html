@@ -12,7 +12,7 @@ frontmatter and the nav labels in _config.yml; nothing is restated by hand.
 {%- endcomment -%}
 <h1>MarkdownLLM</h1>
 
-<p>Records your agent keeps in markdown and git, where nothing a later session relies on changes silently. A <strong>workspace</strong> is a folder of typed markdown records in its own git repository; a checker runs at every commit and refuses broken structure; and a change to something other records rely on cannot land until the agent has worked through what depends on it and you have ruled on what it may not settle.</p>
+<p>Records your agent keeps in markdown and git, where nothing a later session relies on changes silently. A <strong>workspace</strong> is a folder of typed markdown records in its own git repository; a checker runs at every commit and refuses broken structure; and a change to something other records rely on raises a question the agent works through, record by record, before you rule on what it may not settle. Where that question stops the commit and where it only reports is listed in <a href="{{ '/operator-guide.html' | relative_url }}#what-runs-at-every-commit">what runs at every commit</a>.</p>
 
 <p><strong>Start here:</strong> <a href="{{ '/first-hour.html' | relative_url }}">The First Hour</a> — install, create a workspace, run one whole session. Keep the <a href="{{ '/glossary.html' | relative_url }}">Glossary</a> open for the framework's words; read <a href="{{ '/limitations.html' | relative_url }}">Limitations</a> first if you are deciding whether to use it at all.</p>
 

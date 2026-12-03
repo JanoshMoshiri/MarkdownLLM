@@ -32,12 +32,14 @@ candidate. It adds no semantic rule and owns no findings.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 
-from .hook_contract import MDLLM_ENTRY
+from .hook_contract import HOOK_BODIES, MDLLM_ENTRY
 from .repository_view import (
     FROZEN_INDEX_ROOT_ENV,
     FROZEN_INDEX_TREE_ENV,
@@ -83,6 +85,110 @@ _GATE_GOVERNED: dict[str, tuple[str, str]] = {
 }
 _CANNOT_ASK = ("the cue question could not be asked (exit {code})",
                "Run `mdllm doctor .` for the floor's health and fix the cause.")
+
+
+# ------------------------------------------------ the legs, as data for the docs
+# What runs at every commit was told by hand in seven places and drifted the
+# day the git gate changed (4d8da05; public-docs-face-build D1). The operator
+# guide's generated block and the estate-mechanics diagram check read it here
+# instead: pre-commit from `_LEGS` and `_GATE_GOVERNED` above, commit-msg and
+# post-commit from the hook bodies git actually runs (`hook_contract`).
+
+GIT_HOOK_ORDER = ("pre-commit", "commit-msg", "post-commit")
+REFUSES_ALWAYS, REFUSES_PER_GATE, REFUSES_NEVER = "always", "gate", "never"
+
+
+@dataclass(frozen=True)
+class HookLeg:
+    """One leg of the floor's git hooks, as the hook runs it."""
+    hook: str        # the git hook: pre-commit | commit-msg | post-commit
+    command: str     # the mdllm subcommand the leg runs
+    args: str        # its arguments as the hook passes them; FILE = the message
+    refuses: str     # always | gate (the repository's git gate decides) | never
+    when: str        # what it refuses on, in the words a blocked commit prints
+
+
+@dataclass(frozen=True)
+class GitHook:
+    name: str
+    refuses_without_floor: bool   # no interpreter with PyYAML, or no tool
+    legs: tuple[HookLeg, ...]
+
+
+def _refusal_head(message: str) -> str:
+    """The reason a refusal prints, without its prefix and remedy:
+    'mdllm: X — commit blocked. Fix …' → 'X'."""
+    text = " ".join(message.split())
+    text = text.removeprefix("mdllm: ")
+    for stop in (" — commit blocked", ". "):
+        at = text.find(stop)
+        if at >= 0:
+            return text[:at]
+    return text.rstrip(".")
+
+
+def _refusal_for(command: str, blocking: bool) -> str:
+    if not blocking:
+        return REFUSES_NEVER
+    # The commit-msg `cues --message` leg applies the same gate inside the
+    # command (`touchpoints._message_gate`), because the installed hook bytes
+    # turn any non-zero exit into a block; the governed set is one.
+    return REFUSES_PER_GATE if command in _GATE_GOVERNED else REFUSES_ALWAYS
+
+
+_BODY_LEG = re.compile(
+    r'^mdllm_python "\$MDLLM" ([a-z0-9-]+) "\$ROOT"(.*?) \|\| (.*)$')
+_UNAVAILABLE = re.compile(
+    r'^if \[ -z "\$PY" \] \|\| \[ ! -f "\$MDLLM" \]; then$(.*?)^fi$',
+    re.MULTILINE | re.DOTALL)
+
+
+def _body_legs(hook: str, body: str) -> list[HookLeg]:
+    lines = body.splitlines()
+    legs: list[HookLeg] = []
+    for i, line in enumerate(lines):
+        m = _BODY_LEG.match(line.strip())
+        if not m:
+            continue
+        command, raw_args, tail = m.group(1), m.group(2), m.group(3).strip()
+        if command == "precommit":
+            legs.extend(
+                HookLeg(hook, name, " ".join(suffix),
+                        _refusal_for(name, blocking),
+                        _refusal_head(message) if blocking else "")
+                for name, suffix, blocking, message in _LEGS)
+            continue
+        args = " ".join(raw_args.replace('"$1"', "FILE").split())
+        message, blocking = "", tail.startswith("exit 1")
+        if tail == "{":
+            block = []
+            for nxt in lines[i + 1:]:
+                if nxt.strip() == "}":
+                    break
+                block.append(nxt.strip())
+            blocking = "exit 1" in block
+            echoed = [b[len('echo "'):-1] for b in block
+                      if b.startswith('echo "mdllm: ')]
+            message = echoed[0] if echoed else ""
+        legs.append(HookLeg(hook, command, args,
+                            _refusal_for(command, blocking),
+                            _refusal_head(message) if blocking else ""))
+    return legs
+
+
+def git_hooks() -> tuple[GitHook, ...]:
+    """Every leg the floor's three git hooks run, in the order they run it —
+    read from `_LEGS` and the hook bodies `mdllm install-hook` writes. Public
+    for the generated docs; the hooks themselves never call it."""
+    out = []
+    for hook in GIT_HOOK_ORDER:
+        body = HOOK_BODIES[hook].format(rel="tools/mdllm.py")
+        guard = _UNAVAILABLE.search(body)
+        out.append(GitHook(
+            name=hook,
+            refuses_without_floor=bool(guard and "exit 1" in guard.group(1)),
+            legs=tuple(_body_legs(hook, body))))
+    return tuple(out)
 
 
 def _gate_mode(root: Path) -> tuple[str, str]:

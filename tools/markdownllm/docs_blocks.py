@@ -9,6 +9,14 @@ mechanical half of those surfaces *generated*, drift-gated at the commit
 boundary, and leaves the authored half authored — but *checked* for
 completeness against the same mechanical source.
 
+D1 of the same plan (2026-12-03) added the third: what runs at every
+commit. Seven pages told it by hand, and the day the git gate changed
+(4d8da05) the copies no walk could reach kept saying a commit is refused
+everywhere. The `commit-legs` block is now the one telling, read from the
+hook legs in `precommit` and the git gate in `touchpoints`; the
+estate-mechanics commit diagram, which cannot host a block, is checked
+against the same legs.
+
 The split follows the precedent `coherence-mechanism-build` Phase 1 set for
 the entry file: generate where a block can own the whole fact; check where
 authored prose wraps a derivable one. A mermaid diagram cannot host a managed
@@ -39,19 +47,29 @@ from pathlib import Path
 from .domain_kernel import apply_domain_kernel, domain_kernel_status
 from .kernel_gen import normalize_newlines
 from .model import Finding, SEV_ERROR, SEV_WARNING, parse_frontmatter
+from .precommit import (REFUSES_ALWAYS, REFUSES_NEVER, REFUSES_PER_GATE,
+                        GitHook, git_hooks)
 from .repository_view import RepositoryView
+from .touchpoints import git_gate_rule_lines
 
 OPERATOR_GUIDE = "docs/operator-guide.md"
 FRAMEWORK_MAP = "docs/framework-map.md"
+ESTATE_MECHANICS = "docs/estate-mechanics.md"
 README = "README.md"
 SITE_CONFIG = "docs/_config.yml"
 
 # Which managed blocks each doc carries. The registry is the one place the
 # fact lives; `cmd_docs`, the drift check, and the tests all read it.
+# `commit-legs` (public-docs-face-build D1) is the one place the docs say
+# what runs at every commit; every other page links to it.
 DOCS_BLOCKS: dict[str, tuple[str, ...]] = {
-    OPERATOR_GUIDE: ("toolbox",),
+    OPERATOR_GUIDE: ("toolbox", "commit-legs"),
     FRAMEWORK_MAP: ("spec-edges",),
 }
+
+# The estate-mechanics commit diagram: the first mermaid block under this
+# heading is checked against the legs (`_commit_diagram_findings`).
+COMMIT_DIAGRAM_HEADING = "1 · Inside a single domain"
 
 # The README's verified-install block (documentation arc, package 2). It is
 # built from the release record rather than from a file: the newest commit
@@ -255,8 +273,46 @@ def _db_spec_edges(root: Path, view: RepositoryView | None,
     return "\n".join(lines)
 
 
+_REFUSES_WORDS = {
+    REFUSES_ALWAYS: "always",
+    REFUSES_PER_GATE: "per the git gate",
+    REFUSES_NEVER: "never",
+}
+
+
+def _db_commit_legs(root: Path, view: RepositoryView | None,
+                    rows: tuple[SubcommandRow, ...] | None) -> str:
+    """What runs at every commit, wholly from the code: the three git hooks'
+    legs (`precommit.git_hooks`), whether each refuses, on what, and the git
+    gate that decides the governed ones (`touchpoints.git_gate_rule_lines`).
+    Until 2026-12-03 this was seven hand copies, and the ones a walk could
+    not reach kept the old rule a day after it changed (D1)."""
+    hooks = git_hooks()
+    lines = ["| Hook | Leg | Refuses the commit | When it refuses |",
+             "|---|---|---|---|"]
+    for hook in hooks:
+        for leg in hook.legs:
+            cmd = " ".join(p for p in ("mdllm", leg.command, leg.args) if p)
+            lines.append(f"| `{hook.name}` | `{_cell(cmd)}` | "
+                         f"{_REFUSES_WORDS[leg.refuses]} | "
+                         f"{_cell(leg.when) if leg.when else '—'} |")
+    guarded = [f"`{h.name}`" for h in hooks if h.refuses_without_floor]
+    unguarded = [f"`{h.name}`" for h in hooks if not h.refuses_without_floor]
+    lines += [
+        "",
+        f"{' and '.join(guarded)} also refuse the commit when the hook cannot "
+        "find an interpreter that imports PyYAML, or cannot find the tool"
+        + (f"; {' and '.join(unguarded)} does nothing in that case." if unguarded
+           else "."),
+        "",
+        *git_gate_rule_lines(),
+    ]
+    return "\n".join(lines)
+
+
 _DB_BUILDERS = {
     "toolbox": _db_toolbox,
+    "commit-legs": _db_commit_legs,
     "spec-edges": _db_spec_edges,
 }
 
@@ -474,11 +530,102 @@ def _view2_findings(text: str, specs: tuple[SpecRef, ...]) -> list[Finding]:
     return out
 
 
+_SUBGRAPH = re.compile(r'^\s*subgraph\s+[A-Za-z0-9_]+\s*\["([^"]*)"\]\s*$')
+_ANY_NODE = re.compile(r'\b[A-Za-z][A-Za-z0-9_]*\["([^"]*)"\]')
+
+
+def _subgraphs(section: str) -> list[tuple[str, list[str]]]:
+    """(title, node labels) for each top-level `subgraph ID["title"] … end`
+    in a mermaid block — nodes declared inline on an edge line included."""
+    out: list[tuple[str, list[str]]] = []
+    current: tuple[str, list[str]] | None = None
+    depth = 0
+    for line in section.splitlines():
+        m = _SUBGRAPH.match(line)
+        if m:
+            depth += 1
+            if depth == 1:
+                current = (m.group(1), [])
+            continue
+        if line.strip() == "end" and depth:
+            depth -= 1
+            if depth == 0 and current is not None:
+                out.append(current)
+                current = None
+            continue
+        if current is not None:
+            current[1].extend(_ANY_NODE.findall(line))
+    return out
+
+
+def _leading_word(label: str) -> str:
+    return label.split("<br")[0].strip().split(" ")[0] if label.strip() else ""
+
+
+def _commit_diagram_findings(text: str, hooks: tuple[GitHook, ...]
+                             ) -> list[Finding]:
+    """Estate-mechanics diagram 1 against the legs (D1). For each git hook
+    with a leg that can refuse the commit, the diagram draws a subgraph whose
+    title starts with the hook's name, and in it a node whose label starts
+    with each such leg's command. A leg the git gate governs says so in its
+    label (`git gate`), and a leg that never refuses is not drawn among the
+    refusing. Keyed to `precommit.git_hooks` alone; the drawing's other
+    nodes and every label's prose stay authored."""
+    section = _mermaid_section("\n" + text, COMMIT_DIAGRAM_HEADING)
+    if section is None:
+        return [Finding(SEV_WARNING, ESTATE_MECHANICS,
+            f"diagram 1 (the mermaid block under `## {COMMIT_DIAGRAM_HEADING}`) "
+            "not found — the commit-diagram check could not run")]
+    graphs = _subgraphs(section)
+    out: list[Finding] = []
+    for hook in hooks:
+        refusing = [leg for leg in hook.legs if leg.refuses != REFUSES_NEVER]
+        if not refusing:
+            continue
+        graph = next((g for g in graphs
+                      if g[0].strip().lower().startswith(hook.name)), None)
+        if graph is None:
+            out.append(Finding(SEV_ERROR, ESTATE_MECHANICS,
+                f"diagram 1 draws no `{hook.name}` subgraph — draw one titled "
+                f"`{hook.name} …` with a node for each leg that can refuse the "
+                f"commit: "
+                + ", ".join(f"`{leg.command}`" for leg in refusing)))
+            continue
+        title, labels = graph
+        drawn: dict[str, list[str]] = {}
+        for label in labels:
+            drawn.setdefault(_leading_word(label), []).append(label)
+        for leg in refusing:
+            hits = drawn.get(leg.command)
+            if not hits:
+                out.append(Finding(SEV_ERROR, ESTATE_MECHANICS,
+                    f"diagram 1's `{hook.name}` subgraph has no node for the "
+                    f"`{leg.command}` leg, which refuses the commit "
+                    f"{_REFUSES_WORDS[leg.refuses]} — draw it "
+                    f"(`{' '.join(p for p in (leg.command, leg.args) if p)}`)"))
+            elif (leg.refuses == REFUSES_PER_GATE
+                  and not any(re.search(r"git[ _]gate", h, re.IGNORECASE)
+                              for h in hits)):
+                out.append(Finding(SEV_ERROR, ESTATE_MECHANICS,
+                    f"diagram 1 draws the `{leg.command}` leg of `{hook.name}` "
+                    f"without its git gate — it refuses only where the "
+                    f"repository's git gate blocks; say so in its label "
+                    f"(`git gate`)"))
+        for leg in hook.legs:
+            if leg.refuses == REFUSES_NEVER and leg.command in drawn:
+                out.append(Finding(SEV_ERROR, ESTATE_MECHANICS,
+                    f"diagram 1 draws `{leg.command}` inside `{title}`, among "
+                    f"`{hook.name}`'s refusing legs, but it never refuses — "
+                    f"draw it outside that subgraph"))
+    return out
+
+
 def docs_block_findings(root: Path, view: RepositoryView | None = None,
                         rows: tuple[SubcommandRow, ...] | None = None,
                         ) -> list[Finding]:
-    """The coherence leg: block drift (Error) plus the three completeness
-    checks over the authored halves. Framework root only — the caller gates.
+    """The coherence leg: block drift (Error) plus the completeness checks
+    over the authored halves, and the estate-mechanics commit diagram against
+    the hook legs. Framework root only — the caller gates.
     Without the CLI inventory the inventory-dependent checks say they could
     not look; they never pass by omission."""
     findings: list[Finding] = []
@@ -521,6 +668,11 @@ def docs_block_findings(root: Path, view: RepositoryView | None = None,
             findings.extend(_view3_findings(texts[FRAMEWORK_MAP], names))
     if texts[FRAMEWORK_MAP] is not None:
         findings.extend(_view2_findings(texts[FRAMEWORK_MAP], spec_set(root, view)))
+    # The commit diagram is checked where the page exists; a root without
+    # it makes no claim to check (the same rule the map's views follow).
+    mechanics = _read(root, ESTATE_MECHANICS, view)
+    if mechanics is not None:
+        findings.extend(_commit_diagram_findings(mechanics, git_hooks()))
     return findings
 
 

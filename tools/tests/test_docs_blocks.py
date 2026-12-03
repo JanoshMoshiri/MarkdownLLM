@@ -206,7 +206,11 @@ def _docs_pair(root: Path) -> None:
     (root / db.OPERATOR_GUIDE).write_text(
         "---\nid: operator-guide\ntype: guide\nstatus: draft\ncreated: 2026-09-22\n---\n\n"
         "# Guide\n\n<!-- generated:toolbox -->\n\n<!-- /generated:toolbox -->\n\n"
-        + _when(names), encoding="utf-8")
+        + _when(names)
+        # D1: the operator guide carries the commit-legs block too.
+        + "\n### What runs at every commit\n\n"
+        "<!-- generated:commit-legs -->\n\n<!-- /generated:commit-legs -->\n",
+        encoding="utf-8")
     # The pair are guides themselves, so they join the spec layer the moment
     # they exist — the map must draw them too (the guide is on disk by now;
     # the map cannot list itself before it is written, so name it).
@@ -233,7 +237,7 @@ def test_generation_clears_drift_and_a_hand_edit_inside_a_block_restores_it(
     assert db.docs_block_findings(root, None, ROWS) == []
     assert db.cmd_docs(_ns(path=str(root), check=True), rows=ROWS) == 0
     out = capsys.readouterr().out
-    assert "in sync" in out and "2 block(s)" in out
+    assert "in sync" in out and "3 block(s)" in out  # toolbox, commit-legs, spec-edges
 
     # Someone "fixes" a row by hand inside the block.
     guide = root / db.OPERATOR_GUIDE

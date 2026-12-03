@@ -2,7 +2,7 @@
 id: estate-mechanics-guide
 type: guide
 status: evolving
-version: 1.8
+version: 1.9
 created: 2026-08-04
 linked_things:
   - id: git-workflow-specification
@@ -54,46 +54,60 @@ Every Git candidate has a truthful change class: addition, modification,
 deletion, or rename. A new thing has no inbound dependents yet, but can still
 duplicate or contradict an existing claim; a deletion can withdraw a
 load-bearing truth. When a candidate is committed, the floor validates the
-exact staged tree, asks change-class-specific questions, then the commit-msg
-boundary checks disclosure. After the commit lands, publication happens only
-under explicit standing authority.
+exact staged tree and asks change-class-specific questions, then the
+commit-msg hook checks the message. Every leg, and where each one refuses,
+is generated in the operator guide:
+[What runs at every commit](operator-guide.md#what-runs-at-every-commit).
+After the commit lands, publication happens only under explicit standing
+authority.
 
 ```mermaid
 flowchart TD
     accTitle: The life of one commit inside a single domain
     accDescr {
-        A left-to-right sequence with two rails. Writing or modifying a thing
-        enters the pre-commit floor, which blocks on validation for structure,
-        schema and references, then coherence for generated artifacts, all over
-        the frozen index candidate. Next come two
-        advisories that never block: the cue question asking whether the change
-        matches the A/M/D/R change class, and the porch notice that an exposed
-        thing would publish. The commit-message disclosure gate then blocks on
-        boundary terms. The commit lands; post-commit autopush transports it only
-        under literal true policy, with published, disabled, debt or REJECTED
-        outcomes. Branching off the mechanical rail, the cue
-        advisory and the commit gate (git's pre-commit hook; earlier, the harness's) feed the
-        agent's walk of the dependants — Cue, Assimilate, Walk, Seal — with the
-        human ruling only on what the walk cannot settle. A REJECTED push
-        is divergence on the push side, routed by the operator and never forced.
+        A top-to-bottom sequence with two rails. Writing or modifying a thing
+        enters the pre-commit floor, whose legs all read the frozen index
+        candidate: the disclosure boundary, validation for structure, schema
+        and references, and coherence for generated artifacts, which block;
+        and the cue gate, which asks whether a changed definition surface has
+        a cue on record and blocks or only reports, as the repository's git
+        gate decides. Beside them sits one advisory that never refuses: the
+        candidates leg, asking whether the change matches the A/M/D/R change
+        class and giving the porch notice that an exposed thing would publish.
+        The commit-message hook then checks the message against the boundary
+        terms, which blocks, and asks a session-end commit whether the
+        reckoning's close is met, as the git gate decides. The commit lands;
+        post-commit autopush transports it only under literal true policy,
+        with published, disabled, debt or REJECTED outcomes. Branching off the
+        mechanical rail, the cue gate and the advisory (and, earlier, a
+        harness's gate) feed the agent's walk of the dependants — Cue,
+        Assimilate, Walk, Seal — with the human ruling only on what the walk
+        cannot settle. A REJECTED push is divergence on the push side, routed
+        by the operator and never forced.
     }
     W["Add · modify · delete · rename"]
-    subgraph FLOOR["Pre-commit — the floor (blocks)"]
-        V["validate --view index<br/>structure · schema · refs"] --> C["coherence --view index<br/>generated artifacts fresh"]
+    subgraph FLOOR["Pre-commit — the floor, over the frozen index candidate"]
+        BD["boundary --quiet<br/>disclosure terms (blocks)"]
+        V["validate --view index<br/>structure · schema · refs (blocks)"]
+        C["coherence --view index<br/>generated artifacts fresh (blocks)"]
+        CG["cues --staged --view index<br/>a definition surface with no cue on record<br/>git gate: blocks or reports"]
     end
-    subgraph ADV["Advisories — never blocking"]
-        Q["cue: A / M / D / R question"]
-        P["porch: exposure publication notice"]
+    subgraph ADV["Advisory — never refuses"]
+        Q["candidates --view index<br/>cue: A / M / D / R question<br/>porch: exposure publication notice"]
     end
-    B["commit-msg — disclosure boundary (blocks)"]
+    subgraph MSG["commit-msg — the message"]
+        MB["boundary --message<br/>disclosure terms (blocks)"]
+        MC["cues --message<br/>a session-end: commit's close<br/>git gate: blocks or reports"]
+    end
     K["Commit — real on this machine"]
     subgraph AP["Post-commit — fail-closed autopush"]
         O["published · disabled · debt · REJECTED"]
     end
     R["Remote — real to the estate"]
-    W --> FLOOR --> ADV --> B --> K --> AP
+    W --> FLOOR --> ADV --> MSG --> K --> AP
     AP -->|"only when authorized and accepted"| R
-    Q -.-> H["Agent walks the dependants:<br/>restatements revised · the residue to the human"]
+    CG -.-> H["Agent walks the dependants:<br/>restatements revised · the residue to the human"]
+    Q -.-> H
     H -.-> FB["The four beats:<br/>Cue → Assimilate → Walk → Seal"]
     O -.-> RT["REJECTED = divergence on the push side —<br/>the operator routes it, never forced"]
 ```
@@ -103,8 +117,7 @@ The mental model: the left rail is mechanical, the right rail is human.
 classes, and `cues` keeps it unavoidable — a modified reasoned-from thing
 stays in every session-start digest until a `type: cue` thing records its
 walk. Wherever the floor's git hooks are installed and the repository's
-git gate blocks (the framework root, or a workspace declaring
-`options: {git_gate: block}`), a commit waits for that walk — elsewhere the
+git gate blocks, a commit waits for that walk — elsewhere the
 hook reports the walk owed and the commit lands; the agent marks each dependant and the verdict, and the
 driver rules only on what the walk cannot settle. A recorded walk that
 found nothing is a result; a change nobody walked was drift. Autopush is transport of

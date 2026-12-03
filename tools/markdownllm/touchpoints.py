@@ -1060,6 +1060,13 @@ def _cmd_cues_staged(args, root: Path, corpus,
 GIT_GATE_OPTION = "git_gate"
 GIT_GATE_MODES = ("report", "block")
 REPORT_ONLY_PREFIX = "mdllm (report-only):"
+# The undeclared modes. `git_gate_mode` reads these at call time and the
+# operator guide's generated "what runs at every commit" block
+# (`git_gate_rule_lines`, `mdllm docs`) prints them, so flipping a default
+# here is the whole edit — the docs follow on the next `mdllm docs`, and the
+# drift gate refuses a commit that forgets it (public-docs-face-build D1).
+GIT_GATE_DEFAULT_AT_FRAMEWORK_ROOT = "block"
+GIT_GATE_DEFAULT_ELSEWHERE = "report"
 
 
 def git_gate_mode(root: Path) -> tuple[str, str]:
@@ -1077,9 +1084,10 @@ def git_gate_mode(root: Path) -> tuple[str, str]:
     neither mode, blocks: the gate fails closed on its own setting too."""
     root = Path(root).resolve()
     if (root / ".markdownllm").is_file():
-        default, whose = "block", "the framework root"
+        default, whose = GIT_GATE_DEFAULT_AT_FRAMEWORK_ROOT, "the framework root"
     else:
-        default, whose = "report", "a repository that is not the framework root"
+        default, whose = (GIT_GATE_DEFAULT_ELSEWHERE,
+                          "a repository that is not the framework root")
     try:
         head = RepositoryView.commit(root, "HEAD")
     except RepositoryViewError:
@@ -1099,6 +1107,30 @@ def git_gate_mode(root: Path) -> tuple[str, str]:
         return str(declared), f"declared `{GIT_GATE_OPTION}: {declared}` at HEAD"
     return "block", (f"`{GIT_GATE_OPTION}: {declared!r}` names neither "
                      "`report` nor `block`; the gate fails closed")
+
+
+def git_gate_rule_lines() -> list[str]:
+    """`git_gate_mode` in words, for the operator guide's generated "what
+    runs at every commit" block (`docs_blocks`, `mdllm docs`). It sits beside
+    the function it describes and is built from the same constants, so a
+    change to the rule and to its description is one edit in one place."""
+    report, block = GIT_GATE_MODES
+    return [
+        f"**The git gate.** A leg marked *per the git gate* refuses only where "
+        f"the repository's git gate is `{block}`. A repository declares it in "
+        f"its schema as `options: {{{GIT_GATE_OPTION}: {report}|{block}}}`. "
+        f"It is read at HEAD, so no commit changes its own gate: a change "
+        f"takes effect from the commit after the one that records it.",
+        "",
+        f"Undeclared, the framework root uses "
+        f"`{GIT_GATE_DEFAULT_AT_FRAMEWORK_ROOT}` and every other repository "
+        f"uses `{GIT_GATE_DEFAULT_ELSEWHERE}`. A declaration that cannot be "
+        f"read, or names neither mode, uses `{block}`.",
+        "",
+        f"Under `{report}` the leg still asks its question and prints its "
+        f"answer, then two lines beginning `{REPORT_ONLY_PREFIX}` name what it "
+        f"would have refused, and the commit goes through.",
+    ]
 
 
 def report_only_lines(would: str, remedy: str, why: str) -> list[str]:
