@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-03
-generated: 2026-12-03T20:11:15
-generated_from: HEAD@3aced55
+generated: 2026-12-03T20:12:33
+generated_from: HEAD@7326abc
 coverage: 170
 framework_version: 3.51.0
 ---

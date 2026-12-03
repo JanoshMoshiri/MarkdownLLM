@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-03
-generated: 2026-12-03T20:11:14
-generated_from: HEAD@3aced55
+generated: 2026-12-03T20:12:33
+generated_from: HEAD@7326abc
 coverage: 728
 framework_version: 3.51.0
 ---
@@ -64,4 +64,3 @@ framework_version: 3.51.0
 | source_domain | 1 |
 | source_id | 1 |
 | source_commit | 1 |
-| dependencies | 1 |

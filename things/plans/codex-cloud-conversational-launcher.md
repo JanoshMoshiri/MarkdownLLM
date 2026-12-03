@@ -1,12 +1,11 @@
 ---
 id: codex-cloud-conversational-launcher
 type: plan
-status: paused
-version: 1.1
+status: completed
+version: 1.2
 created: 2026-09-27
 priority: medium
 tags: [adapters, codex-cloud, bootstrap, discovery, publication]
-dependencies: [codex-cloud-workspace]
 linked_things:
   - id: cowork-adapter
     relation: references
@@ -94,3 +93,12 @@ acceptance questions, not implementation tasks.
 ## Disposition 2026-10-20 (the reckoning)
 
 **Paused.** Depends on `codex-cloud-workspace`, paused the same day for the same reason.
+
+## Log
+
+- 2026-12-03: Folded into `codex-cloud-workspace` on the operator's approval
+  of 2026-12-03. Nothing was built here. The candidate shape, Gate 0, Gate 1
+  and the four conditional launcher boxes move to `codex-cloud-workspace` →
+  Folded In 2026-12-03, where Gate 0 sits under that plan's live-run
+  acceptance. The `dependencies` edge on it is removed: the two are one plan
+  now. Cues that name this plan stay pointed here.

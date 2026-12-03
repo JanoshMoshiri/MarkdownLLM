@@ -2,7 +2,7 @@
 id: codex-cloud-workspace
 type: plan
 status: paused
-version: 1.2
+version: 1.3
 created: 2026-09-24
 priority: high
 tags: [adapters, bootstrap, cloud, publication]
@@ -15,6 +15,9 @@ linked_things:
     relation: implements
   - id: interface-specification
     relation: implements
+  - id: codex-cloud-conversational-launcher
+    relation: references
+    notes: "Folded in 2026-12-03 and completed. Its Gate 0 (the live test of this route) and Gate 1 (the operator's choice of next intervention) sit under this plan's live-run acceptance, in Folded In 2026-12-03; its conditional launcher boxes come with them."
 ---
 
 # Codex Cloud workspace
@@ -80,6 +83,96 @@ release event under the root's `autopush: false` policy.
 
 The route is built and fixture-tested, not yet a live cloud compatibility claim.
 
+## Folded In 2026-12-03
+
+On the operator's approval of 2026-12-03, `codex-cloud-conversational-launcher`
+is carried here and completed. Nothing was dropped. Its gates are this plan's
+third acceptance box seen from the operator's side: the live run that box
+asks for *is* Gate 0, and Gate 1 is what that run is read for.
+
+**The desired experience (operator, 2026-09-27):** Cowork-like — start a
+Cloud task, ask to spin up a workspace, then load other workspaces or
+ordinary code repositories as the work requires, without a separate setup
+script per workspace. On 2026-09-27 the operator chose to test the existing
+primary-workspace route (this plan's) first. The launcher is a possible next
+shape, not approved for implementation.
+
+**Candidate shape, subject to live evidence.** One reusable launcher
+repository and Cloud environment provide the host's required primary
+checkout. A checked-in skill and bootstrap run in the *working agent* phase,
+fetch an immutable published substrate pin, and assemble requested workspace
+and code repositories as independent clones. Further repositories are
+admitted mid-task only through an explicit, inspectable operation that checks
+identity, revision, credentials, history, clean state and per-repository
+publication policy. Each workspace receives its own floor and complete
+session contract; ordinary code keeps its own hooks. This moves workspace
+selection out of environment settings; it does not remove the one-time Cloud
+environment or GitHub authorisation. The host's native diff/PR route belongs
+to the launcher repository, not to a secondary clone, so a secondary
+workspace's result needs its own reviewed Git publication path. Native shell
+Git access to private secondary repositories must be proved in the setup and
+agent phases independently (the 2026-09-27 diagnostic above found it did not
+carry over); otherwise a scoped agent-phase credential is required.
+Agent-phase network policy, cache lifetime and credential exposure are design
+inputs, not assumed capabilities. No token belongs in a prompt, manifest or
+committed URL.
+
+### Gate 0 — test the current shape before deciding
+
+- [ ] Run a real primary-workspace Cloud task, including a fresh setup and
+      a cached maintenance run, and record what the host actually selects,
+      what the model receives, which hooks fire, and whether the primary
+      result can use the Codex PR route. (This is the third box above.)
+- [ ] Probe remote Git reads in the *working agent* for the primary
+      workspace and at least one additional private workspace or code
+      repository; do not infer them from the connector or the setup log.
+- [ ] Check secondary publication and local debt separately from the
+      primary PR.
+- [ ] Record the friction in changing the manifest, adding a repository,
+      selecting the working workspace and handling credentials. Separate a
+      fixture pass from a live Cloud result. This evidence review comes
+      before any launcher implementation.
+
+### Gate 1 — the operator chooses the next intervention
+
+- [ ] After the live test, compare three options against the observed
+      friction, and record which one solves the manual-setup problem without
+      weakening workspace isolation, Git authority, contract delivery or
+      publication visibility (a prompt-driven feel alone is not evidence):
+      1. Keep each workspace as a primary-repository environment, with the
+         existing `configure-codex-cloud` skill doing the occasional settings
+         work; each primary keeps its native PR path.
+      2. One launcher environment with task-time assembly, accepting a
+         distinct publication mechanism for every secondary writable
+         repository.
+      3. A hybrid: primary environments where native PRs matter, plus a
+         launcher for read-heavy or cross-workspace work.
+
+### If the launcher is chosen (acceptance questions until Gate 1 is ruled)
+
+- [ ] Specify the one-time environment boundary: primary launcher checkout,
+      agent internet policy, repository authorisation and credential
+      lifetime.
+- [ ] Design a task-time `load` operation for workspaces and code
+      repositories, including repeated loads, changed pins, dirty clones and
+      failure recovery.
+- [ ] Keep the primary/secondary publication distinction explicit; test a
+      secondary commit through to remote receipt or a visible publication
+      debt.
+- [ ] Run a live Cloud task on a primary workspace plus an additional
+      workspace or code repository and compare its operator steps, safety
+      and reliability with the current adapter.
+
+The reconciliation cues that name the launcher stay pointed at it; their
+walks are records of what it was when they ran.
+
 ## Disposition 2026-10-20 (the reckoning)
 
 **Paused.** The release half of box 1 happened — 3.49.0, published 2026-10-18 with the pin refreshed; the adoption and cloud-environment halves are the operator's, in a private workspace. Resumes when a cloud task is next run.
+
+## Log
+
+- 2026-12-03: `codex-cloud-conversational-launcher` folded in on the
+  operator's approval — its candidate shape, Gate 0 (under the live-run box),
+  Gate 1 and the four conditional launcher boxes, under Folded In 2026-12-03.
+  Status (paused) unchanged.

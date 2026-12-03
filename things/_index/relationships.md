@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-03
-generated: 2026-12-03T20:11:14
-generated_from: HEAD@3aced55
+generated: 2026-12-03T20:12:33
+generated_from: HEAD@7326abc
 coverage: 728
 framework_version: 3.51.0
 ---
@@ -412,13 +412,13 @@ framework_version: 3.51.0
 - codex-cloud-conversational-launcher --references--> cowork-adapter
 - codex-cloud-conversational-launcher --references--> interface-specification
 - codex-cloud-conversational-launcher --references--> git-workflow-specification
-- codex-cloud-conversational-launcher --dependencies--> codex-cloud-workspace
 - codex-cloud-git-boundary-2026-09-27 --informs--> codex-cloud-workspace
 - codex-cloud-git-boundary-2026-09-27 --informs--> interface-specification
 - codex-cloud-workspace --references--> cowork-adapter
 - codex-cloud-workspace --implements--> framework-discovery-specification
 - codex-cloud-workspace --implements--> git-workflow-specification
 - codex-cloud-workspace --implements--> interface-specification
+- codex-cloud-workspace --references--> codex-cloud-conversational-launcher
 - codex-desktop-session-start-negative-2026-08-14 --documents--> vendor-harness-adapter-foundation
 - codex-desktop-session-start-negative-2026-08-14 --supports--> the-harness-bound-path-is-the-least-tested-path
 - codex-final-handoff-audit-2026-08-11 --documents--> vendor-harness-adapter-foundation
