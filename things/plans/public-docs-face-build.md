@@ -2,7 +2,7 @@
 id: public-docs-face-build
 type: plan
 status: in-progress
-version: 1.11
+version: 1.12
 created: 2026-08-13
 priority: high
 tags: [documentation, accessibility, derivation, publication, pages, visibility]
@@ -377,8 +377,9 @@ hand-written again?*
       [[public-face-links-out-not-hosts-2026-09-22]])*
 - [ ] Phase 4: decomposition-or-digest judged, or consciously declined
       *(2026-12-03: now Phase D7 below)*
-- [ ] accDescr check routed to the backlog and accepted or rejected by its gate
-      *(2026-12-03: built here as part of Phase D2 instead — see below)*
+- [x] accDescr check routed to the backlog and accepted or rejected by its gate
+      *(2026-12-03: built here as part of Phase D2 instead — see below;
+      landed in `f547141`, View 3's accDescr checked for completeness)*
 - [ ] The deferred compatibility-table question asked once Phase 7 closes
       *(2026-12-03: now Phase D6 below)*
 
@@ -419,10 +420,20 @@ never write a claim.
       operator guide, written by `mdllm docs` and refused stale by
       `docs --check` and the coherence leg; diagram 1 checked by
       `docs_blocks`; first-hour step 3 corrected too).
-- [ ] **D2 — The map and the adapters.** Framework-map View 4 and the
+- [x] **D2 — The map and the adapters.** Framework-map View 4 and the
       operator guide's adapter list are checked against the adapter
       registry, View 2's drawn edges against frontmatter, and View 3's
-      accDescr against the subcommands.
+      accDescr against the subcommands. **Done 2026-12-03:** check
+      `176e595` (17 tests in `test_docs_map_and_adapters.py`, all failing
+      at `2eb3847`), build `f547141` (the `adapters` block in the operator
+      guide, generated from the registry, its binding shape read from the
+      render; View 4, View 2's relation-labelled edges, View 3's accDescr
+      and every count on the map checked by `docs_blocks`; the three
+      method specs moved to a band whose label is true). The map-count item
+      from `mechanical-coherence-checks-backlog` is folded in, and the
+      first-match coherence Warning it replaces is gone. View 3's accDescr
+      lacked nine names, not seven: `assemble` and `publish` were named only
+      by noun.
 - [ ] **D3 — The newcomer path.** Links, anchors, commands and flags named
       in the docs are checked. The glossary's "defined in" column is
       checked, and its substrate and seat rows are fixed.

@@ -79,6 +79,10 @@ def _tiny_root(tmp_path: Path) -> Path:
     (root / ".markdownllm").write_text(
         "framework: T\nversion: 0.0.1\nrole: canonical-version-sentinel\n",
         encoding="utf-8")
+    # D2: View 2's drawn-edge check needs the relation vocabulary.
+    (root / "_schema.yaml").write_text(
+        "schema_version: 1\nrelations: [extends, references, complements]\n",
+        encoding="utf-8")
     _spec(root, "thing.md", id_="thing-specification", typ="specification",
           status="evolving")
     _spec(root, "trigger-specification.md", id_="trigger-specification",
@@ -147,11 +151,25 @@ def test_when_bullets_absent_heading_is_could_not_look_not_all_clear():
 def _map(view2_nodes: list[str], view3_nodes: list[str]) -> str:
     v2 = "\n".join(f'    N{i}["{label}"]' for i, label in enumerate(view2_nodes))
     v3 = "\n".join(f'        C{i}["{label}"]' for i, label in enumerate(view3_nodes))
+    # D2: View 3's accessible description names what the drawing carries,
+    # and View 4 draws every registered adapter in the band for its shape.
+    acc3 = ", ".join(view3_nodes) or "nothing"
+    rows = db.adapter_rows()
+    bands = ""
+    for shape in (db.SHAPE_PROJECT, db.SHAPE_RUNTIME):
+        members = "\n".join(f'        A{i}["{r.name}"]' for i, r in enumerate(rows)
+                            if r.shape == shape)
+        bands += (f"    subgraph {shape.replace('-', '')} [\"{shape} adapters\"]\n"
+                  f"{members}\n    end\n")
+    acc4 = ", ".join(r.name for r in rows)
     return (
         "# Map\n\n## View 2 — specs\n\n```mermaid\nflowchart TD\n"
         f"{v2}\n```\n\n## View 3 — floor\n\n```mermaid\nflowchart LR\n"
+        f"    accDescr {{\n        {acc3}\n    }}\n"
         f"    subgraph cli [\"mdllm subcommand\"]\n{v3}\n    end\n"
         "    subgraph target [\"what it serves\"]\n        T1[\"x.md\"]\n    end\n"
+        "```\n\n## View 4 — adapters\n\n```mermaid\nflowchart TB\n"
+        f"    accDescr {{\n        {acc4}\n    }}\n{bands}"
         "```\n")
 
 
@@ -209,7 +227,10 @@ def _docs_pair(root: Path) -> None:
         + _when(names)
         # D1: the operator guide carries the commit-legs block too.
         + "\n### What runs at every commit\n\n"
-        "<!-- generated:commit-legs -->\n\n<!-- /generated:commit-legs -->\n",
+        "<!-- generated:commit-legs -->\n\n<!-- /generated:commit-legs -->\n"
+        # D2: and the adapters block.
+        "\n### Harness adapters\n\n"
+        "<!-- generated:adapters -->\n\n<!-- /generated:adapters -->\n",
         encoding="utf-8")
     # The pair are guides themselves, so they join the spec layer the moment
     # they exist — the map must draw them too (the guide is on disk by now;
@@ -237,7 +258,7 @@ def test_generation_clears_drift_and_a_hand_edit_inside_a_block_restores_it(
     assert db.docs_block_findings(root, None, ROWS) == []
     assert db.cmd_docs(_ns(path=str(root), check=True), rows=ROWS) == 0
     out = capsys.readouterr().out
-    assert "in sync" in out and "3 block(s)" in out  # toolbox, commit-legs, spec-edges
+    assert "in sync" in out and "4 block(s)" in out  # toolbox, commit-legs, adapters, spec-edges
 
     # Someone "fixes" a row by hand inside the block.
     guide = root / db.OPERATOR_GUIDE
