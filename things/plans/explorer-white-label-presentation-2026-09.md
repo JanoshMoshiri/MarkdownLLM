@@ -2,7 +2,7 @@
 id: explorer-white-label-presentation-2026-09
 type: plan
 status: cancelled
-version: 1.6
+version: 1.7
 created: 2026-09-02
 priority: medium
 exposed: false
@@ -11,9 +11,9 @@ linked_things:
   - id: markdownllm-desktop-is-primary-accessible-product
     relation: derived-from
     notes: "The standalone Desktop decision is the human disposition cue that cancelled this Explorer-specific increment."
-  - id: explorer-macos-and-navigation-sprint-2026-09
+  - id: explorer-publication-readiness
     relation: references
-    notes: "The 0.4.0 candidate is the behavioural baseline this plan changes; its Mac acceptance is not a prerequisite, but its shell, routing and safety contracts are the ones amended here."
+    notes: "The 0.4.0 candidate built by explorer-macos-and-navigation-sprint-2026-09 is the behavioural baseline this plan changes; its Mac acceptance is not a prerequisite, but its shell, routing and safety contracts are the ones amended here. Repointed 2026-12-03: that sprint was folded into explorer-publication-readiness, which now carries its open Mac acceptance; the contracts themselves stay in the sprint file."
   - id: explorer-extraction-and-hosting
     relation: complements
     notes: "Tenant-level presentation in a hosted product is phase-two work. The presentation value object designed here is exactly what a tenant record would later carry; nothing here moves Explorer or exposes it to a network."

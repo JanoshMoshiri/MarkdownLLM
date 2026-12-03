@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-03
-generated: 2026-12-03T19:55:37
-generated_from: HEAD@6b3ec02
+generated: 2026-12-03T20:11:14
+generated_from: HEAD@3aced55
 coverage: 728
 framework_version: 3.51.0
 ---
@@ -1074,11 +1074,12 @@ framework_version: 3.51.0
 - explorer-publication-readiness --references--> markdownllm-explorer-comprehensive-review-remediation-2026-08-27
 - explorer-publication-readiness --references--> explorer-ui-increment-2026-08
 - explorer-publication-readiness --informs--> an-attestation-bound-to-a-whole-tree-hash-is-terminal-by-construction
+- explorer-publication-readiness --references--> explorer-macos-and-navigation-sprint-2026-09
 - explorer-ui-increment-2026-08 --complements--> explorer-publication-readiness
 - explorer-ui-increment-2026-08 --references--> explorer-publication-position
 - explorer-ui-increment-2026-08 --references--> explorer-extraction-and-hosting
 - explorer-white-label-presentation-2026-09 --derived-from--> markdownllm-desktop-is-primary-accessible-product
-- explorer-white-label-presentation-2026-09 --references--> explorer-macos-and-navigation-sprint-2026-09
+- explorer-white-label-presentation-2026-09 --references--> explorer-publication-readiness
 - explorer-white-label-presentation-2026-09 --complements--> explorer-extraction-and-hosting
 - explorer-white-label-presentation-2026-09 --references--> explorer-publication-position
 - explorer-white-label-presentation-2026-09 --references--> code-architect-governs-substrate-code

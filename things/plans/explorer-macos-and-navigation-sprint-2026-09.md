@@ -1,8 +1,8 @@
 ---
 id: explorer-macos-and-navigation-sprint-2026-09
 type: plan
-status: paused
-version: 1.7
+status: completed
+version: 1.8
 created: 2026-09-01
 priority: high
 tags: [explorer, macos, navigation, memory, portability, release, sprint]
@@ -396,3 +396,14 @@ installed upgrade is claimed for 0.4.3.
 ## Disposition 2026-10-20 (the reckoning)
 
 **Paused.** Explorer is parked (2026-09-02, `explorer-white-label` ruling) and every open box needs a Mac in the partner's hands. Resumes only if Explorer is un-parked.
+
+## Log
+
+- 2026-12-03: Folded into `explorer-publication-readiness` on the operator's
+  approval of 2026-12-03. Built: dynamic Memory groups, surface-stable
+  related navigation, the `tools/open-explorer.sh` launcher, macOS
+  `F_GETPATH` confinement, the 0.4.1 Mac fixes and the 0.4.2/0.4.3
+  appearance (I1–I3, most of I4 and I5). Every open box — I0, I4's Mac
+  vectors, I5's suites, all of I6 and I7 — and the 0.4.3 Smart App Control
+  block move to `explorer-publication-readiness` → Folded In 2026-12-03.
+  The contracts, matrix, risk table and build evidence stay here.
