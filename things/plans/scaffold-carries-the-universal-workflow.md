@@ -1,8 +1,8 @@
 ---
 id: scaffold-carries-the-universal-workflow
 type: plan
-status: paused
-version: 1.1
+status: completed
+version: 1.2
 created: 2026-08-25
 priority: high
 tags: [scaffold, workflow, template, birth, adoption]
@@ -69,3 +69,10 @@ floor change and earns the full traversal.
 ## Disposition 2026-10-20 (the reckoning)
 
 **Paused.** No actor; the guided birth is scaffold's semantic half, which is the onramp's, and the onramp is paused.
+
+## Log
+
+- 2026-12-03: Folded into `scaffold-declares-visibility` on the operator's
+  approval of 2026-12-03. Nothing was built here. The need, the guided-birth
+  direction and all four phases move to `scaffold-declares-visibility` →
+  Folded In 2026-12-03.

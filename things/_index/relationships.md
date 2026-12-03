@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-03
-generated: 2026-12-03T20:12:33
-generated_from: HEAD@7326abc
+generated: 2026-12-03T20:13:42
+generated_from: HEAD@c4c7533
 coverage: 728
 framework_version: 3.51.0
 ---
@@ -1848,6 +1848,9 @@ framework_version: 3.51.0
 - scaffold-declares-visibility --informs--> agents-drop-mechanical-birth-steps-not-semantic-ones
 - scaffold-declares-visibility --references--> hook-enforcement-has-three-anchors
 - scaffold-declares-visibility --references--> repeated-drift-promotes-a-fact-into-the-floor
+- scaffold-declares-visibility --references--> scaffold-carries-the-universal-workflow
+- scaffold-declares-visibility --references--> universal-workflow-methodology
+- scaffold-declares-visibility --references--> operating-model-specification
 - scaffold-harness-is-an-explicit-selection-2026-09-15 --implements--> vendor-harness-adapter-foundation
 - scaffold-harness-is-an-explicit-selection-2026-09-15 --references--> installation-is-not-activation
 - scaffold-harness-is-an-explicit-selection-2026-09-15 --references--> a-generated-contract-change-is-an-estate-migration

@@ -2,7 +2,7 @@
 id: scaffold-declares-visibility
 type: plan
 status: paused
-version: 1.2
+version: 1.3
 created: 2026-08-04
 priority: medium
 tags: [scaffold, boundary, disclosure, birth, visibility, floor]
@@ -19,6 +19,15 @@ linked_things:
   - id: repeated-drift-promotes-a-fact-into-the-floor
     relation: references
     notes: "Eleven of thirteen domains is well past the second occurrence. The promotion the operator ruled for is at BIRTH, not as a running sensor — see The Ruling below."
+  - id: scaffold-carries-the-universal-workflow
+    relation: references
+    notes: "Folded in 2026-12-03 and completed. Its guided-birth phases are carried under Folded In 2026-12-03: both plans are scaffold's semantic half, a question asked once at birth instead of a file left to be discovered."
+  - id: universal-workflow-methodology
+    relation: references
+    notes: "Came with scaffold-carries-the-universal-workflow: the methodology a newborn workspace should arrive specialised for, not discover later."
+  - id: operating-model-specification
+    relation: references
+    notes: "Came with scaffold-carries-the-universal-workflow: the composition doctrine a newborn workspace should be able to reach from its first session."
 ---
 
 # Scaffold Takes Visibility Into Account At Birth
@@ -169,3 +178,62 @@ history that cannot be changed without rewriting published commits.
 ## Disposition 2026-10-20 (the reckoning)
 
 **Paused.** The ruling stands (birth is the right place; no running sensor) and the boundary-terms stub still ships empty; asking the question at birth is scaffold's semantic half — the onramp's, which is paused. No actor at the root.
+
+## Folded In 2026-12-03
+
+On the operator's approval of 2026-12-03, `scaffold-carries-the-universal-workflow`
+is carried here and completed. Nothing was dropped. The two plans are one
+finding seen twice: what a newborn workspace needs is *asked* at birth, not
+left in a file for the operator to notice — the boundary terms above, and the
+workflow below.
+
+**The need (operator, 2026-08-25).** The methodology exists in the
+substrate, exposed, but a workspace only benefits if it *arrives*. The
+operator had been running the loop in his head because no workspace was born
+with it as a declared, reflectable structure. Since the 2026-08-25 channel
+correction the methodology is a spec (`universal-workflow.md`) that reaches
+every workspace through the framework version and domain-refresh, so what
+scaffold owes a newborn is not the spec but a **ready specialisation**: a
+clean, workspace-shaped `workflow-definition` written in from birth. Today
+`mdllm scaffold` instantiates a fixed template set (entry file, four skills,
+prompts, generic `workflow-definition` / `workflow-run` skeletons) and
+nothing delivers the methodology itself.
+
+**The direction (operator, 2026-08-25), parked then, not dropped.** Larger
+than a template drop: scaffold becomes a **guided workflow of its own** — a
+walkthrough that asks the operator questions and has them define their
+specialisation as they answer. The reason, in his words: *"I wrote the
+framework, and even I'm forgetting it — somebody who doesn't know it will
+forget quicker and see it less."* An unguided template repeats the failure.
+The visibility question above is a natural question for the same walkthrough
+to ask.
+
+### Guided-birth phases
+
+- [ ] **Design the guided birth.** Scaffold's semantic half becomes a
+      walkthrough (likely a `workflow-definition` the scaffolding session
+      runs): the questions that make an operator define their workspace's
+      specialisation — stages renamed for their context, entry-tier rule,
+      gate authorities, which shape (accumulative / repeatable) their first
+      loops take. The deterministic half (`mdllm scaffold`) stays
+      transactional and unprompting; the guidance is the agent's leg.
+- [ ] **Template work.** Whichever shape wins: the template file(s),
+      including instance guidance — how a workspace declares its specialised
+      definitions `implements` against the atom, and where the two shapes
+      and the entry-tier declaration belong.
+- [ ] **Scaffold change + tests.** The transactional birth sequence gains
+      the new step; focused tests; budgets unchanged.
+- [ ] **Docs walk.** `first-hour.md` and `operator-guide.md` learn that a
+      newborn workspace arrives with the methodology; `domain-refresh.md` if
+      the import shape interacts with refresh.
+
+Run this through `substrate-floor-development` when picked up — it is a
+floor change and earns the full traversal. The cross-note in
+`public-docs-face-build` (a declared visibility fact would serve its
+selector question too) stands unchanged.
+
+## Log
+
+- 2026-12-03: `scaffold-carries-the-universal-workflow` folded in on the
+  operator's approval — the need, the guided-birth direction and its four
+  phases, under Folded In 2026-12-03. Status (paused) unchanged.
