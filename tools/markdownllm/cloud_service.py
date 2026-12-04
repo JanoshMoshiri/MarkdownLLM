@@ -122,6 +122,8 @@ def cmd_cloud(args) -> int:
             raise ValueError("; ".join(findings))
         if args.config:
             config = load_config(Path(args.config))
+            if getattr(args, "layout", None) and args.layout != config.get("layout", "nested"):
+                raise ValueError("--layout does not match the explicit manifest")
             if config["framework_commit"] != git(source, "rev-parse", "HEAD"):
                 raise ValueError("render/check must run from the manifest's exact framework commit")
             derived = derive_config(source, domain, config["workspace_directory"], primary_spec(config)["kind"])
@@ -130,9 +132,13 @@ def cmd_cloud(args) -> int:
                 raise ValueError("manifest repositories differ from the local source/domain")
         else:
             kind = getattr(args, "primary_kind", "domain")
-            workspace = args.workspace_directory or ("/workspace/MarkdownLLM/domain" if kind == "domain"
-                                                      else "/workspace/MarkdownLLM/repositories")
+            siblings = getattr(args, "layout", None) == "siblings"
+            default_workspace = "/workspace" if siblings else (
+                "/workspace/MarkdownLLM/domain" if kind == "domain" else "/workspace/MarkdownLLM/repositories")
+            workspace = args.workspace_directory or default_workspace
             config = derive_config(source, domain, workspace, kind)
+            if siblings:
+                config["layout"] = "siblings"
         # Validate the same strict data before rendering or writing anything.
         # The standalone reader accepts JSON; use its object validator here too.
         validate_config(config)

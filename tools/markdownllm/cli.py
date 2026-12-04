@@ -613,6 +613,8 @@ def build_cli() -> argparse.ArgumentParser:
     cloud.add_argument("--out", help="artifact destination; defaults to the private .bundle-build directory")
     cloud.add_argument("--config", help="existing environment.json manifest")
     cloud.add_argument("--workspace-directory", help="host clone base; defaults to framework/domain or framework/repositories by primary kind")
+    cloud.add_argument("--layout", choices=("nested", "siblings"),
+                       help="render for nested or host-managed sibling checkouts (default: nested)")
     cloud.add_argument("--primary-kind", choices=("domain", "repository"), default="domain")
     cloud.add_argument("--repository", help="manifest repository name for agent-invoked cloud start")
     cloud.add_argument("--maintenance", action="store_true", help="prepare a resumed cached checkout")

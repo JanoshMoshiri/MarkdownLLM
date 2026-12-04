@@ -153,6 +153,26 @@ forces, resets, rebases or silently resolves divergence.
 
 ## Configure and run
 
+In the current Cloud interface, use `cloud configure <primary> --harness codex
+--layout siblings`. The v2 manifest explicitly sets `layout: siblings` and
+defaults the base to `/workspace`. Register the primary repository and the
+framework at its exact manifest commit as separate checkouts. The adapter
+requires complete framework history and uses the host's repository names for
+both directories. It keeps those checkouts in place, with additional manifest
+repositories still under the framework's ignored `domains/` and
+`repositories/` directories.
+
+Adopt the bundle in the primary repository and use its generated Install script
+and `START.md` as the environment Start skill. Install prepares the runtime and
+Git hooks. The Start skill instructs the working agent to run `cloud start`.
+That is separate from the Codex project hook route: relative paths in an existing
+`.codex/hooks.json` may still name the nested checkout. Review any regenerated
+projection and its exact hook trust in the intended runtime. An installer run,
+file presence or a manual handler invocation does not establish automatic
+lifecycle execution.
+
+The nested layout is the default for existing manifests and legacy environments.
+
 Commit the reviewed artifacts to the primary repository and make them
 available on its default branch. Codex prepares its environment cache on that
 branch before selecting a task branch. In the Codex Cloud environment settings,

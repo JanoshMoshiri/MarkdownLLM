@@ -1,0 +1,16 @@
+# Start the MarkdownLLM workspace
+
+At the start of a fresh working-agent session, before making repository
+changes, run:
+
+```bash
+{{start_command}}
+```
+
+If the primary is ordinary source code, replace `<domain-name>` with the
+manifest name of the domain selected for this task. Do not use a code repository
+as a MarkdownLLM domain.
+
+Consume the emitted contract and check its integrity trailer. Report any
+missing contract, trigger evaluation or import coverage before relying on the
+workspace. Read the domain skills routed by its entry contract.

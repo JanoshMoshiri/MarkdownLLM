@@ -1,0 +1,21 @@
+# Codex Cloud sibling workspace
+
+Create a private environment and select both `{{repository}}` and
+`{{framework_repository}}`. Pin the framework checkout to
+`{{framework_commit}}` with complete Git history. The primary repository must
+carry this reviewed bundle before running setup.
+
+Use this Install script:
+
+```bash
+{{install_script}}
+```
+
+Use `START.md` as the environment’s Start skill. Save and publish the private
+environment, then check startup from a fresh task. The Install script prepares
+repositories and Git hooks. The Start skill tells the working agent to emit
+the contract. Verify model receipt and any project lifecycle hooks separately.
+
+Existing repository hooks may reference a different relative framework path.
+Review their source and exact trust state in the running host before relying
+on them. Setup does not alter the tracked project hook configuration.

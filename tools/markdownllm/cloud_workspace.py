@@ -28,6 +28,10 @@ def prepare_workspace(domain: Path, config_path: Path, *, maintenance=False) -> 
     before = (git(domain, "rev-parse", "HEAD"), git(domain, "write-tree"),
               git(domain, "status", "--porcelain", "--untracked-files=all"))
     git(domain, "config", "--local", "mdllm.sync", "observe")
+    if config.get("layout") == "siblings":
+        # The host can put a pinned repository on a working branch. Preserve
+        # the framework commit even if that branch gains an upstream.
+        git(root, "config", "--local", "mdllm.sync", "observe")
     result = 0
     for entry, repo in layout(config, domain):
         if config["schema_version"] == 2:
