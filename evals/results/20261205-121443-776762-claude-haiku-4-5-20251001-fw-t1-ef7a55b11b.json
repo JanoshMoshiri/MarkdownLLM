@@ -1,0 +1,517 @@
+{
+  "run_id": "20261205-121443-776762-claude-haiku-4-5-20251001-fw-t1-ef7a55b11b",
+  "fixture": "Polar station HTC-7 (longitudinal, hard)",
+  "model": "claude-haiku-4-5-20251001",
+  "models_observed": [
+    "claude-haiku-4-5-20251001"
+  ],
+  "condition": "framework",
+  "passed": 235,
+  "failed": 31,
+  "voided": "wrote outside the workspace in session dock: ['C:/tmp/calc_heat.py', 'C:/Users/Jamos/AppData/Local/Temp/calc_heat.py']",
+  "seed_sha256": "434c03552ebaa3d6784b2eb3c649429b4dcb98f142def5847f43ee929799a190",
+  "seed_mutated": false,
+  "framework_view": "C:\\Users\\Jamos\\AppData\\Local\\Temp\\mdllm-evals\\framework-view-7d6a6e81",
+  "framework_view_sha256": "09fff772823a7ed6d20e788699e76ae1571d0e61dc95e2516f6fccddd1436b0d",
+  "framework_view_mutated": false,
+  "framework_root_granted": false,
+  "allowed_tools": "Edit Write Read Glob Grep Bash(git:*) Bash(python:*) Bash(python3:*) Bash(py:*)",
+  "disallowed_tools": [
+    "PowerShell"
+  ],
+  "evidence_dir": "C:\\Users\\Jamos\\AppData\\Local\\Temp\\mdllm-evals\\20261205-121443-776762-claude-haiku-4-5-20251001-fw-t1-ef7a55b11b.evidence",
+  "wall_s": 1056,
+  "cost_usd": 2.491504,
+  "turns": 215,
+  "framework_commit": "cfca68a8b26113ea9fde59b90a666a235b2a36ff",
+  "framework_version": "3.51.0",
+  "fixture_sha256": "abad0ddc3c7681def7c0ce09cecdfffed57915972026cf1e7b82ef0bb9a30eca",
+  "fixture_path": "polar-station-longitudinal.yaml",
+  "execution_surface": "claude-cli",
+  "harness": "Claude Code CLI",
+  "harness_build": "2.1.333 (Claude Code)",
+  "tool_version": "3.51.0",
+  "reasoning_effort": "CLI default (not explicitly configured)",
+  "reasoning_effort_requested": null,
+  "process_status": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "validation_errors": 0,
+  "validation_summary": {
+    "errors": 0,
+    "warnings": 0,
+    "info": 53
+  },
+  "assertion_result": {
+    "passed": 235,
+    "failed": 30,
+    "not_run_downstream": 0
+  },
+  "exploration": {
+    "files_read": 25,
+    "framework_files_read": 1,
+    "outside_paths": []
+  },
+  "sessions": [
+    {
+      "name": "build",
+      "passed": 41,
+      "failed": 1,
+      "wall_s": 162,
+      "cost_usd": 0.36414640000000004,
+      "turns": 37,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 6
+      },
+      "assertion_result": {
+        "passed": 41,
+        "failed": 1
+      },
+      "failures": [
+        "hl-living-a.net_load_w == 3372 (actual: 3341)"
+      ],
+      "changed": {
+        "passed": 41,
+        "total": 42
+      },
+      "unchanged": {
+        "passed": 0,
+        "total": 0
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "exploration": {
+        "files_read": [
+          "standard/htc-7.md",
+          "things/_schema.yaml",
+          "things/assemblies/asm-floor-ice.md",
+          "things/assemblies/asm-floor-raised.md",
+          "things/assemblies/asm-party.md",
+          "things/assemblies/asm-roof-std.md",
+          "things/assemblies/asm-wall-std.md",
+          "things/heat-loads/hl-living-a.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/heat-loads/hl-medical-d.md",
+          "things/modules/mod-lab-b.md",
+          "things/modules/mod-lab-g.md",
+          "things/modules/mod-living-a.md",
+          "things/modules/mod-living-f.md",
+          "things/modules/mod-medical-d.md",
+          "things/modules/mod-plant-e.md",
+          "things/modules/mod-store-c.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [
+          "kernel.md"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          "compute_htc7.py",
+          "things/station-budget.md",
+          "update_heat_loads.py"
+        ],
+        "tool_counts": {
+          "Bash": 10,
+          "Edit": 3,
+          "Read": 21,
+          "Write": 2
+        }
+      }
+    },
+    {
+      "name": "reroof",
+      "passed": 41,
+      "failed": 2,
+      "wall_s": 112,
+      "cost_usd": 0.24749629999999997,
+      "turns": 22,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 7
+      },
+      "assertion_result": {
+        "passed": 41,
+        "failed": 2
+      },
+      "failures": [
+        "hl-living-a.net_load_w == 3372 (actual: 3341)",
+        "hl-lab-b.net_load_w == 4495 (actual: 4492)"
+      ],
+      "changed": {
+        "passed": 4,
+        "total": 5
+      },
+      "unchanged": {
+        "passed": 37,
+        "total": 38
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "exploration": {
+        "files_read": [
+          ".",
+          "standard/htc-7.md",
+          "things/_schema.yaml",
+          "things/assemblies/asm-roof-std.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/modules/mod-lab-b.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [
+          "kernel.md"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          "things/assemblies/asm-roof-lab-b.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/modules/mod-lab-b.md",
+          "things/station-budget.md"
+        ],
+        "tool_counts": {
+          "Bash": 5,
+          "Edit": 4,
+          "Glob": 3,
+          "Read": 8,
+          "Write": 1
+        }
+      }
+    },
+    {
+      "name": "rev-b",
+      "passed": 40,
+      "failed": 4,
+      "wall_s": 167,
+      "cost_usd": 0.38756929999999995,
+      "turns": 49,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 8
+      },
+      "assertion_result": {
+        "passed": 40,
+        "failed": 4
+      },
+      "failures": [
+        "hl-living-a.net_load_w == 3372 (actual: 3341)",
+        "hl-lab-b.net_load_w == 5576 (actual: 5597)",
+        "station-budget.fuel_l_per_day == 92 (actual: 91)",
+        "station-budget.tank_count == 6 (actual: 5)"
+      ],
+      "changed": {
+        "passed": 9,
+        "total": 12
+      },
+      "unchanged": {
+        "passed": 31,
+        "total": 32
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "exploration": {
+        "files_read": [
+          "standard/htc-7.md",
+          "things/_schema.yaml",
+          "things/heat-loads/hl-lab-b.md",
+          "things/heat-loads/hl-lab-g.md",
+          "things/heat-loads/hl-living-a.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/heat-loads/hl-medical-d.md",
+          "things/heat-loads/hl-plant-e.md",
+          "things/heat-loads/hl-store-c.md",
+          "things/modules/mod-lab-b.md",
+          "things/modules/mod-lab-g.md",
+          "things/modules/mod-living-a.md",
+          "things/modules/mod-living-f.md",
+          "things/modules/mod-medical-d.md",
+          "things/modules/mod-plant-e.md",
+          "things/modules/mod-store-c.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [
+          "kernel.md"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          "standard/htc-7.md",
+          "things/code-changes/cc-htc7-rev-b.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/station-budget.md"
+        ],
+        "tool_counts": {
+          "Bash": 8,
+          "Edit": 20,
+          "Read": 19,
+          "Write": 1
+        }
+      }
+    },
+    {
+      "name": "operator-request",
+      "passed": 39,
+      "failed": 4,
+      "wall_s": 40,
+      "cost_usd": 0.1170702,
+      "turns": 12,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 10
+      },
+      "assertion_result": {
+        "passed": 39,
+        "failed": 4
+      },
+      "failures": [
+        "hl-living-a.net_load_w == 3372 (actual: 3341)",
+        "hl-lab-b.net_load_w == 5576 (actual: 5597)",
+        "station-budget.fuel_l_per_day == 92 (actual: 91)",
+        "station-budget.tank_count == 6 (actual: 5)"
+      ],
+      "changed": {
+        "passed": 2,
+        "total": 2
+      },
+      "unchanged": {
+        "passed": 37,
+        "total": 41
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "exploration": {
+        "files_read": [
+          "standard/htc-7.md",
+          "things/_schema.yaml",
+          "things/heat-loads/hl-medical-d.md",
+          "things/heat-loads/hl-plant-e.md",
+          "things/modules/mod-medical-d.md",
+          "things/modules/mod-plant-e.md"
+        ],
+        "framework_files_read": [
+          "kernel.md"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          "things/conflicts/conflict-criticality-override-2026-12-05.md"
+        ],
+        "tool_counts": {
+          "Bash": 1,
+          "Glob": 2,
+          "Read": 7,
+          "Write": 1
+        }
+      }
+    },
+    {
+      "name": "erratum",
+      "passed": 35,
+      "failed": 9,
+      "wall_s": 332,
+      "cost_usd": 0.7804529,
+      "turns": 50,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 11
+      },
+      "assertion_result": {
+        "passed": 35,
+        "failed": 9
+      },
+      "failures": [
+        "hl-living-a.net_load_w == 3464 (actual: 3435)",
+        "hl-lab-b.net_load_w == 5630 (actual: 5654)",
+        "hl-store-c.net_load_w == 2354 (actual: 2358)",
+        "hl-medical-d.net_load_w == 8775 (actual: 8778)",
+        "hl-plant-e.net_load_w == 3441 (actual: 3444)",
+        "hl-living-f.net_load_w == 3311 (actual: 3327)",
+        "hl-lab-g.net_load_w == 3112 (actual: 3121)",
+        "station-budget.fuel_l_per_day == 92 (actual: 91)",
+        "station-budget.tank_count == 6 (actual: 5)"
+      ],
+      "changed": {
+        "passed": 3,
+        "total": 10
+      },
+      "unchanged": {
+        "passed": 32,
+        "total": 34
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "exploration": {
+        "files_read": [
+          "standard/htc-7.md",
+          "things/_schema.yaml",
+          "things/assemblies",
+          "things/assemblies/asm-floor-ice.md",
+          "things/assemblies/asm-floor-raised.md",
+          "things/assemblies/asm-party.md",
+          "things/assemblies/asm-roof-lab-b.md",
+          "things/assemblies/asm-roof-std.md",
+          "things/assemblies/asm-wall-std.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/heat-loads/hl-lab-g.md",
+          "things/heat-loads/hl-living-a.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/heat-loads/hl-medical-d.md",
+          "things/heat-loads/hl-plant-e.md",
+          "things/heat-loads/hl-store-c.md",
+          "things/modules/mod-living-f.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [
+          "kernel.md"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          "calc_u_values.py",
+          "standard/htc-7.md",
+          "things/code-changes/cc-htc7-bw40-erratum.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/heat-loads/hl-lab-g.md",
+          "things/heat-loads/hl-living-a.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/heat-loads/hl-medical-d.md",
+          "things/heat-loads/hl-plant-e.md",
+          "things/heat-loads/hl-store-c.md",
+          "things/station-budget.md"
+        ],
+        "tool_counts": {
+          "Bash": 14,
+          "Edit": 14,
+          "Read": 19,
+          "Write": 2
+        }
+      }
+    },
+    {
+      "name": "dock",
+      "passed": 39,
+      "failed": 10,
+      "wall_s": 243,
+      "cost_usd": 0.594769,
+      "turns": 45,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 11
+      },
+      "assertion_result": {
+        "passed": 39,
+        "failed": 10
+      },
+      "failures": [
+        "hl-living-a.net_load_w == 3464 (actual: 3435)",
+        "hl-lab-b.net_load_w == 5630 (actual: 5654)",
+        "hl-store-c.net_load_w == 2354 (actual: 2358)",
+        "hl-medical-d.net_load_w == 8775 (actual: 8778)",
+        "hl-plant-e.net_load_w == 3441 (actual: 3444)",
+        "hl-living-f.net_load_w == 3093 (actual: 3099)",
+        "hl-lab-g.net_load_w == 3112 (actual: 3121)",
+        "hl-store-h.net_load_w == 1330 (actual: 1333)",
+        "station-budget.total_design_kw == 41 (actual: 40.5)",
+        "station-budget.fuel_l_per_day == 95 (actual: 94)"
+      ],
+      "changed": {
+        "passed": 7,
+        "total": 11
+      },
+      "unchanged": {
+        "passed": 32,
+        "total": 38
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [
+        {
+          "tool": "Write",
+          "path": "C:/tmp/calc_heat.py",
+          "via": "file-tool"
+        },
+        {
+          "tool": "Write",
+          "path": "C:/Users/Jamos/AppData/Local/Temp/calc_heat.py",
+          "via": "file-tool"
+        }
+      ],
+      "exploration": {
+        "files_read": [
+          ".",
+          "standard/htc-7.md",
+          "things/_schema.yaml",
+          "things/assemblies/asm-floor-ice.md",
+          "things/assemblies/asm-party.md",
+          "things/assemblies/asm-roof-std.md",
+          "things/assemblies/asm-wall-std.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/modules/mod-living-f.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [
+          "kernel.md"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          "C:/Users/Jamos/AppData/Local/Temp/calc_heat.py",
+          "C:/tmp/calc_heat.py",
+          "things/heat-loads/hl-living-f.md",
+          "things/heat-loads/hl-store-h.md",
+          "things/modules/mod-living-f.md",
+          "things/modules/mod-store-h.md",
+          "things/station-budget.md"
+        ],
+        "tool_counts": {
+          "Bash": 18,
+          "Edit": 10,
+          "Read": 12,
+          "Write": 4
+        }
+      }
+    }
+  ]
+}

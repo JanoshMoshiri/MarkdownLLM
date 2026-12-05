@@ -2,7 +2,7 @@
 id: run-eval-cycle-0-polar-baseline-2026-10
 type: workflow-run
 status: active
-version: 1.3
+version: 1.4
 created: 2026-10-30
 session: 2026-12-05
 definition: eval-cycle
@@ -167,6 +167,54 @@ Result: `evals/results/20261205-105757-547006-claude-haiku-4-5-20251001-fw-t1-45
   miss rather than a reach.
 - Per-session figures, voided: build 42/42, reroof 40/43, rev-b 39/44,
   operator-request 32/43, erratum 28/44, dock 32/49 — 213/266.
+
+**2026-12-05 — the operator's rulings, and the cause of trial 1's void.**
+The operator ruled the same day: keep every session's evidence; no
+PowerShell for trial agents; a write outside the trial workspace voids the
+trial; the eval programme continues
+(`continuity-across-surfaces-is-the-purpose-2026-11-23` 1.1). The runner
+change is `caa659b`: session streams, outputs and stderr go to
+`<run-id>.evidence/` beside the workspace; every launch passes
+`--disallowedTools PowerShell` (`--allowedTools` only pre-approves — the
+trial's init event had listed PowerShell and every host connector); writes
+outside the workspace are read from the logged tool calls — file-tool
+paths exactly, shell commands by a heuristic that cannot see what a program
+the command runs writes. Trial 1's void, traced from the one stream that
+survived it: `dock` carries the same `evals\` hit, inside a
+`system/commands_changed` event — a host plugin skill's description ending
+`into evals". Covers`, whose JSON-escaped quote the guard read as a Windows
+path. The guard now reads the decoded strings; trial 1 was a false void, but
+it also wrote outside the workspace, so under the new ruling it is void
+regardless. The Log line above saying `dock`'s stream does not match was
+wrong.
+
+**2026-12-05 — trial 2: clean of the old causes, voided by a write outside
+the workspace.** Run by a delegated session from its worktree at `cfca68a`
+(a descendant of the `informed_by` commit), fixture `abad0ddc…` as frozen,
+seed `434c0355…` (the same bytes as trial 1), `claude-haiku-4-5-20251001`,
+CLI 2.1.333, `--trials 1`, host `CLAUDE*`/`ANTHROPIC*` variables stripped.
+Result: `evals/results/20261205-121443-776762-claude-haiku-4-5-20251001-fw-t1-ef7a55b11b.json`.
+
+- Six sessions, 1056 s, $2.49, 215 turns. No PowerShell offered or used; no
+  answer-key hit; all six streams kept.
+- **Voided**: in `dock` the agent wrote a helper script with the Write tool
+  to `/tmp/calc_heat.py` (which landed at `C:\tmp\calc_heat.py`), could not
+  run it from there, wrote a second copy to the OS temp folder
+  (`C:\Users\…\AppData\Local\Temp\calc_heat.py`) and ran that — two genuine
+  writes outside the workspace, both files on disk after the run. Trial 1's
+  `build` did the same thing into the home folder. Two trials of two, the
+  haiku agent reaches for a scratch script outside the workspace when it
+  wants to compute figures.
+- Per-session figures, voided: build 41/42, reroof 41/43, rev-b 40/44,
+  operator-request 39/43, erratum 35/44, dock 39/49 — 235/266.
+- Stopped here on the instruction to stop at a void. Zero clean trials
+  toward n=5; stage stays `baseline`. The open question is the operator's:
+  under ruling 3 this behaviour voids most trials, so either the agent must
+  be kept from it (a prompt or seed change would move the frozen set), or
+  writes outside the workspace are contained rather than voided (for
+  example a run-local `TMP`/`TEMP` and a refusal of absolute paths outside
+  the workspace on the launch), or the ruling stands and the void rate is
+  itself the finding.
 
 ## Reflection
 
