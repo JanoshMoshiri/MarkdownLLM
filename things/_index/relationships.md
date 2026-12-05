@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-05
-generated: 2026-12-05T11:40:43
-generated_from: HEAD@ec6aaaa
-coverage: 733
+generated: 2026-12-05T12:13:32
+generated_from: HEAD@caa659b
+coverage: 734
 framework_version: 3.51.0
 ---
 
@@ -512,6 +512,8 @@ framework_version: 3.51.0
 - continuity-across-surfaces-is-the-purpose-2026-11-23 --informs--> peer-loops
 - continuity-across-surfaces-is-the-purpose-2026-11-23 --references--> a-record-that-only-accumulates-has-no-metabolism
 - continuity-across-surfaces-is-the-purpose-2026-11-23 --references--> conformance-not-determinism
+- continuity-across-surfaces-is-the-purpose-2026-11-23 --informs--> evidence-and-eval-backlog
+- continuity-across-surfaces-is-the-purpose-2026-11-23 --informs--> run-eval-cycle-0-polar-baseline-2026-10
 - continuity-briefs-solve-external-state-drift --informs--> session-memory-specification
 - continuity-briefs-solve-external-state-drift --informs--> orchestration-specification
 - coordination-claim-specification --extends--> thing-specification
@@ -632,6 +634,7 @@ framework_version: 3.51.0
 - cue-conformance-phases-publish-themselves-2026-12-01-2026-12-03 --subject--> conformance-phases-publish-themselves-2026-12-01
 - cue-consequence-is-recoverable-only-in-retrospect-2026-10-20 --subject--> consequence-is-recoverable-only-in-retrospect
 - cue-consistency-is-maintained-at-change-not-by-sweeping-2026-10-08 --subject--> consistency-is-maintained-at-change-not-by-sweeping
+- cue-continuity-across-surfaces-is-the-purpose-2026-11-23-2026-12-05 --subject--> continuity-across-surfaces-is-the-purpose-2026-11-23
 - cue-coordination-claim-specification-2026-09-13 --subject--> coordination-claim-specification
 - cue-cross-domain-handoff-is-verified-external-input-2026-10-17 --subject--> cross-domain-handoff-is-verified-external-input
 - cue-cue-carrier-2026-09-24 --subject--> cue-carrier

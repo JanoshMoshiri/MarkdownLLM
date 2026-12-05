@@ -2,9 +2,9 @@
 id: continuity-across-surfaces-is-the-purpose-2026-11-23
 type: decision
 status: made
-version: 1.0
+version: 1.1
 created: 2026-11-23
-session: 2026-11-18/23
+session: 2026-11-18/23; amended 2026-12-05
 decided_by: human
 confidence: high
 origin: stated
@@ -43,6 +43,12 @@ linked_things:
   - id: conformance-not-determinism
     relation: references
     notes: "The floor, not the agent, manages the record a new surface picks up."
+  - id: evidence-and-eval-backlog
+    relation: informs
+    notes: "Amendment 2026-12-05: the work-continuity ablation this plan carries continues."
+  - id: run-eval-cycle-0-polar-baseline-2026-10
+    relation: informs
+    notes: "Amendment 2026-12-05: the baseline this run holds goes ahead, under the runner rulings of the same day."
 ---
 
 # Continuity Across Surfaces Is The Purpose
@@ -151,10 +157,34 @@ agent given a good brief. The operator corrected that on 2026-11-23:
 - Whether `review-catch-on-the-road` closes outright or stays paused with
   the machine kept. The session asked on 2026-11-21 and the operator has
   not answered. It is paused until then.
-- The work-continuity ablation in `evidence-and-eval-backlog`. It asks
+- ~~The work-continuity ablation in `evidence-and-eval-backlog`. It asks
   which surfaces of the structure carry the weight, which is a different
   question from beating a prompt. The operator has not said whether it
-  continues.
+  continues.~~ Ruled 2026-12-05 — see the amendment below.
+
+## Amendment 2026-12-05 — the eval programme continues
+
+The operator approved four rulings on 2026-12-05, after trial 1 of the
+cycle-0 polar baseline (`run-eval-cycle-0-polar-baseline-2026-10`, Log
+2026-12-05) ran to the end and was voided without a trace. The fourth
+settles the second item above: **the eval programme continues.** The
+work-continuity ablation in `evidence-and-eval-backlog` goes ahead, starting
+with that baseline. It asks which surfaces of the structure carry the
+weight; Decision 3 stands unchanged — no eval is run to show the record
+beats a good prompt.
+
+The other three are rulings on the runner, recorded here because they came
+with this one and are the conditions the programme continues under:
+
+1. Every session's full stream and output survive the between-session
+   clean, so a void can be traced.
+2. No PowerShell for trial agents, enforced on the `claude -p` launch.
+3. A write outside the trial workspace voids the trial, with the reason on
+   the void.
+
+How each became code is in the runner commit that carries them and in
+`evals/README.md`. `review-catch-on-the-road` is not touched by this
+amendment; whether it closes or stays paused is still the operator's.
 
 ## Proposed by the session, for the operator's approval
 
