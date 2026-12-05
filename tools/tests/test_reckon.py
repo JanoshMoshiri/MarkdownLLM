@@ -773,3 +773,77 @@ def test_the_reckoning_measures_ages_from_the_pinned_day(tmp_path, monkeypatch):
     assert not promotion_owed()
     monkeypatch.setenv(clock.TODAY_ENV, "2026-11-29")
     assert promotion_owed()
+
+
+# ------------------------------------------------------------------ let-go
+# The digest's let-go list (2026-12-05, the operator's approval): what the
+# reckoning found finished is brought to the next session start by id, with a
+# few-word reason, and put to the operator as one plain question. No unattended
+# run, no sign-in: the floor lists, the live agent asks, `--close` and `--keep`
+# record the answers.
+
+def _item(kind, tid, band, evidence, waited=0):
+    from markdownllm.reckon import Item
+    return Item(kind, tid, band, "dispose", evidence, waited=waited)
+
+
+def _rep(mechanical=(), settled=(), residue=()):
+    return {"today": TODAY, "notes": [], "imports_read": False,
+            "bands": {"mechanical": list(mechanical), "settled": list(settled),
+                      "residue": list(residue)}}
+
+
+def test_let_go_names_the_found_finished_by_id_mechanical_first_then_the_longest_waiting():
+    from markdownllm.reckon import let_go_lines
+    rep = _rep(mechanical=[_item("work", "done-plan", "mechanical",
+                                 "every box ticked (4/4), status in-progress")],
+               settled=[_item("insight", "young", "settled",
+                              "active 61d, nothing live cites it", waited=61),
+                        _item("insight", "old", "settled",
+                              "active 140d, nothing live cites it", waited=140)],
+               residue=[_item("conflict", "c1", "residue", "in circulation")])
+    lines = let_go_lines(rep)
+    text = "\n".join(lines)
+    assert lines[0].startswith("- **Let go?")
+    assert "these were found finished — OK to let them go?" in text
+    assert "`mdllm reckon . --close --apply`" in text and "--keep" in text
+    ids = [ln.split("`")[1] for ln in lines[1:]]
+    assert ids == ["done-plan", "old", "young"]
+    assert "`done-plan` — every box ticked (4/4), status in-progress" in text
+    assert "`old` — active 140d, nothing live cites it" in text
+    # The residue is the operator's ruling, not a let-go: counted, never listed.
+    assert "c1" not in text and "1 for the operator to rule" in lines[0]
+
+
+def test_let_go_is_capped_and_points_at_the_full_list():
+    from markdownllm.reckon import LET_GO_SHOWN, let_go_lines
+    long_id = "an-insight-whose-identifier-runs-as-long-as-the-longest-in-the-estate-"
+    settled = [_item("insight", f"{long_id}{i:03}", "settled",
+                     "keep-active, last looked at 101d ago; reason: " + "x" * 400,
+                     waited=500 - i)
+               for i in range(60)]
+    lines = let_go_lines(_rep(settled=settled))
+    listed = [ln for ln in lines[1:] if ln.startswith("    - `")]
+    assert len(listed) == LET_GO_SHOWN
+    assert lines[-1] == f"    - and {60 - LET_GO_SHOWN} more — `mdllm reckon .`"
+    # The reason is a few words, not the evidence whole: cut at its first clause.
+    assert all("reason:" not in ln for ln in listed)
+    # It must stay inside the hook channel's share: the whole block is bounded
+    # whatever the corpus holds.
+    assert len("\n".join(lines)) <= 1600
+
+
+def test_let_go_is_one_quiet_line_when_nothing_is_found_finished():
+    from markdownllm.reckon import let_go_lines
+    assert let_go_lines(_rep()) == [
+        "- **Let go:** nothing found finished — the reckoning is clear."]
+    lines = let_go_lines(_rep(residue=[_item("conflict", "c1", "residue", "x")]))
+    assert len(lines) == 1 and "nothing found finished" in lines[0]
+    assert "1 for the operator to rule" in lines[0]
+
+
+def test_orient_puts_the_let_go_question_to_the_operator():
+    orient = (Path(__file__).resolve().parents[2] / "templates" / "commands"
+              / "orient.md").read_text(encoding="utf-8")
+    assert "OK to let them go?" in orient
+    assert "--close" in orient and "--keep" in orient

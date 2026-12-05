@@ -29,8 +29,14 @@ the pull.
    - `evaluate-triggers` — judge the triggers the floor could not evaluate; the
      digest's fired set is already the floor's.
    - `surface-attention` — order what the above produced; the digest's
-     reconciliation cues, reckoning line and seat line are inputs, not outputs.
-3. **Tell the operator where things stand**, in their words, leading with what
+     reconciliation cues, let-go list and seat line are inputs, not outputs.
+3. **Let go.** The digest's *Let go?* list is what the reckoning found
+   finished. Read each against the record, then ask the operator once, in
+   plain words: "these were found finished — OK to let them go?" A yes is
+   recorded as its disposition and closed with
+   `mdllm reckon . --close --apply`; a no or a not-yet is a hold,
+   `mdllm reckon . --keep <id> --reason "<their words>"`.
+4. **Tell the operator where things stand**, in their words, leading with what
    matters and omitting what is fine. Consume the digest's figures; never
    recompute them. If the operator opened with a specific request, this walk is
    background to it — answer the request first.
