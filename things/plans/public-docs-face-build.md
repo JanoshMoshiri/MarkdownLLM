@@ -2,7 +2,7 @@
 id: public-docs-face-build
 type: plan
 status: in-progress
-version: 1.12
+version: 1.13
 created: 2026-08-13
 priority: high
 tags: [documentation, accessibility, derivation, publication, pages, visibility]
@@ -434,9 +434,19 @@ never write a claim.
       first-match coherence Warning it replaces is gone. View 3's accDescr
       lacked nine names, not seven: `assemble` and `publish` were named only
       by noun.
-- [ ] **D3 — The newcomer path.** Links, anchors, commands and flags named
+- [x] **D3 — The newcomer path.** Links, anchors, commands and flags named
       in the docs are checked. The glossary's "defined in" column is
-      checked, and its substrate and seat rows are fixed.
+      checked, and its substrate and seat rows are fixed. **Done
+      2026-12-05:** check `8d79831` (14 tests in
+      `test_docs_newcomer_path.py`, all failing at `210f471`), build
+      `5467e93` (`link_findings`, `command_findings` and
+      `glossary_findings` in the docs leg; the CLI rows carry each
+      subcommand's flags, nested ones included). Before the fixes the link
+      and command checks found nothing (guards, as the scoping predicted)
+      and the glossary check found exactly the substrate and seat rows. The
+      seat row is now the clone's declared actor, naming the 2026-12-01
+      seats `substrate` and `substrate-workspace-2`; the lease has its own
+      claim row; first-hour's harness list points to the generated usage.
 - [ ] **D4 — The wording rulings, by hand** ("workspace", "operator", from
       the 2026-10-20 rulings). Done when a one-off count reaches zero.
 - [ ] **D5 — The operator guide to its shape.** The toolbox moves to its
