@@ -2,7 +2,7 @@
 id: public-docs-face-build
 type: plan
 status: in-progress
-version: 1.12
+version: 1.15
 created: 2026-08-13
 priority: high
 tags: [documentation, accessibility, derivation, publication, pages, visibility]
@@ -380,8 +380,10 @@ hand-written again?*
 - [x] accDescr check routed to the backlog and accepted or rejected by its gate
       *(2026-12-03: built here as part of Phase D2 instead — see below;
       landed in `f547141`, View 3's accDescr checked for completeness)*
-- [ ] The deferred compatibility-table question asked once Phase 7 closes
-      *(2026-12-03: now Phase D6 below)*
+- [x] The deferred compatibility-table question asked once Phase 7 closes
+      *(2026-12-03: now Phase D6 below; answered 2026-12-05 — the row set
+      is generated from the registry, the evidence stays written and is
+      checked against it)*
 
 ## Resumed 2026-12-03 — the drift phases
 
@@ -434,17 +436,50 @@ never write a claim.
       first-match coherence Warning it replaces is gone. View 3's accDescr
       lacked nine names, not seven: `assemble` and `publish` were named only
       by noun.
-- [ ] **D3 — The newcomer path.** Links, anchors, commands and flags named
+- [x] **D3 — The newcomer path.** Links, anchors, commands and flags named
       in the docs are checked. The glossary's "defined in" column is
-      checked, and its substrate and seat rows are fixed.
+      checked, and its substrate and seat rows are fixed. **Done
+      2026-12-05:** check `8d79831` (14 tests in
+      `test_docs_newcomer_path.py`, all failing at `210f471`), build
+      `5467e93` (`link_findings`, `command_findings` and
+      `glossary_findings` in the docs leg; the CLI rows carry each
+      subcommand's flags, nested ones included). Before the fixes the link
+      and command checks found nothing (guards, as the scoping predicted)
+      and the glossary check found exactly the substrate and seat rows. The
+      seat row is now the clone's declared actor, naming the 2026-12-01
+      seats `substrate` and `substrate-workspace-2`; the lease has its own
+      claim row; first-hour's harness list points to the generated usage.
 - [ ] **D4 — The wording rulings, by hand** ("workspace", "operator", from
       the 2026-10-20 rulings). Done when a one-off count reaches zero.
-- [ ] **D5 — The operator guide to its shape.** The toolbox moves to its
+- [x] **D5 — The operator guide to its shape.** The toolbox moves to its
       own page, plan statuses are generated, and restated defaults are
-      dropped: from 54 KB to under 25 KB.
-- [ ] **D6 — The README compatibility table** is derived from the adapter
+      dropped: from 54 KB to under 25 KB. **Done 2026-12-05:** check
+      `ada2b38` (10 tests in `test_docs_operator_guide_shape.py`, all
+      failing at `2a2409c`), build `d088b17`. The guide went from 58,998
+      to 24,022 bytes. The toolbox, its 45 when-lines (now alphabetical),
+      the commit legs and the adapters moved to `docs/toolbox.md`, a guide
+      thing on the map, in the catalog and in the nav, and every link
+      followed. The guide now carries a generated `plan-status` block. Its
+      prose had called the Explorer plan "parked" when the plan is
+      `blocked`, and no longer says parked, paused or frozen. The restated
+      seat and reckon defaults and the hook cap now point to `--help`,
+      `session-memory.md` and `orchestration.md`. The guide is no longer
+      dated to v3.4. The toolbox page is now the largest page in `docs/`,
+      at 36.7 KB, and is reference rather than walkthrough. Whether it
+      needs a size bound of its own is D7's question.
+- [x] **D6 — The README compatibility table** is derived from the adapter
       registry. The calculation reference gains frontmatter. A guard checks
-      the catalog is complete.
+      the catalog is complete. **Done 2026-12-05:** check `090206c` (12
+      tests in `test_docs_compat_and_catalog.py`, all failing at
+      `606b56d`), build `38e8a50` (the README's `compat` block from
+      `adapter_rows()`, registration facts only; the written evidence
+      beneath it checked to answer for every registered adapter and no
+      other; `calculation-reference` a `guide` thing with a View 2 node, a
+      catalog bullet and a routing row; `_catalog_completeness_findings` in
+      coherence). Perplexity, the row the hand table lacked, now has a line
+      that claims only registration. The calculation reference's function
+      and operator tables are not yet checked against `calc` — they match
+      today.
 - [ ] **D7 — The size and entry gap** (the old Phase 4): a decision for the
       operator, not a build.
 

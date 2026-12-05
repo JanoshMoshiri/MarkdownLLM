@@ -116,8 +116,9 @@ What should happen, and what you do:
 - **The agent builds it as its own repository.** The workspace gets its own git
   history, and the framework ignores its folder. The mechanical half is one
   command the agent should reach for: `mdllm scaffold <path> --harness
-  <selection>` (`claude`, `codex`, `cowork`, `all` or `none` — omit it and it
-  asks). A red flag worth catching now: the workspace's files appearing in the
+  <selection>` — omit the selection and it asks; the harnesses it accepts
+  are in [the toolbox](toolbox.md#every-subcommand), read from the tool
+  itself. A red flag worth catching now: the workspace's files appearing in the
   *framework's* `git log`.
 - **You get a seed record or two**, not an empty shell. Ask for one if you
   don't.
@@ -163,7 +164,7 @@ session" and the agent runs the same steps.
    workspace's skills or a record others link to. The agent reads every record
    that depends on it before the change is final; where the commit gate is set
    to refuse, the commit waits until that walk's question is on record
-   ([what runs at every commit](operator-guide.md#what-runs-at-every-commit)
+   ([what runs at every commit](toolbox.md#what-runs-at-every-commit)
    says where git refuses and where it only reports). It tells you which still
    hold, which it revised, and asks you only what it may not settle — "do
    existing invoices keep 30 days?" Your answer is committed with the change.

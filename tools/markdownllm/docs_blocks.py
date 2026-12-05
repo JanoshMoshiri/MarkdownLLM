@@ -24,6 +24,23 @@ View 2's drawn edges against the frontmatter, View 3's accessible
 description against the subcommands, and every count the map states against
 its source.
 
+D3 (2026-12-05) guarded the newcomer path. Nothing checked what a reader
+acts on: every relative link and anchor in README, CONTRIBUTING and
+`docs/*.md` must now resolve in the tree, every `mdllm <subcommand>` and
+`--flag` named there must be registered (nested subcommands included), and
+every glossary row's "Defined in" page must exist and use the row's word.
+
+D6 (2026-12-05) derived the README's adapter rows. The `compat` block is
+built from the registry through `adapter_rows` — registration facts, never a
+compatibility claim — and the written evidence beneath it is checked to
+answer for every registered adapter, and for no other.
+
+D5 (2026-12-05) gave the operator guide back its shape. The toolbox, its
+when-lines, the commit legs and the adapters moved to `docs/toolbox.md` (one
+change to `DOCS_BLOCKS`), and the guide gained `plan-status`: every plan or
+decision it names, with the status its frontmatter holds now, so its prose
+no longer restates a status that can drift.
+
 The split follows the precedent `coherence-mechanism-build` Phase 1 set for
 the entry file: generate where a block can own the whole fact; check where
 authored prose wraps a derivable one. A mermaid diagram cannot host a managed
@@ -45,11 +62,13 @@ A call without them says so as a Warning ("could not look"), never a pass.
 from __future__ import annotations
 
 import hashlib
+import posixpath
 import re
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote
 
 from . import adapters as harness_adapters
 from .domain_kernel import apply_domain_kernel, domain_kernel_status
@@ -63,6 +82,9 @@ from .repository_view import RepositoryView
 from .touchpoints import git_gate_rule_lines
 
 OPERATOR_GUIDE = "docs/operator-guide.md"
+# D5: the tool's reference — every subcommand, what runs at every commit,
+# the adapters — left the walkthrough for a page of its own.
+TOOLBOX = "docs/toolbox.md"
 FRAMEWORK_MAP = "docs/framework-map.md"
 ESTATE_MECHANICS = "docs/estate-mechanics.md"
 README = "README.md"
@@ -73,7 +95,8 @@ SITE_CONFIG = "docs/_config.yml"
 # `commit-legs` (public-docs-face-build D1) is the one place the docs say
 # what runs at every commit; every other page links to it.
 DOCS_BLOCKS: dict[str, tuple[str, ...]] = {
-    OPERATOR_GUIDE: ("toolbox", "commit-legs", "adapters"),
+    TOOLBOX: ("toolbox", "commit-legs", "adapters"),
+    OPERATOR_GUIDE: ("plan-status",),
     FRAMEWORK_MAP: ("spec-edges",),
 }
 
@@ -155,6 +178,24 @@ class SubcommandRow:
     name: str
     usage: str      # `mdllm <name> ...` — exact, from argparse, `[-h]` dropped
     help: str       # the subparser's own one-line help
+    # D3: the long flags valid after `mdllm <name>` (the top parser's
+    # included), and each nested subcommand's own — what a docs line that
+    # names the command may pass. Defaults keep a hand-built row valid.
+    options: frozenset[str] = frozenset()
+    nested: tuple[tuple[str, frozenset[str]], ...] = ()
+
+
+def _subparsers(parser) -> dict:
+    """The choices of a parser's subparsers action, or {} when it has none."""
+    for a in parser._actions:
+        if a.__class__.__name__ == "_SubParsersAction":
+            return a.choices
+    return {}
+
+
+def _long_flags(parser) -> frozenset[str]:
+    return frozenset(s for a in parser._actions for s in a.option_strings
+                     if s.startswith("--"))
 
 
 def _clean_usage(name: str, raw: str) -> str:
@@ -177,13 +218,17 @@ def rows_from_parser(parser) -> tuple[SubcommandRow, ...]:
     subs = next(a for a in parser._actions
                 if a.__class__.__name__ == "_SubParsersAction")
     helps = {c.dest: (c.help or "") for c in subs._choices_actions}
+    top = _long_flags(parser)
     rows = []
     for name in sorted(subs.choices):
         sp = subs.choices[name]
         rows.append(SubcommandRow(
             name=name,
             usage=_clean_usage(name, sp.format_usage()),
-            help=" ".join((helps.get(name) or "").split())))
+            help=" ".join((helps.get(name) or "").split()),
+            options=top | _long_flags(sp),
+            nested=tuple((n, _long_flags(p))
+                         for n, p in sorted(_subparsers(sp).items()))))
     return tuple(rows)
 
 
@@ -392,7 +437,118 @@ def _db_adapters(root: Path, view: RepositoryView | None,
     return "\n".join(lines)
 
 
+# The README's adapter rows (D6). Like the install block, it joins only where
+# the README carries its marker. The evidence stays written, one line per
+# registered adapter under this heading, and is checked both ways.
+COMPAT_BLOCK = "compat"
+_COMPAT_MARKER = f"<!-- generated:{COMPAT_BLOCK} -->"
+COMPAT_EVIDENCE_HEADING = "### What each adapter has been shown to do"
+_EVIDENCE_BULLET = re.compile(r"^- \*\*`([a-z0-9-]+)`\*\*", re.MULTILINE)
+
+
+def _db_compat(root: Path, view: RepositoryView | None,
+               rows: tuple[SubcommandRow, ...] | None) -> str:
+    """The README's adapter rows, from the registry through `adapter_rows`
+    (D6). Until 2026-12-05 the README's table was hand-kept and was short
+    the fifth registered adapter. Registration facts only: what each one
+    has been shown to do on which product is written evidence, below the
+    block, never generated here."""
+    lines = ["| Adapter | Also spelled | Lifecycle moments it binds | Binding shape |",
+             "|---|---|---|---|"]
+    for r in adapter_rows():
+        aliases = ", ".join(f"`{a}`" for a in r.aliases) or "—"
+        moments = ", ".join(f"`{m}`" for m in r.moments) or "—"
+        lines.append(f"| `{r.name}` | {aliases} | {moments} | {r.shape} |")
+    lines += [
+        "",
+        "These are the adapters the tool registers, read from its registry. "
+        "Registration means an adapter meets the framework's build-time "
+        "contracts; it is not a compatibility claim. What each has been shown "
+        "to do, on which product, is the evidence below.",
+    ]
+    return "\n".join(lines)
+
+
+def compat_evidence_findings(text: str,
+                             adapters: tuple[AdapterRow, ...]) -> list[Finding]:
+    """One written evidence line per registered adapter, under
+    `COMPAT_EVIDENCE_HEADING`, and none for an adapter the registry does not
+    hold (D6) — the toolbox when-lines' rule, keyed to the registry."""
+    at = text.find(COMPAT_EVIDENCE_HEADING)
+    if at < 0:
+        return [Finding(SEV_WARNING, README,
+            f"`{COMPAT_EVIDENCE_HEADING}` not found — the per-adapter evidence "
+            "check could not run")]
+    section = text[at + len(COMPAT_EVIDENCE_HEADING):]
+    nxt = re.search(r"\n#{1,3} ", section)
+    if nxt:
+        section = section[:nxt.start()]
+    written = set(_EVIDENCE_BULLET.findall(section))
+    names = {r.name for r in adapters}
+    out = []
+    for n in sorted(names - written):
+        out.append(Finding(SEV_ERROR, README,
+            f"adapter `{n}` has no evidence line under "
+            f"`{COMPAT_EVIDENCE_HEADING}` — say what it has been shown to do, "
+            f"or that there is no execution record yet"))
+    for n in sorted(written - names):
+        out.append(Finding(SEV_ERROR, README,
+            f"`{COMPAT_EVIDENCE_HEADING}` has a line for `{n}`, which the "
+            f"adapter registry does not hold — a harness with no adapter "
+            f"belongs in the designed-for line"))
+    return out
+
+
+# The guide's plan statuses (D5). The guide named plans and decisions and
+# restated their status in prose ("parked", "paused", "frozen"); one had
+# drifted. The block lists every plan or decision the guide names in
+# backticks, outside its generated blocks, with the status its frontmatter
+# holds now. A record is found by its file name under `things/` and kept
+# only when its frontmatter id matches — no list of names here.
+_PLAN_TYPES = ("plan", "decision")
+_BACKTICKED_ID = re.compile(r"`([a-z0-9][a-z0-9-]*[a-z0-9])`")
+
+
+def _things_by_stem(root: Path, view: RepositoryView | None) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    if view is None:
+        base = root / "things"
+        paths = ([p.relative_to(root).as_posix() for p in base.rglob("*.md")]
+                 if base.is_dir() else [])
+    else:
+        paths = [p.as_posix() for p in view.list_paths(suffix=".md")
+                 if p.as_posix().startswith("things/")]
+    for rel in paths:
+        out.setdefault(rel.rsplit("/", 1)[-1][:-3], []).append(rel)
+    return out
+
+
+def _db_plan_status(root: Path, view: RepositoryView | None,
+                    rows: tuple[SubcommandRow, ...] | None) -> str:
+    text = _read(root, OPERATOR_GUIDE, view) or ""
+    _, body, _ = parse_frontmatter(text, source=root / OPERATOR_GUIDE)
+    prose = _GENERATED.sub("", body if body else text)
+    named = sorted(set(_BACKTICKED_ID.findall(prose)))
+    by_stem = _things_by_stem(root, view)
+    found = []
+    for tid in named:
+        for rel in sorted(by_stem.get(tid, [])):
+            meta, _, err = parse_frontmatter(_read(root, rel, view) or "",
+                                             source=root / rel)
+            if err or not isinstance(meta, dict) or meta.get("id") != tid:
+                continue
+            if str(meta.get("type", "")) in _PLAN_TYPES:
+                found.append((tid, str(meta["type"]), str(meta.get("status", ""))))
+                break
+    if not found:
+        return "This guide names no plan or decision."
+    lines = ["| Named in this guide | Type | Status now |", "|---|---|---|"]
+    lines += [f"| `{tid}` | {typ} | `{status}` |" for tid, typ, status in found]
+    return "\n".join(lines)
+
+
 _DB_BUILDERS = {
+    "plan-status": _db_plan_status,
     "toolbox": _db_toolbox,
     "commit-legs": _db_commit_legs,
     "adapters": _db_adapters,
@@ -490,10 +646,16 @@ def build_docs_blocks(root: Path, view: RepositoryView | None = None,
         out[rel] = {name: _pad(_DB_BUILDERS[name](root, view, rows)) for name in names
                     if rows is not None or name not in _NEEDS_ROWS}
     readme = _read(root, README, view)
-    if readme is not None and _INSTALL_MARKER in readme:
-        body = _db_install(root, view)
-        if body is not None:
-            out[README] = {INSTALL_BLOCK: _pad(body)}
+    if readme is not None:
+        readme_blocks: dict[str, str] = {}
+        if _COMPAT_MARKER in readme:
+            readme_blocks[COMPAT_BLOCK] = _pad(_db_compat(root, view, rows))
+        if _INSTALL_MARKER in readme:
+            body = _db_install(root, view)
+            if body is not None:
+                readme_blocks[INSTALL_BLOCK] = _pad(body)
+        if readme_blocks:
+            out[README] = readme_blocks
     return out
 
 
@@ -536,17 +698,17 @@ def _when_bullets(text: str) -> set[str] | None:
 def _toolbox_findings(text: str, names: set[str]) -> list[Finding]:
     bullets = _when_bullets(text)
     if bullets is None:
-        return [Finding(SEV_WARNING, OPERATOR_GUIDE,
+        return [Finding(SEV_WARNING, TOOLBOX,
                         f"`{WHEN_HEADING}` not found — the toolbox annotation "
                         "completeness check could not run")]
     out = []
     for n in sorted(names - bullets):
-        out.append(Finding(SEV_ERROR, OPERATOR_GUIDE,
+        out.append(Finding(SEV_ERROR, TOOLBOX,
             f"subcommand `{n}` has no authored line under "
             f"`{WHEN_HEADING}` — say when a human would type it, or "
             f"the guide is silently incomplete"))
     for n in sorted(bullets - names):
-        out.append(Finding(SEV_ERROR, OPERATOR_GUIDE,
+        out.append(Finding(SEV_ERROR, TOOLBOX,
             f"`{WHEN_HEADING}` annotates `{n}`, which is not an mdllm "
             f"subcommand — remove the line or the guide documents a ghost"))
     return out
@@ -893,6 +1055,295 @@ def _map_count_findings(text: str, subcommands: int | None,
     return out
 
 
+# --------------------------------------------------------------- D3: the newcomer path
+
+
+GLOSSARY = "docs/glossary.md"
+CONTRIBUTING = "CONTRIBUTING.md"
+
+_FENCE_OPEN = re.compile(r"^\s*(```|~~~)\s*([\w-]*)")
+_CODE_SPAN = re.compile(r"`[^`\n]*`")
+_MD_LINK = re.compile(r"!?\[[^\]\n]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
+_HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+_EXPLICIT_ANCHOR = re.compile(r"""<a\s+(?:id|name)\s*=\s*["']([^"']+)["']""")
+_ATTR_ANCHOR = re.compile(r"\{:?\s*#([\w-]+)\s*\}")
+_GENERATED = re.compile(r"<!-- generated:([\w-]+) -->.*?<!-- /generated:\1 -->",
+                        re.DOTALL)
+_SHELL_FENCES = {"bash", "sh", "shell", "console", "zsh", "powershell",
+                 "pwsh", "ps1", "ps", "bat", "cmd"}
+
+
+def public_docs(root: Path, view: RepositoryView | None = None) -> list[str]:
+    """The human-facing pages D3 guards: README, CONTRIBUTING and every
+    `docs/*.md` — the pages a newcomer reads and acts on."""
+    out = [rel for rel in (README, CONTRIBUTING)
+           if _read(root, rel, view) is not None]
+    return out + _list_md(root, "docs", view)
+
+
+def _prose_lines(text: str) -> list[tuple[int, str]]:
+    """(line number, line) outside fenced code, with code spans blanked —
+    what a reader follows as a link, not what a code sample shows."""
+    out, fence = [], None
+    for n, line in enumerate(text.split("\n"), 1):
+        m = _FENCE_OPEN.match(line)
+        if m:
+            if fence is None:
+                fence = m.group(1)
+                continue
+            if line.strip().startswith(fence):
+                fence = None
+                continue
+        if fence is None:
+            out.append((n, _CODE_SPAN.sub("", line)))
+    return out
+
+
+def _slug(heading: str) -> str:
+    """The anchor GitHub's renderer — and the Pages build's GFM input —
+    gives a heading: markup dropped, lowercased, punctuation but hyphens
+    removed, spaces to hyphens."""
+    h = re.sub(r"<[^>]+>", "", heading)
+    h = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", h)
+    h = h.replace("`", "").strip().lower()
+    h = re.sub(r"[^\w\- ]", "", h)
+    return h.replace(" ", "-")
+
+
+def page_anchors(text: str) -> set[str]:
+    """Every anchor a page offers: its headings' slugs (a repeated heading
+    gets `-1`, `-2`, as the renderer numbers it) and its explicit anchors."""
+    seen: dict[str, int] = {}
+    out: set[str] = set()
+    fence = None
+    for line in text.split("\n"):
+        m = _FENCE_OPEN.match(line)
+        if m:
+            if fence is None:
+                fence = m.group(1)
+            elif line.strip().startswith(fence):
+                fence = None
+            continue
+        if fence is not None:
+            continue
+        h = _HEADING.match(line)
+        if h:
+            s = _slug(_ATTR_ANCHOR.sub("", h.group(2)))
+            k = seen.get(s, 0)
+            seen[s] = k + 1
+            out.add(s if k == 0 else f"{s}-{k}")
+        out.update(_EXPLICIT_ANCHOR.findall(line))
+        out.update(_ATTR_ANCHOR.findall(line))
+    return out
+
+
+class _Tree:
+    """File and folder existence under a root, through a view when given."""
+
+    def __init__(self, root: Path, view: RepositoryView | None):
+        self.root, self.view = root, view
+        self._dirs: set[str] | None = None
+
+    def is_file(self, rel: str) -> bool:
+        if self.view is None:
+            return (self.root / rel).is_file()
+        return _read(self.root, rel, self.view) is not None
+
+    def is_dir(self, rel: str) -> bool:
+        rel = rel.rstrip("/")
+        if self.view is None:
+            return (self.root / rel).is_dir() if rel else True
+        if self._dirs is None:
+            dirs: set[str] = {""}
+            for p in self.view.list_paths():
+                parts = p.as_posix().split("/")[:-1]
+                for i in range(1, len(parts) + 1):
+                    dirs.add("/".join(parts[:i]))
+            self._dirs = dirs
+        return rel in self._dirs
+
+
+def link_findings(root: Path, view: RepositoryView | None = None) -> list[Finding]:
+    """Every relative link in the public docs reaches a file or folder in the
+    tree, and every `#anchor` it names exists on the target page (D3).
+    External links, mail links and code are not read. A link that climbs
+    out of the repository is broken by definition."""
+    tree = _Tree(root, view)
+    anchors: dict[str, set[str]] = {}
+    out: list[Finding] = []
+    for rel in public_docs(root, view):
+        text = _read(root, rel, view) or ""
+        here = posixpath.dirname(rel)
+        for n, line in _prose_lines(text):
+            for m in _MD_LINK.finditer(line):
+                target = m.group(1)
+                if re.match(r"^[a-zA-Z][\w+.-]*:", target) or target.startswith("//"):
+                    continue
+                path, _, frag = target.partition("#")
+                path = unquote(path.split("?", 1)[0])
+                if path:
+                    dest = posixpath.normpath(posixpath.join(here, path))
+                    if dest == ".":
+                        dest = ""
+                    if dest.startswith("../") or dest == "..":
+                        out.append(Finding(SEV_ERROR, rel,
+                            f"line {n}: link `{target}` climbs out of the "
+                            f"repository — link inside it, or to the web"))
+                        continue
+                    if not (tree.is_file(dest) or tree.is_dir(dest)):
+                        out.append(Finding(SEV_ERROR, rel,
+                            f"line {n}: link `{target}` reaches nothing — "
+                            f"`{dest}` is not in the tree"))
+                        continue
+                else:
+                    dest = rel
+                if not frag or not dest.endswith(".md") or not tree.is_file(dest):
+                    continue
+                if dest not in anchors:
+                    anchors[dest] = page_anchors(_read(root, dest, view) or "")
+                if unquote(frag) not in anchors[dest]:
+                    out.append(Finding(SEV_ERROR, rel,
+                        f"line {n}: link `{target}` names an anchor `#{frag}` "
+                        f"that `{dest}` does not have — no heading or "
+                        f"explicit anchor by that name"))
+    return out
+
+
+_LAUNCHER = re.compile(
+    r"(?<![\w/.-])(?:mdllm|(?:[\w./\\-]*[/\\])?mdllm\.(?:py|sh|ps1))[\"']?"
+    r"\s+([a-z][a-z0-9-]*)((?:[ \t]+[^\s`|]+)*)")
+_FLAG = re.compile(r"^--[a-z0-9][a-z0-9-]*$")
+
+
+def _flag_errors(rel: str, n: int, sub: str, rest: str,
+                 by: dict[str, SubcommandRow]) -> list[Finding]:
+    row = by.get(sub)
+    if row is None:
+        return [Finding(SEV_ERROR, rel,
+            f"line {n}: `mdllm {sub}` is not a registered subcommand — "
+            f"`mdllm --help` lists them")]
+    tokens = rest.split()
+    nested = dict(row.nested)
+    chosen = next((t for t in tokens if t in nested), None)
+    if chosen is not None:
+        allowed = row.options | nested[chosen]
+    else:
+        allowed = row.options.union(*nested.values()) if nested else row.options
+    out = []
+    for t in tokens:
+        flag = t.split("=", 1)[0].rstrip(".,;:)]")
+        if _FLAG.match(flag) and flag not in allowed:
+            where = f"{sub} {chosen}" if chosen else sub
+            out.append(Finding(SEV_ERROR, rel,
+                f"line {n}: `mdllm {where}` takes no `{flag}` — "
+                f"`mdllm {where} --help` lists what it takes"))
+    return out
+
+
+def command_findings(root: Path, view: RepositoryView | None,
+                     rows: tuple[SubcommandRow, ...]) -> list[Finding]:
+    """Every `mdllm <subcommand>` the public docs name outside generated
+    blocks is registered, and every `--flag` given with it belongs to it,
+    nested subcommands included (D3). Read where a reader would copy a
+    command from: code spans and shell fences. A code span that starts with
+    a subcommand's bare name and passes a flag (`docs --check`) is read as
+    that subcommand. A flag named on its own, with no subcommand beside it,
+    cannot be attributed, so it is not read."""
+    by = {r.name: r for r in rows}
+    out: list[Finding] = []
+    for rel in public_docs(root, view):
+        raw = _read(root, rel, view) or ""
+        # Blank generated blocks but keep their lines, so numbers stay true.
+        text = _GENERATED.sub(lambda m: "\n" * m.group(0).count("\n"), raw)
+        fence, lang = None, ""
+        for n, line in enumerate(text.split("\n"), 1):
+            m = _FENCE_OPEN.match(line)
+            if m:
+                if fence is None:
+                    fence, lang = m.group(1), m.group(2).lower()
+                    continue
+                if line.strip().startswith(fence):
+                    fence = None
+                    continue
+            if fence is not None:
+                if lang in _SHELL_FENCES and not line.lstrip().startswith("#"):
+                    for c in _LAUNCHER.finditer(line):
+                        out.extend(_flag_errors(rel, n, c.group(1), c.group(2), by))
+                continue
+            for span in _CODE_SPAN.findall(line):
+                body = span.strip("`")
+                hits = list(_LAUNCHER.finditer(body))
+                for c in hits:
+                    out.extend(_flag_errors(rel, n, c.group(1), c.group(2), by))
+                if not hits:
+                    tokens = body.split()
+                    if (tokens and tokens[0] in by
+                            and any(t.startswith("--") for t in tokens[1:])):
+                        out.extend(_flag_errors(rel, n, tokens[0],
+                                                " ".join(tokens[1:]), by))
+    return out
+
+
+_GLOSSARY_ROW = re.compile(
+    r'^\|\s*<a id="([^"]+)"></a>(.*?)\|(.*?)\|(.*?)\|(.*?)\|\s*$', re.MULTILINE)
+
+
+def _glossary_words(word_cell: str, plain_cell: str) -> set[str]:
+    """The spellings a defining page may use for a row: the bold word, each
+    of its `/` alternatives, a parenthesised alias in the word cell, and
+    any word the row gives in italics as the specs' own."""
+    words: set[str] = set()
+    for bold in re.findall(r"\*\*([^*]+)\*\*", word_cell):
+        words.add(bold.strip())
+        words.update(p.strip() for p in bold.split("/"))
+    words.update(re.findall(r"(?<!\*)\*([^*]+)\*(?!\*)", f"{word_cell} {plain_cell}"))
+    words.update(re.findall(r"\(([^)`*]+)\)", word_cell))
+    return {w.strip() for w in words
+            if len(w.strip()) > 1 and not w.strip().isdigit()}
+
+
+def glossary_findings(root: Path, view: RepositoryView | None = None) -> list[Finding]:
+    """Every glossary row's "Defined in" names files that exist and use the
+    row's word (D3). A dash means the word is defined nowhere; a `→ Section`
+    after a file must name a heading on it, or the heading's opening words. Keyed to the files themselves —
+    no list of exceptions."""
+    text = _read(root, GLOSSARY, view)
+    if text is None:
+        return []
+    out: list[Finding] = []
+    for m in _GLOSSARY_ROW.finditer(text):
+        anchor, word_cell, plain_cell, _, defined = m.groups()
+        refs = re.findall(r"`([^`]+)`(?:\s*→\s*([^,|`]+))?", defined)
+        if not refs:
+            if defined.strip() not in ("—", "-", ""):
+                out.append(Finding(SEV_ERROR, GLOSSARY,
+                    f"row `{anchor}`: \"Defined in\" names no file in "
+                    f"backticks and is not a dash — name the page, or say "
+                    f"nowhere with —"))
+            continue
+        words = _glossary_words(word_cell, plain_cell)
+        for ref, section in refs:
+            body = _read(root, ref, view)
+            if body is None:
+                out.append(Finding(SEV_ERROR, GLOSSARY,
+                    f"row `{anchor}`: defined in `{ref}`, which does not exist"))
+                continue
+            if not any(_names_word(body, w) for w in words):
+                out.append(Finding(SEV_ERROR, GLOSSARY,
+                    f"row `{anchor}`: defined in `{ref}`, which never uses "
+                    f"the word ({', '.join(sorted(words))}) — point the row "
+                    f"at the page that does"))
+            # A pointer may name a heading by its opening words: "→ The
+            # Accumulation" lands on "The Accumulation: Why Capture This Way".
+            section = section.strip()
+            if section and not any(a.startswith(_slug(section))
+                                   for a in page_anchors(body)):
+                out.append(Finding(SEV_ERROR, GLOSSARY,
+                    f"row `{anchor}`: points at `{ref}` → {section}, and "
+                    f"`{ref}` has no such heading"))
+    return out
+
+
 def docs_block_findings(root: Path, view: RepositoryView | None = None,
                         rows: tuple[SubcommandRow, ...] | None = None,
                         ) -> list[Finding]:
@@ -905,11 +1356,16 @@ def docs_block_findings(root: Path, view: RepositoryView | None = None,
     blocks = build_docs_blocks(root, view, rows)
     texts = {rel: _read(root, rel, view) for rel in (*DOCS_BLOCKS, *blocks)}
     readme = _read(root, README, view)
-    if readme is not None and _INSTALL_MARKER in readme and README not in blocks:
+    if (readme is not None and _INSTALL_MARKER in readme
+            and INSTALL_BLOCK not in blocks.get(README, {})):
         findings.append(Finding(SEV_WARNING, README,
             "the install block could not be built — no `release: X.Y.Z` commit, "
             f"no `repository:` in {SITE_CONFIG}, or an installer missing at the "
             "release — so the pin was not checked"))
+    # D6: where the README carries the generated adapter rows, the written
+    # evidence beneath them answers for every registered adapter.
+    if readme is not None and _COMPAT_MARKER in readme:
+        findings.extend(compat_evidence_findings(readme, adapter_rows()))
     for rel, bodies in blocks.items():
         text = texts[rel]
         if text is None:
@@ -928,7 +1384,7 @@ def docs_block_findings(root: Path, view: RepositoryView | None = None,
                 f"managed block `{name}` drifted from a fresh build — run "
                 f"`mdllm docs .` and commit the result"))
     if rows is None:
-        findings.append(Finding(SEV_WARNING, OPERATOR_GUIDE,
+        findings.append(Finding(SEV_WARNING, TOOLBOX,
             "the CLI's subcommand inventory was not supplied to this call — "
             "the toolbox drift and annotation checks, View 3's node and "
             "accessible-description checks, and the map's subcommand counts "
@@ -936,8 +1392,8 @@ def docs_block_findings(root: Path, view: RepositoryView | None = None,
             "supply it)"))
     else:
         names = subcommand_names(rows)
-        if texts[OPERATOR_GUIDE] is not None:
-            findings.extend(_toolbox_findings(texts[OPERATOR_GUIDE], names))
+        if texts[TOOLBOX] is not None:
+            findings.extend(_toolbox_findings(texts[TOOLBOX], names))
         if texts[FRAMEWORK_MAP] is not None:
             findings.extend(_view3_findings(texts[FRAMEWORK_MAP], names))
             findings.extend(_view3_accdescr_findings(texts[FRAMEWORK_MAP], names))
@@ -956,6 +1412,12 @@ def docs_block_findings(root: Path, view: RepositoryView | None = None,
         findings.extend(_view4_findings(fmap, adapter_rows()))
         findings.extend(_map_count_findings(
             fmap, len(rows) if rows is not None else None, len(specs)))
+    # D3: the newcomer path — links, anchors, commands, flags, and where
+    # the glossary says each word is defined.
+    findings.extend(link_findings(root, view))
+    findings.extend(glossary_findings(root, view))
+    if rows is not None:
+        findings.extend(command_findings(root, view, rows))
     # The commit diagram is checked where the page exists; a root without
     # it makes no claim to check (the same rule the map's views follow).
     mechanics = _read(root, ESTATE_MECHANICS, view)

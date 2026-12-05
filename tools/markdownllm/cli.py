@@ -359,10 +359,11 @@ def build_cli() -> argparse.ArgumentParser:
         a.set_defaults(fn=cmd_ticket)
 
     dc = sub.add_parser("docs", help="regenerate the derived blocks in docs/ "
-                                       "(the operator-guide toolbox and what "
-                                       "runs at every commit, the "
+                                       "(the toolbox page, what runs at every "
+                                       "commit, the adapters, the operator "
+                                       "guide's plan statuses, the "
                                        "framework-map edge list) from the live "
-                                       "tool and spec frontmatter")
+                                       "tool, the registry and frontmatter")
     dc.add_argument("path", nargs="?", default=".")
     dc.add_argument("--check", action="store_true",
                     help="drift + completeness check: what the pre-commit "

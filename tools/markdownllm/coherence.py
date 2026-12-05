@@ -17,7 +17,7 @@ from pathlib import Path
 
 import yaml
 
-from .docs_blocks import docs_block_findings
+from .docs_blocks import docs_block_findings, spec_set
 from .domain_kernel import (build_domain_kernel_blocks, domain_kernel_status,
                             pin_behind,
                             kernel_source_check)
@@ -359,6 +359,37 @@ def _catalog_annotation_findings(root: Path, atext: str,
                 f"`{actual_status}`) — fix the catalog line in the commit "
                 f"that changed the spec"))
     return findings
+
+
+def _catalog_completeness_findings(root: Path, atext: str,
+                                   view: RepositoryView | None) -> list[Finding]:
+    """Every spec the framework names has a catalog bullet (public-docs-face-
+    build D6): each `.markdownllm` foundational spec, and every root or
+    `docs/` file typed specification, guide or manifesto — the spec layer
+    the map draws. The annotation check above reads only the bullets that
+    exist, so a spec with no bullet was invisible to it. A guard: the
+    catalog was complete when it landed.
+    """
+    section = _section_text(atext, _CATALOG_HEADING)
+    if section is None:
+        return [Finding(SEV_WARNING, "AGENTS.md",
+                        f"`{_CATALOG_HEADING}` not found — the catalog "
+                        f"completeness check could not run")]
+    listed = set(_CATALOG_BULLET.findall(section))
+    expected = {s.rel for s in spec_set(root, view)}
+    sentinel = root / ".markdownllm"
+    try:
+        data = load_yaml(_view_text(sentinel, view) or "", source=sentinel) or {}
+    except yaml.YAMLError:
+        data = {}                # the sentinel's own check reports it
+    if isinstance(data, dict):
+        expected |= {str(f) for f in data.get("foundational_specs") or []}
+    return [Finding(SEV_ERROR, "spec catalog",
+                f"`{name}` is a spec the framework names (in `.markdownllm` "
+                f"or typed specification, guide or manifesto) but has no "
+                f"bullet in AGENTS.md's catalog — add one, or the entry file "
+                f"never tells an agent it exists")
+            for name in sorted(expected - listed)]
 
 
 def _tier2_routing_findings(root: Path, atext: str,
@@ -727,6 +758,7 @@ def coherence_findings(root: Path, window: int,
                 "catalog and routing checks could not run"))
         else:
             findings.extend(_catalog_annotation_findings(root, atext, view))
+            findings.extend(_catalog_completeness_findings(root, atext, view))
             findings.extend(_tier2_routing_findings(root, atext, view))
 
         # The human-facing docs' derived blocks and authored halves —

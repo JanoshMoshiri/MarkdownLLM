@@ -162,26 +162,53 @@ The contract is plain files plus git, so it is portable by design — but whethe
 a product finds the entry file and runs the hooks is measured per product, not
 assumed.
 
-| Tool | Status | Evidence |
-|---|---|---|
-| Claude Code | Verified: entry file, lifecycle hooks, adapter-free floor; `/orient` accepted on 2.1.283 | [root dispatch](evidence/claude-phase6-no-adapter-and-root-2026-08-16.md) · [no-adapter probe](evidence/claude-no-adapter-entry-probe-2026-08-17.md) · [session start](things/plans/session-start-hardening.md) |
-| Codex CLI | Verified on 0.147.0, Windows 11 | [live dispatch](evidence/codex-cli-live-dispatch-2026-08-14.md) · [acceptance](evidence/codex-phase6-post-6r-acceptance-2026-08-16.md) |
-| Codex desktop | Verified on the named builds, framework and nested workspaces | [operator acceptance](evidence/codex-gate-7-0b-qms-operator-acceptance-2026-08-18.md) |
-| Codex Cloud | Framework half shipped; live acceptance paused | [adapter](adapters/codex-cloud.md) |
-| Cowork | Adapter registered; live verification open | [remote evidence](evidence/cowork-remote-phase5-evidence-2026-08-19.md) |
-| OpenClaw | Adapter built and accepted locally; package not yet published | [integration](integrations/openclaw/README.md) |
-| Copilot, Cursor, Windsurf, Gemini CLI | Designed for; no execution record yet | — |
+<!-- generated:compat -->
+
+| Adapter | Also spelled | Lifecycle moments it binds | Binding shape |
+|---|---|---|---|
+| `claude-code` | `claude` | `session-start`, `post-write`, `pre-commit` | project-bound |
+| `codex` | — | `session-start`, `post-write`, `pre-commit` | project-bound |
+| `cowork` | — | `session-start` | run-time-bound |
+| `openclaw` | — | `session-start` | run-time-bound |
+| `perplexity` | — | `session-start` | run-time-bound |
+
+These are the adapters the tool registers, read from its registry. Registration means an adapter meets the framework's build-time contracts; it is not a compatibility claim. What each has been shown to do, on which product, is the evidence below.
+
+<!-- /generated:compat -->
+
+### What each adapter has been shown to do
+
+- **`claude-code`** — Claude Code. Verified: entry file, lifecycle hooks,
+  adapter-free floor; `/orient` accepted on 2.1.283.
+  [Root dispatch](evidence/claude-phase6-no-adapter-and-root-2026-08-16.md) ·
+  [no-adapter probe](evidence/claude-no-adapter-entry-probe-2026-08-17.md) ·
+  [session start](things/plans/session-start-hardening.md)
+- **`codex`** — Codex CLI: verified on 0.147.0, Windows 11
+  ([live dispatch](evidence/codex-cli-live-dispatch-2026-08-14.md) ·
+  [acceptance](evidence/codex-phase6-post-6r-acceptance-2026-08-16.md)).
+  Codex desktop: verified on the named builds, framework and nested
+  workspaces ([operator acceptance](evidence/codex-gate-7-0b-qms-operator-acceptance-2026-08-18.md)).
+  Codex Cloud: framework half shipped; live acceptance paused
+  ([adapter](adapters/codex-cloud.md)).
+- **`cowork`** — Cowork. Adapter registered; live verification open.
+  [Remote evidence](evidence/cowork-remote-phase5-evidence-2026-08-19.md)
+- **`openclaw`** — OpenClaw. Adapter built and accepted locally; package not
+  yet published. [Integration](integrations/openclaw/README.md)
+- **`perplexity`** — Perplexity. Adapter registered; no execution record yet.
+
+Designed for, with no adapter and no execution record yet: Copilot, Cursor,
+Windsurf, Gemini CLI.
 
 Nothing without filesystem access — a chat window, a bare API call — can run
 it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
-`sh tools/mdllm.sh`. Per-tool setup is in the [operator guide](docs/operator-guide.md).
+`sh tools/mdllm.sh`. Per-tool setup is in the [toolbox](docs/toolbox.md#harness-adapters).
 
 ## What is claimed, and what isn't
 
 - **Shown:** typed records validated at every commit; a change to what other
   records rely on stopped at the commit, wherever the repository's gate is set
   to block, until a recorded question names every dependant
-  ([what runs at every commit](docs/operator-guide.md#what-runs-at-every-commit)),
+  ([what runs at every commit](docs/toolbox.md#what-runs-at-every-commit)),
   and that question held open at each session start until it is answered;
   decisions pinned to the commits they rest on; a workspace's whole history
   readable in git. The framework runs itself this way. Shown in two recorded
@@ -206,7 +233,8 @@ it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
 | [First hour](docs/first-hour.md) | install, create a workspace, one whole session |
 | [Glossary](docs/glossary.md) | every coined word, its plain name, its prior art |
 | [Limitations](docs/limitations.md) | when not to use this, and what the other memory systems do |
-| [Operator guide](docs/operator-guide.md) | the steady state: what the tooling carries for you, the toolbox |
+| [Operator guide](docs/operator-guide.md) | the steady state: what the tooling carries for you, and what is still yours |
+| [Toolbox](docs/toolbox.md) | every subcommand, what runs at every commit, the harness adapters |
 | [Several workspaces](docs/estate-mechanics.md) | sync, publication and change across repositories |
 | [Framework map](docs/framework-map.md) | the specifications and how they connect |
 | [AGENTS.md](AGENTS.md) | the agent's entry contract — the spec catalog and the principles live there |
@@ -220,7 +248,7 @@ when a rule changes, nothing knows which notes relied on it, and the agent reads
 whichever it opens. Here the commit that changes the rule asks which notes
 relied on it, and where the workspace's gate is set to block it waits until a
 recorded question names every one of them
-([what runs at every commit](docs/operator-guide.md#what-runs-at-every-commit));
+([what runs at every commit](docs/toolbox.md#what-runs-at-every-commit));
 the agent walks them, you rule on what it may not settle, and the question
 stays open at every session start until it is answered.
 

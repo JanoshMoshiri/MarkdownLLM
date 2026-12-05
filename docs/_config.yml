@@ -9,7 +9,8 @@
 # Pages builds this with its own Jekyll and its default plugins, three of
 # which do derivation work here: jekyll-titles-from-headings (a page with no
 # `title` takes its H1), jekyll-optional-front-matter (a .md with no
-# frontmatter is still a page — calculation-reference.md), and
+# frontmatter is still a page; every page here has frontmatter since
+# 2026-12-05, so it is kept as a guard), and
 # jekyll-relative-links (`[x](other.md)` becomes the built page's link).
 
 title: MarkdownLLM
@@ -24,7 +25,8 @@ remote_theme: just-the-docs/just-the-docs@v0.12.0
 # The theme's three, then the four Pages defaults this site leans on. Pages
 # enables the defaults whether listed or not; naming them makes the local
 # preview (tools/pages/) build the same site — unnamed, it silently skipped
-# jekyll-optional-front-matter and served calculation-reference.md raw.
+# jekyll-optional-front-matter and served the then frontmatter-less
+# calculation-reference.md raw.
 plugins:
   - jekyll-remote-theme
   - jekyll-seo-tag
@@ -75,7 +77,9 @@ defaults:
   - scope: { path: "estate-mechanics.md" }
     values: { title: "Several Workspaces", nav_order: 5 }
   # Reference.
+  - scope: { path: "toolbox.md" }
+    values: { title: "The Toolbox", nav_order: 6 }
   - scope: { path: "calculation-reference.md" }
-    values: { title: "Calculation Reference", nav_order: 6 }
+    values: { title: "Calculation Reference", nav_order: 7 }
   - scope: { path: "framework-map.md" }
-    values: { title: "Framework Map", nav_order: 7 }
+    values: { title: "Framework Map", nav_order: 8 }

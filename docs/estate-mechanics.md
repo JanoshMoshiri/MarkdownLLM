@@ -57,7 +57,7 @@ load-bearing truth. When a candidate is committed, the floor validates the
 exact staged tree and asks change-class-specific questions, then the
 commit-msg hook checks the message. Every leg, and where each one refuses,
 is generated in the operator guide:
-[What runs at every commit](operator-guide.md#what-runs-at-every-commit).
+[What runs at every commit](toolbox.md#what-runs-at-every-commit).
 After the commit lands, publication happens only under explicit standing
 authority.
 

@@ -151,9 +151,9 @@ flowchart TD
         workflow-state, and reasoning-lenses carries no outbound edge -
         read.thing.md and write.thing.md reference it. A separate band of guides and the
         domain bridge - domain-specification-guide, scalability-guide,
-        operator-guide, framework-discovery, domain-refresh, interface,
-        first-hour, framework-map, estate-mechanics, glossary and
-        limitations - applies to the core rather than defining
+        operator-guide, toolbox, framework-discovery, domain-refresh, interface,
+        first-hour, framework-map, estate-mechanics, glossary,
+        limitations and calculation-reference - applies to the core rather than defining
         any semantics. The navigation rule: when lost, start at thing.md and
         follow one extends edge outward.
     }
@@ -189,6 +189,7 @@ flowchart TD
         DSG["domain-specification-guide"]
         SCAL["scalability-guide"]
         OPG["operator-guide"]
+        TOOL["toolbox"]
         DISC["framework-discovery"]
         REFR["domain-refresh"]
         IFACE["interface"]
@@ -197,6 +198,7 @@ flowchart TD
         EMECH["estate-mechanics"]
         GLOSS["glossary (draft)"]
         LIM["limitations (draft)"]
+        CALC["calculation-reference"]
     end
 
     MAN -->|defines| THING
@@ -251,12 +253,14 @@ a `(draft)` tag in the drawing above can be checked against it.
 - **`change-reconciliation.md`** (`specification`, `draft`): complements → `belief-revision.md`, `provenance.md`, `derived-index.md`, `validate.thing.md`, `retrospective.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md` · +12 edge(s) outside the spec layer
 - **`coordination-claim.md`** (`specification`, `evolving`): complements → `git-workflow.md`, `workflow-state.md`; extends → `thing.md` · +1 edge(s) outside the spec layer
 - **`derived-index.md`** (`specification`, `draft`): complements → `orchestration.md`, `trigger-specification.md`, `belief-revision.md`, `scalability-guide.md`, `git-workflow.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md` · +2 edge(s) outside the spec layer
+- **`docs/calculation-reference.md`** (`guide`, `evolving`): references → `thing.md`, `validate.thing.md`, `provenance.md`
 - **`docs/estate-mechanics.md`** (`guide`, `evolving`): documents → `git-workflow.md`, `change-reconciliation.md`, `retrospective.md` · +2 edge(s) outside the spec layer
 - **`docs/first-hour.md`** (`guide`, `evolving`): complements → `operator-guide.md`; references → `domain-specification-guide.md`, `framework-map.md`, `framework-discovery.md` · +5 edge(s) outside the spec layer
 - **`docs/framework-map.md`** (`guide`, `draft`): complements → `operator-guide.md`; documents → `llm-driven-systems.manifesto.md`, `thing.md`, `validate.thing.md`, `orchestration.md`, `git-workflow.md`, `derived-index.md` · +1 edge(s) outside the spec layer
 - **`docs/glossary.md`** (`guide`, `draft`): complements → `operator-guide.md`, `first-hour.md`; references → `change-reconciliation.md`, `orchestration.md` · +3 edge(s) outside the spec layer
 - **`docs/limitations.md`** (`guide`, `draft`): complements → `operator-guide.md`, `glossary.md`; references → `scalability-guide.md`, `change-reconciliation.md`, `orchestration.md` · +2 edge(s) outside the spec layer
-- **`docs/operator-guide.md`** (`guide`, `draft`): complements → `domain-specification-guide.md`; references → `validate.thing.md`, `provenance.md`, `domain-refresh.md`, `orchestration.md`, `git-workflow.md` · +5 edge(s) outside the spec layer
+- **`docs/operator-guide.md`** (`guide`, `draft`): complements → `domain-specification-guide.md`, `toolbox.md`; references → `validate.thing.md`, `provenance.md`, `domain-refresh.md`, `orchestration.md`, `git-workflow.md` · +5 edge(s) outside the spec layer
+- **`docs/toolbox.md`** (`guide`, `draft`): complements → `operator-guide.md`; references → `orchestration.md`, `change-reconciliation.md`, `git-workflow.md`
 - **`domain-refresh.md`** (`specification`, `evolving`): extends → `framework-discovery.md`; references → `git-workflow.md`, `domain-specification-guide.md`, `thing.md` · +1 edge(s) outside the spec layer
 - **`domain-specification-guide.md`** (`guide`, `stable`): complements → `validate.thing.md`; implements → `llm-driven-systems.manifesto.md`; references → `thing.md`, `read.thing.md`, `write.thing.md`, `validate.thing.md`, `git-workflow.md`, `interface.md`, `session-memory.md`, `belief-revision.md`, `retrospective.md`, `trigger-specification.md`, `reasoning-lenses.md`
 - **`example-things.md`** (`specification`, `stable`): complements → `domain-specification-guide.md`; extends → `thing.md`
@@ -403,7 +407,7 @@ flowchart LR
         T34["templates/prompts/dispatch-loop.md<br/>the standing dispatch prompt"]
         T35["change-reconciliation.md<br/>The Cue Persists — the question held until answered"]
         T36["standing-watch.md<br/>the doorbell in the floor — reads workflow-state's actor table"]
-        T37["docs/ derived blocks<br/>the operator-guide toolbox and commit legs, this map's edge list"]
+        T37["docs/ derived blocks<br/>the toolbox page, the guide's plan statuses, this map's edge list"]
         T38["session-memory.md<br/>The Reckoning — the release half of the loop"]
         T39["workflow-state.md<br/>Carrier Binding — workflows emerge from use"]
         T40["standing-watch.md<br/>The Ticket — actors are seats"]

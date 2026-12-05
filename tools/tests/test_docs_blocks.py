@@ -221,16 +221,22 @@ def test_view2_every_spec_has_a_node_and_status_tags_must_match(tmp_path):
 def _docs_pair(root: Path) -> None:
     names = [r.name for r in ROWS]
     (root / "docs").mkdir(exist_ok=True)
-    (root / db.OPERATOR_GUIDE).write_text(
-        "---\nid: operator-guide\ntype: guide\nstatus: draft\ncreated: 2026-09-22\n---\n\n"
-        "# Guide\n\n<!-- generated:toolbox -->\n\n<!-- /generated:toolbox -->\n\n"
+    # D5: the toolbox, the commit legs and the adapters live on the toolbox
+    # page; the operator guide carries its plan statuses.
+    (root / db.TOOLBOX).write_text(
+        "---\nid: toolbox\ntype: guide\nstatus: draft\ncreated: 2026-12-05\n---\n\n"
+        "# Toolbox\n\n<!-- generated:toolbox -->\n\n<!-- /generated:toolbox -->\n\n"
         + _when(names)
-        # D1: the operator guide carries the commit-legs block too.
-        + "\n### What runs at every commit\n\n"
+        # D1: the commit-legs block.
+        + "\n## What runs at every commit\n\n"
         "<!-- generated:commit-legs -->\n\n<!-- /generated:commit-legs -->\n"
         # D2: and the adapters block.
-        "\n### Harness adapters\n\n"
+        "\n## Harness adapters\n\n"
         "<!-- generated:adapters -->\n\n<!-- /generated:adapters -->\n",
+        encoding="utf-8")
+    (root / db.OPERATOR_GUIDE).write_text(
+        "---\nid: operator-guide\ntype: guide\nstatus: draft\ncreated: 2026-09-22\n---\n\n"
+        "# Guide\n\n<!-- generated:plan-status -->\n\n<!-- /generated:plan-status -->\n",
         encoding="utf-8")
     # The pair are guides themselves, so they join the spec layer the moment
     # they exist — the map must draw them too (the guide is on disk by now;
@@ -258,10 +264,10 @@ def test_generation_clears_drift_and_a_hand_edit_inside_a_block_restores_it(
     assert db.docs_block_findings(root, None, ROWS) == []
     assert db.cmd_docs(_ns(path=str(root), check=True), rows=ROWS) == 0
     out = capsys.readouterr().out
-    assert "in sync" in out and "4 block(s)" in out  # toolbox, commit-legs, adapters, spec-edges
+    assert "in sync" in out and "5 block(s)" in out  # toolbox, commit-legs, adapters, plan-status, spec-edges
 
     # Someone "fixes" a row by hand inside the block.
-    guide = root / db.OPERATOR_GUIDE
+    guide = root / db.TOOLBOX
     guide.write_text(guide.read_text(encoding="utf-8").replace(
         "| `validate` |", "| `validate` (please run me) |", 1), encoding="utf-8")
     drift = [f for f in db.docs_block_findings(root, None, ROWS)
@@ -413,6 +419,6 @@ def test_assembled_blocks_are_blank_line_padded_for_the_pages_renderer(tmp_path)
             assert body.startswith("\n") and body.endswith("\n"), name
             assert body.strip("\n") == body[1:-1], name   # exactly one each side
     db.cmd_docs(_ns(path=str(root), check=False), rows=ROWS)
-    text = (root / db.OPERATOR_GUIDE).read_text(encoding="utf-8")
+    text = (root / db.TOOLBOX).read_text(encoding="utf-8")
     assert "<!-- generated:toolbox -->\n\n| Subcommand" in text
     assert "|\n\n<!-- /generated:toolbox -->" in text

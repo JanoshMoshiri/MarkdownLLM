@@ -2,7 +2,7 @@
 id: glossary
 type: guide
 status: draft
-version: 1.3
+version: 1.4
 created: 2026-10-18
 tags: [glossary, vocabulary, prior-art, onboarding, positioning]
 linked_things:
@@ -54,7 +54,7 @@ can link a word at its first use (`glossary.md#walk`).
 | <a id="orient"></a>**orient** | the start of a session, typed as `/orient` in Claude Code: the rules and the workspace's state put in front of the agent whole, then what matters today in your words | "catch me up"; a standup | `templates/commands/orient.md` |
 | <a id="the-close"></a>**the close** | the end of a session (`/end-session`): lessons kept, ten open items decided, the ones only you can rule on put to you in one prompt | end-of-sprint triage | `session-memory.md` |
 | <a id="refresh"></a>**refresh** | bringing a workspace's generated parts up to the framework's current version (`mdllm refresh`) | a dependency upgrade | `domain-refresh.md` |
-| <a id="substrate"></a>**substrate** | the framework itself — the specs, the tool and the floor every workspace stands on | a platform; a runtime | `README.md` |
+| <a id="substrate"></a>**substrate** | the framework itself — the specs, the tool and the floor every workspace stands on. Not to be confused with the [seat](#seat) of the same name: since 2026-12-01 the framework's own two clones sit as `substrate` and `substrate-workspace-2` | a platform; a runtime | `docs/estate-mechanics.md` |
 | <a id="training-harness"></a>**training harness** (for its operator) | the human-readable record a generic model is given at session start in place of being trained on its operator; the model is not changed. What is specific here: contemporaneous reasons, pinned inputs, held contradictions, human-ruled settlement, and inspection by the operator | in-context learning; RAG; agent memory tools | `llm-driven-systems.manifesto.md` → The Accumulation |
 
 ## How change is kept honest
@@ -63,7 +63,7 @@ can link a word at its first use (`glossary.md#walk`).
 |---|---|---|---|
 | <a id="definition-surface"></a>**definition surface** | a record other records reason from — a spec, a rule, a guide, an insight with dependants | "load-bearing requirement"; a schema or policy document | `change-reconciliation.md` |
 | <a id="walk"></a>**walk** | impact analysis: reading every dependant of a changed definition and recording whether it still holds | IBM DOORS suspect links; Doyle's truth-maintenance system (1979) | `change-reconciliation.md` |
-| <a id="walk-gate"></a>**walk gate** (commit gate) | a pre-commit question: is a cue naming the dependants of a changed definition surface on record? It refuses the commit where the repository's git gate is set to block and only reports elsewhere ([what runs at every commit](operator-guide.md#what-runs-at-every-commit)) | *no found precedent at the version-control boundary* — DOORS does this inside a requirements tool | `change-reconciliation.md` |
+| <a id="walk-gate"></a>**walk gate** (commit gate) | a pre-commit question: is a cue naming the dependants of a changed definition surface on record? It refuses the commit where the repository's git gate is set to block and only reports elsewhere ([what runs at every commit](toolbox.md#what-runs-at-every-commit)) | *no found precedent at the version-control boundary* — DOORS does this inside a requirements tool | `change-reconciliation.md` |
 | <a id="cue"></a>**cue** | an open reconciliation item, kept as a file until its walk is recorded; the agent answers it, the operator rules only on what the agent may not settle | a DOORS suspect-link flag; a Wikidata constraint-violation report | `change-reconciliation.md` |
 | <a id="inflection"></a>**inflection** | a walk's verdict that the change altered a dependant's meaning | a breaking change; an impact-analysis finding | `change-reconciliation.md` |
 | <a id="seal"></a>**seal** | the last step of a walk: the revisions and the answered cue committed together | closing a change ticket | `change-reconciliation.md` |
@@ -97,7 +97,8 @@ can link a word at its first use (`glossary.md#walk`).
 | <a id="face"></a>**face** (served face) | the exported subset of a workspace that other workspaces may import — records flagged `exposed: true`, rendered without their internal references | a published interface; an API contract | `interface.md` |
 | <a id="membrane"></a>**membrane** | the boundary between workspaces: only the face crosses it, and an import is pinned to a commit and re-checked for drift (`imports-check`) | a module boundary with a lockfile | `interface.md` |
 | <a id="porch"></a>**porch** | the producer's side of the membrane: `mdllm mcp-serve` serving a workspace's face to other agents over MCP | a read-only API endpoint; an MCP server | `interface.md` |
-| <a id="seat"></a>**seat** | who sits in a clone — the declared actor and harness behind its commits — plus an advisory claim with a lease when two agents contend | git author identity; an advisory lock or lease | `coordination-claim.md`, `standing-watch.md` |
+| <a id="seat"></a>**seat** | who sits in a clone: the declared actor and harness behind its commits, set with `mdllm seat --set`, and the name a ticket's status addresses when it is that clone's turn. The framework's own clones sit as `substrate` and `substrate-workspace-2` (renamed 2026-12-01). A seat is not a [claim](#claim) | git author identity | `standing-watch.md` |
+| <a id="claim"></a>**claim** (advisory claim) | a record marked as being worked on — `held_by`, with an optional `held_until` lease — read and respected when two agents contend for the same record, never enforced as a lock | an advisory lock or lease | `coordination-claim.md` |
 | <a id="turn"></a>**turn** | a change that has reached the remote — publication, not commit | GitOps principle 2: the desired state is versioned and pulled | `git-workflow.md` |
 | <a id="publication-debt"></a>**publication debt** | commits made locally and not yet pushed | "ahead of origin" | `git-workflow.md` |
 | <a id="standing-watch"></a>**standing watch** (the doorbell) | a process that polls the remote while no session runs and wakes an agent when a declared condition turns true | Argo CD's reconciliation poll; a cron job; Dependabot | `standing-watch.md` |

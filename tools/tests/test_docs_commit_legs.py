@@ -144,12 +144,13 @@ def test_the_gate_defaults_are_one_source_for_the_mode_and_the_block(
 
 
 def test_operator_guide_carries_the_commit_legs_block_in_sync():
-    text = _read(db.OPERATOR_GUIDE)
+    # D5 moved the block, with the toolbox, to its own page.
+    text = _read(db.TOOLBOX)
     assert f"<!-- generated:{BLOCK} -->" in text
     assert f"<!-- /generated:{BLOCK} -->" in text
-    assert "\n### What runs at every commit\n" in text, (
+    assert "\n## What runs at every commit\n" in text, (
         f"the block's heading is the anchor `#{ANCHOR}` every copy links to")
-    assert BLOCK in db.DOCS_BLOCKS[db.OPERATOR_GUIDE]
+    assert BLOCK in db.DOCS_BLOCKS[db.TOOLBOX]
     stale = [f for f in db.docs_block_findings(FW_ROOT, None, ROWS)
              if f.severity == SEV_ERROR and f"`{BLOCK}`" in f.message]
     assert stale == [], "\n".join(f.message for f in stale)
@@ -163,10 +164,10 @@ def _guide_root(tmp_path: Path, *, marker: bool) -> Path:
         encoding="utf-8")
     block = (f"<!-- generated:{BLOCK} -->\n\n<!-- /generated:{BLOCK} -->\n"
              if marker else "")
-    (root / db.OPERATOR_GUIDE).write_text(
-        "---\nid: operator-guide\ntype: guide\nstatus: draft\ncreated: 2026-12-03\n---\n\n"
-        "# Guide\n\n<!-- generated:toolbox -->\n\n<!-- /generated:toolbox -->\n\n"
-        f"### What runs at every commit\n\n{block}", encoding="utf-8")
+    (root / db.TOOLBOX).write_text(
+        "---\nid: toolbox\ntype: guide\nstatus: draft\ncreated: 2026-12-05\n---\n\n"
+        "# Toolbox\n\n<!-- generated:toolbox -->\n\n<!-- /generated:toolbox -->\n\n"
+        f"## What runs at every commit\n\n{block}", encoding="utf-8")
     return root
 
 
@@ -183,7 +184,7 @@ def test_a_missing_or_hand_edited_commit_legs_block_is_an_error(tmp_path, capsys
                 if f"`{BLOCK}`" in f.message]
 
     # Someone "corrects" the gate by hand inside the block.
-    guide = root / db.OPERATOR_GUIDE
+    guide = root / db.TOOLBOX
     text = guide.read_text(encoding="utf-8")
     assert "every other repository uses `report`" in text
     guide.write_text(text.replace("every other repository uses `report`",
@@ -325,13 +326,14 @@ def test_the_gate_specs_walk_reaches_glossary_and_limitations(rel, thing_id):
 
 
 # Each copy points to the generated block instead of restating it.
+# D5 moved the block to the toolbox page; every pointer followed it.
 POINTERS = [
-    ("README.md", f"docs/operator-guide.md#{ANCHOR}"),
-    ("docs/glossary.md", f"operator-guide.md#{ANCHOR}"),
-    ("docs/limitations.md", f"operator-guide.md#{ANCHOR}"),
-    ("docs/first-hour.md", f"operator-guide.md#{ANCHOR}"),
-    ("docs/index.html", f"'/operator-guide.html' | relative_url }}}}#{ANCHOR}"),
-    ("docs/estate-mechanics.md", f"operator-guide.md#{ANCHOR}"),
+    ("README.md", f"docs/toolbox.md#{ANCHOR}"),
+    ("docs/glossary.md", f"toolbox.md#{ANCHOR}"),
+    ("docs/limitations.md", f"toolbox.md#{ANCHOR}"),
+    ("docs/first-hour.md", f"toolbox.md#{ANCHOR}"),
+    ("docs/index.html", f"'/toolbox.html' | relative_url }}}}#{ANCHOR}"),
+    ("docs/estate-mechanics.md", f"toolbox.md#{ANCHOR}"),
 ]
 
 
@@ -341,7 +343,7 @@ def test_each_copy_of_the_gate_points_to_the_block(rel, link):
 
 
 def test_the_install_hook_line_points_to_the_block_instead_of_listing_legs():
-    guide = _read(db.OPERATOR_GUIDE)
+    guide = _read(db.TOOLBOX)
     line = next(ln for ln in guide.splitlines() if ln.startswith("- **`install-hook`**"))
     assert f"(#{ANCHOR})" in line, line
     for name, *_ in precommit._LEGS:

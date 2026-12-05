@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-05
-generated: 2026-12-05T12:34:53
-generated_from: HEAD@f537634
-coverage: 736
+generated: 2026-12-05T12:44:36
+generated_from: HEAD@5297ec3
+coverage: 743
 framework_version: 3.51.0
 ---
 
@@ -307,6 +307,9 @@ framework_version: 3.51.0
 - boundary-respect-was-interpretation-not-enforcement --complements--> live-agent-handoff-is-for-new-output-not-known-implementation
 - boundary-respect-was-interpretation-not-enforcement --supports--> phase-3-run-domain-task-reverted
 - boundary-respect-was-interpretation-not-enforcement --challenges--> llm-driven-systems-manifesto
+- calculation-reference --references--> thing-specification
+- calculation-reference --references--> validate-thing-specification
+- calculation-reference --references--> provenance-specification
 - change-reconciliation-specification --references--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - change-reconciliation-specification --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - change-reconciliation-specification --references--> a-preserved-question-is-not-a-done-walk
@@ -598,6 +601,7 @@ framework_version: 3.51.0
 - cue-belief-revision-specification-2026-09-13 --subject--> belief-revision-specification
 - cue-belief-revision-specification-2026-10-05 --subject--> belief-revision-specification
 - cue-belief-revision-specification-2026-10-08 --subject--> belief-revision-specification
+- cue-calculation-reference-2026-12-05 --subject--> calculation-reference
 - cue-carrier --references--> an-owed-act-is-not-a-false-fact
 - cue-carrier --implements--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - cue-carrier --references--> the-verdict-is-asked-where-the-change-lands-2026-10-05
@@ -659,6 +663,7 @@ framework_version: 3.51.0
 - cue-estate-mechanics-guide-2026-12-02 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-12-02-git-gate-report-only --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-12-03 --subject--> estate-mechanics-guide
+- cue-estate-mechanics-guide-2026-12-05 --subject--> estate-mechanics-guide
 - cue-estate-retrospective-synthesis-2026-08-2026-09-13 --subject--> estate-retrospective-synthesis-2026-08
 - cue-estate-workflow-derivation-2026-09-13 --subject--> estate-workflow-derivation
 - cue-estate-workflow-derivation-2026-10-17 --subject--> estate-workflow-derivation
@@ -682,6 +687,7 @@ framework_version: 3.51.0
 - cue-first-hour-guide-2026-10-20 --subject--> first-hour-guide
 - cue-first-hour-guide-2026-10-21 --subject--> first-hour-guide
 - cue-first-hour-guide-2026-12-03 --subject--> first-hour-guide
+- cue-first-hour-guide-2026-12-05 --subject--> first-hour-guide
 - cue-flagship-models-look-around-the-edges-2026-10-30 --subject--> flagship-models-look-around-the-edges
 - cue-flagship-models-look-around-the-edges-2026-11-09 --subject--> flagship-models-look-around-the-edges
 - cue-floor-structure-residue-2026-09-13 --subject--> floor-structure-residue
@@ -720,6 +726,7 @@ framework_version: 3.51.0
 - cue-glossary-2026-10-20 --subject--> glossary
 - cue-glossary-2026-10-27 --subject--> glossary
 - cue-glossary-2026-12-03 --subject--> glossary
+- cue-glossary-2026-12-05 --subject--> glossary
 - cue-hard-hook-vocabulary-contradicts-observable-trigger-insight-2026-09-13 --subject--> hard-hook-vocabulary-contradicts-observable-trigger-insight
 - cue-hard-hooks-require-observable-agent-caused-triggers-2026-09-13 --subject--> hard-hooks-require-observable-agent-caused-triggers
 - cue-hard-invariants-encode-a-semantic-assumption-2026-10-22 --subject--> hard-invariants-encode-a-semantic-assumption
@@ -738,6 +745,7 @@ framework_version: 3.51.0
 - cue-limitations-guide-2026-10-21 --subject--> limitations-guide
 - cue-limitations-guide-2026-11-09 --subject--> limitations-guide
 - cue-limitations-guide-2026-12-03 --subject--> limitations-guide
+- cue-limitations-guide-2026-12-05 --subject--> limitations-guide
 - cue-llm-driven-systems-manifesto-2026-10-27 --subject--> llm-driven-systems-manifesto
 - cue-markdownllm-desktop-is-primary-accessible-product-2026-09-13 --subject--> markdownllm-desktop-is-primary-accessible-product
 - cue-mechanical-coherence-checks-backlog-2026-09-13 --subject--> mechanical-coherence-checks-backlog
@@ -1561,6 +1569,7 @@ framework_version: 3.51.0
 - operator-guide --derived-from--> explorer-publication-position
 - operator-guide --derived-from--> markdownllm-desktop-is-primary-accessible-product
 - operator-guide --derived-from--> harness-native-onramp-supersedes-desktop
+- operator-guide --complements--> toolbox
 - operator-queue-2026-08-28 --implements--> closed-loop-operating-state
 - operator-queue-2026-08-28 --derived-from--> gates-census-2026-08
 - operator-queue-2026-08-28 --derived-from--> estate-retrospective-synthesis-2026-08
@@ -2188,6 +2197,10 @@ framework_version: 3.51.0
 - ticket-reckoning-phase-4-review --references--> ad-hoc-message-loop
 - tiered-loading-is-tiered-reading-applied-to-specs --references--> thing-specification
 - tiered-loading-is-tiered-reading-applied-to-specs --references--> orchestration-specification
+- toolbox --complements--> operator-guide
+- toolbox --references--> orchestration-specification
+- toolbox --references--> change-reconciliation-specification
+- toolbox --references--> git-workflow-specification
 - tracking-artifacts-can-drift-from-reality --references--> domain-spec-guide-predates-knowledge-primitives
 - tracking-artifacts-can-drift-from-reality --references--> thing-lifecycle-specification
 - tracking-artifacts-can-drift-from-reality --informs--> validate-thing-specification
