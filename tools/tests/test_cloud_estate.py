@@ -14,6 +14,7 @@ from markdownllm import cloud_bootstrap as boot
 from markdownllm.adapters.codex import CODEX
 from markdownllm.cloud_repositories import assemble_extra, complete_history, layout, provision_boundary
 from markdownllm.cloud_service import write_artifacts
+from markdownllm.harness_ports import HarnessContext
 from markdownllm.sync import SyncState, autopush_repo, publication_policy, sync_repo
 
 
@@ -140,9 +141,19 @@ def test_history_repair_restores_origin_but_preserves_host_head(estate, tmp_path
     assert git(clone, "rev-parse", "--abbrev-ref", "HEAD") == "HEAD"
 
 
-def test_multi_repo_real_setup_resume_and_publication(estate, tmp_path, monkeypatch):
+@pytest.mark.parametrize("workspace_layout", ["nested", "siblings"])
+def test_multi_repo_real_setup_resume_and_publication(estate, tmp_path, monkeypatch, workspace_layout):
     root, primary, old = estate
     cfg = config_v2(old)
+    if workspace_layout == "siblings":
+        workspace = root.parent
+        primary = primary.rename(workspace / primary.name)
+        cfg.update(layout="siblings", workspace_directory=workspace.as_posix())
+        root = boot.framework_path(cfg, primary)
+        with pytest.raises(ValueError, match="independent sibling framework"):
+            boot.materialise(cfg, primary)
+        git(workspace, "clone", "--quiet", cfg["framework_repo"], str(root))
+        git(root, "checkout", "--quiet", "--detach", cfg["framework_commit"])
     references = entry("reference")
     writable = entry("working", access="write", publication="declared")
     code = entry("product", kind="repository", access="write")
@@ -181,12 +192,29 @@ def test_multi_repo_real_setup_resume_and_publication(estate, tmp_path, monkeypa
     assert git(root, "rev-parse", "--is-shallow-repository") == "false"
     python = root / ".venv/bin/python"
     cli = root / "tools/mdllm.py"
-    emitted = subprocess.run([str(python), str(cli), "cloud", "start", str(primary), "--repository", "working"],
+    if workspace_layout == "siblings":
+        context = HarnessContext(framework_root_rel=f"../{root.name}")
+        hooks = json.loads(CODEX.render(context)[".codex/hooks.json"])["hooks"]
+        handler = hooks["SessionStart"][0]["hooks"][0]["command"]
+        started = subprocess.run(["sh", "-c", handler], cwd=primary, input='{}',
+                                 text=True, capture_output=True, check=True, timeout=60)
+        context_text = json.loads(started.stdout)["hookSpecificOutput"]["additionalContext"]
+        assert "Significant-read base" in context_text
+        assert head in context_text
+    selected = [] if workspace_layout == "siblings" else ["--repository", "working"]
+    emitted = subprocess.run([str(python), str(cli), "cloud", "start", str(primary), *selected],
                              text=True, capture_output=True, timeout=60)
     assert emitted.returncode == 0, emitted.stdout + emitted.stderr
     assert "Fixture kernel" in emitted.stdout
     assert "full triggers" in emitted.stdout
     assert "imports coverage" in emitted.stdout
+    if workspace_layout == "siblings":
+        assert (primary / ".codex/cloud/START.md").is_file()
+        assert git(primary, "rev-parse", "HEAD") == head
+        subprocess.run(["git", "hook", "run", "pre-commit"], cwd=primary,
+                       capture_output=True, check=True, timeout=60)
+        subprocess.run([str(python), str(cli), "cloud", "start", str(primary), "--repository", "working"],
+                       capture_output=True, check=True, timeout=60)
     git(write_repo, "config", "user.name", "Fixture")
     git(write_repo, "config", "user.email", "fixture@example.invalid")
     (write_repo / "accepted.md").write_text("---\nid: accepted\ntype: task\nstatus: completed\ncreated: 2026-09-27\n---\n# Accepted\n")

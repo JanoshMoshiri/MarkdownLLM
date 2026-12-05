@@ -2,7 +2,7 @@
 id: operator-guide
 type: guide
 status: draft
-version: 2.4
+version: 2.5
 created: 2026-06-11
 linked_things:
   - id: domain-specification-guide
@@ -234,7 +234,7 @@ hook, CI, or the agent — but all of them are yours to invoke directly.
 | `candidates` | `mdllm candidates [--view {worktree,index}] [path]` | pre-commit advisory: for staged MODIFIED things, surface the cue question (reasoned-from: definition surface or fan-in) and the serve-side notice (exposed => this change publishes); never blocks, exit 0 always |
 | `cascade` | `mdllm cascade id [path]` | post-completion cascade: what a thing's completion unblocks downstream (mirror of touchpoints) |
 | `changelog` | `mdllm changelog [--since SINCE] [path]` | draft a CHANGELOG entry from commits |
-| `cloud` | `mdllm cloud [--harness {claude-code,codex,cowork,openclaw,perplexity}] [--out OUT] [--config CONFIG] [--workspace-directory WORKSPACE_DIRECTORY] [--primary-kind {domain,repository}] [--repository REPOSITORY] [--maintenance] [--preview] {configure,check,prepare,probe,status,start} [path]` | configure, prepare and inspect a multi-repository hosted workspace around the host's checkout |
+| `cloud` | `mdllm cloud [--harness {claude-code,codex,cowork,openclaw,perplexity}] [--out OUT] [--config CONFIG] [--workspace-directory WORKSPACE_DIRECTORY] [--layout {nested,siblings}] [--primary-kind {domain,repository}] [--repository REPOSITORY] [--maintenance] [--preview] {configure,check,prepare,probe,status,start} [path]` | configure, prepare and inspect a multi-repository hosted workspace around the host's checkout |
 | `coherence` | `mdllm coherence [--window WINDOW] [--quiet] [--view {worktree,index}] [path]` | dark-region checks: generated-artifact freshness, catalog/filesystem, stale labels |
 | `cues` | `mdllm cues [--raise] [--staged] [--view {worktree,index}] [--message FILE] [--since SINCE] [path]` | the cue question, persisted: open `type: cue` things awaiting a human verdict, plus reasoned-from things modified since the last retrospective that no cue covers; session-start emits the same line every session — reports; --raise writes the open cue, never the verdict; exit 0 always. --staged reads the commit in hand instead: definition surfaces changed with no walk on record; exit 1 while one is owed — the git pre-commit hook refuses the commit on that (--view index), and the harness's gate refuses it earlier and tells the agent to walk the dependants now, asking the operator only for what it may not settle; --message asks the close of a session-end: commit (the git commit-msg hook). The git hooks' refusal follows the repository's git gate: the framework root blocks, any other repository reports and lets the commit through unless its schema declares `options: {git_gate: block}` |
 | `dispatch-payload` | `mdllm dispatch-payload [--scope REPO] [--stop-condition TEXT] [--launch-context TEXT] [path]` | compose the dispatch launch TEXT for a scheduler tick: resolved inputs + the standing dispatch prompt emitted whole, with an integrity trailer. Read-only — prints and exits, writes nothing, so it is safe inside a shell substitution on any host |
@@ -363,22 +363,36 @@ Under `report` the leg still asks its question and prints its answer, then two l
 ### Harness adapters
 
 Adapters harden the portable lifecycle; they are not the substrate. A domain
-without one still operates through its entry contract and the Git floor. The
-registry now contains two binding shapes:
+without one still operates through its entry contract and the Git floor.
+The registered adapters, generated from the registry by `mdllm docs`; the
+pre-commit coherence leg refuses a commit where this list has drifted:
 
-- **Project-bound:** Claude Code and Codex render project artifacts. For an
-  existing project, inspect before writing:
+<!-- generated:adapters -->
+
+| Adapter | Also accepted as | Lifecycle moments it binds | Binding shape |
+|---|---|---|---|
+| `claude-code` | `claude` | `session-start`, `post-write`, `pre-commit` | project-bound — renders `.claude/settings.json` |
+| `codex` | — | `session-start`, `post-write`, `pre-commit` | project-bound — renders `.codex/hooks.json` |
+| `cowork` | — | `session-start` | run-time-bound — renders no project artifact |
+| `openclaw` | — | `session-start` | run-time-bound — renders no project artifact |
+| `perplexity` | — | `session-start` | run-time-bound — renders no project artifact |
+
+A project-bound adapter renders files into the project, which `mdllm adapter-install` reviews before writing. A run-time-bound adapter renders nothing into the project and binds when a session starts; `mdllm doctor` reports its project configuration as not applicable.
+
+Registration means the adapter meets the build-time contracts. It is not a compatibility claim.
+
+<!-- /generated:adapters -->
+
+For an existing project with a project-bound adapter, inspect before
+writing:
 
 ```powershell
 ./tools/mdllm.ps1 doctor . --harness codex
 ./tools/mdllm.ps1 adapter-install . --harness codex --refresh-legacy --dry-run
 ```
 
-- **Run-time bound:** Cowork renders no project artifact; its account-level
-  bundle binds when a session activates it. Doctor therefore reports project
-  configuration/currency as not applicable. The adapter and bundle build are
-  registered and tested, but remote/local live compatibility remains open in
-  the Cowork plan; registration is not a compatibility row.
+Cowork's adapter and bundle build are registered and tested, but
+remote/local live compatibility remains open in the Cowork plan.
 
 The current project renderers are implemented and covered by unit/integration
 tests. The shared launch repair, Claude's ordered neutral-runner migration, and

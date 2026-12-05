@@ -10,13 +10,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from .cloud_bootstrap import auth_options, canonical_remote, git, install_credentials, primary_spec, run
+from .cloud_bootstrap import auth_options, canonical_remote, framework_path, git, install_credentials, primary_spec, run
 
 
 def layout(config: dict, primary: Path) -> list[tuple[dict, Path]]:
     entry = dict(primary_spec(config), name=primary.name, access="write", publication="pr")
     result = [(entry, primary)]
-    root = primary.parent.parent
+    root = framework_path(config, primary)
     for spec in config.get("repositories", []):
         folder = "domains" if spec["kind"] == "domain" else "repositories"
         target = root / folder / spec["name"]

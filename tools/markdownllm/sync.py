@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import time
 from collections import Counter
 from dataclasses import dataclass
@@ -187,6 +188,99 @@ def _classify_fetch_failure(stderr: str) -> str:
     return "fetch-failed"
 
 
+def _is_not_found(stderr: str) -> bool:
+    s = (stderr or "").lower()
+    return "repository not found" in s or "returned error: 404" in s
+
+
+def _https_host(url: str) -> str | None:
+    m = re.match(r"^https://(?:[^@/]+@)?([^/:]+)", (url or "").strip(), re.I)
+    return m.group(1).lower() if m else None
+
+
+def _gh_hosts_file() -> Path:
+    """gh's hosts.yml, located the way gh locates its config directory."""
+    if os.environ.get("GH_CONFIG_DIR"):
+        return Path(os.environ["GH_CONFIG_DIR"]) / "hosts.yml"
+    if os.name == "nt" and os.environ.get("APPDATA"):
+        return Path(os.environ["APPDATA"]) / "GitHub CLI" / "hosts.yml"
+    if os.environ.get("XDG_CONFIG_HOME"):
+        return Path(os.environ["XDG_CONFIG_HOME"]) / "gh" / "hosts.yml"
+    return Path.home() / ".config" / "gh" / "hosts.yml"
+
+
+def _gh_accounts(host: str) -> tuple[str | None, list[str]] | None:
+    """(active login, other logins) for ``host`` from gh's own config file.
+
+    Offline and bounded by construction: one local file read, no subprocess,
+    no network (`gh auth status` validates tokens against the API and can
+    hang on exactly the machine that is failing). Only the login keys are
+    read — token fields are never touched or returned. ``None`` when gh is
+    not installed or its config does not name ``host``.
+    """
+    if shutil.which("gh") is None:
+        return None
+    try:
+        data = yaml.safe_load(_gh_hosts_file().read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, yaml.YAMLError):
+        return None
+    entry = data.get(host) if isinstance(data, dict) else None
+    if not isinstance(entry, dict):
+        return None
+    active = entry.get("user") if isinstance(entry.get("user"), str) else None
+    users = entry.get("users")
+    names = [str(k) for k in users] if isinstance(users, dict) else []
+    return active, [n for n in names if n != active]
+
+
+def _not_visible_detail(repo: Path, remote: str | None,
+                        stderr: str) -> str | None:
+    """Diagnose GitHub's "Repository not found" on an https remote.
+
+    The host answered, so it is reachable; for a private repository GitHub
+    gives the same words for "does not exist" and "the presented account
+    cannot see it" (`a-remote-fetched-before-and-not-found-now-is-a-
+    credential-change`). On a machine with more than one account the second
+    reading is the common one, and the hint names the switch. It never
+    switches: choosing an account is the operator's act. SSH remotes and
+    other hosts stay undiagnosed — the key, not the gh account, decides there.
+    """
+    if not remote or not _is_not_found(stderr):
+        return None
+    url = _git(repo, "remote", "get-url", remote)
+    if url is None or url.returncode != 0:
+        return None
+    host = _https_host(url.stdout)
+    accounts = _gh_accounts(host) if host else None
+    if host is None or (host != "github.com" and accounts is None):
+        return None
+    seen = _git(repo, "for-each-ref", "--count=1", "--format=%(refname)",
+                f"refs/remotes/{remote}/")
+    before = ("; this clone has fetched it before"
+              if seen is not None and seen.returncode == 0
+              and seen.stdout.strip() else "")
+    why = ('(GitHub answers "Repository not found" for a private repo the '
+           f'active account cannot see{before})')
+    if accounts is None or accounts[0] is None:
+        return (f"not visible to the signed-in account {why} — switch "
+                "account (e.g. `gh auth switch`) and retry")
+    active, others = accounts
+    if others:
+        tries = " or ".join(f"`gh auth switch --user {o}`" for o in others)
+        hint = f"try {tries}, then retry"
+    else:
+        hint = ("no other gh account is signed in — `gh auth login` with the "
+                "account that can see it, then retry")
+    return f"not visible to the signed-in account `{active}` {why} — {hint}"
+
+
+def _fetch_remote(remotes_stdout: str) -> str | None:
+    names = remotes_stdout.split()
+    if not names:
+        return None
+    return "origin" if "origin" in names else names[0]
+
+
 def _first_stderr_line(stderr: str, token: str | None = None) -> str:
     for line in (stderr or "").splitlines():
         if line.strip():
@@ -272,8 +366,11 @@ def sync_repo(repo: Path, fetch: bool = True, timeout: int = DEFAULT_TIMEOUT,
             state = SyncState(_classify_fetch_failure(f.stderr))
             detail = "orienting from last-fetched state"
             if state is SyncState.FETCH_FAILED:
+                named = _not_visible_detail(
+                    repo, _fetch_remote(remotes.stdout), f.stderr)
                 detail = (
-                    f"undiagnosed ({_first_stderr_line(f.stderr, token)}) — "
+                    f"{named}; orienting from last-fetched state" if named
+                    else f"undiagnosed ({_first_stderr_line(f.stderr, token)}) — "
                     "orienting from last-fetched state")
             elif state is SyncState.PERMISSION_DENIED:
                 detail = (
@@ -599,8 +696,12 @@ def autopush_repo(repo: Path, timeout: int = DEFAULT_TIMEOUT) -> dict:
         out["state"] = _classify_fetch_failure(p.stderr)
         out["detail"] = "could not publish — commit stands as publication debt (`mdllm estate-sync --status`)"
         if out["state"] == "fetch-failed":
-            out["detail"] = (f"undiagnosed ({_first_stderr_line(p.stderr)}) — "
-                             f"commit stands as publication debt (`mdllm estate-sync --status`)")
+            named = _not_visible_detail(repo, remote_name, p.stderr)
+            out["detail"] = (
+                f"{named}; commit stands as publication debt "
+                "(`mdllm estate-sync --status`)" if named
+                else f"undiagnosed ({_first_stderr_line(p.stderr)}) — "
+                "commit stands as publication debt (`mdllm estate-sync --status`)")
     return out
 
 

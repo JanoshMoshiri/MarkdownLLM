@@ -77,9 +77,13 @@ def validate_credential_name(value) -> None:
 
 
 def validate_estate_config(config: dict) -> None:
-    if set(config) != {"schema_version", "framework_repo", "framework_commit",
-                       "workspace_directory", "primary", "repositories"}:
+    fields = {"schema_version", "framework_repo", "framework_commit",
+              "workspace_directory", "primary", "repositories"}
+    if set(config) - {"layout"} != fields:
         raise ValueError("environment.json has missing or unknown fields")
+    layout = config.get("layout", "nested")
+    if layout not in ("nested", "siblings"):
+        raise ValueError("layout must be nested or siblings")
     repository_url(config["framework_repo"])
     if not isinstance(config["framework_commit"], str) or not re.fullmatch(r"[0-9a-f]{40}", config["framework_commit"]):
         raise ValueError("framework_commit must be a full lowercase commit SHA")
@@ -87,9 +91,11 @@ def validate_estate_config(config: dict) -> None:
     if not isinstance(workspace, str):
         raise ValueError("workspace_directory must be a string")
     path = PurePosixPath(workspace)
-    if (not path.is_absolute() or len(path.parts) < 4 or ".." in path.parts
-            or path.name not in {"domain", "domains", "repositories"}
+    if (path.anchor != "/" or len(path.parts) < 2 or ".." in path.parts
             or str(path) != workspace):
+        raise ValueError("workspace_directory must be an absolute, canonical workspace base")
+    if layout == "nested" and (len(path.parts) < 4 or
+                               path.name not in {"domain", "domains", "repositories"}):
         raise ValueError("workspace_directory must end in domain(s) or repositories beneath the framework")
     primary = config["primary"]
     base_fields = {"repo", "kind", "credential_env", "boundary_terms_env"}
@@ -115,7 +121,9 @@ def validate_estate_config(config: dict) -> None:
         if entry["kind"] != "domain" and entry["boundary_terms_env"] is not None:
             raise ValueError("boundary_terms_env belongs only to a domain")
         if entry is primary:
-            if (path.name == "repositories") != (entry["kind"] == "repository"):
+            if layout == "siblings" and repo_name(entry["repo"]).lower() == repo_name(config["framework_repo"]).lower():
+                raise ValueError("primary and framework sibling checkouts must have different names")
+            if layout == "nested" and (path.name == "repositories") != (entry["kind"] == "repository"):
                 raise ValueError("workspace_directory does not match primary kind")
             continue
         name = entry["name"]
@@ -239,6 +247,16 @@ def canonical_remote(value: str) -> str:
     return f"https://github.com/{match[1]}.git" if match else value
 
 
+def repo_name(url: str) -> str:
+    return url.rsplit("/", 1)[1].removesuffix(".git")
+
+
+def framework_path(config: dict, domain: Path) -> Path:
+    if config.get("layout") == "siblings":
+        return domain.parent / repo_name(config["framework_repo"])
+    return domain.parent.parent
+
+
 def existing_domain(config: dict, domain: Path) -> Path:
     """Check exact ownership and layout before touching a parent directory."""
     domain = domain.absolute()
@@ -255,23 +273,33 @@ def existing_domain(config: dict, domain: Path) -> Path:
         pass  # Preparation may restore the explicitly declared origin, never guess it.
     elif origin.returncode != 0 or canonical_remote(origin.stdout.strip()) != primary["repo"]:
         raise ValueError("checkout origin differs from domain_repo")
-    expected_name = primary["repo"].rsplit("/", 1)[1].removesuffix(".git")
+    expected_name = repo_name(primary["repo"])
     if domain.name != expected_name:
         raise ValueError("checkout directory differs from the repository name")
-    return domain.parent.parent
+    root = framework_path(config, domain)
+    if root != root.resolve():
+        raise ValueError("framework checkout must not have symlink ancestors")
+    return root
 
 
 def materialise(config: dict, domain: Path) -> Path:
     """Surround the existing clone without moving or checking it out."""
     root = existing_domain(config, domain)
     pin = config["framework_commit"]
+    siblings = config.get("layout") == "siblings"
+    if siblings and not (root / ".git").is_dir():
+        raise ValueError("select the independent sibling framework checkout at the manifest pin")
     if (root / ".git").exists():
-        if not (root / ".git").is_dir() or git(root, "rev-parse", "HEAD") != pin:
+        if (not (root / ".git").is_dir()
+                or Path(git(root, "rev-parse", "--show-toplevel")).resolve() != root
+                or git(root, "rev-parse", "HEAD") != pin):
             raise ValueError("cached framework differs from the pin; reset the environment cache")
         if canonical_remote(git(root, "config", "--get", "remote.origin.url")) != config["framework_repo"]:
             raise ValueError("cached framework origin differs from framework_repo")
         if git(root, "status", "--porcelain", "--untracked-files=normal"):
             raise ValueError("cached framework has changes; inspect it before resetting the cache")
+        if siblings and git(root, "rev-parse", "--is-shallow-repository") != "false":
+            raise ValueError("sibling framework checkout must include history")
     else:
         # Only the host-created domain container may already occupy this root.
         if set(p.name for p in root.iterdir()) != {domain.parent.name}:
@@ -308,8 +336,9 @@ def materialise(config: dict, domain: Path) -> Path:
                 for source, destination in reversed(moved):
                     destination.rename(source)
                 raise
-    git(root, "check-ignore", "--no-index", "--",
-        domain.relative_to(root).as_posix() + "/AGENTS.md")
+    if not siblings:
+        git(root, "check-ignore", "--no-index", "--",
+            domain.relative_to(root).as_posix() + "/AGENTS.md")
     if (root / "tools/markdownllm/cloud_bootstrap.py").read_text(encoding="utf-8") != Path(__file__).read_text(encoding="utf-8"):
         raise ValueError("bootstrap differs from pinned source; regenerate the complete bundle")
     if config["schema_version"] == 2:

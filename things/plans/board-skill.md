@@ -2,7 +2,7 @@
 id: board-skill
 type: plan
 status: in-progress
-version: 1.3
+version: 1.4
 created: 2026-12-02
 priority: high
 tags: [orchestration, board, seat, derived-view, skill]
@@ -61,12 +61,24 @@ private to that seat.
 [--title <text>]`, run with an interpreter that can import `yaml` (the route
 `sh tools/mdllm.sh` selects; the repository `.venv` is one). It reads, and
 writes only the `--out` file; it never publishes and never touches a repo.
+Since Phase 3 the same builder is also `mdllm board` (the floor's launch
+route, same arguments): with no `--out` it writes
+`<git-dir>/mdllm/board.html` of `--root`, outside the worktree, and its
+output ends with `board-file: <path>` and `board-address: …`.
+`--record-address <slug> [--url <url>]` keeps where the board was published
+in the clone's local git config (`mdllm.board.slug`, `mdllm.board.url`),
+never in a commit; `--address` reads it back; `--cards` lists every card.
+The page opens with a doctype, a UTF-8 charset and a viewport.
 
 - **Reads.** Per repository: the records through the floor's own `scan`
   (types `plan`, `workflow-run`, `ticket`, `cue`, `conflict`, under `things/`,
   skipping `/imports/`); the last commit date per file from `git log`; the
   floor's trigger evaluation (`evaluate_results`); the floor's cue report
-  (`cues_report`); and the files in `<upstream>..HEAD` for publication.
+  (`cues_report`); the files in `<upstream>..HEAD` for publication; and the
+  last body change per file, from one `git log -p -U0` over `things`: a
+  commit whose every hunk ends above the closing frontmatter fence (tracked
+  back from HEAD by each such commit's net line delta) touched frontmatter
+  only and is skipped.
   "Today" is `markdownllm.clock.today()`, so `MDLLM_TODAY` pins it.
 - **Lanes** (first matching rule wins). A terminal status (`completed`,
   `cancelled`, `closed`, `resolved`, `answered`, `abandoned`) goes to Done, only
@@ -74,19 +86,37 @@ writes only the `--out` file; it never publishes and never touches a repo.
   Then: `ticket` to Waiting; `cue` or `conflict` to Decide; a record with a
   fired trigger to Review due; `blocked` to Waiting; `paused` to Paused;
   `in-progress` or `active` to Doing if touched within 21 days, else Stalled;
-  anything else to Backlog.
+  anything else to Backlog. Lanes use the last commit of any kind, since a
+  status change is real movement and lives in frontmatter. Within each lane
+  cards sort critical, high, medium, low, then no priority, then by
+  staleness. In Done, real records come first and answered cues sit behind
+  one "N answered cues" control that expands them.
 - **Runs as stage cards.** An explicit `workflow-run` shows its
   `current_stage`. A `workflow-definition` with a `carrier` makes every thing
   of the carrier type a run of it (workflow-state.md, Carrier Binding): the
   card shows `stage <status>`, mapped through `carrier.map` when present,
   resolved by the floor's own `workflows.carrier_types` and `stage_of`. A
   seat's dispatches are read this way.
-- **Badges.** priority; type and status; `stage <current_stage>` on a
-  `workflow-run`; `agent-ready` when the record says `agent_ready: true`;
-  review fired (date of the fired time trigger); trigger (date, within 30
-  days); cue owed (changed with no reconciliation cue raised); committed
-  locally, not yet published; untouched N days; and the repository name when
-  more than one repository is in scope.
+- **Badges.** priority (not on Done cards); type and status;
+  `stage <current_stage>` on a `workflow-run`; `agent-ready` when the record
+  says `agent_ready: true`; review fired (date of the fired time trigger);
+  trigger (date, within 30 days); cue owed (changed with no reconciliation
+  cue raised); committed locally, not yet published; `body unchanged N days`
+  (days since the last body change, so a bulk frontmatter pass such as a
+  reckoning's dispositions does not reset it; a pass that also writes a body
+  section still counts); and the repository name when more than one
+  repository is in scope.
+- **Why it fired.** A card with a fired trigger carries a "Fired:" line: the
+  trigger's condition, with the declaration's `note` when it has one.
+- **Domain filter.** When more than one repository is in scope, the filter
+  bar carries a "domain" dropdown: "All domains" plus one option per
+  repository, named as the card badge names it. It narrows every lane, the
+  lane counts and the header stats, and combines with the other filters
+  (AND). The health tiles follow it: other repositories' publication tiles
+  hide, and the triggers, cues and runs tiles show the chosen repository's
+  figures (precomputed per repository by the builder). Like the other
+  filters it is not remembered across reloads. With one repository in scope
+  the dropdown is omitted, not disabled.
 - **Phase counts.** `phases x/y` from `- [x] **Phase` lines, replaced by
   `items P0 a/b ...` when the body has `### Phase N` sections.
 - **Output.** One self-contained HTML page: header from the scope and date,
@@ -139,4 +169,14 @@ writes only the `--out` file; it never publishes and never touches a repo.
   by hand; workflow-run stages and an optional `agent_ready` boolean are shown.
   Phase 3 (the skill and its harness projection) is next.
 - 2026-12-02: carrier-bound runs added on the coordinator's correction: things of a definition's carrier type show as stage cards, via the floor's carrier resolution.
+- 2026-12-03: domain filter added on the operator's request ("a domain drop
+  down so you can filter by domain"): a dropdown over the repositories in
+  scope, applied client-side to cards, lane counts, stats and health tiles;
+  omitted with a single repository. Tests in `test_board_builder.py`.
+- 2026-12-03: on the coordinator's follow-up, four board fixes: answered
+  cues collapse behind a count in Done (they were 39 of 40 Done cards);
+  fired cards say why (condition plus the trigger's `note`); Done cards drop
+  the priority badge and lanes sort strictly by priority, an unknown value
+  last; the age badge reads the last body change, skipping frontmatter-only
+  commits, while lanes keep the any-commit age.
 - 2026-12-05: Phase 3 built on the operator's approval. `mdllm board`, the `/board` command and its build-only Copilot prompt; the address kept in local git config, never the repository; the charset fix that garbled the middle dot when the page was opened from disk. Existing workspaces receive `/board` by domain refresh, the way they received `/watch`. Phase 4 (the proof on two boards) is next.

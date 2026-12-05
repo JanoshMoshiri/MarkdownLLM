@@ -17,6 +17,13 @@ hook legs in `precommit` and the git gate in `touchpoints`; the
 estate-mechanics commit diagram, which cannot host a block, is checked
 against the same legs.
 
+D2 (2026-12-03) did the same for the map and the adapters. The operator
+guide's adapter list is the `adapters` block, read from the adapter registry
+through its front; the map's View 4 is checked against the same registry,
+View 2's drawn edges against the frontmatter, View 3's accessible
+description against the subcommands, and every count the map states against
+its source.
+
 The split follows the precedent `coherence-mechanism-build` Phase 1 set for
 the entry file: generate where a block can own the whole fact; check where
 authored prose wraps a derivable one. A mermaid diagram cannot host a managed
@@ -44,9 +51,12 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import adapters as harness_adapters
 from .domain_kernel import apply_domain_kernel, domain_kernel_status
+from .harness_ports import HarnessContext
 from .kernel_gen import normalize_newlines
-from .model import Finding, SEV_ERROR, SEV_WARNING, parse_frontmatter
+from .model import (Finding, SEV_ERROR, SEV_WARNING, load_schema,
+                    parse_frontmatter)
 from .precommit import (REFUSES_ALWAYS, REFUSES_NEVER, REFUSES_PER_GATE,
                         GitHook, git_hooks)
 from .repository_view import RepositoryView
@@ -63,7 +73,7 @@ SITE_CONFIG = "docs/_config.yml"
 # `commit-legs` (public-docs-face-build D1) is the one place the docs say
 # what runs at every commit; every other page links to it.
 DOCS_BLOCKS: dict[str, tuple[str, ...]] = {
-    OPERATOR_GUIDE: ("toolbox", "commit-legs"),
+    OPERATOR_GUIDE: ("toolbox", "commit-legs", "adapters"),
     FRAMEWORK_MAP: ("spec-edges",),
 }
 
@@ -310,9 +320,82 @@ def _db_commit_legs(root: Path, view: RepositoryView | None,
     return "\n".join(lines)
 
 
+# --------------------------------------------------------------- the adapter registry
+
+
+# The two binding shapes, as the map's View 4 and the guide name them. The
+# shape is read from the renderer — an adapter whose render owns no project
+# artifact binds at run time — the same signal `harness_diagnostics` reads
+# for "configuration: not-applicable". Never a per-adapter list here.
+SHAPE_PROJECT = "project-bound"
+SHAPE_RUNTIME = "run-time-bound"
+_SHAPE_CONTEXT_ROOT = ".."   # any relative root: a render is pure
+
+
+@dataclass(frozen=True)
+class AdapterRow:
+    name: str
+    aliases: tuple[str, ...]     # CLI spellings that resolve to this adapter
+    moments: tuple[str, ...]     # lifecycle moments it binds mechanically
+    shape: str                   # SHAPE_PROJECT or SHAPE_RUNTIME
+    artifacts: tuple[str, ...]   # the project paths its render owns
+
+
+def adapter_rows() -> tuple[AdapterRow, ...]:
+    """Every registered harness adapter, by name, read through the registry
+    front and the declared ports alone (D2). Rendering is pure, so the shape
+    is computed, not declared."""
+    context = HarnessContext(framework_root_rel=_SHAPE_CONTEXT_ROOT)
+    rows = []
+    for name in harness_adapters.names():
+        adapter = harness_adapters.get(name)
+        rendered = tuple(sorted(adapter.render(context)))
+        rows.append(AdapterRow(
+            name=name,
+            aliases=tuple(sorted(alias for alias, target
+                                 in harness_adapters.ALIASES.items()
+                                 if target == name)),
+            moments=tuple(adapter.capabilities().lifecycle_moments),
+            shape=SHAPE_PROJECT if rendered else SHAPE_RUNTIME,
+            artifacts=rendered))
+    return tuple(rows)
+
+
+def _db_adapters(root: Path, view: RepositoryView | None,
+                 rows: tuple[SubcommandRow, ...] | None) -> str:
+    """The operator guide's adapter list, from the registry (D2). Until
+    2026-12-03 the guide named three adapters by hand while five were
+    registered. Registration facts only; which build was verified on which
+    surface stays written, in the prose and the plans that own the evidence."""
+    lines = ["| Adapter | Also accepted as | Lifecycle moments it binds | Binding shape |",
+             "|---|---|---|---|"]
+    for r in adapter_rows():
+        aliases = ", ".join(f"`{a}`" for a in r.aliases) or "—"
+        moments = ", ".join(f"`{m}`" for m in r.moments) or "—"
+        if r.shape == SHAPE_PROJECT:
+            shape = (f"{SHAPE_PROJECT} — renders "
+                     + ", ".join(f"`{_cell(a)}`" for a in r.artifacts))
+        else:
+            shape = f"{SHAPE_RUNTIME} — renders no project artifact"
+        lines.append(f"| `{r.name}` | {aliases} | {moments} | {shape} |")
+    lines += [
+        "",
+        f"A {SHAPE_PROJECT} adapter renders files into the project, which "
+        "`mdllm adapter-install` reviews before writing. A "
+        f"{SHAPE_RUNTIME} adapter renders nothing into the project and binds "
+        "when a session starts; `mdllm doctor` reports its project "
+        "configuration as not applicable.",
+        "",
+        "Registration means the adapter meets the build-time contracts. It "
+        "is not a compatibility claim.",
+    ]
+    return "\n".join(lines)
+
+
 _DB_BUILDERS = {
     "toolbox": _db_toolbox,
     "commit-legs": _db_commit_legs,
+    "adapters": _db_adapters,
     "spec-edges": _db_spec_edges,
 }
 
@@ -620,6 +703,196 @@ def _commit_diagram_findings(text: str, hooks: tuple[GitHook, ...]
     return out
 
 
+# --------------------------------------------------------------- D2: the map against its owners
+
+
+_ACC_DESCR = re.compile(r"accDescr\s*\{(.*?)\n\s*\}", re.DOTALL)
+_NODE_DEF = re.compile(r'\b([A-Za-z][A-Za-z0-9_]*)\["([^"]*)"\]')
+_SUBGRAPH_ID = re.compile(r'^\s*subgraph\s+([A-Za-z0-9_]+)\s*\["([^"]*)"\]\s*$')
+_EDGE = re.compile(r'^\s*([A-Za-z][A-Za-z0-9_]*)\s*(-->|---|-\.->)\s*'
+                   r'\|"?([^|"]*?)"?\|\s*([A-Za-z][A-Za-z0-9_]*)\s*$')
+_SUBCOMMAND_COUNT = re.compile(
+    r"\b(\d+)\s+(?:mechanical\s+|mdllm\s+)?subcommands\b")
+_SPEC_COUNT = re.compile(r"\b(\d+)\s+spec(?:\s+things|s)\b")
+
+
+def _acc_descr(section: str) -> str | None:
+    """The text of a mermaid block's `accDescr { … }` — what a screen
+    reader speaks in place of the drawing."""
+    m = _ACC_DESCR.search(section)
+    return m.group(1) if m else None
+
+
+def _names_word(text: str, word: str) -> bool:
+    """`word` appears as a whole name: a hyphen joins words, so
+    `standing-watch` does not name `watch`."""
+    return re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", text,
+                     re.IGNORECASE) is not None
+
+
+def _label_names(label: str) -> set[str]:
+    """The names a View 4 node label gives, normalised to registry
+    spelling: `Claude Code / Codex` gives `claude-code` and `codex`."""
+    first = re.sub(r"\(.*?\)", "", label.split("<br")[0]).strip().lower()
+    return {re.sub(r"\s+", "-", part.strip()) for part in first.split("/")
+            if part.strip()}
+
+
+def _view4_findings(text: str, adapters: tuple[AdapterRow, ...]) -> list[Finding]:
+    """View 4 against the adapter registry (D2): a node naming each
+    registered adapter, inside the band whose title names its binding
+    shape, and the accessible description naming each. The drawing's other
+    nodes and every evidence note stay authored."""
+    section = _mermaid_section("\n" + text, "View 4")
+    if section is None:
+        return [Finding(SEV_WARNING, FRAMEWORK_MAP,
+                        "View 4's mermaid block not found — the adapter "
+                        "check could not run")]
+    graphs = _subgraphs(section)
+    labels = [label for _, label in _NODE_DEF.findall(section)]
+    acc = _acc_descr(section) or ""
+    out: list[Finding] = []
+    for row in adapters:
+        keys = {row.name, *row.aliases}
+        if not any(keys & _label_names(label) for label in labels):
+            out.append(Finding(SEV_ERROR, FRAMEWORK_MAP,
+                f"View 4 has no node for adapter `{row.name}` — the registry "
+                f"holds it; draw it inside the `{row.shape}` band"))
+        else:
+            bands = [title for title, members in graphs
+                     if any(keys & _label_names(m) for m in members)]
+            if not any(row.shape in title.lower() for title in bands):
+                owns = ("owns a project artifact" if row.shape == SHAPE_PROJECT
+                        else "owns no project artifact")
+                out.append(Finding(SEV_ERROR, FRAMEWORK_MAP,
+                    f"View 4 draws adapter `{row.name}` outside the "
+                    f"`{row.shape}` band — its render {owns}"))
+        spellings = {s for n in keys for s in (n, n.replace("-", " "))}
+        if not any(_names_word(acc, s) for s in spellings):
+            out.append(Finding(SEV_ERROR, FRAMEWORK_MAP,
+                f"View 4's accessible description does not name adapter "
+                f"`{row.name}` — a screen reader hears that text in place of "
+                f"the drawing"))
+    return out
+
+
+def _subgraph_members(section: str) -> dict[str, tuple[str, list[str]]]:
+    """{subgraph id: (title, member node ids)} for each top-level subgraph."""
+    out: dict[str, tuple[str, list[str]]] = {}
+    current: str | None = None
+    depth = 0
+    for line in section.splitlines():
+        m = _SUBGRAPH_ID.match(line)
+        if m:
+            depth += 1
+            if depth == 1:
+                current = m.group(1)
+                out[current] = (m.group(2), [])
+            continue
+        if line.strip() == "end" and depth:
+            depth -= 1
+            if depth == 0:
+                current = None
+            continue
+        if current is not None:
+            out[current][1].extend(nid for nid, _ in _NODE_DEF.findall(line))
+    return out
+
+
+def _view2_edge_findings(text: str, specs: tuple[SpecRef, ...],
+                         relations) -> list[Finding]:
+    """Every View 2 edge whose label is a declared relation exists in the
+    frontmatter (D2). An edge drawn from a band applies to each member; a
+    `---` edge is symmetric and may sit on either side. A label that is not
+    a relation is a conceptual arrow and is not checked — a rule about the
+    label, not a list of exceptions."""
+    section = _mermaid_section("\n" + text, "View 2")
+    if section is None:
+        return [Finding(SEV_WARNING, FRAMEWORK_MAP,
+                        "View 2's mermaid block not found — the drawn-edge "
+                        "check could not run")]
+    rels = {str(r) for r in relations}
+    labels = dict(_NODE_DEF.findall(section))
+    groups = _subgraph_members(section)
+
+    def spec_of(nid: str) -> SpecRef | None:
+        label = labels.get(nid)
+        if label is None:
+            return None
+        name = _STATUS_TAG.sub("", label.split("<br")[0].strip()).strip()
+        return next((s for s in specs if name in s.label_keys), None)
+
+    out: list[Finding] = []
+    for line in section.splitlines():
+        m = _EDGE.match(line)
+        if not m:
+            continue
+        src, arrow, label, dst = m.groups()
+        rel = label.strip()
+        if rel not in rels:
+            continue
+        band = f" (drawn from the band `{groups[src][0]}`)" if src in groups else ""
+        for s_id in (groups[src][1] if src in groups else [src]):
+            for t_id in (groups[dst][1] if dst in groups else [dst]):
+                s, t = spec_of(s_id), spec_of(t_id)
+                if s is None or t is None:
+                    continue
+                if (rel, t.id) in s.edges:
+                    continue
+                if arrow == "---" and (rel, s.id) in t.edges:
+                    continue
+                out.append(Finding(SEV_ERROR, FRAMEWORK_MAP,
+                    f"View 2 draws `{s.rel}` `{rel}` `{t.rel}`{band}, but "
+                    f"`{s.rel}` declares no `{rel}` edge to `{t.id}` — the "
+                    f"frontmatter wins; move the node to a band whose label "
+                    f"is true of it, or draw the edge it declares"))
+    return out
+
+
+def _view3_accdescr_findings(text: str, names: set[str]) -> list[Finding]:
+    """View 3's accessible description names every subcommand (D2; the
+    plan's routed accDescr check, in its completeness form)."""
+    section = _mermaid_section("\n" + text, "View 3")
+    acc = _acc_descr(section) if section is not None else None
+    if acc is None:
+        return [Finding(SEV_WARNING, FRAMEWORK_MAP,
+                        "View 3's accessible description not found — the "
+                        "accDescr check could not run")]
+    return [Finding(SEV_ERROR, FRAMEWORK_MAP,
+                f"View 3's accessible description does not name subcommand "
+                f"`{n}` — a screen reader hears that text in place of the "
+                f"drawing, which carries it")
+            for n in sorted(names) if not _names_word(acc, n)]
+
+
+def _map_count_findings(text: str, subcommands: int | None,
+                        specs: int) -> list[Finding]:
+    """Every count the map states, at every occurrence (D2, folding in
+    `mechanical-coherence-checks-backlog`'s View 1 count). The spec-thing
+    count drifted by hand twice; the coherence check that replaced it read
+    only the first "N mechanical subcommands" on the page. `subcommands` is
+    None when the CLI inventory was not supplied — the caller says so."""
+    out: list[Finding] = []
+
+    def line_of(at: int) -> int:
+        return text.count("\n", 0, at) + 1
+
+    if subcommands is not None:
+        for m in _SUBCOMMAND_COUNT.finditer(text):
+            if int(m.group(1)) != subcommands:
+                out.append(Finding(SEV_ERROR, FRAMEWORK_MAP,
+                    f"line {line_of(m.start())} says {m.group(1)} subcommands "
+                    f"but the CLI defines {subcommands} — fix every count in "
+                    f"the commit the subcommand lands"))
+    for m in _SPEC_COUNT.finditer(text):
+        if int(m.group(1)) != specs:
+            out.append(Finding(SEV_ERROR, FRAMEWORK_MAP,
+                f"line {line_of(m.start())} says {m.group(1)} spec things but "
+                f"{specs} root and docs/ files are typed "
+                f"{', '.join(SPEC_TYPES)}"))
+    return out
+
+
 def docs_block_findings(root: Path, view: RepositoryView | None = None,
                         rows: tuple[SubcommandRow, ...] | None = None,
                         ) -> list[Finding]:
@@ -657,8 +930,9 @@ def docs_block_findings(root: Path, view: RepositoryView | None = None,
     if rows is None:
         findings.append(Finding(SEV_WARNING, OPERATOR_GUIDE,
             "the CLI's subcommand inventory was not supplied to this call — "
-            "the toolbox drift and annotation checks, and View 3's node "
-            "check, could not run (`mdllm coherence` and `mdllm docs --check` "
+            "the toolbox drift and annotation checks, View 3's node and "
+            "accessible-description checks, and the map's subcommand counts "
+            "could not run (`mdllm coherence` and `mdllm docs --check` "
             "supply it)"))
     else:
         names = subcommand_names(rows)
@@ -666,8 +940,22 @@ def docs_block_findings(root: Path, view: RepositoryView | None = None,
             findings.extend(_toolbox_findings(texts[OPERATOR_GUIDE], names))
         if texts[FRAMEWORK_MAP] is not None:
             findings.extend(_view3_findings(texts[FRAMEWORK_MAP], names))
-    if texts[FRAMEWORK_MAP] is not None:
-        findings.extend(_view2_findings(texts[FRAMEWORK_MAP], spec_set(root, view)))
+            findings.extend(_view3_accdescr_findings(texts[FRAMEWORK_MAP], names))
+    fmap = texts[FRAMEWORK_MAP]
+    if fmap is not None:
+        specs = spec_set(root, view)
+        findings.extend(_view2_findings(fmap, specs))
+        relations = (load_schema(root, view) or {}).get("relations")
+        if isinstance(relations, list):
+            findings.extend(_view2_edge_findings(fmap, specs, relations))
+        else:
+            findings.append(Finding(SEV_WARNING, FRAMEWORK_MAP,
+                "no relation vocabulary declared in _schema.yaml — View 2's "
+                "drawn-edge check could not tell a relation from a "
+                "conceptual arrow, so it did not run"))
+        findings.extend(_view4_findings(fmap, adapter_rows()))
+        findings.extend(_map_count_findings(
+            fmap, len(rows) if rows is not None else None, len(specs)))
     # The commit diagram is checked where the page exists; a root without
     # it makes no claim to check (the same rule the map's views follow).
     mechanics = _read(root, ESTATE_MECHANICS, view)

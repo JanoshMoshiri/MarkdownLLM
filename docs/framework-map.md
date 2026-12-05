@@ -2,7 +2,7 @@
 id: framework-map
 type: guide
 status: draft
-version: 2.5
+version: 2.6
 created: 2026-06-11
 tags: [architecture, orientation, visual]
 linked_things:
@@ -144,8 +144,12 @@ flowchart TD
         semantic layer only - all three operating on it. A band of extension
         specs each extends thing.md: trigger-specification, derived-index,
         provenance, change-reconciliation, workflow-state, coordination-claim,
-        standing-watch, universal-workflow, operating-model, session-memory, belief-revision,
-        retrospective, example-things, reasoning-lenses and thing-lifecycle. A separate band of guides and the
+        standing-watch, session-memory, belief-revision, retrospective,
+        example-things and thing-lifecycle. A band of method specs declares
+        no extends edge to thing.md: universal-workflow implements
+        workflow-state, operating-model extends universal-workflow and
+        workflow-state, and reasoning-lenses carries no outbound edge -
+        read.thing.md and write.thing.md reference it. A separate band of guides and the
         domain bridge - domain-specification-guide, scalability-guide,
         operator-guide, framework-discovery, domain-refresh, interface,
         first-hour, framework-map, estate-mechanics, glossary and
@@ -170,14 +174,16 @@ flowchart TD
         WSTATE["workflow-state (evolving)"]
         COORD["coordination-claim (evolving)"]
         SWATCH["standing-watch (draft)"]
-        UWORK["universal-workflow (draft)"]
-        OPMODEL["operating-model (draft)"]
         SMEM["session-memory"]
         BREV["belief-revision"]
         RETRO["retrospective"]
         EXTH["example-things"]
-        LENS["reasoning-lenses"]
         LIFE["thing-lifecycle (draft)"]
+    end
+    subgraph method ["method specs — no extends edge to thing.md"]
+        UWORK["universal-workflow (draft)"]
+        OPMODEL["operating-model (draft)"]
+        LENS["reasoning-lenses"]
     end
     subgraph guides ["guides & domain bridge"]
         DSG["domain-specification-guide"]
@@ -200,17 +206,28 @@ flowchart TD
     GITW ---|complements| THING
     ORCH ---|integrates with| THING
     ext -->|extends| THING
+    UWORK -->|implements| WSTATE
+    OPMODEL -->|extends| UWORK
+    OPMODEL -->|extends| WSTATE
+    READ -->|references| LENS
+    WRITE -->|references| LENS
     guides -->|applies| core
 ```
 
 Notes on this view:
 
 - **The navigation rule:** when lost, start at `thing.md` and follow one
-  `extends` edge outward. Every extension spec carries an
-  `extends: thing-specification` relation, usually first (exceptions:
-  `provenance` leads with its cluster edge; `reasoning-lenses` carries no
-  outbound links — read/write reference it rather than it extending the atom,
-  but it lives in the same band).
+  `extends` edge outward. Every spec in the extension band carries an
+  `extends: thing-specification` relation, usually first (`provenance`
+  leads with its cluster edge). The method band holds the specs that declare
+  no such edge: `universal-workflow` reaches the atom through
+  `workflow-state`, `operating-model` extends those two, and
+  `reasoning-lenses` carries no outbound links — read/write reference it.
+- **Gated:** an edge whose label is a declared relation (`extends`,
+  `implements`, `references`, `complements`, `validates` …) must exist in the
+  frontmatter, for every member when it is drawn from a band. Labels that are
+  not relations (`defines`, `operates on`, `integrates with`, `applies`) are
+  conceptual arrows and are not checked.
 - The guides column never defines semantics — it only points back inward. You
   can ignore it entirely when reasoning about what the framework *is*;
   it matters when scaffolding, scaling, or refreshing a domain.
@@ -285,16 +302,19 @@ flowchart LR
         estate-check, estate-sync, calc, candidates, cues (the cue question
         read back off the commit stream and held until a human answers it),
         precommit (the hook's legs composed concurrently against one frozen
-        candidate), and the harness-event dispatcher.
+        candidate), runtime-probe, watch (the doorbell on the remote ref),
+        reckon (every attention item's exit), workflows (runs, departures and
+        emerging paths), seat (who sits in this clone), ticket (one turn of
+        a ticket), assemble (explicit bootstrap), publish (guarded outbound
+        publication), and the harness-event dispatcher.
         Generating: kernel, changelog, install-hook, worklog, domain-kernel,
         session-start, mcp-serve, bundle, autopush, adapter-install, docs,
+        cloud (a host-owned checkout and its input route),
         vault-map (a map folder beside the domains for markdown-vault tools,
         written outside every repository), board (a seat's work board,
         regenerated from its records and written outside the worktree) and
         dispatch-payload, which composes a scheduler tick's launch text from
-        the standing dispatch prompt and writes nothing. The
-        new assembly and guarded-publication commands mechanise explicit
-        bootstrap and outbound publication. The division of
+        the standing dispatch prompt and writes nothing. The division of
         labour is the point - the floor owns mechanical validation, structural,
         referential and schema, while the agent owns semantic validation only.
         Never re-perform a mechanical check by reasoning.
@@ -480,12 +500,14 @@ flowchart TB
         binding shapes through declared ports. Project-bound Claude Code and
         Codex adapters render owned project artifacts reviewed by adapter
         install, and real harness events enter the neutral runner. The
-        run-time-bound Cowork adapter renders no project artifact; an
-        account-level bundle and session activation enter the same lifecycle
-        contract. Doctor reads capabilities, render or inspection results,
-        runtime probes, and hash-bound attestations, reporting each fact
-        independently. Cowork's live compatibility remains an open evidence
-        gate even though the adapter is registered.
+        run-time-bound Cowork, OpenClaw and Perplexity adapters render no
+        project artifact; each binds when a session starts and enters the
+        same lifecycle contract. Doctor reads capabilities, render or
+        inspection results, runtime probes, and hash-bound attestations,
+        reporting each fact independently. Registration is not a
+        compatibility claim; the evidence for each adapter is owned by its
+        plan. Cowork's live compatibility remains an open evidence gate even
+        though the adapter is registered.
     }
 
     subgraph CORE["portable core — works with no adapter"]
@@ -506,11 +528,16 @@ flowchart TB
         PC --> RENDER --> ART --> INSTALL
     end
 
-    subgraph RUNTIME["run-time-bound adapter"]
+    subgraph RUNTIME["run-time-bound adapters"]
         CW["Cowork<br/>(registered; live gate open)"]
-        BUNDLE["account bundle<br/>mechanism hash"]
+        OC["OpenClaw<br/>(registered)"]
+        PX["Perplexity<br/>(registered)"]
+        BUNDLE["account bundle or native plugin<br/>mechanism hash"]
         ACT["session activation + emission"]
-        CW --> BUNDLE --> ACT
+        CW --> BUNDLE
+        OC --> BUNDLE
+        PX --> BUNDLE
+        BUNDLE --> ACT
     end
 
     EVENT["real harness event / attestation"]
@@ -518,6 +545,8 @@ flowchart TB
 
     REG --> PC
     REG --> CW
+    REG --> OC
+    REG --> PX
     INSTALL --> EVENT --> BIND
     ACT --> BIND
     DOC -. "capabilities / config / currency" .-> REG
@@ -535,7 +564,13 @@ Notes on this view:
 - Registration proves the adapter satisfies the build-time contracts. A public
   compatibility row requires its own live, graded evidence. Claude Code and
   Codex have named records; Cowork's remote/local records remain owned by its
-  plan.
+  plan. This map makes no compatibility claim for OpenClaw or Perplexity;
+  registration is not one.
+- **Gated:** every registered adapter must have a node here, inside the band
+  for its binding shape, and be named in the accessible description. The
+  shape is read from the adapter's render: one that owns no project artifact
+  is run-time-bound. The operator guide's adapter list is generated from the
+  same registry.
 
 ## View 5 — Two domains: the estate seam
 
@@ -609,20 +644,27 @@ over them:
 - **View 1:** the root file listing and `AGENTS.md` tier structure. The map
   no longer states how many spec things there are: the count drifted by hand
   twice (`repeated-drift-promotes-a-fact-into-the-floor`), and View 2's
-  nodes — gated against the files on disk — are the count.
+  nodes — gated against the files on disk — are the count. **Gated:** every
+  count the page states — subcommands, and spec things if one is ever
+  written again — is checked at every occurrence against the CLI and the
+  files on disk.
 - **View 2:** each spec's `linked_things` frontmatter; the kernel coverage
   count in `kernel.md` frontmatter (`coverage: 6`). **Gated since `mdllm
   docs` landed:** every spec on disk must have a node here, a node's
-  `(status)` tag must match its frontmatter, and the edge list under the
-  view is generated, not drawn.
+  `(status)` tag must match its frontmatter, every drawn edge labelled with
+  a declared relation must exist in the frontmatter, and the edge list under
+  the view is generated, not drawn.
 - **View 3:** `mdllm --help` through the repository's manual launch route.
-  **Gated:** every subcommand must have a node in the `cli` subgraph and
-  every node there must be a subcommand — `mdllm docs --check`, run by the
-  pre-commit coherence leg. The spec each one serves stays drawn by hand.
+  **Gated:** every subcommand must have a node in the `cli` subgraph, every
+  node there must be a subcommand, and the accessible description must name
+  every subcommand — `mdllm docs --check`, run by the pre-commit coherence
+  leg. The spec each one serves stays drawn by hand.
 - **View 4:** `tools/markdownllm/adapters/__init__.py`,
   `harness_ports.py`, `harness_diagnostics.py`, and the adapter capability /
-  render / probe contracts. The plan evidence, not this diagram, decides which
-  named product claims are verified.
+  render / probe contracts. **Gated:** every registered adapter has a node in
+  the band for its shape and is named in the accessible description. The
+  plan evidence, not this diagram, decides which named product claims are
+  verified.
 - **View 5:** `provenance.md` → Cross-Domain Imports (the states and the
   membrane rule) and `mdllm imports-check --help` / `estate-check --help`.
 

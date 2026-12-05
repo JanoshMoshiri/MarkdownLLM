@@ -1,20 +1,19 @@
 ---
 id: a-remote-fetched-before-and-not-found-now-is-a-credential-change
 type: insight
-status: active
-version: 1.0
+status: promoted
+version: 1.1
 created: 2026-09-12
 session: 2026-09-12
 source: both
 confidence: high
 origin: inferred
-disposition: keep-active
-disposition_reason: "A diagnostic heuristic awaiting its mechanism: estate-sync's `undiagnosed` bucket could name the credential case by checking whether the remote-tracking ref already exists. Promoted when that check lands; dismissed if a 'not found' on a previously-fetched remote turns out to have another common cause in practice."
+promoted_to: git-workflow-specification
 tags: [estate-sync, git, credentials, diagnostics, multi-account, machine-axis]
 linked_things:
   - id: git-workflow-specification
     relation: informs
-    notes: "The Machine Axis: estate-sync degrades to 'fetch-failed — undiagnosed' on this case; the diagnosis is available from state git already holds."
+    notes: "The Machine Axis, Bounded and degrading: since 2026-12-03 estate-sync and autopush name this case 'not visible to the signed-in account' instead of 'undiagnosed'."
   - id: a-check-run-where-it-cannot-see-mints-a-false-finding
     relation: supports
     notes: "Same family — the tool reports absence when what it observed was invisibility."
@@ -61,3 +60,16 @@ remotes failed with "Repository not found." All were reachable the moment
 the other logged-in account was made active. The operator then ruled that
 account the standing default. The session's own memory holds the machine
 specifics; this insight holds the diagnostic.
+
+## Promotion (2026-12-03)
+
+It recurred: nine repositories, the same words, diagnosed by hand again.
+The mechanism landed in `tools/markdownllm/sync.py`. On an https GitHub
+remote, "Repository not found" (or an HTTP 404) now reads *not visible to
+the signed-in account*. The line names the active `gh` login and the other
+signed-in logins, read offline from gh's own config file and never its
+tokens, and suggests `gh auth switch --user <other>`. It adds "this clone
+has fetched it before" when a remote-tracking ref proves it. It never
+switches. Without gh it gives the generic hint. SSH remotes and other hosts
+stay `undiagnosed`, because there the key decides and not the gh account.
+Promoted into `git-workflow.md` → The Machine Axis, *Bounded and degrading*.

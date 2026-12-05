@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-05
-generated: 2026-12-05T11:11:48
-generated_from: HEAD@2eb3847
-coverage: 731
+generated: 2026-12-05T11:14:07
+generated_from: HEAD@1fba932
+coverage: 733
 framework_version: 3.51.0
 ---
 
@@ -572,6 +572,7 @@ framework_version: 3.51.0
 - cue-a-literal-date-in-a-fixture-is-a-clock-the-suite-does-not-control-2026-12-01 --subject--> a-literal-date-in-a-fixture-is-a-clock-the-suite-does-not-control
 - cue-a-mechanism-fails-at-its-seams-not-in-its-body-2026-09-14 --subject--> a-mechanism-fails-at-its-seams-not-in-its-body
 - cue-a-preserved-question-is-not-a-done-walk-2026-10-05 --subject--> a-preserved-question-is-not-a-done-walk
+- cue-a-remote-fetched-before-and-not-found-now-is-a-credential-change-2026-12-03 --subject--> a-remote-fetched-before-and-not-found-now-is-a-credential-change
 - cue-a-ruling-triages-more-cheaply-than-a-mechanism-retro-2026-09-13 --subject--> a-ruling-triages-more-cheaply-than-a-mechanism
 - cue-a-true-primitive-is-discovered-not-authored-2026-10-20 --subject--> a-true-primitive-is-discovered-not-authored
 - cue-a-uniform-answer-is-a-dead-judgment-2026-10-17 --subject--> a-uniform-answer-is-a-dead-judgment
@@ -711,6 +712,7 @@ framework_version: 3.51.0
 - cue-git-workflow-specification-2026-10-17 --subject--> git-workflow-specification
 - cue-git-workflow-specification-2026-12-02 --subject--> git-workflow-specification
 - cue-git-workflow-specification-2026-12-02-git-gate-report-only --subject--> git-workflow-specification
+- cue-git-workflow-specification-2026-12-03 --subject--> git-workflow-specification
 - cue-git-workflow-specification-retro-2026-09-13 --subject--> git-workflow-specification
 - cue-glossary-2026-10-20 --subject--> glossary
 - cue-glossary-2026-10-27 --subject--> glossary

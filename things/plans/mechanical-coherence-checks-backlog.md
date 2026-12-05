@@ -2,7 +2,7 @@
 id: mechanical-coherence-checks-backlog
 type: plan
 status: in-progress
-version: 1.9
+version: 1.10
 created: 2026-06-27
 priority: high
 tags: [coherence, floor, drift, tooling, backlog]
@@ -61,6 +61,9 @@ continuity Open Threads on its retirement (`dissolve-continuity-into-reconciliat
 - ~~framework-map subcommand count → mechanical check~~ **— done (v3.17.1).** The
   map's subcommand count had drifted twice by hand; `coherence` now compares the map's
   stated count against the live CLI surface (retrospective 06d rec #2).
+  *(2026-12-03: replaced by `docs_blocks._map_count_findings`, which checks
+  every count on the page rather than the first — see the View 1 count item
+  below.)*
 - ~~Retired-vocabulary reappearance check~~ **— built (v3.17.2) then reverted (v3.17.3).**
   `retired_terms` in `_schema.yaml` + a `coherence` Warning flagged live occurrences of a
   retired name. Removed because it could only stay quiet via a hand-maintained `allow`
@@ -451,4 +454,4 @@ each fact drifts again.
 ## Added 2026-10-20 (from the October retrospective and the positioning commit)
 
 - **estate-sync names the credential case.** A remote fetched before and "not found" now is a credential change in every instance on record (eleven repos said it on 2026-10-17); the check is whether the remote-tracking ref already exists. `framework-retrospective-2026-10` → What Should Change, item 5.
-- **The framework map's View 1 count.** The spec-thing count in `docs/framework-map.md`'s View 1 prose has now drifted by hand twice (two behind on 2026-09-24, two behind on 2026-10-18); `repeated-drift-promotes-a-fact-into-the-floor` says the second drift is the case for mechanising it — the count is derivable from frontmatter `type` under root and `docs/`.
+- ~~**The framework map's View 1 count.**~~ **— done (2026-12-03, landed in `public-docs-face-build` D2, build `f547141`).** The spec-thing count in `docs/framework-map.md`'s View 1 prose has now drifted by hand twice (two behind on 2026-09-24, two behind on 2026-10-18); `repeated-drift-promotes-a-fact-into-the-floor` says the second drift is the case for mechanising it — the count is derivable from frontmatter `type` under root and `docs/`. The map had since dropped the spec-thing count, so the check now covers every count the page states, at every occurrence: "N subcommands" against the CLI rows and "N spec things" against `docs_blocks.spec_set` (`_map_count_findings`, an Error in the coherence leg). It replaces the v3.17.1 Warning, which read only the first "N mechanical subcommands". Built there because the docs plan owns its checks since the 2026-12-03 ruling.
