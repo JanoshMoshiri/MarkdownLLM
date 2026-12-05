@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-05
-generated: 2026-12-05T12:10:06
-generated_from: HEAD@5467e93
-coverage: 735
+generated: 2026-12-05T12:25:50
+generated_from: HEAD@090206c
+coverage: 737
 framework_version: 3.51.0
 ---
 
@@ -307,6 +307,9 @@ framework_version: 3.51.0
 - boundary-respect-was-interpretation-not-enforcement --complements--> live-agent-handoff-is-for-new-output-not-known-implementation
 - boundary-respect-was-interpretation-not-enforcement --supports--> phase-3-run-domain-task-reverted
 - boundary-respect-was-interpretation-not-enforcement --challenges--> llm-driven-systems-manifesto
+- calculation-reference --references--> thing-specification
+- calculation-reference --references--> validate-thing-specification
+- calculation-reference --references--> provenance-specification
 - change-reconciliation-specification --references--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - change-reconciliation-specification --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - change-reconciliation-specification --references--> a-preserved-question-is-not-a-done-walk
@@ -596,6 +599,7 @@ framework_version: 3.51.0
 - cue-belief-revision-specification-2026-09-13 --subject--> belief-revision-specification
 - cue-belief-revision-specification-2026-10-05 --subject--> belief-revision-specification
 - cue-belief-revision-specification-2026-10-08 --subject--> belief-revision-specification
+- cue-calculation-reference-2026-12-05 --subject--> calculation-reference
 - cue-carrier --references--> an-owed-act-is-not-a-false-fact
 - cue-carrier --implements--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - cue-carrier --references--> the-verdict-is-asked-where-the-change-lands-2026-10-05

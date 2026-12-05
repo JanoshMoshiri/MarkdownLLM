@@ -1,3 +1,22 @@
+---
+id: calculation-reference
+type: guide
+status: evolving
+version: 1.0
+created: 2026-08-02
+tags: [calculation, computed, derivation, reference, floor]
+linked_things:
+  - id: thing-specification
+    relation: references
+    notes: "`computed:` is a core field; thing.md owns the field, this page owns its grammar."
+  - id: validate-thing-specification
+    relation: references
+    notes: "Arithmetic is mechanical: the floor recomputes every `computed:` target at commit."
+  - id: provenance-specification
+    relation: references
+    notes: "The quarantine binding: a derivation over unverified external content stays quarantined."
+---
+
 # Calculation Reference — `computed:` and `mdllm calc`
 
 The floor does every sum. A figure a domain derives says how it was derived,

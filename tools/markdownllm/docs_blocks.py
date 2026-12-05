@@ -30,6 +30,11 @@ acts on: every relative link and anchor in README, CONTRIBUTING and
 `--flag` named there must be registered (nested subcommands included), and
 every glossary row's "Defined in" page must exist and use the row's word.
 
+D6 (2026-12-05) derived the README's adapter rows. The `compat` block is
+built from the registry through `adapter_rows` — registration facts, never a
+compatibility claim — and the written evidence beneath it is checked to
+answer for every registered adapter, and for no other.
+
 The split follows the precedent `coherence-mechanism-build` Phase 1 set for
 the entry file: generate where a block can own the whole fact; check where
 authored prose wraps a derivable one. A mermaid diagram cannot host a managed
@@ -422,6 +427,68 @@ def _db_adapters(root: Path, view: RepositoryView | None,
     return "\n".join(lines)
 
 
+# The README's adapter rows (D6). Like the install block, it joins only where
+# the README carries its marker. The evidence stays written, one line per
+# registered adapter under this heading, and is checked both ways.
+COMPAT_BLOCK = "compat"
+_COMPAT_MARKER = f"<!-- generated:{COMPAT_BLOCK} -->"
+COMPAT_EVIDENCE_HEADING = "### What each adapter has been shown to do"
+_EVIDENCE_BULLET = re.compile(r"^- \*\*`([a-z0-9-]+)`\*\*", re.MULTILINE)
+
+
+def _db_compat(root: Path, view: RepositoryView | None,
+               rows: tuple[SubcommandRow, ...] | None) -> str:
+    """The README's adapter rows, from the registry through `adapter_rows`
+    (D6). Until 2026-12-05 the README's table was hand-kept and was short
+    the fifth registered adapter. Registration facts only: what each one
+    has been shown to do on which product is written evidence, below the
+    block, never generated here."""
+    lines = ["| Adapter | Also spelled | Lifecycle moments it binds | Binding shape |",
+             "|---|---|---|---|"]
+    for r in adapter_rows():
+        aliases = ", ".join(f"`{a}`" for a in r.aliases) or "—"
+        moments = ", ".join(f"`{m}`" for m in r.moments) or "—"
+        lines.append(f"| `{r.name}` | {aliases} | {moments} | {r.shape} |")
+    lines += [
+        "",
+        "These are the adapters the tool registers, read from its registry. "
+        "Registration means an adapter meets the framework's build-time "
+        "contracts; it is not a compatibility claim. What each has been shown "
+        "to do, on which product, is the evidence below.",
+    ]
+    return "\n".join(lines)
+
+
+def compat_evidence_findings(text: str,
+                             adapters: tuple[AdapterRow, ...]) -> list[Finding]:
+    """One written evidence line per registered adapter, under
+    `COMPAT_EVIDENCE_HEADING`, and none for an adapter the registry does not
+    hold (D6) — the toolbox when-lines' rule, keyed to the registry."""
+    at = text.find(COMPAT_EVIDENCE_HEADING)
+    if at < 0:
+        return [Finding(SEV_WARNING, README,
+            f"`{COMPAT_EVIDENCE_HEADING}` not found — the per-adapter evidence "
+            "check could not run")]
+    section = text[at + len(COMPAT_EVIDENCE_HEADING):]
+    nxt = re.search(r"\n#{1,3} ", section)
+    if nxt:
+        section = section[:nxt.start()]
+    written = set(_EVIDENCE_BULLET.findall(section))
+    names = {r.name for r in adapters}
+    out = []
+    for n in sorted(names - written):
+        out.append(Finding(SEV_ERROR, README,
+            f"adapter `{n}` has no evidence line under "
+            f"`{COMPAT_EVIDENCE_HEADING}` — say what it has been shown to do, "
+            f"or that there is no execution record yet"))
+    for n in sorted(written - names):
+        out.append(Finding(SEV_ERROR, README,
+            f"`{COMPAT_EVIDENCE_HEADING}` has a line for `{n}`, which the "
+            f"adapter registry does not hold — a harness with no adapter "
+            f"belongs in the designed-for line"))
+    return out
+
+
 _DB_BUILDERS = {
     "toolbox": _db_toolbox,
     "commit-legs": _db_commit_legs,
@@ -520,10 +587,16 @@ def build_docs_blocks(root: Path, view: RepositoryView | None = None,
         out[rel] = {name: _pad(_DB_BUILDERS[name](root, view, rows)) for name in names
                     if rows is not None or name not in _NEEDS_ROWS}
     readme = _read(root, README, view)
-    if readme is not None and _INSTALL_MARKER in readme:
-        body = _db_install(root, view)
-        if body is not None:
-            out[README] = {INSTALL_BLOCK: _pad(body)}
+    if readme is not None:
+        readme_blocks: dict[str, str] = {}
+        if _COMPAT_MARKER in readme:
+            readme_blocks[COMPAT_BLOCK] = _pad(_db_compat(root, view, rows))
+        if _INSTALL_MARKER in readme:
+            body = _db_install(root, view)
+            if body is not None:
+                readme_blocks[INSTALL_BLOCK] = _pad(body)
+        if readme_blocks:
+            out[README] = readme_blocks
     return out
 
 
@@ -1224,11 +1297,16 @@ def docs_block_findings(root: Path, view: RepositoryView | None = None,
     blocks = build_docs_blocks(root, view, rows)
     texts = {rel: _read(root, rel, view) for rel in (*DOCS_BLOCKS, *blocks)}
     readme = _read(root, README, view)
-    if readme is not None and _INSTALL_MARKER in readme and README not in blocks:
+    if (readme is not None and _INSTALL_MARKER in readme
+            and INSTALL_BLOCK not in blocks.get(README, {})):
         findings.append(Finding(SEV_WARNING, README,
             "the install block could not be built — no `release: X.Y.Z` commit, "
             f"no `repository:` in {SITE_CONFIG}, or an installer missing at the "
             "release — so the pin was not checked"))
+    # D6: where the README carries the generated adapter rows, the written
+    # evidence beneath them answers for every registered adapter.
+    if readme is not None and _COMPAT_MARKER in readme:
+        findings.extend(compat_evidence_findings(readme, adapter_rows()))
     for rel, bodies in blocks.items():
         text = texts[rel]
         if text is None:

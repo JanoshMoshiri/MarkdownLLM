@@ -162,15 +162,42 @@ The contract is plain files plus git, so it is portable by design — but whethe
 a product finds the entry file and runs the hooks is measured per product, not
 assumed.
 
-| Tool | Status | Evidence |
-|---|---|---|
-| Claude Code | Verified: entry file, lifecycle hooks, adapter-free floor; `/orient` accepted on 2.1.283 | [root dispatch](evidence/claude-phase6-no-adapter-and-root-2026-08-16.md) · [no-adapter probe](evidence/claude-no-adapter-entry-probe-2026-08-17.md) · [session start](things/plans/session-start-hardening.md) |
-| Codex CLI | Verified on 0.147.0, Windows 11 | [live dispatch](evidence/codex-cli-live-dispatch-2026-08-14.md) · [acceptance](evidence/codex-phase6-post-6r-acceptance-2026-08-16.md) |
-| Codex desktop | Verified on the named builds, framework and nested workspaces | [operator acceptance](evidence/codex-gate-7-0b-qms-operator-acceptance-2026-08-18.md) |
-| Codex Cloud | Framework half shipped; live acceptance paused | [adapter](adapters/codex-cloud.md) |
-| Cowork | Adapter registered; live verification open | [remote evidence](evidence/cowork-remote-phase5-evidence-2026-08-19.md) |
-| OpenClaw | Adapter built and accepted locally; package not yet published | [integration](integrations/openclaw/README.md) |
-| Copilot, Cursor, Windsurf, Gemini CLI | Designed for; no execution record yet | — |
+<!-- generated:compat -->
+
+| Adapter | Also spelled | Lifecycle moments it binds | Binding shape |
+|---|---|---|---|
+| `claude-code` | `claude` | `session-start`, `post-write`, `pre-commit` | project-bound |
+| `codex` | — | `session-start`, `post-write`, `pre-commit` | project-bound |
+| `cowork` | — | `session-start` | run-time-bound |
+| `openclaw` | — | `session-start` | run-time-bound |
+| `perplexity` | — | `session-start` | run-time-bound |
+
+These are the adapters the tool registers, read from its registry. Registration means an adapter meets the framework's build-time contracts; it is not a compatibility claim. What each has been shown to do, on which product, is the evidence below.
+
+<!-- /generated:compat -->
+
+### What each adapter has been shown to do
+
+- **`claude-code`** — Claude Code. Verified: entry file, lifecycle hooks,
+  adapter-free floor; `/orient` accepted on 2.1.283.
+  [Root dispatch](evidence/claude-phase6-no-adapter-and-root-2026-08-16.md) ·
+  [no-adapter probe](evidence/claude-no-adapter-entry-probe-2026-08-17.md) ·
+  [session start](things/plans/session-start-hardening.md)
+- **`codex`** — Codex CLI: verified on 0.147.0, Windows 11
+  ([live dispatch](evidence/codex-cli-live-dispatch-2026-08-14.md) ·
+  [acceptance](evidence/codex-phase6-post-6r-acceptance-2026-08-16.md)).
+  Codex desktop: verified on the named builds, framework and nested
+  workspaces ([operator acceptance](evidence/codex-gate-7-0b-qms-operator-acceptance-2026-08-18.md)).
+  Codex Cloud: framework half shipped; live acceptance paused
+  ([adapter](adapters/codex-cloud.md)).
+- **`cowork`** — Cowork. Adapter registered; live verification open.
+  [Remote evidence](evidence/cowork-remote-phase5-evidence-2026-08-19.md)
+- **`openclaw`** — OpenClaw. Adapter built and accepted locally; package not
+  yet published. [Integration](integrations/openclaw/README.md)
+- **`perplexity`** — Perplexity. Adapter registered; no execution record yet.
+
+Designed for, with no adapter and no execution record yet: Copilot, Cursor,
+Windsurf, Gemini CLI.
 
 Nothing without filesystem access — a chat window, a bare API call — can run
 it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
