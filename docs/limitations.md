@@ -72,7 +72,7 @@ around.
   commit that breaks the workspace's structure, and where the workspace's gate
   is set to block, one that changes what other records rely on until a
   recorded question names every dependant
-  ([what runs at every commit](operator-guide.md#what-runs-at-every-commit)).
+  ([what runs at every commit](toolbox.md#what-runs-at-every-commit)).
   That protects the record and repels the newcomer in the same motion. The one
   non-author operator onboarded so far lost ninety minutes to the vocabulary
   (hence the [glossary](glossary.md)). Expect that cost.
@@ -93,7 +93,7 @@ harness documentation is candid about what happens when notes disagree: it
 *definition surface*: the commit that changes it asks a question naming the
 seven dependants, and where the workspace's gate is set to block it waits
 until that question is on record
-([what runs at every commit](operator-guide.md#what-runs-at-every-commit));
+([what runs at every commit](toolbox.md#what-runs-at-every-commit));
 the agent reads each one and marks
 it as still holding, revised, or needing a human's ruling; the question
 persists, re-listed at every session start, until it is answered;

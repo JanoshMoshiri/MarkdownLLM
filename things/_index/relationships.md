@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-05
-generated: 2026-12-05T12:26:50
-generated_from: HEAD@38e8a50
-coverage: 737
+generated: 2026-12-05T12:41:42
+generated_from: HEAD@ada2b38
+coverage: 740
 framework_version: 3.51.0
 ---
 
@@ -660,6 +660,7 @@ framework_version: 3.51.0
 - cue-estate-mechanics-guide-2026-12-02 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-12-02-git-gate-report-only --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-12-03 --subject--> estate-mechanics-guide
+- cue-estate-mechanics-guide-2026-12-05 --subject--> estate-mechanics-guide
 - cue-estate-retrospective-synthesis-2026-08-2026-09-13 --subject--> estate-retrospective-synthesis-2026-08
 - cue-estate-workflow-derivation-2026-09-13 --subject--> estate-workflow-derivation
 - cue-estate-workflow-derivation-2026-10-17 --subject--> estate-workflow-derivation
@@ -741,6 +742,7 @@ framework_version: 3.51.0
 - cue-limitations-guide-2026-10-21 --subject--> limitations-guide
 - cue-limitations-guide-2026-11-09 --subject--> limitations-guide
 - cue-limitations-guide-2026-12-03 --subject--> limitations-guide
+- cue-limitations-guide-2026-12-05 --subject--> limitations-guide
 - cue-llm-driven-systems-manifesto-2026-10-27 --subject--> llm-driven-systems-manifesto
 - cue-markdownllm-desktop-is-primary-accessible-product-2026-09-13 --subject--> markdownllm-desktop-is-primary-accessible-product
 - cue-mechanical-coherence-checks-backlog-2026-09-13 --subject--> mechanical-coherence-checks-backlog
@@ -1562,6 +1564,7 @@ framework_version: 3.51.0
 - operator-guide --derived-from--> explorer-publication-position
 - operator-guide --derived-from--> markdownllm-desktop-is-primary-accessible-product
 - operator-guide --derived-from--> harness-native-onramp-supersedes-desktop
+- operator-guide --complements--> toolbox
 - operator-queue-2026-08-28 --implements--> closed-loop-operating-state
 - operator-queue-2026-08-28 --derived-from--> gates-census-2026-08
 - operator-queue-2026-08-28 --derived-from--> estate-retrospective-synthesis-2026-08
@@ -2189,6 +2192,10 @@ framework_version: 3.51.0
 - ticket-reckoning-phase-4-review --references--> ad-hoc-message-loop
 - tiered-loading-is-tiered-reading-applied-to-specs --references--> thing-specification
 - tiered-loading-is-tiered-reading-applied-to-specs --references--> orchestration-specification
+- toolbox --complements--> operator-guide
+- toolbox --references--> orchestration-specification
+- toolbox --references--> change-reconciliation-specification
+- toolbox --references--> git-workflow-specification
 - tracking-artifacts-can-drift-from-reality --references--> domain-spec-guide-predates-knowledge-primitives
 - tracking-artifacts-can-drift-from-reality --references--> thing-lifecycle-specification
 - tracking-artifacts-can-drift-from-reality --informs--> validate-thing-specification

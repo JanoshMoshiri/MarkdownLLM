@@ -35,6 +35,12 @@ built from the registry through `adapter_rows` — registration facts, never a
 compatibility claim — and the written evidence beneath it is checked to
 answer for every registered adapter, and for no other.
 
+D5 (2026-12-05) gave the operator guide back its shape. The toolbox, its
+when-lines, the commit legs and the adapters moved to `docs/toolbox.md` (one
+change to `DOCS_BLOCKS`), and the guide gained `plan-status`: every plan or
+decision it names, with the status its frontmatter holds now, so its prose
+no longer restates a status that can drift.
+
 The split follows the precedent `coherence-mechanism-build` Phase 1 set for
 the entry file: generate where a block can own the whole fact; check where
 authored prose wraps a derivable one. A mermaid diagram cannot host a managed
@@ -76,6 +82,9 @@ from .repository_view import RepositoryView
 from .touchpoints import git_gate_rule_lines
 
 OPERATOR_GUIDE = "docs/operator-guide.md"
+# D5: the tool's reference — every subcommand, what runs at every commit,
+# the adapters — left the walkthrough for a page of its own.
+TOOLBOX = "docs/toolbox.md"
 FRAMEWORK_MAP = "docs/framework-map.md"
 ESTATE_MECHANICS = "docs/estate-mechanics.md"
 README = "README.md"
@@ -86,7 +95,8 @@ SITE_CONFIG = "docs/_config.yml"
 # `commit-legs` (public-docs-face-build D1) is the one place the docs say
 # what runs at every commit; every other page links to it.
 DOCS_BLOCKS: dict[str, tuple[str, ...]] = {
-    OPERATOR_GUIDE: ("toolbox", "commit-legs", "adapters"),
+    TOOLBOX: ("toolbox", "commit-legs", "adapters"),
+    OPERATOR_GUIDE: ("plan-status",),
     FRAMEWORK_MAP: ("spec-edges",),
 }
 
@@ -489,7 +499,56 @@ def compat_evidence_findings(text: str,
     return out
 
 
+# The guide's plan statuses (D5). The guide named plans and decisions and
+# restated their status in prose ("parked", "paused", "frozen"); one had
+# drifted. The block lists every plan or decision the guide names in
+# backticks, outside its generated blocks, with the status its frontmatter
+# holds now. A record is found by its file name under `things/` and kept
+# only when its frontmatter id matches — no list of names here.
+_PLAN_TYPES = ("plan", "decision")
+_BACKTICKED_ID = re.compile(r"`([a-z0-9][a-z0-9-]*[a-z0-9])`")
+
+
+def _things_by_stem(root: Path, view: RepositoryView | None) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    if view is None:
+        base = root / "things"
+        paths = ([p.relative_to(root).as_posix() for p in base.rglob("*.md")]
+                 if base.is_dir() else [])
+    else:
+        paths = [p.as_posix() for p in view.list_paths(suffix=".md")
+                 if p.as_posix().startswith("things/")]
+    for rel in paths:
+        out.setdefault(rel.rsplit("/", 1)[-1][:-3], []).append(rel)
+    return out
+
+
+def _db_plan_status(root: Path, view: RepositoryView | None,
+                    rows: tuple[SubcommandRow, ...] | None) -> str:
+    text = _read(root, OPERATOR_GUIDE, view) or ""
+    _, body, _ = parse_frontmatter(text, source=root / OPERATOR_GUIDE)
+    prose = _GENERATED.sub("", body if body else text)
+    named = sorted(set(_BACKTICKED_ID.findall(prose)))
+    by_stem = _things_by_stem(root, view)
+    found = []
+    for tid in named:
+        for rel in sorted(by_stem.get(tid, [])):
+            meta, _, err = parse_frontmatter(_read(root, rel, view) or "",
+                                             source=root / rel)
+            if err or not isinstance(meta, dict) or meta.get("id") != tid:
+                continue
+            if str(meta.get("type", "")) in _PLAN_TYPES:
+                found.append((tid, str(meta["type"]), str(meta.get("status", ""))))
+                break
+    if not found:
+        return "This guide names no plan or decision."
+    lines = ["| Named in this guide | Type | Status now |", "|---|---|---|"]
+    lines += [f"| `{tid}` | {typ} | `{status}` |" for tid, typ, status in found]
+    return "\n".join(lines)
+
+
 _DB_BUILDERS = {
+    "plan-status": _db_plan_status,
     "toolbox": _db_toolbox,
     "commit-legs": _db_commit_legs,
     "adapters": _db_adapters,
@@ -639,17 +698,17 @@ def _when_bullets(text: str) -> set[str] | None:
 def _toolbox_findings(text: str, names: set[str]) -> list[Finding]:
     bullets = _when_bullets(text)
     if bullets is None:
-        return [Finding(SEV_WARNING, OPERATOR_GUIDE,
+        return [Finding(SEV_WARNING, TOOLBOX,
                         f"`{WHEN_HEADING}` not found — the toolbox annotation "
                         "completeness check could not run")]
     out = []
     for n in sorted(names - bullets):
-        out.append(Finding(SEV_ERROR, OPERATOR_GUIDE,
+        out.append(Finding(SEV_ERROR, TOOLBOX,
             f"subcommand `{n}` has no authored line under "
             f"`{WHEN_HEADING}` — say when a human would type it, or "
             f"the guide is silently incomplete"))
     for n in sorted(bullets - names):
-        out.append(Finding(SEV_ERROR, OPERATOR_GUIDE,
+        out.append(Finding(SEV_ERROR, TOOLBOX,
             f"`{WHEN_HEADING}` annotates `{n}`, which is not an mdllm "
             f"subcommand — remove the line or the guide documents a ghost"))
     return out
@@ -1325,7 +1384,7 @@ def docs_block_findings(root: Path, view: RepositoryView | None = None,
                 f"managed block `{name}` drifted from a fresh build — run "
                 f"`mdllm docs .` and commit the result"))
     if rows is None:
-        findings.append(Finding(SEV_WARNING, OPERATOR_GUIDE,
+        findings.append(Finding(SEV_WARNING, TOOLBOX,
             "the CLI's subcommand inventory was not supplied to this call — "
             "the toolbox drift and annotation checks, View 3's node and "
             "accessible-description checks, and the map's subcommand counts "
@@ -1333,8 +1392,8 @@ def docs_block_findings(root: Path, view: RepositoryView | None = None,
             "supply it)"))
     else:
         names = subcommand_names(rows)
-        if texts[OPERATOR_GUIDE] is not None:
-            findings.extend(_toolbox_findings(texts[OPERATOR_GUIDE], names))
+        if texts[TOOLBOX] is not None:
+            findings.extend(_toolbox_findings(texts[TOOLBOX], names))
         if texts[FRAMEWORK_MAP] is not None:
             findings.extend(_view3_findings(texts[FRAMEWORK_MAP], names))
             findings.extend(_view3_accdescr_findings(texts[FRAMEWORK_MAP], names))

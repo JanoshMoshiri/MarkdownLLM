@@ -201,14 +201,14 @@ Windsurf, Gemini CLI.
 
 Nothing without filesystem access — a chat window, a bare API call — can run
 it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
-`sh tools/mdllm.sh`. Per-tool setup is in the [operator guide](docs/operator-guide.md).
+`sh tools/mdllm.sh`. Per-tool setup is in the [toolbox](docs/toolbox.md#harness-adapters).
 
 ## What is claimed, and what isn't
 
 - **Shown:** typed records validated at every commit; a change to what other
   records rely on stopped at the commit, wherever the repository's gate is set
   to block, until a recorded question names every dependant
-  ([what runs at every commit](docs/operator-guide.md#what-runs-at-every-commit)),
+  ([what runs at every commit](docs/toolbox.md#what-runs-at-every-commit)),
   and that question held open at each session start until it is answered;
   decisions pinned to the commits they rest on; a workspace's whole history
   readable in git. The framework runs itself this way. Shown in two recorded
@@ -233,7 +233,8 @@ it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
 | [First hour](docs/first-hour.md) | install, create a workspace, one whole session |
 | [Glossary](docs/glossary.md) | every coined word, its plain name, its prior art |
 | [Limitations](docs/limitations.md) | when not to use this, and what the other memory systems do |
-| [Operator guide](docs/operator-guide.md) | the steady state: what the tooling carries for you, the toolbox |
+| [Operator guide](docs/operator-guide.md) | the steady state: what the tooling carries for you, and what is still yours |
+| [Toolbox](docs/toolbox.md) | every subcommand, what runs at every commit, the harness adapters |
 | [Several workspaces](docs/estate-mechanics.md) | sync, publication and change across repositories |
 | [Framework map](docs/framework-map.md) | the specifications and how they connect |
 | [AGENTS.md](AGENTS.md) | the agent's entry contract — the spec catalog and the principles live there |
@@ -247,7 +248,7 @@ when a rule changes, nothing knows which notes relied on it, and the agent reads
 whichever it opens. Here the commit that changes the rule asks which notes
 relied on it, and where the workspace's gate is set to block it waits until a
 recorded question names every one of them
-([what runs at every commit](docs/operator-guide.md#what-runs-at-every-commit));
+([what runs at every commit](docs/toolbox.md#what-runs-at-every-commit));
 the agent walks them, you rule on what it may not settle, and the question
 stays open at every session start until it is answered.
 

@@ -140,21 +140,26 @@ def test_the_adapters_block_names_every_adapter_and_moves_with_the_registry(
 
 
 def test_operator_guide_carries_the_adapters_block_in_sync():
-    assert BLOCK in db.DOCS_BLOCKS[db.OPERATOR_GUIDE]
-    text = _read(db.OPERATOR_GUIDE)
-    head = text.find("\n### Harness adapters\n")
+    # D5 moved the block, with the toolbox, to its own page.
+    assert BLOCK in db.DOCS_BLOCKS[db.TOOLBOX]
+    text = _read(db.TOOLBOX)
+    head = text.find("\n## Harness adapters\n")
     start = text.find(f"<!-- generated:{BLOCK} -->")
     nxt = text.find("\n## ", head + 1)
-    assert 0 <= head < start < nxt, "the block sits under ### Harness adapters"
+    nxt = len(text) if nxt < 0 else nxt     # the toolbox page's last section
+    assert 0 <= head < start < nxt, "the block sits under ## Harness adapters"
     stale = [f for f in db.docs_block_findings(FW_ROOT, None, ROWS)
              if f.severity == SEV_ERROR and f"`{BLOCK}`" in f.message]
     assert stale == [], _messages(stale)
 
 
 def test_the_hand_list_of_adapters_by_shape_is_gone():
-    text = _read(db.OPERATOR_GUIDE)
-    section = text[text.find("\n### Harness adapters\n"):]
-    section = section[:section.find("\n## ")]
+    text = _read(db.TOOLBOX)                 # D5: the section's new page
+    at = text.find("\n## Harness adapters\n")
+    assert at >= 0
+    section = text[at:]
+    end = section.find("\n## ", 1)
+    section = section[:end] if end > 0 else section
     # The two bullets that named three of five adapters by shape.
     assert "**Project-bound:** Claude Code and Codex render" not in section
     assert "**Run-time bound:** Cowork renders no project artifact" not in section

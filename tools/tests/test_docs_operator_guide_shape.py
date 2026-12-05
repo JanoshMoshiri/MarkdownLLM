@@ -48,12 +48,6 @@ from markdownllm import docs_blocks as db  # noqa: E402
 from markdownllm.cli import build_cli  # noqa: E402
 from markdownllm.model import SEV_ERROR, parse_frontmatter  # noqa: E402
 
-# Written before the build: every test below fails at 2a2409c. Strict, so a
-# test that passes before the build is itself a failure. The build commit
-# removes this mark and nothing else in the assertions.
-pytestmark = pytest.mark.xfail(
-    strict=True, reason="D5 not built yet: the check precedes the build")
-
 FW_ROOT = Path(__file__).resolve().parents[2]
 ROWS = db.rows_from_parser(build_cli())
 GUIDE = "docs/operator-guide.md"
