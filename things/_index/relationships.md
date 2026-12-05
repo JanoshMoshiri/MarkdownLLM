@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-05
-generated: 2026-12-05T11:40:43
-generated_from: HEAD@ec6aaaa
-coverage: 733
+generated: 2026-12-05T12:09:05
+generated_from: HEAD@8d79831
+coverage: 735
 framework_version: 3.51.0
 ---
 
@@ -679,6 +679,7 @@ framework_version: 3.51.0
 - cue-first-hour-guide-2026-10-20 --subject--> first-hour-guide
 - cue-first-hour-guide-2026-10-21 --subject--> first-hour-guide
 - cue-first-hour-guide-2026-12-03 --subject--> first-hour-guide
+- cue-first-hour-guide-2026-12-05 --subject--> first-hour-guide
 - cue-flagship-models-look-around-the-edges-2026-10-30 --subject--> flagship-models-look-around-the-edges
 - cue-flagship-models-look-around-the-edges-2026-11-09 --subject--> flagship-models-look-around-the-edges
 - cue-floor-structure-residue-2026-09-13 --subject--> floor-structure-residue
@@ -717,6 +718,7 @@ framework_version: 3.51.0
 - cue-glossary-2026-10-20 --subject--> glossary
 - cue-glossary-2026-10-27 --subject--> glossary
 - cue-glossary-2026-12-03 --subject--> glossary
+- cue-glossary-2026-12-05 --subject--> glossary
 - cue-hard-hook-vocabulary-contradicts-observable-trigger-insight-2026-09-13 --subject--> hard-hook-vocabulary-contradicts-observable-trigger-insight
 - cue-hard-hooks-require-observable-agent-caused-triggers-2026-09-13 --subject--> hard-hooks-require-observable-agent-caused-triggers
 - cue-hard-invariants-encode-a-semantic-assumption-2026-10-22 --subject--> hard-invariants-encode-a-semantic-assumption
