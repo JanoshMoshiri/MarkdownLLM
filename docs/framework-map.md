@@ -70,7 +70,7 @@ flowchart TD
         why, thing.md with the core operative specs, and the extension and guide
         specs. Below that, domain memory in the things directory holds insights,
         decisions, conflicts, retrospectives and plans. Below that, the
-        deterministic floor is tools/mdllm.py, providing the mdllm CLI with 44
+        deterministic floor is tools/mdllm.py, providing the mdllm CLI with 45
         mechanical subcommands and a git pre-commit hook that, when current and
         runnable, blocks commits with mechanical Errors. At the base, git is
         the accepted-state machine, event stream and inspectable audit aid.
@@ -96,7 +96,7 @@ flowchart TD
         RETROS["retros & plans"]
     end
     subgraph floor ["deterministic floor — tools/mdllm.py"]
-        MDLLM["mdllm CLI<br/>44 mechanical subcommands"]
+        MDLLM["mdllm CLI<br/>45 mechanical subcommands"]
         HOOK["git pre-commit hook<br/>blocks mechanical Errors when active"]
     end
     GIT["git — accepted-state machine,<br/>event stream, inspectable history"]
@@ -276,7 +276,7 @@ edges enforce or measure a spec; dashed edges generate an artifact.
 flowchart LR
     accTitle: View 3 - each mdllm subcommand mapped to the one spec it mechanises
     accDescr {
-        A left column of 44 mdllm subcommands, each with a single edge to the
+        A left column of 45 mdllm subcommands, each with a single edge to the
         spec surface it serves in the right column. The tool is a mapping, not
         a monolith. Solid edges enforce or measure a spec, and dashed edges
         generate an artifact. Enforcing or measuring: validate, triggers,
@@ -289,7 +289,8 @@ flowchart LR
         Generating: kernel, changelog, install-hook, worklog, domain-kernel,
         session-start, mcp-serve, bundle, autopush, adapter-install, docs,
         vault-map (a map folder beside the domains for markdown-vault tools,
-        written outside every repository) and
+        written outside every repository), board (a seat's work board,
+        regenerated from its records and written outside the worktree) and
         dispatch-payload, which composes a scheduler tick's launch text from
         the standing dispatch prompt and writes nothing. The
         new assembly and guarded-publication commands mechanise explicit
@@ -343,6 +344,7 @@ flowchart LR
         C42["seat"]
         C43["vault-map"]
         C44["ticket"]
+        C45["board"]
     end
     subgraph target ["what it serves"]
         T1["validate.thing.md"]
@@ -429,6 +431,7 @@ flowchart LR
     C42 -->|"declares who sits in this clone, and names a turn that never left, for"| T40
     C43 -.->|"restates references, open work and commits as notes for"| T41
     C44 -->|"writes one turn in the ticket's one shape, message and standing list, for"| T40
+    C45 -.->|"regenerates a seat's work board, a derived view never stored, as"| T3
     C37 -->|"rings the doorbell on the remote ref for"| T36
     C38 -.->|"regenerates and drift-gates"| T37
     C39 -.->|"prepares a host-owned checkout under"| T30

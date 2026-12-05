@@ -2,7 +2,7 @@
 id: board-skill
 type: plan
 status: in-progress
-version: 1.2
+version: 1.3
 created: 2026-12-02
 priority: high
 tags: [orchestration, board, seat, derived-view, skill]
@@ -110,10 +110,21 @@ writes only the `--out` file; it never publishes and never touches a repo.
   badge. Keep the output a single self-contained page suitable for a private
   artifact. Done 2026-12-02: `--root`, repeatable `--include`, `--out`; every
   input derived; tests in `tools/tests/test_board_builder.py`.
-- [ ] **Phase 3, the skill.** A command or skill that any seat can invoke to
+- [x] **Phase 3, the skill.** A command or skill that any seat can invoke to
   regenerate and republish its board from its records, and that stores only
   the board's address in the seat. Ship it the way `/orient` and `/watch` are
-  shipped (templates projected into harness adapters).
+  shipped (templates projected into harness adapters). Done 2026-12-05 on the
+  operator's approval ("We want that to work for everyone."): `mdllm board`
+  is the launch route to the same builder (`--root`, `--include`, `--title`);
+  with no `--out` it writes `<git-dir>/mdllm/board.html`, outside the
+  worktree. The address lives in the clone's local git config beside the
+  seat (`mdllm.board.slug`, `mdllm.board.url`), set by `--record-address`
+  and read by `--address`, so it never enters a commit. `/board`
+  (`templates/commands/board.md`, projected to `.claude/commands/`) builds,
+  then republishes a private Claude artifact to the stored slug or creates
+  one and records it; `templates/copilot-prompts/board.prompt.md` is the
+  build-only form for a harness with no artifact tool. The page template now
+  opens with a doctype, a UTF-8 charset and a viewport.
 - [ ] **Phase 4, proof.** The substrate bridge regenerates its board with the
   skill, and a private seat regenerates an estate-wide board with it. Both
   match their records, and no private content enters the public repository.
@@ -128,3 +139,4 @@ writes only the `--out` file; it never publishes and never touches a repo.
   by hand; workflow-run stages and an optional `agent_ready` boolean are shown.
   Phase 3 (the skill and its harness projection) is next.
 - 2026-12-02: carrier-bound runs added on the coordinator's correction: things of a definition's carrier type show as stage cards, via the floor's carrier resolution.
+- 2026-12-05: Phase 3 built on the operator's approval. `mdllm board`, the `/board` command and its build-only Copilot prompt; the address kept in local git config, never the repository; the charset fix that garbled the middle dot when the page was opened from disk. Existing workspaces receive `/board` by domain refresh, the way they received `/watch`. Phase 4 (the proof on two boards) is next.

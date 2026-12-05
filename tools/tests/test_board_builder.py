@@ -171,3 +171,101 @@ def test_builder_writes_only_the_out_file(repo, tmp_path):
     after = subprocess.run(["git", "status", "--porcelain"], cwd=repo,
                            capture_output=True, text=True).stdout
     assert before == after
+
+
+# --- board-skill Phase 3: the page is a well-formed document, the built file
+# --- stays out of the worktree, and the seat stores only the address.
+
+FW_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _git(root: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True,
+                          text=True, encoding="utf-8").stdout.strip()
+
+
+def test_page_declares_doctype_charset_and_viewport(repo, tmp_path):
+    # Without a declared charset a page opened from disk read the middle dot
+    # as mojibake; the declaration must precede every non-ASCII character.
+    page, _ = _cards(repo, tmp_path)
+    assert page.startswith("<!DOCTYPE html>")
+    head = page[:page.index("<title>")]
+    assert '<meta charset="utf-8">' in head
+    assert ('<meta name="viewport" '
+            'content="width=device-width, initial-scale=1">') in head
+    first_non_ascii = next((i for i, ch in enumerate(page) if ord(ch) > 127),
+                           len(page))
+    assert page.index('<meta charset="utf-8">') < first_non_ascii
+    template = (FW_ROOT / "tools" / "board" / "board.tpl.html").read_text(
+        encoding="utf-8")
+    assert template.startswith("<!DOCTYPE html>")
+
+
+def test_default_out_lives_in_the_git_dir_never_the_worktree(repo, capsys):
+    before = _git(repo, "status", "--porcelain", "--ignored")
+    assert board.main(["--root", str(repo)]) == 0
+    expected = (Path(_git(repo, "rev-parse", "--absolute-git-dir"))
+                / "mdllm" / "board.html").resolve()
+    assert expected.is_file()
+    out = capsys.readouterr().out
+    assert f"board-file: {expected}" in out
+    assert _git(repo, "status", "--porcelain", "--ignored") == before
+
+
+def test_no_stored_address_is_said_plainly(repo, tmp_path, capsys):
+    _cards(repo, tmp_path)
+    out = capsys.readouterr().out
+    assert "board-address: none" in out
+
+
+def test_record_address_lands_in_local_git_config_only(repo, capsys):
+    before = _git(repo, "status", "--porcelain", "--ignored")
+    head = _git(repo, "rev-parse", "HEAD")
+    slug = "0f0e0d0c-aaaa-bbbb-cccc-000000000001"
+    url = f"https://claude.ai/artifact/{slug}"
+    assert board.main(["--root", str(repo), "--record-address", slug,
+                       "--url", url]) == 0
+    assert _git(repo, "config", "--local", "--get", "mdllm.board.slug") == slug
+    assert _git(repo, "config", "--local", "--get", "mdllm.board.url") == url
+    # Nothing in the repository moved: no file, no commit.
+    assert _git(repo, "status", "--porcelain", "--ignored") == before
+    assert _git(repo, "rev-parse", "HEAD") == head
+    capsys.readouterr()
+    assert board.main(["--root", str(repo), "--address"]) == 0
+    out = capsys.readouterr().out
+    assert f"board-address: slug={slug}" in out
+    assert url in out
+
+
+def test_build_reports_the_stored_address(repo, tmp_path, capsys):
+    assert board.main(["--root", str(repo), "--record-address", "slug-1"]) == 0
+    capsys.readouterr()
+    page, _ = _cards(repo, tmp_path)
+    out = capsys.readouterr().out
+    assert "board-address: slug=slug-1" in out
+    assert "slug-1" not in page  # the address is the seat's, never the page's
+
+
+def test_record_address_refuses_a_malformed_slug(repo):
+    assert board.main(["--root", str(repo), "--record-address",
+                       "two words"]) == 2
+    assert _git(repo, "config", "--local", "--get", "mdllm.board.slug") == ""
+
+
+def test_mdllm_board_subcommand_routes_to_the_builder(repo, tmp_path):
+    from markdownllm.cli import build_cli
+    out = tmp_path / "via-cli.html"
+    args = build_cli().parse_args(
+        ["board", "--root", str(repo), "--out", str(out)])
+    assert args.fn(args) == 0
+    assert out.read_text(encoding="utf-8").startswith("<!DOCTYPE html>")
+
+
+def test_board_command_template_names_both_publication_routes():
+    text = (FW_ROOT / "templates" / "commands" / "board.md").read_text(
+        encoding="utf-8")
+    assert "mdllm board" in text
+    assert "--record-address" in text
+    assert "no artifact tool" in text
+    prompt = FW_ROOT / "templates" / "copilot-prompts" / "board.prompt.md"
+    assert "mdllm board" in prompt.read_text(encoding="utf-8")

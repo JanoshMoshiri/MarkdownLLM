@@ -127,6 +127,26 @@ def cmd_adapter_install(args) -> int:
     """Compose the adapter-neutral installer with the registry boundary."""
     return run_adapter_install(args, adapter_registry)
 
+
+def _board_builder():
+    """The board builder's vendor-neutral core lives in tools/board/ beside
+    its template (board-skill plan); `mdllm board` is only its launch route,
+    so every harness reaches it through the one interpreter walk. None when a
+    copy of the floor ships without it."""
+    import importlib.util
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "board" / "build.py"
+    if not path.is_file():
+        return None
+    mod = sys.modules.get("markdownllm_board_build")
+    if mod is None:
+        spec = importlib.util.spec_from_file_location(
+            "markdownllm_board_build", path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["markdownllm_board_build"] = mod
+        spec.loader.exec_module(mod)
+    return mod
+
 def build_cli() -> argparse.ArgumentParser:
     # Separate from main() so the parser registry is introspectable: generated
     # prose that names a subcommand is tested against THIS, not against the
@@ -185,6 +205,17 @@ def build_cli() -> argparse.ArgumentParser:
                    help="single poll then exit; for arming checks and tests")
     w.add_argument("--state", help="override the per-role state file")
     w.set_defaults(fn=cmd_watch)
+
+    board = _board_builder()
+    if board is not None:
+        bd = sub.add_parser("board", help="the seat's work board: regenerate "
+                            "one self-contained HTML page from the records of "
+                            "--root and each --include; writes only that file "
+                            "(outside the worktree), never publishes; the seat "
+                            "keeps only the published address, in local git "
+                            "config")
+        board.add_arguments(bd)
+        bd.set_defaults(fn=board.run)
 
     i = sub.add_parser("index", help="check or rebuild derived indexes")
     i.add_argument("path", nargs="?", default=".")

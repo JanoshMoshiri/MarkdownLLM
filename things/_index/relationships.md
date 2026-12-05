@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-03
-generated: 2026-12-03T20:17:44
-generated_from: HEAD@4e826f5
-coverage: 729
+created: 2026-12-05
+generated: 2026-12-05T11:11:48
+generated_from: HEAD@2eb3847
+coverage: 731
 framework_version: 3.51.0
 ---
 
@@ -695,6 +695,7 @@ framework_version: 3.51.0
 - cue-framework-map-2026-11-10 --subject--> framework-map
 - cue-framework-map-2026-11-27 --subject--> framework-map
 - cue-framework-map-2026-12-03 --subject--> framework-map
+- cue-framework-map-2026-12-05 --subject--> framework-map
 - cue-framework-map-cloud-2026-09-24 --references--> codex-cloud-workspace
 - cue-framework-map-cloud-2026-09-24 --subject--> framework-map
 - cue-framework-retrospective-2026-08b-2026-09-24 --subject--> framework-retrospective-2026-08b
@@ -761,6 +762,7 @@ framework_version: 3.51.0
 - cue-operator-guide-2026-12-02 --subject--> operator-guide
 - cue-operator-guide-2026-12-02-git-gate-report-only --subject--> operator-guide
 - cue-operator-guide-2026-12-03 --subject--> operator-guide
+- cue-operator-guide-2026-12-05 --subject--> operator-guide
 - cue-operator-guide-cloud-2026-09-24 --references--> codex-cloud-workspace
 - cue-operator-guide-cloud-2026-09-24 --subject--> operator-guide
 - cue-operator-queue-2026-08-28-2026-09-13 --subject--> operator-queue-2026-08-28

@@ -4,8 +4,11 @@
 A board is a derived view (board-skill plan). Every run regenerates it from
 the repositories named on the command line; moving a card means changing a
 record's status, never editing the board. The builder reads, it never
-writes into any repository and never publishes: it writes exactly one file,
-``--out``. Publishing the page is the calling seat's job.
+writes into any repository's worktree or history and never publishes: it
+writes exactly one file, ``--out`` (default ``<git-dir>/mdllm/board.html``
+of ``--root``). Publishing the page is the calling seat's job; the seat
+keeps only the published address, in its clone-local git config
+(``--record-address``; ``mdllm.board.slug`` / ``mdllm.board.url``).
 
 Scope is a parameter: ``--root`` (default: the working directory) plus any
 number of ``--include`` repositories. Nothing about a particular workspace
@@ -26,6 +29,10 @@ Run it with an interpreter that can ``import yaml`` (the floor's route:
 ``sh tools/mdllm.sh`` picks one; the repository ``.venv`` is one):
 
     python tools/board/build.py --root . --out /tmp/board.html
+
+or through the floor's own launch route, which carries the same arguments:
+
+    sh tools/mdllm.sh board --root . [--include ../other-repo]
 """
 
 from __future__ import annotations
@@ -288,14 +295,109 @@ def build(roots: list[Path], title: str, today: dt.date) -> tuple[str, list[dict
     return page, cards
 
 
+# --- the seat's address (board-skill Phase 3) ------------------------------
+# A seat stores where its board is published, never the board. The address is
+# clone-local git config beside the seat itself (`mdllm.seat.*`, seat.py):
+# it is per seat, not per repository history, so it never enters a commit,
+# never reaches a remote, and a public repository's seats keep their private
+# board addresses private. Nothing here publishes; publication is the
+# harness's act (templates/commands/board.md).
+
+ADDRESS_KEYS = ("mdllm.board.slug", "mdllm.board.url")
+_SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,199}")
+
+
+def default_out(repo: Path) -> Path | None:
+    """Inside the git dir: per clone, never in the worktree, never tracked."""
+    gd = git(repo, "rev-parse", "--absolute-git-dir")
+    return (Path(gd) / "mdllm" / "board.html").resolve() if gd else None
+
+
+def read_address(repo: Path) -> dict[str, str]:
+    out = {}
+    for key in ADDRESS_KEYS:
+        out[key.rsplit(".", 1)[1]] = git(repo, "config", "--local", "--get", key)
+    return out
+
+
+def address_line(repo: Path) -> str:
+    a = read_address(repo)
+    if not a["slug"] and not a["url"]:
+        return ("board-address: none (publish the file, then record it: "
+                "mdllm board --record-address <slug> [--url <url>])")
+    return f"board-address: slug={a['slug'] or '-'} url={a['url'] or '-'}"
+
+
+def record_address(repo: Path, slug: str, url: str | None) -> int:
+    if not _SLUG.fullmatch(slug):
+        print(f"board: refused slug {slug!r}: one token of letters, digits "
+              "and . _ : - (an artifact id)", file=sys.stderr)
+        return 2
+    if url is not None and (not url.startswith(("https://", "http://"))
+                            or any(c.isspace() for c in url)):
+        print(f"board: refused url {url!r}: an http(s) address with no spaces",
+              file=sys.stderr)
+        return 2
+    pairs = [("mdllm.board.slug", slug)]
+    if url is not None:
+        pairs.append(("mdllm.board.url", url))
+    for key, val in pairs:
+        r = subprocess.run(["git", "-C", str(repo), "config", "--local", key,
+                            val], capture_output=True, text=True,
+                           encoding="utf-8")
+        if r.returncode != 0:
+            print(f"board: could not set {key}: {r.stderr.strip()}",
+                  file=sys.stderr)
+            return 2
+    print(address_line(repo))
+    return 0
+
+
+def add_arguments(ap: argparse.ArgumentParser) -> None:
+    """The one argument surface, shared by this script and `mdllm board`."""
+    ap.add_argument("--root", default=".",
+                    help="the seat's own repository (default: cwd); its local "
+                         "git config holds the board's address")
+    ap.add_argument("--include", action="append", default=[], metavar="PATH",
+                    help="another repository the seat covers; repeatable")
+    ap.add_argument("--out", default=None,
+                    help="HTML file to write (default: <git-dir>/mdllm/"
+                         "board.html of --root, outside the worktree)")
+    ap.add_argument("--title", default="Work Board")
+    ap.add_argument("--cards", action="store_true",
+                    help="also list every card, one per line")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--address", action="store_true",
+                      help="print the stored board address and build nothing")
+    mode.add_argument("--record-address", metavar="SLUG",
+                      help="store the published board's id in --root's local "
+                           "git config (mdllm.board.slug) and build nothing")
+    ap.add_argument("--url", help="with --record-address: also store the "
+                                  "board's URL (mdllm.board.url)")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--root", default=".", help="repository to read (default: cwd)")
-    ap.add_argument("--include", action="append", default=[], metavar="PATH",
-                    help="extra repository to include; repeatable")
-    ap.add_argument("--out", required=True, help="HTML file to write")
-    ap.add_argument("--title", default="Work Board")
-    args = ap.parse_args(argv)
+    add_arguments(ap)
+    return run(ap.parse_args(argv))
+
+
+def run(args: argparse.Namespace) -> int:
+    seat = git(Path(args.root), "rev-parse", "--show-toplevel")
+    if not seat:
+        print(f"board: {args.root} is not inside a git repository",
+              file=sys.stderr)
+        return 2
+    seat_root = Path(seat).resolve()
+    if args.url is not None and args.record_address is None:
+        print("board: --url is recorded only with --record-address",
+              file=sys.stderr)
+        return 2
+    if args.record_address is not None:
+        return record_address(seat_root, args.record_address, args.url)
+    if args.address:
+        print(address_line(seat_root))
+        return 0
     roots = []
     for p in [args.root, *args.include]:
         top = git(Path(p), "rev-parse", "--show-toplevel")
@@ -307,14 +409,17 @@ def main(argv: list[str] | None = None) -> int:
             roots.append(r)
     today = floor_today()
     page, cards = build(roots, args.title, today)
-    out = Path(args.out)
+    out = Path(args.out).resolve() if args.out else default_out(seat_root)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page, encoding="utf-8")
+    out.write_text(page, encoding="utf-8", newline="\n")
     counts = collections.Counter(c["c"] for c in cards)
-    print(f"{len(cards)} cards, {today.isoformat()}: "
+    print(f"board: {len(cards)} cards, {today.isoformat()}: "
           + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
-    for c in sorted(cards, key=lambda c: (c["c"], c["id"])):
-        print(c["c"], c["t"], c["s"], c["p"], c["id"], c["age"])
+    if args.cards:
+        for c in sorted(cards, key=lambda c: (c["c"], c["id"])):
+            print(c["c"], c["t"], c["s"], c["p"], c["id"], c["age"])
+    print(f"board-file: {out}")
+    print(address_line(seat_root))
     return 0
 
 
