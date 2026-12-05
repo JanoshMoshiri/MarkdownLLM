@@ -2,7 +2,7 @@
 id: board-skill
 type: plan
 status: in-progress
-version: 1.3
+version: 1.4
 created: 2026-12-02
 priority: high
 tags: [orchestration, board, seat, derived-view, skill]
@@ -61,6 +61,14 @@ private to that seat.
 [--title <text>]`, run with an interpreter that can import `yaml` (the route
 `sh tools/mdllm.sh` selects; the repository `.venv` is one). It reads, and
 writes only the `--out` file; it never publishes and never touches a repo.
+Since Phase 3 the same builder is also `mdllm board` (the floor's launch
+route, same arguments): with no `--out` it writes
+`<git-dir>/mdllm/board.html` of `--root`, outside the worktree, and its
+output ends with `board-file: <path>` and `board-address: …`.
+`--record-address <slug> [--url <url>]` keeps where the board was published
+in the clone's local git config (`mdllm.board.slug`, `mdllm.board.url`),
+never in a commit; `--address` reads it back; `--cards` lists every card.
+The page opens with a doctype, a UTF-8 charset and a viewport.
 
 - **Reads.** Per repository: the records through the floor's own `scan`
   (types `plan`, `workflow-run`, `ticket`, `cue`, `conflict`, under `things/`,
@@ -132,10 +140,21 @@ writes only the `--out` file; it never publishes and never touches a repo.
   badge. Keep the output a single self-contained page suitable for a private
   artifact. Done 2026-12-02: `--root`, repeatable `--include`, `--out`; every
   input derived; tests in `tools/tests/test_board_builder.py`.
-- [ ] **Phase 3, the skill.** A command or skill that any seat can invoke to
+- [x] **Phase 3, the skill.** A command or skill that any seat can invoke to
   regenerate and republish its board from its records, and that stores only
   the board's address in the seat. Ship it the way `/orient` and `/watch` are
-  shipped (templates projected into harness adapters).
+  shipped (templates projected into harness adapters). Done 2026-12-05 on the
+  operator's approval ("We want that to work for everyone."): `mdllm board`
+  is the launch route to the same builder (`--root`, `--include`, `--title`);
+  with no `--out` it writes `<git-dir>/mdllm/board.html`, outside the
+  worktree. The address lives in the clone's local git config beside the
+  seat (`mdllm.board.slug`, `mdllm.board.url`), set by `--record-address`
+  and read by `--address`, so it never enters a commit. `/board`
+  (`templates/commands/board.md`, projected to `.claude/commands/`) builds,
+  then republishes a private Claude artifact to the stored slug or creates
+  one and records it; `templates/copilot-prompts/board.prompt.md` is the
+  build-only form for a harness with no artifact tool. The page template now
+  opens with a doctype, a UTF-8 charset and a viewport.
 - [ ] **Phase 4, proof.** The substrate bridge regenerates its board with the
   skill, and a private seat regenerates an estate-wide board with it. Both
   match their records, and no private content enters the public repository.
@@ -160,3 +179,4 @@ writes only the `--out` file; it never publishes and never touches a repo.
   the priority badge and lanes sort strictly by priority, an unknown value
   last; the age badge reads the last body change, skipping frontmatter-only
   commits, while lanes keep the any-commit age.
+- 2026-12-05: Phase 3 built on the operator's approval. `mdllm board`, the `/board` command and its build-only Copilot prompt; the address kept in local git config, never the repository; the charset fix that garbled the middle dot when the page was opened from disk. Existing workspaces receive `/board` by domain refresh, the way they received `/watch`. Phase 4 (the proof on two boards) is next.
