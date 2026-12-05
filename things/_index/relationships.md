@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-05
-generated: 2026-12-05T12:22:48
-generated_from: HEAD@210f471
-coverage: 734
+generated: 2026-12-05T12:25:20
+generated_from: HEAD@321cb28
+coverage: 735
 framework_version: 3.51.0
 ---
 
@@ -824,6 +824,7 @@ framework_version: 3.51.0
 - cue-standing-watch-specification-2026-11-10 --subject--> standing-watch-specification
 - cue-standing-watch-specification-2026-11-27 --subject--> standing-watch-specification
 - cue-standing-watch-specification-2026-12-01 --subject--> standing-watch-specification
+- cue-standing-watch-specification-2026-12-05 --subject--> standing-watch-specification
 - cue-structural-pointers-need-reverse-edge-indexing-2026-10-17 --subject--> structural-pointers-need-reverse-edge-indexing
 - cue-substrate-floor-development-2026-09-13 --subject--> substrate-floor-development
 - cue-substrate-native-a2a-2026-09-22 --subject--> substrate-native-a2a

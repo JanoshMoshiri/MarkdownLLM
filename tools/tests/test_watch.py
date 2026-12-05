@@ -346,6 +346,28 @@ class TestLoopBehaviour:
         assert before == after
 
 
+def _two_clones(tmp_path: Path, stages: list) -> tuple[Path, Path]:
+    """A bare remote and two clones of one board — writer and reviewer."""
+    bare = tmp_path / "origin.git"
+    _sync_git(tmp_path, "init", "-q", "--bare", str(bare))
+    _sync_git(tmp_path, "--git-dir", str(bare),
+              "symbolic-ref", "HEAD", "refs/heads/main")
+    writer = tmp_path / "writer"
+    _sync_git(tmp_path, "clone", "-q", str(bare), str(writer))
+    _sync_git(writer, "checkout", "-q", "-b", "main")
+    _schema(writer)
+    _write(writer, {**DEFINITION, "stages": stages})
+    _write(writer, _spec("m04-design", "draft"))
+    _sync_git(writer, "add", "-A")
+    _sync_git(writer, "commit", "-q", "-m", "create: the board")
+    _sync_git(writer, "push", "-q", "-u", "origin", "main")
+
+    reviewer = tmp_path / "reviewer"
+    _sync_git(tmp_path, "clone", "-q", str(bare), str(reviewer))
+    _sync_git(reviewer, "checkout", "-q", "-b", "main", "origin/main")
+    return writer, reviewer
+
+
 class TestRealRemoteTurn:
     """The one path the stubs above cannot reach.
 
@@ -366,24 +388,7 @@ class TestRealRemoteTurn:
 
     @pytest.fixture
     def clones(self, tmp_path):
-        bare = tmp_path / "origin.git"
-        _sync_git(tmp_path, "init", "-q", "--bare", str(bare))
-        _sync_git(tmp_path, "--git-dir", str(bare),
-                  "symbolic-ref", "HEAD", "refs/heads/main")
-        writer = tmp_path / "writer"
-        _sync_git(tmp_path, "clone", "-q", str(bare), str(writer))
-        _sync_git(writer, "checkout", "-q", "-b", "main")
-        _schema(writer)
-        _write(writer, {**DEFINITION, "stages": self.STAGES})
-        _write(writer, _spec("m04-design", "draft"))
-        _sync_git(writer, "add", "-A")
-        _sync_git(writer, "commit", "-q", "-m", "create: the board")
-        _sync_git(writer, "push", "-q", "-u", "origin", "main")
-
-        reviewer = tmp_path / "reviewer"
-        _sync_git(tmp_path, "clone", "-q", str(bare), str(reviewer))
-        _sync_git(reviewer, "checkout", "-q", "-b", "main", "origin/main")
-        return writer, reviewer
+        return _two_clones(tmp_path, self.STAGES)
 
     def _watch(self, root, role, **kw):
         return watch_mod.cmd_watch(_args(root, role=role, **kw))
@@ -447,6 +452,139 @@ class TestRealRemoteTurn:
 
         assert self._watch(reviewer, "reviewer", exit_on_wake=True) == 0
         assert "REVIEWER UP" not in capsys.readouterr().out
+
+
+class TestLinkedWorktree:
+    """The watch armed from a linked worktree (`git worktree add`).
+
+    Until 2026-12-05 the state file and the pid lock were written under
+    `<root>/.git/mdllm-watch/`. In a linked worktree `.git` is a *file*
+    pointing at the clone's git directory, so that folder could never be
+    made: the lock was silently skipped and the state never saved, so every
+    poll re-baselined and the turn it existed to report was absorbed. Every
+    agent working in its own worktree had a watch that could not wake.
+
+    The fix resolves the folder through git — the clone's *common* git
+    directory — so a watch armed in any worktree of one clone is visible
+    from every other one, which the doorbell on `mdllm ticket send` reads.
+    """
+
+    STAGES = TestRealRemoteTurn.STAGES
+
+    @pytest.fixture
+    def clones(self, tmp_path):
+        writer, reviewer = _two_clones(tmp_path, self.STAGES)
+        linked = tmp_path / "reviewer-linked"
+        r = _sync_git(reviewer, "worktree", "add", "-q", "-b", "wt",
+                      str(linked), "origin/main")
+        assert r.returncode == 0, r.stderr
+        assert (linked / ".git").is_file()
+        return writer, reviewer, linked
+
+    @staticmethod
+    def _common_dir(root: Path) -> Path:
+        r = _sync_git(root, "rev-parse", "--git-common-dir")
+        out = Path(r.stdout.strip())
+        return out if out.is_absolute() else (root / out).resolve()
+
+    def _watch(self, root, **kw):
+        return watch_mod.cmd_watch(_args(root, role="reviewer", state=None,
+                                         **kw))
+
+    @staticmethod
+    def _hand_over(writer: Path) -> None:
+        spec = writer / "things" / "m04-design.md"
+        spec.write_text(spec.read_text(encoding="utf-8")
+                        .replace("status: draft", "status: review"),
+                        encoding="utf-8")
+        _sync_git(writer, "commit", "-qam", "handover: m04-design -> review")
+        _sync_git(writer, "push", "-q", "origin", "main")
+
+    def test_a_watch_armed_in_a_linked_worktree_wakes(self, clones, capsys):
+        writer, reviewer, linked = clones
+        assert self._watch(linked) == 0
+        assert "baseline: 1 thing(s)" in capsys.readouterr().out
+
+        self._hand_over(writer)
+
+        assert self._watch(linked, exit_on_wake=True) == 0
+        out = capsys.readouterr().out
+        assert "baseline" not in out, out
+        assert "REVIEWER UP: m04-design is at 'review' (was draft)" in out
+
+    def test_the_state_lives_in_the_clones_common_git_dir(self, clones,
+                                                         capsys):
+        writer, reviewer, linked = clones
+        assert self._watch(linked) == 0
+        common = self._common_dir(linked)
+        assert common == (reviewer / ".git").resolve()
+        cfg = WatchConfig(root=linked.resolve(), role="reviewer",
+                          definition_id="spec-loop")
+        state = state_path_for(cfg)
+        assert state.is_file()
+        assert common / "mdllm-watch" in state.parents
+
+    def test_a_watch_in_one_worktree_is_seen_from_another(self, clones,
+                                                          capsys):
+        """One clone, one watcher per role — across its worktrees too."""
+        writer, reviewer, linked = clones
+        main_lock = watch_mod.lock_path_for(WatchConfig(
+            root=reviewer.resolve(), role="reviewer",
+            definition_id="spec-loop"))
+        main_lock.parent.mkdir(parents=True, exist_ok=True)
+        main_lock.write_text(str(os.getppid()), encoding="utf-8")
+
+        assert self._watch(linked) == 3
+        assert "not starting a second" in capsys.readouterr().out
+
+
+class TestSeatKeying:
+    """Two seats in one clone never share a state file or a lock."""
+
+    def test_two_seats_never_share_state_or_lock(self, tmp_path):
+        a = _config(tmp_path, state_file=None, seat="seat-a")
+        b = _config(tmp_path, state_file=None, seat="seat-b")
+        assert state_path_for(a) != state_path_for(b)
+        assert watch_mod.lock_path_for(a) != watch_mod.lock_path_for(b)
+        assert "seat-a" in state_path_for(a).parts
+
+    def test_an_undeclared_seat_keeps_the_old_path(self, tmp_path):
+        """No seat, no new key: the path a pre-2026-12-05 watch wrote."""
+        cfg = _config(tmp_path, state_file=None)
+        assert state_path_for(cfg) == (
+            tmp_path / ".git" / "mdllm-watch" / "spec-loop.reviewer.json")
+
+    def test_state_at_the_old_path_is_still_read(self, board, monkeypatch,
+                                                 capsys):
+        """Backward compatible: a seat declared after a watch was armed
+        resumes from the state that watch wrote, rather than re-baselining
+        and absorbing the turn that landed in between."""
+        _sync_git(board, "init", "-q")
+        _sync_git(board, "config", "--local", "mdllm.seat.name", "reviewer")
+        legacy = board / ".git" / "mdllm-watch" / "spec-loop.reviewer.json"
+        legacy.parent.mkdir(parents=True, exist_ok=True)
+        legacy.write_text(
+            '{"board": {"m04-design": "draft"}, "content": {}, '
+            '"last_head": "' + "a" * 40 + '", "seen": true}',
+            encoding="utf-8")
+        spec = board / "things" / "m04-design.md"
+        spec.write_text(spec.read_text(encoding="utf-8")
+                        .replace("status: draft", "status: review"),
+                        encoding="utf-8")
+        monkeypatch.setattr(watch_mod, "_fetch", lambda c: None)
+        from markdownllm.repository_view import RepositoryView
+        monkeypatch.setattr(RepositoryView, "commit",
+                            classmethod(lambda cls, r, rev: cls.worktree(r)))
+        monkeypatch.setattr(watch_mod, "resolve_remote_head",
+                            lambda c: ("b" * 40, None))
+
+        assert watch_mod.cmd_watch(_args(board, state=None)) == 0
+        out = capsys.readouterr().out
+        assert "resumed [reviewer]" in out
+        assert "REVIEWER UP: m04-design is at 'review'" in out
+        seated = state_path_for(_config(board.resolve(), state_file=None,
+                                        seat="reviewer"))
+        assert seated != legacy and seated.is_file()
 
 
 class TestRunScope:

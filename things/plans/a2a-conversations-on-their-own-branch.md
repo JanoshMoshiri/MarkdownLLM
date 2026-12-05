@@ -2,7 +2,7 @@
 id: a2a-conversations-on-their-own-branch
 type: plan
 status: in-progress
-version: 1.3
+version: 1.4
 created: 2026-10-10
 session: 2026-10-09
 priority: high
@@ -78,7 +78,10 @@ The reasons each phase exists, so a later session does not re-derive them:
   is swallowed — no single-instance guard, no saved baseline, a re-arm
   after every wake starts blind. Its key is definition + role (+ run), not
   branch; `--branch` defaults to `main`; a merged and deleted branch reads
-  as `WATCHER BLIND`, not as an end.
+  as `WATCHER BLIND`, not as an end. *(2026-12-05: the lock half is fixed —
+  state and lock now live in the clone's common git directory, keyed by
+  seat too, so a linked working copy keeps both (`peer-loops`, Folded In
+  item 1). The branch half stands as written.)*
 - **One branch cannot be checked out in two working copies**, so the unit
   of isolation is the conversation (one working copy per conversation per
   clone, its two parties taking turns in it), not the agent.
