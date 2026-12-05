@@ -820,15 +820,51 @@ def rates(root: Path, corpus, days: int = 7) -> dict:
             "surface_changes": len(surfaces), "walks": len(walks)}
 
 
-def bands_line(rep: dict) -> str:
-    """The digest's line: the bands now, read from session start's own history
-    walk — no git of its own. The week's intake and disposal are
-    `mdllm reckon --rates`, which reads the diffs."""
+# The let-go list (2026-12-05, on the operator's approval): the digest names
+# what the reckoning found finished, by id with a few words of why, and the
+# live agent puts it to the operator as one plain question. It replaced the
+# unattended run as the let-go mechanism — that run needed a sign-in no one
+# was present to renew, and a present human needs none. The floor lists; the
+# answers go through the close (`--close --apply`) and holds (`--keep`) that
+# already exist. Mechanical first (derivable — finished by a field or a git
+# fact), then the settled band longest-waiting first. The residue is the
+# operator's ruling, not a let-go: counted, never listed here. Bounded for the
+# hook channel: LET_GO_SHOWN ids, each reason cut to its first clause.
+LET_GO_SHOWN = 8
+_LET_GO_REASON = 60
+LET_GO_QUESTION = "these were found finished — OK to let them go?"
+
+
+def _few_words(evidence: str) -> str:
+    head = re.split(r";|\s—\s", evidence, maxsplit=1)[0].strip()
+    if len(head) > _LET_GO_REASON:
+        head = head[:_LET_GO_REASON - 1].rstrip(" ,") + "…"
+    return head
+
+
+def let_go_lines(rep: dict, shown: int = LET_GO_SHOWN) -> list[str]:
+    """The digest's let-go block: the found-finished candidates by id, capped,
+    and the question the agent asks. One quiet line when there are none."""
     bands = rep["bands"]
-    return (f"- **Reckoning:** {len(bands['mechanical'])} mechanical / "
-            f"{len(bands['settled'])} settled / {len(bands['residue'])} residue "
-            "(fired triggers have their own line) — a session end owes the close "
-            "(`mdllm reckon . --close`); `--rates` for the week's intake and disposal")
+    mech = list(bands["mechanical"])
+    settled = sorted(bands["settled"], key=lambda i: (-i.waited, i.kind, i.thing_id))
+    residue = len(bands["residue"])
+    ruled = f"; {residue} for the operator to rule (`--close`)" if residue else ""
+    candidates = mech + settled
+    if not candidates:
+        return [f"- **Let go:** nothing found finished — the reckoning is clear{ruled}."]
+    head = (f"- **Let go? ({len(mech)} found finished by the floor · "
+            f"{len(settled)} past their exit, for you to read{ruled}):** "
+            "read each against the record, then ask the operator in plain words "
+            f"— \"{LET_GO_QUESTION}\" A yes is recorded as its disposition and "
+            "closed with `mdllm reckon . --close --apply`; a no or a not-yet is a "
+            "hold, `mdllm reckon . --keep <id> --reason \"<their words>\"`:")
+    lines = [head]
+    lines += [f"    - `{it.thing_id}` — {_few_words(it.evidence)}"
+              for it in candidates[:shown]]
+    if len(candidates) > shown:
+        lines.append(f"    - and {len(candidates) - shown} more — `mdllm reckon .`")
+    return lines
 
 
 def rate_line(rep: dict, rt: dict) -> str:

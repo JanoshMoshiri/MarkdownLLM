@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-05
-generated: 2026-12-05T11:40:43
-generated_from: HEAD@ec6aaaa
-coverage: 733
+generated: 2026-12-05T12:22:48
+generated_from: HEAD@210f471
+coverage: 734
 framework_version: 3.51.0
 ---
 
@@ -807,6 +807,7 @@ framework_version: 3.51.0
 - cue-session-memory-specification-2026-10-08 --subject--> session-memory-specification
 - cue-session-memory-specification-2026-12-02 --subject--> session-memory-specification
 - cue-session-memory-specification-2026-12-02-git-gate-report-only --subject--> session-memory-specification
+- cue-session-memory-specification-2026-12-05 --subject--> session-memory-specification
 - cue-session-memory-specification-own-tail-2026-09-13 --subject--> session-memory-specification
 - cue-session-start-hardening-2026-09-13 --subject--> session-start-hardening
 - cue-session-start-hardening-2026-10-20 --subject--> session-start-hardening

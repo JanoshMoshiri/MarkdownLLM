@@ -2,7 +2,7 @@
 id: session-memory-specification
 type: specification
 status: evolving
-version: 1.14
+version: 1.15
 created: 2026-05-27
 linked_things:
   - id: thing-specification
@@ -377,6 +377,21 @@ applies the mechanical band, drafts a decision for each owed item under
 `## Reckoning` in its digest and files the residue as seat items; the next
 attended close adopts what still holds, by citation. Retrospective scans 5
 and 6 are reads of the same command.
+
+**Let go is asked at session start** (2026-12-05, on the operator's
+approval; `closed-loop-operating-state` records why). The session-start
+digest carries a *Let go?* list, not just a count. It names the mechanical
+and settled candidates by id with a few-word reason: the mechanical ones
+first, then the longest-waiting. It shows eight, then "and M more —
+`mdllm reckon .`". The residue is counted, not listed. The live agent reads
+each candidate against the record and puts one plain question to the
+operator: "these were found finished — OK to let them go?" (`/orient` carries
+the step). A yes is recorded as its disposition and closed with `--close`;
+a no or a not-yet becomes a hold with `--keep`. Earlier, let-go waited on the
+unattended run's drafts, and that run needed a sign-in nobody was present to
+renew. Now it needs no unattended identity, works in every harness and every
+workspace, and the dispatcher's drafts are adopted when they exist but are
+not required.
 
 **A disposition is not a walk.** A change that only records a disposition — a
 status the reckoning moved, a hold and its reason, a look-again date, a

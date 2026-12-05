@@ -2,7 +2,7 @@
 id: closed-loop-operating-state
 type: plan
 status: in-progress
-version: 2.5
+version: 2.6
 created: 2026-08-27
 informed_by:
   - id: estate-workflow-derivation
@@ -570,3 +570,48 @@ within a day or two; it is still not the loop breathing.
 does, with the silence line as the whole remedy; (iii) move the tick to a
 harness whose unattended identity is native (a cloud environment with its
 own service identity), which `codex-cloud-workspace` sketched and paused.
+
+## Let-go moved to session start — 2026-12-05, on the operator's approval
+
+The operator's purpose for the daily digest, in his words: it is "the
+automated let-go mechanism". It finds what is already superseded, finished
+or closed off, and at the next session start asks whether those can be let
+go. The scheduled run kept failing before it got there. Its launch logs
+show sign-in failures (2026-10-21 → 11-06 and 11-27 → 11-30), a run that
+hung or was killed (11-24 → 11-26), and a network failure (12-03). On
+2026-12-05 the operator approved moving let-go to session start. A present
+human needs no unattended sign-in, and session start runs in every harness
+and every workspace through `mdllm session-start`.
+
+What was built, reusing what exists and adding no scheduled job:
+
+- The session-start digest's reckoning count is now a **Let go?** list. It
+  names the reckoning's mechanical and settled candidates by id, each with a
+  few-word reason: the mechanical ones first, then the longest-waiting. It
+  shows eight, then "and M more — `mdllm reckon .`". The residue is counted
+  but not listed, because it is the operator's ruling, not a let-go. The
+  list is bounded so it stays inside the hook channel's budget.
+- The digest line and `/orient` (`templates/commands/orient.md`) tell the
+  live agent to read each candidate against the record and then ask the
+  operator in plain words: "these were found finished — OK to let them
+  go?" A yes is recorded as its disposition and closed through
+  `mdllm reckon . --close --apply`. A no or a not-yet is a hold, written
+  with `--keep`. Nothing new decides anything.
+- The dispatcher was not touched. `_dispatcher_drafts` still feeds the
+  close when a digest exists, but the close no longer depends on one.
+
+**What the scheduled run still owns.** Let-go has moved, but the
+time-driven work has not: the daily check of an external register in the
+pilot workspace, and fired triggers in workspaces nobody opens. Both depend
+on the clock and on external data, not on a session. The tick stays for
+them. Its sign-in route is still **the operator's call**: the three options
+in the seat item above stand, now joined by a long-lived harness token and
+a cloud scheduled task (research note of 2026-12-05). Moving let-go does not
+answer that ruling. It narrows what the ruling is for.
+
+**Left out, deliberately:** applying the mechanical band from a git hook
+(option F in the same note). A hook that writes and commits frontmatter on
+every commit is a new publication path from the floor. It would apply
+dispositions with no one asked, which is the half of let-go the operator
+wanted brought to him. In this corpus the mechanical band is empty today,
+and session start already lists it first.

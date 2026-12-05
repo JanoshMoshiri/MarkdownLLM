@@ -975,15 +975,17 @@ def cmd_session_start(args) -> int:
 
     out.extend(_orient_forward(domain, session_corpus))
     out.extend(_cue_lines(domain, session_corpus))
-    # The rate on the wall (the-reckoning-is-the-digestion-beat-2026-10-05):
-    # is disposition keeping pace with intake? Advisory; never fails startup.
+    # The let-go list (the-reckoning-is-the-digestion-beat-2026-10-05; moved
+    # here from the unattended run on 2026-12-05, the operator's approval):
+    # what the reckoning found finished, by id, with the question the live
+    # agent asks. Advisory; never fails startup.
     if session_corpus is not None:
         try:
-            from .reckon import bands_line, reckon_report
+            from .reckon import let_go_lines, reckon_report
             _rep = reckon_report(
                 domain, session_corpus, triggers=False,
                 touch=(things_hist.touch if things_hist is not None else {}))
-            out.append(bands_line(_rep))
+            out.extend(let_go_lines(_rep))
         except Exception:
             pass
 

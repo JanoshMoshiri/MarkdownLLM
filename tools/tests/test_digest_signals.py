@@ -229,3 +229,30 @@ def test_stray_carriage_return_in_subject_does_not_break_flip_scan(tmp_path):
     _git(root, "add", "-A")
     _git(root, "commit", "-q", "-m", "create: b")
     assert session._verified_flips_recent(root) == []
+
+
+def test_digest_carries_the_let_go_list_not_only_a_count(tmp_path, capsys,
+                                                          monkeypatch):
+    """The session start names what the reckoning found finished, by id with
+    a few-word reason, and asks the question (2026-12-05: let-go moved from
+    the unattended run to session start, on the operator's approval)."""
+    monkeypatch.delenv("MDLLM_LIFECYCLE_CHANNEL", raising=False)
+    root = _repo(tmp_path)
+    _thing(root, "forgotten.md",
+           "id: forgotten\ntype: insight\nstatus: active\n"
+           f"created: {_days_ago(90)}\n", _days_ago(90))
+    _thing(root, "finished.md",
+           "id: finished\ntype: plan\nstatus: in-progress\n"
+           f"created: {_days_ago(5)}\n", _days_ago(5))
+    p = root / "things" / "finished.md"
+    p.write_text(p.read_text(encoding="utf-8") + "\n- [x] one\n- [x] two\n",
+                 encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "tick", date=_days_ago(4))
+    mdllm.cmd_session_start(_ns(path=str(root)))
+    out = capsys.readouterr().out
+    block = out.split("- **Let go?")[1].split("\n- **")[0]
+    assert "OK to let them go?" in block
+    assert "`finished` — every box ticked (2/2)" in block
+    assert "`forgotten` — active 90d, nothing live cites it" in block
+    assert block.index("`finished`") < block.index("`forgotten`")
