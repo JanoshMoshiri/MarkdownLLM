@@ -52,6 +52,8 @@ __all__ = [
     "resolve_remote_head",
     "diff_board",
     "state_path_for",
+    "watch_dir_for",
+    "watch_status",
     "cmd_watch",
 ]
 
@@ -106,6 +108,11 @@ class WatchConfig:
     # different definitions by design — the run is the vertical (a subject
     # through its layers), the definition is the horizontal (the turn).
     run_id: str | None = None
+    # The clone's declared seat (`mdllm seat`). A fourth key: two seats in one
+    # clone (two worktrees, each with its own seat) arming the same role on
+    # the same definition are two watchers, never one. Empty when undeclared,
+    # which keeps the path a watch armed before 2026-12-05 wrote.
+    seat: str = ""
 
 
 @dataclass
@@ -195,27 +202,88 @@ class _LoopState:
     woke_unpublished: str | None = None
 
 
+WATCH_DIR = "mdllm-watch"
+
+
+def _git_common_dir(root: Path) -> Path | None:
+    """The clone's common git directory, as git itself reports it.
+
+    `--git-common-dir`, not `--git-dir`. In a linked worktree `--git-dir` is
+    that worktree's private folder (`.git/worktrees/<name>`); the common dir
+    is the one folder every worktree of the clone shares. The watch's state
+    and lock belong there for two reasons. Single-instance is a property of
+    the clone, not of one checkout: two worktrees of one seat arming the same
+    role would race on one ref exactly as two shells did. And the doorbell on
+    `mdllm ticket send` must see a watch armed in *another* worktree of this
+    clone — the orchestrator sends from one, the watch runs in another.
+
+    None when git cannot say (not a repository, git missing): the caller
+    falls back to `<root>/.git`, the pre-2026-12-05 path.
+    """
+    try:
+        r = git_command(root, "rev-parse", "--git-common-dir",
+                        timeout=LOCAL_TIMEOUT)
+    except OSError:
+        return None
+    if r is None or r.returncode != 0:
+        return None
+    out = (r.stdout or "").strip()
+    if not out:
+        return None
+    path = Path(out)
+    return path if path.is_absolute() else (Path(root) / path).resolve()
+
+
+def watch_dir_for(root: Path) -> Path:
+    """`<common git dir>/mdllm-watch` — where every watch of this clone keeps
+    its state and its lock, whichever worktree armed it."""
+    common = _git_common_dir(root)
+    return (common if common is not None else Path(root) / ".git") / WATCH_DIR
+
+
+def _slug(definition_id: str, role: str, run_id: str | None) -> str:
+    slug = f"{definition_id}.{role}"
+    if run_id:
+        # A third key. Two reviewers on two runs in one clone are two
+        # watchers, and they must not share a state file any more than two
+        # roles may — the same collision, one axis over.
+        slug = f"{slug}.{run_id}"
+    return slug.replace("/", "-")
+
+
+def _seat_dir(seat: str) -> str:
+    return seat.strip().replace("/", "-").replace("\\", "-")
+
+
+def legacy_state_path_for(config: WatchConfig) -> Path:
+    """Where a watch armed before 2026-12-05 kept its state: `<root>/.git/`,
+    unkeyed by seat. Read when the current path has nothing yet, so a watch
+    re-armed across the upgrade resumes rather than re-baselines."""
+    return (Path(config.root) / ".git" / WATCH_DIR /
+            f"{_slug(config.definition_id, config.role, config.run_id)}.json")
+
+
 def state_path_for(config: WatchConfig) -> Path:
-    """Per-role, per-definition state — never shared between two watchers.
+    """Per-seat, per-role, per-definition, per-run state — never shared
+    between two watchers.
 
     Two watchers sharing one state file is not a theoretical hazard: the
     sibling found eight orphaned instances racing on one, each absorbing the
     others' events, so the live watcher saw nothing change and stayed silent.
-    Everything keyed here is keyed on both the role and the definition.
+    Everything keyed here is keyed on the role and the definition, the run
+    when scoped, and the seat when declared.
 
-    It lives under `.git/` because it is per-clone, never committed, and it
-    disappears with the clone it describes.
+    It lives under the clone's common git directory (`watch_dir_for`) because
+    it is per-clone, never committed, and disappears with the clone it
+    describes. Until 2026-12-05 it was `<root>/.git/`, which in a linked
+    worktree is a file — so no watch armed there could keep state or a lock.
     """
     if config.state_file is not None:
         return Path(config.state_file)
-    slug = f"{config.definition_id}.{config.role}"
-    if config.run_id:
-        # A third key. Two reviewers on two runs in one clone are two
-        # watchers, and they must not share a state file any more than two
-        # roles may — the same collision, one axis over.
-        slug = f"{slug}.{config.run_id}"
-    slug = slug.replace("/", "-")
-    return config.root / ".git" / "mdllm-watch" / f"{slug}.json"
+    folder = watch_dir_for(config.root)
+    if config.seat.strip():
+        folder = folder / _seat_dir(config.seat)
+    return folder / f"{_slug(config.definition_id, config.role, config.run_id)}.json"
 
 
 def lock_path_for(config: WatchConfig) -> Path:
@@ -322,6 +390,50 @@ class InstanceLock:
 
     def __exit__(self, *exc) -> None:
         self.release()
+
+
+def watch_status(root: Path, definition_id: str, role: str,
+                 run_ids: tuple[str, ...] = ()) -> str | None:
+    """Is a watch for (definition, role) running in this clone?
+
+    "on" — a lock for it exists in this clone and its pid is alive.
+    "off" — this clone shows the watch has run here (a lock or saved state
+    for it, in any worktree, under any seat), and no live process holds it.
+    None — nothing for it here: the role watches from another machine or
+    harness, or has never watched, and this clone cannot tell which.
+
+    Local reads only: one git spawn for the common dir, a directory listing
+    and a pid probe — never the network. A watch scoped to a run counts
+    only for the runs named; an unscoped one counts for every run.
+    """
+    stems = {_slug(definition_id, role, None)}
+    stems.update(_slug(definition_id, role, r) for r in run_ids if r)
+    folders = [watch_dir_for(root)]
+    legacy = Path(root) / ".git" / WATCH_DIR
+    if legacy not in folders:
+        folders.append(legacy)
+    seen = False
+    for folder in folders:
+        candidates = [folder]
+        try:
+            candidates += [d for d in folder.iterdir() if d.is_dir()]
+        except OSError:
+            continue
+        for d in candidates:
+            for stem in stems:
+                if (d / f"{stem}.json").is_file():
+                    seen = True
+                lock = d / f"{stem}.pid"
+                if not lock.is_file():
+                    continue
+                seen = True
+                try:
+                    pid = int(lock.read_text(encoding="utf-8").strip())
+                except (OSError, ValueError):
+                    continue
+                if _process_alive(pid):
+                    return "on"
+    return "off" if seen else None
 
 
 def _load_state(path: Path) -> _LoopState:
@@ -922,12 +1034,13 @@ def _declarable_statuses(corpus: Corpus, field_name: str) -> set[str]:
 def cmd_watch(args) -> int:
     root = Path(getattr(args, "path", ".") or ".").resolve()
     role = (getattr(args, "role", None) or "").strip()
+    seat_name = (read_seat(root).get("name") or "").strip()
     from_seat = False
     if not role:
         # Actors are seats (standing-watch.md). A clone that has declared
         # its seat watches as that seat; `--role` remains for a loop whose
         # actor names predate the seat ruling.
-        role = (read_seat(root).get("name") or "").strip()
+        role = seat_name
         from_seat = True
         if not role:
             print("mdllm watch: no --role and no declared seat — this clone "
@@ -946,6 +1059,7 @@ def cmd_watch(args) -> int:
         once=bool(getattr(args, "once", False)),
         state_file=(Path(args.state) if getattr(args, "state", None) else None),
         run_id=(getattr(args, "run", None) or None),
+        seat=seat_name,
     )
 
     try:
@@ -964,7 +1078,12 @@ def cmd_watch(args) -> int:
         return 2
 
     lock = InstanceLock(lock_path_for(config))
-    other = lock.acquire()
+    # A watch armed before 2026-12-05 holds its lock at the legacy path; it
+    # is the same role on the same definition, so it counts as the first.
+    legacy = _legacy_lock(config)
+    other = legacy.holder() if legacy is not None else None
+    if other is None:
+        other = lock.acquire()
     if other is not None:
         # Exit 3, not 0. A harness bound to `--exit-on-wake` re-invokes on
         # exit, so returning 0 here would read as "your turn" and wake an
@@ -998,10 +1117,37 @@ def _floor_refusal(config: WatchConfig, head: str, errors: list) -> str:
     return "\n".join(lines)
 
 
+def _legacy_lock(config: WatchConfig) -> InstanceLock | None:
+    """The pre-2026-12-05 lock for this watch, when it is a different file."""
+    if config.state_file is not None:
+        return None
+    path = legacy_state_path_for(config).with_suffix(".pid")
+    if path == lock_path_for(config):
+        return None
+    return InstanceLock(path)
+
+
+def _load_state_for(config: WatchConfig, state_path: Path) -> _LoopState:
+    """The saved state, falling back to the pre-2026-12-05 path.
+
+    The legacy file is read, never moved or deleted: the first save writes
+    the current path, and from then on the current path wins. An upgrade
+    must not re-baseline — a turn that landed while the watch was down is
+    reported, not absorbed.
+    """
+    state = _load_state(state_path)
+    if state.seen or config.state_file is not None:
+        return state
+    legacy = legacy_state_path_for(config)
+    if legacy != state_path and legacy.is_file():
+        return _load_state(legacy)
+    return state
+
+
 def _watch_loop(config: WatchConfig, stage_ids: set[str],
                 wake_stages: set[str]) -> int:
     state_path = state_path_for(config)
-    state = _load_state(state_path)
+    state = _load_state_for(config, state_path)
     resumed = state.seen
 
     scope = (f" scoped to run `{config.run_id}`" if config.run_id
