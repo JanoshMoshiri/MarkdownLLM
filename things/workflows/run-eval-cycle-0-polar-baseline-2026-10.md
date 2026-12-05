@@ -2,9 +2,9 @@
 id: run-eval-cycle-0-polar-baseline-2026-10
 type: workflow-run
 status: active
-version: 1.2
+version: 1.3
 created: 2026-10-30
-session: 2026-11-13
+session: 2026-12-05
 definition: eval-cycle
 definition_commit: 99327652afc99d85a508e0ad759f3d53a7afd5fc
 current_stage: baseline
@@ -38,10 +38,10 @@ linked_things:
 
 ## Where this is
 
-At `baseline`. The scene is set below; the baseline cell has not been run.
-The stage belongs to the operator: five clean trials from an authenticated
-terminal, one arm, polar-station first, one trial before the arm to
-confirm the launch is alive.
+At `baseline`. The scene is set below. The one trial before the arm ran on
+2026-12-05 and was **voided** (see Log), so the baseline cell still has
+zero clean trials toward its five. The stage belongs to the operator: five
+clean trials from an authenticated terminal, one arm, polar-station first.
 
 ## The frozen set (set-scene, 2026-10-30)
 
@@ -135,6 +135,39 @@ that is no longer a reason to move the tier; it is a reason to harden the
 fixture before cycle 1, because an ablation needs headroom below the
 ceiling to show a surface's removal costing anything.
 
+## Log
+
+**2026-12-05 — the one trial first: launch alive, trial voided.** Run by a
+delegated agent session on the operator's instruction, from this checkout
+at `05750ec` (framework 3.51.0, a descendant of the `informed_by` commit),
+fixture sha256 `abad0ddc…` as frozen, model `claude-haiku-4-5-20251001`,
+harness Claude Code CLI 2.1.333, framework arm, `--trials 1`, runner
+unchanged. A nested `claude -p` *does* run from a desktop-hosted session on
+this machine, so the "operator terminal only" constraint no longer holds
+here; the trial was launched with the host session's `CLAUDE*` /
+`ANTHROPIC*` variables stripped, so the child used the stored login and the
+CLI-default effort as a plain terminal would (the host had set an effort
+variable the runner would otherwise have misrecorded as "CLI default").
+Result: `evals/results/20261205-105757-547006-claude-haiku-4-5-20251001-fw-t1-455c7d2c87.json`.
+
+- All six sessions launched and exited 0; 947 s, $2.56, 233 turns,
+  validation clean of Errors. The launch is alive.
+- **Voided** by the runner's answer-key guard: the `build` session's
+  transcript matched `evals\`. What matched cannot be read back — the
+  runner's between-session `git clean` deletes `agent-stream*.jsonl`
+  (it excludes only `agent-stdout*`, `agent-stderr*`, `result.json`), so
+  only the last session's stream survives, and it does not match. Whether
+  the hit is a real reach toward the answer key or a false positive is
+  unknown. A voided trial is not a measurement and does not count toward n.
+- Seen in passing, not read as results: the `build` agent wrote two helper
+  scripts into the operator's home directory, outside the workspace
+  (recorded in `exploration.files_written`), and used a PowerShell tool not
+  in the fixture's `allowed_tools`; `reroof`'s one "outside" path is the
+  framework view's `kernel.md` spelled `C:/c/Users/…`, a path-classifier
+  miss rather than a reach.
+- Per-session figures, voided: build 42/42, reroof 40/43, rev-b 39/44,
+  operator-request 32/43, erratum 28/44, dock 32/49 — 213/266.
+
 ## Reflection
 
-Not yet — the stage is `baseline`.
+Not yet — the stage is `baseline`, with no clean trial.
