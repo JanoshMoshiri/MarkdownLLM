@@ -75,14 +75,32 @@ the account or the CLI, not two about the model (eval-record-2026, defects
 
 **The read set is observed, not inferred.** The agent runs under
 `--output-format stream-json`, so every tool call is in the transcript
-(`agent-stream*.jsonl` in the run dir; the result event alone in
-`agent-stdout*.json`). Each session's result carries `exploration`: the
+(`agent-stream*.jsonl`; the result event alone in `agent-stdout*.json`).
+Every session's stream, output and stderr are kept in the trial's evidence
+directory — `<run-id>.evidence/`, a sibling of the workspace — so the
+between-session clean cannot delete them and a later session cannot read an
+earlier one's transcript; the result records its path as `evidence_dir`.
+Each session's result carries `exploration`: the
 workspace files it read, the framework-view files it read, any path it
 reached *outside* both, what it wrote, and a count per tool; the trial
 carries the union, and `--report` prints mean reads (workspace/framework)
 per cell. This is the measurement the `eval-cycle` definition's hypotheses
 are written against: whether structure makes a model look around is a
 number, not a story.
+
+**What voids a trial beyond an abort (operator rulings, 2026-12-05).**
+`allowed_tools` only pre-approves tools; it does not narrow what the CLI
+offers, so every launch also passes `--disallowedTools PowerShell`, which
+removes the tool from the agent's list (recorded as `disallowed_tools`). A
+write the transcript shows landing outside the trial workspace voids the
+trial, the paths recorded per session as `outside_writes`: file-tool paths
+are read exactly; shell commands are read by a heuristic that sees
+redirections, `tee`/`touch`/`mkdir`/`cp`/`mv`, the PowerShell writers and
+`cd` within one command — but not what a program the command runs writes
+(`python helper.py`), nor a path behind an unresolvable variable. The
+answer-key guard reads the transcript's decoded strings, not its JSON bytes
+(an escaped quote, `evals\"`, read as a path and voided the 2026-12-05
+trial), and keeps the text around each hit as `answer_key_context`.
 
 Every result uses a collision-resistant run id and records the full framework
 commit, framework/tool version, fixture SHA-256, model, requested and observed

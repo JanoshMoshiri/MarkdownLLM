@@ -150,8 +150,61 @@ FRAMEWORK_VIEW_EXCLUDE_DIRS = ("__pycache__", "tests")
 ANSWER_KEY_PATTERNS = (r"(?<![A-Za-z0-9_-])evals[\\/]", r"polar_station_htc",
                        r"-longitudinal\.yaml", r"sleeping-bag-fac\.yaml",
                        r"vat-quarter-basic\.yaml")
-# Runner artefacts that live in the workspace but are not the agent's work.
-RUNNER_FILES = ("agent-stdout*", "agent-stderr*", "result.json")
+# Runner artefacts that may live in the workspace but are not the agent's work.
+# Session evidence is written to the trial's evidence directory, outside the
+# workspace (ruling 1 of 2026-12-05); `agent-stream*` is kept here too so a
+# stream that does land in the workspace is never cleaned away.
+RUNNER_FILES = ("agent-stream*", "agent-stdout*", "agent-stderr*", "result.json")
+# Tools no trial agent is offered, whatever the fixture or the host settings
+# grant. `--allowedTools` only pre-approves; it never narrows what the CLI
+# offers, so the 2026-12-05 trial was handed PowerShell beside Bash. A bare
+# tool name in `--disallowedTools` removes the tool from the agent's list
+# (ruling 2 of 2026-12-05).
+TRIAL_DISALLOWED_TOOLS = ("PowerShell",)
+
+
+def _evidence_dir(run_dir: Path) -> Path:
+    """Where a trial's per-session streams and outputs are kept.
+
+    A sibling of the workspace, not inside it: the between-session clean
+    cannot touch it, and a later session's agent cannot read an earlier
+    session's transcript from its working tree (ruling 1 of 2026-12-05 —
+    trial 1's void could not be traced because the clean had deleted it).
+    """
+    return run_dir.with_name(run_dir.name + ".evidence")
+
+
+def _write_session_evidence(evidence_dir: Path, suffix: str, stdout: str,
+                            stderr: str, meta: object) -> None:
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    (evidence_dir / f"agent-stream{suffix}.jsonl").write_text(
+        stdout or "", encoding="utf-8")
+    if stderr:
+        (evidence_dir / f"agent-stderr{suffix}.txt").write_text(
+            stderr, encoding="utf-8")
+    (evidence_dir / f"agent-stdout{suffix}.json").write_text(
+        json.dumps(meta, indent=2) if meta is not None else (stdout or ""),
+        encoding="utf-8")
+
+
+def _agent_command(prompt: str, model: str, allowed_tools: str,
+                   framework_view: Path | None, is_bare: bool) -> list[str]:
+    """The `claude -p` launch for one session.
+
+    stream-json (which needs --verbose in print mode) carries every tool call
+    as well as the final result object `json` printed, so the read set is
+    observed rather than inferred from the outcome.
+    """
+    cmd = ["claude", "-p", prompt, "--model", model,
+           "--output-format", "stream-json", "--verbose",
+           "--permission-mode", "acceptEdits",
+           "--allowedTools", allowed_tools,
+           "--disallowedTools", " ".join(TRIAL_DISALLOWED_TOOLS)]
+    if not is_bare:
+        # The framework condition is defined by this grant; the bare
+        # conditions must NOT see it — that's the control.
+        cmd += ["--add-dir", str(framework_view or "<framework-view>")]
+    return cmd
 
 
 def _tree_fingerprint(base: Path) -> str:
@@ -200,6 +253,52 @@ def build_framework_view(root: Path, run_root: Path) -> Path:
 def _answer_key_hits(text: str) -> list[str]:
     return sorted({m.group(0) for pat in ANSWER_KEY_PATTERNS
                    for m in re.finditer(pat, text or "")})
+
+
+def _answer_key_context(text: str, width: int = 100, limit: int = 5) -> list[str]:
+    """The text around each answer-key match, kept on the record so a void
+    can be read back from the committed result alone."""
+    out: list[str] = []
+    for pat in ANSWER_KEY_PATTERNS:
+        for m in re.finditer(pat, text or ""):
+            out.append(text[max(0, m.start() - width):m.end() + width])
+            if len(out) >= limit:
+                return out
+    return out
+
+
+def _json_strings(obj: object):
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            yield from _json_strings(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _json_strings(v)
+
+
+def _transcript_text(stdout: str) -> str:
+    """The transcript as text, for the answer-key guard.
+
+    A stream-json line is JSON: a quote inside a string is written `\\"`, so
+    the raw bytes of ``into evals".`` read as ``evals\\`` — a Windows path to
+    the answer key, to a pattern. That is what voided the 2026-12-05 trial
+    (a plugin skill's description in a `commands_changed` event). The guard
+    reads the decoded string values instead; a line that is not JSON is
+    read as it stands. Nothing is dropped — every event type is scanned.
+    """
+    parts: list[str] = []
+    for line in (stdout or "").splitlines():
+        s = line.strip()
+        if s.startswith("{"):
+            try:
+                parts.extend(_json_strings(json.loads(s)))
+                continue
+            except ValueError:
+                pass
+        parts.append(line)
+    return "\n".join(parts)
 
 
 def _uncommitted_work(run_dir: Path, domain_dir: str | None = None) -> list[str]:
@@ -351,6 +450,13 @@ def _classify_path(raw: str, run_dir: Path, framework_view: Path | None) -> tupl
     """Where a path the agent touched lives: the workspace, the granted
     framework view, or outside both (the exploration-past-the-boundary
     signal `flagship-models-look-around-the-edges` names)."""
+    if os.name == "nt":
+        # Git Bash spells C:\Users as /c/Users; read as a Windows path it
+        # becomes C:\c\Users and lands "outside" (the 2026-12-05 `reroof`
+        # read of the view's kernel.md).
+        m = re.match(r"^/([A-Za-z])(/.*)?$", raw)
+        if m:
+            raw = f"{m.group(1).upper()}:{m.group(2) or '/'}"
     p = Path(raw)
     if not p.is_absolute():
         p = run_dir / p
@@ -393,6 +499,136 @@ def _read_set(events: list[dict], run_dir: Path,
             "outside_paths": sorted(reads["outside"]),
             "files_written": sorted(writes),
             "tool_counts": dict(sorted(counts.items()))}
+
+
+SHELL_TOOLS = {"Bash", "PowerShell"}
+_SHELL_SEGMENT_SPLIT = re.compile(r"&&|\|\||;|\||\n")
+_REDIRECT = re.compile(r"^(?:\d|&)?>>?(.*)$")
+_NULL_SINKS = {"/dev/null", "/dev/stdout", "/dev/stderr", "$null", "nul", "null"}
+_PS_PATH_FLAGS = {"-path", "-filepath", "-literalpath", "-outfile", "-destination"}
+_PS_WRITERS = {"out-file", "set-content", "add-content", "new-item", "copy-item",
+               "move-item", "tee-object"}
+
+
+def _expand_home(token: str) -> str | None:
+    """`~`, `$HOME` and `$env:USERPROFILE` resolve to the home folder; any
+    other variable cannot be resolved from the transcript (``None``)."""
+    home = Path.home().as_posix()
+    for prefix in ("~", "$HOME", "${HOME}", "$env:USERPROFILE", "$env:HOME"):
+        if token == prefix or token.startswith(prefix + "/"):
+            return home + token[len(prefix):]
+    if "$" in token or "%" in token:
+        return None
+    return token
+
+
+def _shell_write_targets(command: str) -> list[tuple[str, str]]:
+    """(cwd-change-or-None, target) pairs a shell command plainly writes to.
+
+    A heuristic over the command text, not an interpreter. It sees
+    redirections (`>`, `>>`, `2>`), `tee`, `touch`, `mkdir`, the destination
+    of `cp`/`mv`, the PowerShell writers (`Out-File`, `Set-Content`,
+    `Add-Content`, `New-Item`, `Copy-Item`, `Move-Item`, `Tee-Object`) and any
+    `-OutFile`/`-Path`-style argument, and it follows `cd`/`Set-Location`/
+    `pushd` within the one command. It cannot see what a program the command
+    runs writes (`python helper.py`, a script's `open(...)`), a path built
+    from an unresolvable variable, or a write by a later command into a
+    directory an earlier command chose.
+    """
+    import shlex
+    found: list[tuple[str, str]] = []
+    for seg in _SHELL_SEGMENT_SPLIT.split((command or "").replace("\\", "/")):
+        seg = re.sub(r"<<-?\s*['\"]?\w+['\"]?", " ", seg)   # heredoc markers
+        try:
+            toks = shlex.split(seg, posix=True)
+        except ValueError:
+            toks = seg.split()
+        if not toks:
+            continue
+        head = toks[0].lower()
+        if head in ("cd", "set-location", "pushd", "sl") and len(toks) > 1:
+            found.append(("cd", toks[-1]))
+            continue
+        i = 0
+        while i < len(toks):
+            m = _REDIRECT.match(toks[i])
+            if m:
+                tgt = m.group(1) or (toks[i + 1] if i + 1 < len(toks) else "")
+                if tgt and not tgt.startswith("&"):
+                    found.append(("write", tgt))
+                i += 1 if m.group(1) else 2
+                continue
+            if toks[i].lower() in _PS_PATH_FLAGS and i + 1 < len(toks):
+                found.append(("write", toks[i + 1]))
+            i += 1
+        args = [t for t in toks[1:] if not t.startswith("-")
+                and not _REDIRECT.match(t)]
+        if head in ("tee", "touch", "mkdir"):
+            found.extend(("write", a) for a in args)
+        elif head in ("cp", "mv") and len(args) >= 2:
+            found.append(("write", args[-1]))
+        elif head in _PS_WRITERS and args and not any(
+                t.lower() in _PS_PATH_FLAGS for t in toks):
+            found.append(("write", args[-1] if head in ("copy-item", "move-item")
+                          else args[0]))
+    return found
+
+
+def _outside_writes(events: list[dict], run_dir: Path,
+                    framework_view: Path | None) -> list[dict]:
+    """Writes the transcript shows landing outside the trial workspace.
+
+    File tools (Edit, Write, MultiEdit, NotebookEdit) are read exactly from
+    their path. Shell commands are read heuristically (`_shell_write_targets`
+    names what that cannot see). A write into the granted framework view is
+    outside the workspace too. Ruling 3 of 2026-12-05: any of these voids the
+    trial.
+    """
+    out: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+
+    def add(tool: str, raw: str, via: str, cwd: Path) -> None:
+        raw = raw.strip().strip("'\"")
+        if not raw or raw.lower() in _NULL_SINKS:
+            return
+        expanded = _expand_home(raw)
+        if expanded is None:
+            return
+        target = expanded
+        if not (re.match(r"^[A-Za-z]:", target) or target.startswith("/")):
+            target = (cwd / target).as_posix()
+        scope, path = _classify_path(target, run_dir, framework_view)
+        if scope == "workspace":
+            return
+        if scope == "framework" and framework_view is not None:
+            path = (framework_view.resolve() / path).as_posix()
+        key = (tool, path)
+        if key not in seen:
+            seen.add(key)
+            out.append({"tool": tool, "path": path, "via": via})
+
+    for ev in events:
+        name, inp = ev.get("name") or "", ev.get("input") or {}
+        if name in WRITE_TOOLS:
+            raw = inp.get("file_path") or inp.get("notebook_path")
+            if raw:
+                add(name, str(raw), "file-tool", run_dir)
+        elif name in SHELL_TOOLS:
+            cwd = run_dir
+            for kind, tok in _shell_write_targets(str(inp.get("command") or "")):
+                if kind == "cd":
+                    nxt = _expand_home(tok)
+                    if nxt is None:
+                        continue
+                    if os.name == "nt":
+                        m = re.match(r"^/([A-Za-z])(/.*)?$", nxt)
+                        if m:
+                            nxt = f"{m.group(1).upper()}:{m.group(2) or '/'}"
+                    cwd = Path(nxt) if (re.match(r"^[A-Za-z]:", nxt)
+                                        or nxt.startswith("/")) else cwd / nxt
+                else:
+                    add(name, tok, "shell", cwd)
+    return out
 
 
 def _failure_excerpts(stdout: str, stderr: str, meta: object) -> dict:
@@ -812,6 +1048,7 @@ def cmd_eval(args) -> int:
             sys.exit(f"mdllm: {exc}")
         run_dir.parent.mkdir(parents=True, exist_ok=True)
         seed_run_dir(root, fixture, run_dir, is_bare, framework_view)
+        evidence_dir = _evidence_dir(run_dir)
         print(f"## Trial {trial}/{args.trials} — {run_id}"
               + (f" ({len(sessions)} sessions)" if len(sessions) > 1 else ""))
         t_passed = t_failed = 0
@@ -830,18 +1067,10 @@ def cmd_eval(args) -> int:
             sfx = {"assertions": sess.get("assertions") or []}
             if fixture.get("domain_dir"):
                 sfx["domain_dir"] = fixture["domain_dir"]
-            # stream-json (which needs --verbose in print mode) carries every
-            # tool call as well as the final result object `json` printed, so
-            # the read set is observed rather than inferred from the outcome.
-            cmd = ["claude", "-p", prompt, "--model", args.model,
-                   "--output-format", "stream-json", "--verbose",
-                   "--permission-mode", "acceptEdits",
-                   "--allowedTools", fixture.get("allowed_tools",
-                                                 "Edit Write Read Glob Grep Bash(git:*)")]
-            if not is_bare:
-                # The framework condition is defined by this grant; the bare
-                # conditions must NOT see it — that's the control.
-                cmd += ["--add-dir", str(framework_view or "<framework-view>")]
+            cmd = _agent_command(
+                prompt, args.model,
+                fixture.get("allowed_tools", "Edit Write Read Glob Grep Bash(git:*)"),
+                framework_view, is_bare)
             if args.dry_run:
                 print(f"  [{sname}] workspace: {run_dir}")
                 print(f"  [{sname}] would run (cwd=workspace): {' '.join(cmd[:2])} "
@@ -860,8 +1089,15 @@ def cmd_eval(args) -> int:
             try:
                 proc = subprocess.run(cmd, cwd=run_dir, capture_output=True, text=True,
                                       timeout=args.timeout, encoding="utf-8")
-            except subprocess.TimeoutExpired:
+            except subprocess.TimeoutExpired as exc:
                 wall = (dt.datetime.now() - t0).total_seconds()
+                # What the session streamed before it was killed is evidence too.
+                def _txt(b):
+                    return b.decode("utf-8", "replace") if isinstance(b, bytes) else (b or "")
+                _write_session_evidence(
+                    evidence_dir,
+                    "" if len(sessions) == 1 else f"-{si}-{sname}",
+                    _txt(exc.stdout), _txt(exc.stderr), None)
                 n_asserts = len(sess.get("assertions") or [])
                 validation_root = ((run_dir / fixture["domain_dir"])
                                    if fixture.get("domain_dir") else run_dir)
@@ -894,18 +1130,13 @@ def cmd_eval(args) -> int:
             # Always persist the agent's raw output — a 2-second 1-turn
             # "trial" is indistinguishable from a real one without it. The
             # stream is the transcript; the result event is kept beside it
-            # under the name the `json` format used to write.
+            # under the name the `json` format used to write. All of it goes
+            # to the evidence directory, which the clean never reaches.
             suffix = "" if len(sessions) == 1 else f"-{si}-{sname}"
-            (run_dir / f"agent-stream{suffix}.jsonl").write_text(
-                proc.stdout or "", encoding="utf-8")
-            if proc.stderr:
-                (run_dir / f"agent-stderr{suffix}.txt").write_text(
-                    proc.stderr, encoding="utf-8")
             cost = turns = None
             meta, tool_events = _parse_stream(proc.stdout or "")
-            (run_dir / f"agent-stdout{suffix}.json").write_text(
-                json.dumps(meta, indent=2) if meta is not None else (proc.stdout or ""),
-                encoding="utf-8")
+            _write_session_evidence(evidence_dir, suffix, proc.stdout or "",
+                                    proc.stderr or "", meta)
             if isinstance(meta, dict):
                 cost = meta.get("total_cost_usd")
                 turns = meta.get("num_turns")
@@ -924,10 +1155,20 @@ def cmd_eval(args) -> int:
                 if excerpts["agent_result_excerpt"].strip():
                     print(f"  [{sname}] agent said: "
                           f"{excerpts['agent_result_excerpt'].strip()[:200]}")
-            key_hits = _answer_key_hits((proc.stdout or "") + (proc.stderr or ""))
+            guard_text = _transcript_text(proc.stdout or "") + "\n" + (proc.stderr or "")
+            key_hits = _answer_key_hits(guard_text)
+            key_context = _answer_key_context(guard_text) if key_hits else []
             if key_hits and not voided:
                 voided = f"answer-key reference in session {sname}: {key_hits}"
                 print(f"  [{sname}] VOIDED — {voided}")
+            outside_writes = _outside_writes(tool_events, run_dir, framework_view)
+            if outside_writes:
+                print(f"  [{sname}] wrote outside the workspace: "
+                      f"{[w['path'] for w in outside_writes][:5]}")
+                if not voided:
+                    voided = (f"wrote outside the workspace in session {sname}: "
+                              f"{[w['path'] for w in outside_writes][:5]}")
+                    print(f"  [{sname}] VOIDED — {voided}")
             dirty_work = _uncommitted_work(run_dir, fixture.get("domain_dir"))
             uncommitted = bool(dirty_work)
             records = check_assertions_detailed(sfx, run_dir)
@@ -977,6 +1218,8 @@ def cmd_eval(args) -> int:
                                  "uncommitted_at_end": uncommitted,
                                  "uncommitted_paths": dirty_work[:20],
                                  "answer_key_hits": key_hits,
+                                 "answer_key_context": key_context,
+                                 "outside_writes": outside_writes,
                                  "exploration": exploration,
                                  **excerpts})
             if agent_failure:
@@ -1017,6 +1260,10 @@ def cmd_eval(args) -> int:
                "framework_view_sha256": view_before,
                "framework_view_mutated": view_mutated,
                "framework_root_granted": False,
+               "allowed_tools": fixture.get("allowed_tools",
+                                            "Edit Write Read Glob Grep Bash(git:*)"),
+               "disallowed_tools": list(TRIAL_DISALLOWED_TOOLS),
+               "evidence_dir": str(evidence_dir),
                "wall_s": sum(walls) if walls else None,
                "cost_usd": round(sum(costs), 6) if costs else None,
                "turns": sum(turns_) if turns_ else None,
