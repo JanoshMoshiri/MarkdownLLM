@@ -2,7 +2,7 @@
 id: public-docs-face-build
 type: plan
 status: in-progress
-version: 1.14
+version: 1.15
 created: 2026-08-13
 priority: high
 tags: [documentation, accessibility, derivation, publication, pages, visibility]
@@ -451,9 +451,22 @@ never write a claim.
       claim row; first-hour's harness list points to the generated usage.
 - [ ] **D4 — The wording rulings, by hand** ("workspace", "operator", from
       the 2026-10-20 rulings). Done when a one-off count reaches zero.
-- [ ] **D5 — The operator guide to its shape.** The toolbox moves to its
+- [x] **D5 — The operator guide to its shape.** The toolbox moves to its
       own page, plan statuses are generated, and restated defaults are
-      dropped: from 54 KB to under 25 KB.
+      dropped: from 54 KB to under 25 KB. **Done 2026-12-05:** check
+      `ada2b38` (10 tests in `test_docs_operator_guide_shape.py`, all
+      failing at `2a2409c`), build `d088b17`. The guide went from 58,998
+      to 24,022 bytes. The toolbox, its 45 when-lines (now alphabetical),
+      the commit legs and the adapters moved to `docs/toolbox.md`, a guide
+      thing on the map, in the catalog and in the nav, and every link
+      followed. The guide now carries a generated `plan-status` block. Its
+      prose had called the Explorer plan "parked" when the plan is
+      `blocked`, and no longer says parked, paused or frozen. The restated
+      seat and reckon defaults and the hook cap now point to `--help`,
+      `session-memory.md` and `orchestration.md`. The guide is no longer
+      dated to v3.4. The toolbox page is now the largest page in `docs/`,
+      at 36.7 KB, and is reference rather than walkthrough. Whether it
+      needs a size bound of its own is D7's question.
 - [x] **D6 — The README compatibility table** is derived from the adapter
       registry. The calculation reference gains frontmatter. A guard checks
       the catalog is complete. **Done 2026-12-05:** check `090206c` (12
