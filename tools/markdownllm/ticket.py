@@ -500,7 +500,7 @@ def doorbell_line(path: Path, meta: dict, to: str) -> str | None:
     from concurrent.futures import ThreadPoolExecutor
 
     from .seat import read_seat
-    from .watch import watch_dir_for, watch_status
+    from .watch_state import watch_dir_for, watch_status
 
     root = corpus_root_for(path)
     if root is None:
