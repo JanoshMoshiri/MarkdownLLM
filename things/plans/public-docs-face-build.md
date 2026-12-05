@@ -2,7 +2,7 @@
 id: public-docs-face-build
 type: plan
 status: in-progress
-version: 1.13
+version: 1.14
 created: 2026-08-13
 priority: high
 tags: [documentation, accessibility, derivation, publication, pages, visibility]
@@ -380,8 +380,10 @@ hand-written again?*
 - [x] accDescr check routed to the backlog and accepted or rejected by its gate
       *(2026-12-03: built here as part of Phase D2 instead — see below;
       landed in `f547141`, View 3's accDescr checked for completeness)*
-- [ ] The deferred compatibility-table question asked once Phase 7 closes
-      *(2026-12-03: now Phase D6 below)*
+- [x] The deferred compatibility-table question asked once Phase 7 closes
+      *(2026-12-03: now Phase D6 below; answered 2026-12-05 — the row set
+      is generated from the registry, the evidence stays written and is
+      checked against it)*
 
 ## Resumed 2026-12-03 — the drift phases
 
@@ -452,9 +454,19 @@ never write a claim.
 - [ ] **D5 — The operator guide to its shape.** The toolbox moves to its
       own page, plan statuses are generated, and restated defaults are
       dropped: from 54 KB to under 25 KB.
-- [ ] **D6 — The README compatibility table** is derived from the adapter
+- [x] **D6 — The README compatibility table** is derived from the adapter
       registry. The calculation reference gains frontmatter. A guard checks
-      the catalog is complete.
+      the catalog is complete. **Done 2026-12-05:** check `090206c` (12
+      tests in `test_docs_compat_and_catalog.py`, all failing at
+      `606b56d`), build `38e8a50` (the README's `compat` block from
+      `adapter_rows()`, registration facts only; the written evidence
+      beneath it checked to answer for every registered adapter and no
+      other; `calculation-reference` a `guide` thing with a View 2 node, a
+      catalog bullet and a routing row; `_catalog_completeness_findings` in
+      coherence). Perplexity, the row the hand table lacked, now has a line
+      that claims only registration. The calculation reference's function
+      and operator tables are not yet checked against `calc` — they match
+      today.
 - [ ] **D7 — The size and entry gap** (the old Phase 4): a decision for the
       operator, not a build.
 
