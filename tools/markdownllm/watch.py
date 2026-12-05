@@ -219,7 +219,13 @@ def _git_common_dir(root: Path) -> Path | None:
 
     None when git cannot say (not a repository, git missing): the caller
     falls back to `<root>/.git`, the pre-2026-12-05 path.
+
+    A found answer is remembered for the process: a clone's common dir does
+    not move under a running command, and the doorbell asks twice.
     """
+    key = str(Path(root).resolve())
+    if key in _COMMON_DIRS:
+        return _COMMON_DIRS[key]
     try:
         r = git_command(root, "rev-parse", "--git-common-dir",
                         timeout=LOCAL_TIMEOUT)
@@ -231,7 +237,12 @@ def _git_common_dir(root: Path) -> Path | None:
     if not out:
         return None
     path = Path(out)
-    return path if path.is_absolute() else (Path(root) / path).resolve()
+    found = path if path.is_absolute() else (Path(root) / path).resolve()
+    _COMMON_DIRS[key] = found
+    return found
+
+
+_COMMON_DIRS: dict[str, Path] = {}
 
 
 def watch_dir_for(root: Path) -> Path:

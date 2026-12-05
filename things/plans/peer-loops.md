@@ -2,7 +2,7 @@
 id: peer-loops
 type: plan
 status: in-progress
-version: 2.10
+version: 2.11
 created: 2026-11-10
 priority: high
 origin: stated
@@ -824,14 +824,22 @@ On the operator's ruling (`drop-what-was-not-felt-2026-12-03`), the
 unfinished work of `the-seat` and `substrate-native-a2a` is carried here,
 and both plans are completed. Only what is felt came across.
 
-- [ ] **The watch's state works in a linked worktree.** `state_path_for`
+- [x] **The watch's state works in a linked worktree.** `state_path_for`
       in `tools/markdownllm/watch.py` (line 218 at `ee2aa6e`) keys the
       state file and lock by definition, role and run — the role is the
       seat's name only when no `--role` is passed — and writes them under
       `<root>/.git/mdllm-watch/`. In a linked worktree `.git` is a file,
       so that path cannot be made. Key by seat and branch under
       `git rev-parse --git-dir`. Phase 3's worktree per seat stands on it.
-      *(the-seat Phase 4.)*
+      *(the-seat Phase 4.)* *Done 2026-12-05, on the operator's approval
+      of that day, with two changes to this wording.* The folder is
+      `git rev-parse --git-common-dir`, not `--git-dir`: the common dir is
+      shared by every worktree of the clone, so one seat cannot arm the
+      same role twice from two worktrees, and a sender in one worktree can
+      see a watch armed in another — which the doorbell line needs. The
+      key is seat, definition, role and run; not branch, because the
+      watched branch is a remote ref named on the command, not the
+      worktree's checkout. State written at the old path is still read.
 - [ ] **The ring has never been seen firing.** The stall ring
       (`mdllm seat --stall-exit`, `estate-sync --silence-exit`) and the
       turn-budget line are built. Neither has rung an operator who was not
@@ -1017,3 +1025,26 @@ from a fresh context, and how many of the extra findings are real.
   2026-11-30 went from a Claude Code seat to a Hermes seat and back in 22
   minutes, with the sender waking the other seat over SSH and the watch waking
   the sender. Codex as the other leg is still owed (item 5).
+- 2026-12-05: Folded In item 1 done, on the operator's approval of that day:
+  the watch keeps its state and lock in the clone's common git directory,
+  keyed by seat as well as definition, role and run, and works from a
+  linked worktree.
+- 2026-12-05: the light doorbell line landed, on the operator's approval of
+  that day (`review-doorbell-diagnosis-2026-12-03-claude`: warning only,
+  never block, sender's own side first). After `mdllm ticket send` writes a
+  turn for another seat, it prints one `wake-up check:` line: whether the
+  sender will be woken when they reply (with the exact `mdllm watch`
+  command when not), then the recipient's watch — on or off when this clone
+  can see it, "can't tell" otherwise. Local reads only; it never fails the
+  send. **How to judge it, on or after 2026-12-19**, from the record of the
+  tickets sent since: (1) long waits — tickets whose turn sat unanswered
+  for hours, against the 14 hours that started this; fewer is the aim;
+  (2) warnings acted on — a "you will not be woken" line followed in the
+  same session by an armed watch for that loop; (3) false "off" lines — the
+  recipient's watch reported off while it was in fact running (a lock left
+  by a stale pid, or a watch armed with `--state`, which the line cannot
+  see); (4) operator nudges — how often the operator still had to tell a
+  seat to arm its watch or to wake the other one. If (2) is rare and (4)
+  unchanged, the line is being read past, and the next step is the
+  operator's to rule (making the sender's own watch arm itself, or a
+  block), not more wording.

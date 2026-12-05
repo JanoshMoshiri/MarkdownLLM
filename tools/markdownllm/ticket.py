@@ -432,6 +432,140 @@ def _new(args) -> str:
             f"{len(items)} standing item(s)")
 
 
+# ------------------------------------------------------------- the doorbell
+#
+# A turn written for another seat is only half a hand-over: somebody has to
+# be woken. On 2026-12-02/03 a turn waited 14 hours in the engineering
+# workspace because the session that sent it never armed its own watch
+# (reviews/REVIEW-doorbell-diagnosis-2026-12-03-claude.md). The line below
+# says so at the moment of sending: the sender's own side first — the one
+# thing this clone can always see — then the recipient's, only when this
+# clone can see it. A warning, never a block: it never fails the send, never
+# touches the network, and reads only local files and a few local git calls
+# (the seat, one `git grep`, the clone's git directory).
+
+_DEF_GREP = r"^type:[[:space:]]*['\"]?workflow-definition"
+
+
+def _definitions(root: Path) -> list[dict]:
+    """The workflow-definitions in this corpus, read cheaply: one `git grep`
+    for the type line, then only those files' frontmatter."""
+    import subprocess
+
+    # Definitions live under `things/` in every scaffolded workspace; looking
+    # only there keeps the read small on a large corpus.
+    spec = "things/*.md" if (root / "things").is_dir() else "*.md"
+    r = subprocess.run(["git", "-C", str(root), "grep", "-l", "-z", "-E",
+                        _DEF_GREP, "--", spec],
+                       capture_output=True, timeout=10)
+    if r.returncode != 0:
+        return []
+    out: list[dict] = []
+    for rel in sorted(p for p in r.stdout.decode("utf-8", "replace").split("\0")
+                      if p):
+        try:
+            raw = (root / rel).read_bytes().decode("utf-8", "replace")
+        except OSError:
+            continue
+        meta, _, err = parse_frontmatter(raw.replace("\r\n", "\n"))
+        if not err and isinstance(meta, dict) and \
+                meta.get("type") == "workflow-definition" and meta.get("id"):
+            out.append(meta)
+    return out
+
+
+def _actor_at(definition: dict, stage_id: str) -> str:
+    for stage in definition.get("stages") or []:
+        if isinstance(stage, dict) and stage.get("id") == stage_id:
+            return str(stage.get("actor") or "")
+    return ""
+
+
+def _actors(definition: dict) -> set[str]:
+    return {str(s.get("actor")) for s in definition.get("stages") or []
+            if isinstance(s, dict) and s.get("actor")}
+
+
+def _shown(root: Path) -> str:
+    try:
+        rel = root.resolve().relative_to(Path.cwd().resolve())
+    except (ValueError, OSError):
+        return root.resolve().as_posix()
+    return rel.as_posix() or "."
+
+
+def doorbell_line(path: Path, meta: dict, to: str) -> str | None:
+    """One advisory line on whether each side of this turn will be woken,
+    or None when the turn is not addressed to another seat."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from .seat import read_seat
+    from .watch import watch_dir_for, watch_status
+
+    root = corpus_root_for(path)
+    if root is None:
+        return None
+    # The three local git reads are independent; run them side by side so
+    # the line costs one git start-up, not three.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        seat_f = pool.submit(read_seat, root)
+        defs_f = pool.submit(_definitions, root)
+        pool.submit(watch_dir_for, root)   # warms the common-dir cache
+        seat = (seat_f.result().get("name") or "").strip()
+        definitions = defs_f.result()
+    loops = [d for d in definitions if _actor_at(d, to)]
+    if not loops:
+        return None
+    # Prefer the loop the sender also sits in.
+    loop = next((d for d in loops if seat and seat in _actors(d)), loops[0])
+    definition_id = str(loop["id"])
+    recipient = _actor_at(loop, to)
+    if seat and recipient == seat:
+        return None   # a turn written to yourself wakes nobody else
+    runs = tuple(str(link.get("id")) for link in meta.get("linked_things") or []
+                 if isinstance(link, dict) and link.get("relation") == "implements"
+                 and link.get("id"))
+
+    command = (f"`mdllm watch {_shown(root)} --definition {definition_id} "
+               f"--exit-on-wake`")
+    if not seat:
+        mine = ("this copy has no seat declared, so it can't tell whether you "
+                "will be woken when they reply — declare one with "
+                "`mdllm seat . --set <your-name>`, then arm " + command +
+                " in the background")
+    elif seat not in _actors(loop):
+        mine = (f"you (`{seat}`) are not a seat in `{definition_id}`, so no "
+                f"watch here will wake you when they reply")
+    elif watch_status(root, definition_id, seat, runs) == "on":
+        mine = "your watch is on, so you will be woken when they reply"
+    else:
+        mine = ("you will not be woken when they reply — arm " + command +
+                " in the background")
+
+    theirs = watch_status(root, definition_id, recipient, runs)
+    if theirs == "on":
+        other = f"{recipient}'s watch: on, so they will be woken"
+    elif theirs == "off":
+        other = (f"{recipient}'s watch: off, so nothing will wake them "
+                 f"until it is started")
+    else:
+        other = f"{recipient}'s watch: can't tell (another machine or harness)"
+    return f"  wake-up check: {mine}. {other}."
+
+
+def _doorbell(args) -> str | None:
+    """The doorbell line, or None — whatever goes wrong, never an error."""
+    try:
+        path = Path(args.file)
+        raw = path.read_bytes().decode("utf-8", "replace")
+        meta, _, err = parse_frontmatter(raw.replace("\r\n", "\n"), source=path)
+        if err or not isinstance(meta, dict):
+            return None
+        return doorbell_line(path, meta, args.to)
+    except Exception:  # noqa: BLE001 — advisory only; the send already landed
+        return None
+
+
 def cmd_ticket(args) -> int:
     try:
         line = _send(args) if args.action == "send" else _new(args)
@@ -440,4 +574,8 @@ def cmd_ticket(args) -> int:
         return 1
     print(line)
     print(f"  not committed: git add {Path(args.file).as_posix()} && git commit")
+    if args.action == "send":
+        bell = _doorbell(args)
+        if bell:
+            print(bell)
     return 0

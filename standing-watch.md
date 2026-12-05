@@ -2,7 +2,7 @@
 id: standing-watch-specification
 type: specification
 status: draft
-version: 0.12
+version: 0.13
 created: 2026-09-21
 linked_things:
   - id: a2a-conversations-run-on-their-own-branch-2026-10-09
@@ -261,7 +261,7 @@ because a rule whose reason is lost is a rule the next author deletes.
 
 | Decision | Failure it prevents |
 |---|---|
-| **State, lock and log are keyed per clone, per definition, per role — never shared.** They live under `<clone>/.git/mdllm-watch/`, because they are per-clone, never committed, and disappear with the clone they describe. | Eight orphaned instances raced on one state file under `$HOME`, each absorbing the others' events; the live one saw nothing change and stayed silent. Two clones on one machine collided the same way. |
+| **State, lock and log are keyed per clone, per definition, per role (and per run when scoped, per seat when declared) — never shared.** They live under `<git common dir>/mdllm-watch/` (`git rev-parse --git-common-dir`; a declared seat gets its own folder there), because they are per-clone, never committed, and disappear with the clone they describe. The *common* dir, not `<worktree>/.git`: every worktree of one clone shares it, so a watch armed in one worktree is visible from the others, and state written at the pre-2026-12-05 path `<clone>/.git/mdllm-watch/` is still read. | Eight orphaned instances raced on one state file under `$HOME`, each absorbing the others' events; the live one saw nothing change and stayed silent. Two clones on one machine collided the same way. Until 2026-12-05 the folder was `<root>/.git/`, which in a linked worktree is a file: no watch armed there could keep state or a lock, so every poll re-baselined and absorbed the turn. |
 | **Single-instance per (definition, role, clone) — a live pid lock, keyed exactly as the state is.** A lock whose process is gone is stale and is taken. | State isolation stops two *different* roles colliding; it does not stop two instances of the *same* role. These are two guarantees, not one, and the second was the one actually hit. |
 | **Wake after state is saved, never from inside the diff loop.** Record, then signal. | The first version exited from inside its loop, so the poll that woke the reviewer never persisted what it had seen, and every restart re-detected the same change — an infinite wake loop. |
 | **A restart resumes from persisted state; it never re-baselines.** | A change that landed while the watch was down must be *reported*, not absorbed — otherwise the one event the channel exists to carry is the one it silently eats. |
@@ -451,6 +451,15 @@ board, read by the same watch.
   2026-11-27 ("if it does get too big it should be refused as a problem")
   and that the tickets already open finish in their old shape
   (`peer-loops`, rules 1 to 4).
+- **A send says who will be woken (since 2026-12-05).** After
+  `mdllm ticket send` writes a turn for another seat it prints one
+  `wake-up check:` line — the sender's own watch for this loop first (with
+  the exact `mdllm watch` command when it is not running), then the
+  recipient's: on or off when its lock or state is in this clone, any
+  worktree, and "can't tell" otherwise. A warning, never a block: local
+  reads only, and it never fails the send
+  (`review-doorbell-diagnosis-2026-12-03-claude`; judged on the record from
+  2026-12-19 in `peer-loops`).
 - **The ticket is transient; its products are not.** Anything durable a
   conversation produces is written as a proper thing, linked from the ticket.
   `closed` wakes nobody and means *nothing is owed right now* — not that the
