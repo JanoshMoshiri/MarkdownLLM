@@ -12,3 +12,8 @@
 #   [client-name] ==> the client
 #   [person-name] ==> the second operator
 #   [internal-identifier]
+#
+# Commit hygiene — seeded at birth in every repo, whatever its visibility:
+# the AI-attribution trailer is noise in a permanent record. Delete the line
+# below only if you want trailers.
+Co-Authored-By: Claude

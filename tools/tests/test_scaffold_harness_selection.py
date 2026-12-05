@@ -369,3 +369,25 @@ def test_drive_relative_and_colon_projection_refuses_before_creation(
     finally:
         adapters.unregister(adapter.name)
     assert not target.exists()
+
+
+def test_birth_seeds_commit_hygiene_term_and_the_check_catches_it(tmp_path):
+    """scaffold-declares-visibility: the AI-attribution trailer term is born
+    into every new workspace's .boundary-terms, unconditionally, in the
+    format the boundary check reads — so a trailer-bearing message blocks."""
+    from markdownllm.boundary import load_terms
+
+    target = _scaffold(tmp_path / "parent", "none")
+    terms = load_terms(target)
+    assert terms is not None
+    assert "co-authored-by: claude" in [t.lower() for t, _r in terms]
+
+    bad = tmp_path / "bad-msg.txt"
+    bad.write_text("feat: thing\n\nCo-Authored-By: Claude <noreply@x>\n",
+                   encoding="utf-8")
+    good = tmp_path / "good-msg.txt"
+    good.write_text("feat: thing\n", encoding="utf-8")
+    assert mdllm.cmd_boundary(argparse.Namespace(
+        path=str(target), message=str(bad))) == 1
+    assert mdllm.cmd_boundary(argparse.Namespace(
+        path=str(target), message=str(good))) == 0

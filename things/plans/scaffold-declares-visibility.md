@@ -141,7 +141,7 @@ After both rulings, the substance is small — and that is the finding, not a
 disappointment. Most of what this plan started as was answered by reasoning
 rather than by code.
 
-**The one certain change.** Scaffold seeds the commit-hygiene block into every
+**The one certain change — DONE 2026-12-03.** Scaffold seeds the commit-hygiene block into every
 new `.boundary-terms`, unconditionally, no question asked and no visibility
 input required. One line in the template. It would have prevented all eleven
 skips on its own.
@@ -237,3 +237,10 @@ selector question too) stands unchanged.
 - 2026-12-03: `scaffold-carries-the-universal-workflow` folded in on the
   operator's approval — the need, the guided-birth direction and its four
   phases, under Folded In 2026-12-03. Status (paused) unchanged.
+- 2026-12-03: **The one certain change landed.** `templates/boundary-terms.template`
+  now carries the commit-hygiene term (`Co-Authored-By: Claude`) as an active
+  line, so every new workspace is born with it, unconditionally. Test
+  `test_birth_seeds_commit_hygiene_term_and_the_check_catches_it` scaffolds
+  into a temp dir and confirms the term is seeded and that
+  `mdllm boundary --message` blocks a trailer-bearing message. The visibility
+  question and the guided birth stay open and paused.
