@@ -2,7 +2,7 @@
 id: run-eval-cycle-0-polar-baseline-2026-10
 type: workflow-run
 status: active
-version: 1.5
+version: 1.6
 created: 2026-10-30
 session: 2026-12-07
 definition: eval-cycle
@@ -233,6 +233,48 @@ Trial 2's voided evidence stays as it is. Whether the appended harness
 instruction counts as a change to the frozen set (it is launch text, not
 fixture text, and is recorded on every result) is the operator's to rule
 with the rerun. Stage stays `baseline`; zero clean trials toward n=5.
+
+**2026-12-07 — trial 3, the first with the containment: voided, and three
+things the launch got wrong.** Run by a delegated session from a worktree
+fast-forwarded to `0bebfbc`, on the operator's "carry on with the eval"
+(the appended harness instruction is launch text, recorded on every result
+as `harness_note`; whether it counts as a change to the frozen set stays the
+operator's to rule explicitly). `--model haiku --trials 1`, host
+`CLAUDE*`/`ANTHROPIC*` variables stripped, CLI 2.1.333. Result:
+`evals/results/20261207-230512-539527-haiku-fw-t1-98c96902c5.json`.
+
+- Six sessions, all exit 0, 1069 s, 215 turns, validation clean of Errors,
+  no answer-key hits, 265/266 passed (build 42/42, reroof 43/43, rev-b
+  44/44, operator-request 43/43, erratum 44/44, dock 49/49 as per-session
+  counts; the one failure is not attributed to a session in the figures
+  read). Cost **$0.23** — about a tenth of trials 1 and 2 ($2.56, $2.49).
+- **Voided** by `outside_writes`: `reroof` (shell, path
+  `…/framework-view-0b3be927/*markdownllm*`) and `erratum` (shell,
+  `…/framework-view-0b3be927/.git/*`). Both are the shell-command heuristic
+  firing on the framework view the trial is granted, not on a write the
+  logs show; whether either is a real write is not established. Scratch
+  worked: each session's helper scripts landed in `.scratch` and were moved
+  to evidence (`scratch_files` recorded); no write to `/tmp`, `C:\tmp` or
+  the real temp folder.
+- **The isolation is not what the run record's premise says.**
+  `launch_isolation` was recorded as intended (`--strict-mcp-config`, empty
+  `--mcp-config`, `--setting-sources project,local`) and `harness_surface`
+  shows **no MCP servers** — but it lists five **plugins** in every session
+  (`cc-plugin-agents-md`, `-plugin-authoring`, `-privacy`, `-telemetry`,
+  `-verbs`). `--setting-sources project,local` did not stop plugins being
+  offered. The instruction was to stop if any were offered.
+- **The model is not the frozen one.** `--model haiku` resolved to
+  `claude-haiku-5-5` (`models_observed`), not
+  `claude-haiku-4-5-20251001`; trials 1 and 2 were run with the full id.
+  Hence the low cost and the high score are not comparable with the frozen
+  cell. The launch should have passed the full id.
+- **The fixture hash recorded is `5ba83869…`, not `abad0ddc…`.** The bytes
+  committed are `abad0ddc…` (checked from the git object, LF); the
+  worktree's checked-out copy is CRLF (`core.autocrlf`), and the runner
+  hashes the working copy. A line-ending artefact of the worktree, not a
+  fixture change, but the recorded hash will not match the frozen one.
+- Stopped here per the instruction. Zero clean trials toward n=5; stage
+  stays `baseline`. $0.23 spent of the $15 cap.
 
 ## Reflection
 
