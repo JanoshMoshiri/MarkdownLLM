@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-07
-generated: 2026-12-07T23:16:16
-generated_from: HEAD@35e445b
-coverage: 170
+generated: 2026-12-07T23:23:40
+generated_from: HEAD@661e422
+coverage: 173
 framework_version: 3.52.0
 ---
 
@@ -37,6 +37,9 @@ framework_version: 3.52.0
 
 ## a-well-kept-record-reads-as-a-governed-world
 - estate-retrospective-synthesis-2026-08 (derived-from)
+
+## a2a-conversations-run-on-their-own-branch-2026-10-09
+- cue-a2a-conversations-on-their-own-branch-2026-12-07 (pinned @d4b059145c6b3862dd89863f2d2708e06ad77541)
 
 ## ad-hoc-message-loop
 - peer-loops (pinned @ef7215d2186a844beabef705300a7cb0e6c5a015)
@@ -136,6 +139,9 @@ framework_version: 3.52.0
 - review-harness-guardrails-vs-the-floor-2026-12-01 (pinned @758b3428130aa147f6b3344ee68d2c8002d58252)
 - the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 (pinned @8b633511dd7dfbf455efbdd1244eaf0decdbd9ff)
 - the-remaining-phase-0-rulings-2026-11-26 (pinned @a88fee404c97493337fa741d741fe19001e589fa)
+
+## continuity-across-surfaces-is-the-purpose-2026-11-23
+- cue-review-catch-on-the-road-2026-12-07 (pinned @cfca68a8b26113ea9fde59b90a666a235b2a36ff)
 
 ## coordination-claim-specification
 - review-agent-swarms-scaling-limit-2026-11-16-workspace-2 (pinned @20c56827419e9c4a58174f1ac6c008ba0b650281)
@@ -636,6 +642,8 @@ framework_version: 3.52.0
 
 ## review-catch-runs-each-harness-on-one-road-2026-11-16
 - continuity-across-surfaces-is-the-purpose-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
+- cue-review-catch-on-the-road-2026-12-07 (pinned @d273f697238a9eae558628665218ecdb4c92a837)
+- cue-run-eval-cycle-0-review-catch-baseline-2026-11-2026-12-07 (pinned @d273f697238a9eae558628665218ecdb4c92a837)
 
 ## review-critical-comparison-2026-10-17-claude
 - glossary (derived-from)
@@ -746,6 +754,9 @@ framework_version: 3.52.0
 ## substrate-review-consolidated-remedy-2026-08-20
 - floor-block-requirements-2026-08 (derived-from)
 - floor-sprint-1-scope-2026-08-21 (pinned @1209f646767c16dfff2a36c574095aca3f97a0a1)
+
+## the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08
+- cue-evidence-and-eval-backlog-2026-12-07 (pinned @9bcf5c6132d00799aa4f697f350f9a2d691832f3)
 
 ## the-onramp-is-the-operators-own-sentence
 - harness-native-onramp-supersedes-desktop (pinned @64774c5b0ece07063b0354957b5009aa2d34fd0d)
