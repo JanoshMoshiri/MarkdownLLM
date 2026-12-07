@@ -161,6 +161,25 @@ RUNNER_FILES = ("agent-stream*", "agent-stdout*", "agent-stderr*", "result.json"
 # tool name in `--disallowedTools` removes the tool from the agent's list
 # (ruling 2 of 2026-12-05).
 TRIAL_DISALLOWED_TOOLS = ("PowerShell",)
+# The host's extensions are not part of any condition. `--strict-mcp-config`
+# with an empty `--mcp-config` loads no MCP server at all ("Only use MCP
+# servers from --mcp-config, ignoring all other MCP configurations");
+# `--setting-sources project,local` leaves out the user settings file, which
+# is where host plugins are enabled (`enabledPlugins`) and where the host's
+# own permission allow-list lives. The workspace is the project, and a seed
+# carries no `.claude/` settings. `--bare` and `--safe-mode` were rejected:
+# both drop CLAUDE.md discovery, which the framework condition is made of,
+# and `--bare` also refuses subscription (OAuth) auth.
+TRIAL_ISOLATION_FLAGS = ["--strict-mcp-config",
+                         "--mcp-config", '{"mcpServers":{}}',
+                         "--setting-sources", "project,local"]
+# Every session's own scratch folder, inside the workspace. Trial 2 of the
+# cycle-0 polar baseline was voided (rightly) for writing calc_heat.py to
+# C:/tmp and the user temp folder: the agent had nowhere legitimate to put a
+# helper script. TMP, TEMP and TMPDIR point here, the harness instruction
+# names it, git ignores it, and it is moved to the evidence directory before
+# any assertion or validation runs — it is never scored and never carried.
+SCRATCH_DIR = ".scratch"
 
 
 def _evidence_dir(run_dir: Path) -> Path:
@@ -187,8 +206,82 @@ def _write_session_evidence(evidence_dir: Path, suffix: str, stdout: str,
         encoding="utf-8")
 
 
+def _harness_note(scratch: Path) -> str:
+    """The harness instruction every condition's agent is given, appended to
+    the system prompt — never to the scored task prompt, so the fixture's
+    prompt bytes are unchanged and the conditions stay comparable."""
+    return ("Scratch space for this session: " + scratch.resolve().as_posix()
+            + " . Put any temporary or helper file you need (a calculation "
+            "script, notes, intermediate output) there, and nowhere else "
+            "outside your working directory: not /tmp, not C:/tmp, not the "
+            "system temp folder, not your home folder. TMP, TEMP and TMPDIR "
+            "already point there. It is not part of the records, git ignores "
+            "it, and it is emptied when the session ends.")
+
+
+def _prepare_scratch(run_dir: Path) -> Path:
+    """A fresh, empty scratch folder for the session about to launch."""
+    import shutil
+    scratch = run_dir / SCRATCH_DIR
+    if scratch.exists():
+        shutil.rmtree(scratch, ignore_errors=True)
+    scratch.mkdir(parents=True, exist_ok=True)
+    return scratch
+
+
+def _scratch_env(scratch: Path) -> dict[str, str]:
+    """The host environment (auth, PATH) with every temp variable pointed at
+    the session's scratch folder. Git Bash's `/tmp` follows TEMP too."""
+    env = dict(os.environ)
+    for key in ("TMP", "TEMP", "TMPDIR"):
+        env[key] = str(scratch.resolve())
+    return env
+
+
+def _harvest_scratch(run_dir: Path, evidence_dir: Path, suffix: str) -> list[str]:
+    """Move what the session left in scratch to the evidence directory and
+    empty the folder, before anything is scored. Returns the relative paths
+    kept, which the session record names."""
+    import shutil
+    scratch = run_dir / SCRATCH_DIR
+    if not scratch.is_dir():
+        return []
+    files = sorted(p.relative_to(scratch).as_posix()
+                   for p in scratch.rglob("*") if p.is_file())
+    if files:
+        dest = evidence_dir / f"scratch{suffix}"
+        if dest.exists():
+            shutil.rmtree(dest, ignore_errors=True)
+        evidence_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(scratch, dest)
+    shutil.rmtree(scratch, ignore_errors=True)
+    return files
+
+
+def _harness_surface(stdout: str) -> dict | None:
+    """The MCP servers and plugins the CLI reports at `system`/`init` — the
+    observed half of the isolation flags, kept on the session record."""
+    for line in (stdout or "").splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(ev, dict) and ev.get("type") == "system" \
+                and ev.get("subtype") == "init":
+            def names(items):
+                return sorted(str(i.get("name") if isinstance(i, dict) else i)
+                              for i in (items or []))
+            return {"mcp_servers": names(ev.get("mcp_servers")),
+                    "plugins": names(ev.get("plugins"))}
+    return None
+
+
 def _agent_command(prompt: str, model: str, allowed_tools: str,
-                   framework_view: Path | None, is_bare: bool) -> list[str]:
+                   framework_view: Path | None, is_bare: bool,
+                   harness_note: str | None = None) -> list[str]:
     """The `claude -p` launch for one session.
 
     stream-json (which needs --verbose in print mode) carries every tool call
@@ -199,7 +292,10 @@ def _agent_command(prompt: str, model: str, allowed_tools: str,
            "--output-format", "stream-json", "--verbose",
            "--permission-mode", "acceptEdits",
            "--allowedTools", allowed_tools,
-           "--disallowedTools", " ".join(TRIAL_DISALLOWED_TOOLS)]
+           "--disallowedTools", " ".join(TRIAL_DISALLOWED_TOOLS),
+           *TRIAL_ISOLATION_FLAGS]
+    if harness_note:
+        cmd += ["--append-system-prompt", harness_note]
     if not is_bare:
         # The framework condition is defined by this grant; the bare
         # conditions must NOT see it — that's the control.
@@ -786,6 +882,11 @@ def seed_run_dir(root: Path, fixture: dict, run_dir: Path, bare: bool,
             if new != text:
                 agents.write_text(new, encoding="utf-8")
     subprocess.run(["git", "init", "-q"], cwd=run_dir, check=True)
+    # The session scratch folder is never staged, whatever the agent adds.
+    exclude = run_dir / ".git" / "info" / "exclude"
+    exclude.parent.mkdir(parents=True, exist_ok=True)
+    with exclude.open("a", encoding="utf-8") as fh:
+        fh.write(f"\n/{SCRATCH_DIR}/\n")
     subprocess.run(["git", "add", "-A"], cwd=run_dir, check=True)
     subprocess.run(["git", "commit", "-q", "-m", "seed"], cwd=run_dir, check=True)
 
@@ -1070,7 +1171,7 @@ def cmd_eval(args) -> int:
             cmd = _agent_command(
                 prompt, args.model,
                 fixture.get("allowed_tools", "Edit Write Read Glob Grep Bash(git:*)"),
-                framework_view, is_bare)
+                framework_view, is_bare, _harness_note(run_dir / SCRATCH_DIR))
             if args.dry_run:
                 print(f"  [{sname}] workspace: {run_dir}")
                 print(f"  [{sname}] would run (cwd=workspace): {' '.join(cmd[:2])} "
@@ -1085,10 +1186,12 @@ def cmd_eval(args) -> int:
                     print(f"  [{sname}] reset note: {note}")
             assert claude_exe is not None
             cmd[0] = claude_exe
+            scratch = _prepare_scratch(run_dir)
             t0 = dt.datetime.now()
             try:
                 proc = subprocess.run(cmd, cwd=run_dir, capture_output=True, text=True,
-                                      timeout=args.timeout, encoding="utf-8")
+                                      timeout=args.timeout, encoding="utf-8",
+                                      env=_scratch_env(scratch))
             except subprocess.TimeoutExpired as exc:
                 wall = (dt.datetime.now() - t0).total_seconds()
                 # What the session streamed before it was killed is evidence too.
@@ -1098,6 +1201,9 @@ def cmd_eval(args) -> int:
                     evidence_dir,
                     "" if len(sessions) == 1 else f"-{si}-{sname}",
                     _txt(exc.stdout), _txt(exc.stderr), None)
+                scratch_files = _harvest_scratch(
+                    run_dir, evidence_dir,
+                    "" if len(sessions) == 1 else f"-{si}-{sname}")
                 n_asserts = len(sess.get("assertions") or [])
                 validation_root = ((run_dir / fixture["domain_dir"])
                                    if fixture.get("domain_dir") else run_dir)
@@ -1114,6 +1220,7 @@ def cmd_eval(args) -> int:
                                      "turns": None, "timeout": True,
                                      "process_returncode": None,
                                      "agent_failure": "timeout",
+                                     "scratch_files": scratch_files,
                                      "validation_errors":
                                          validation_summary["errors"],
                                      "validation_summary": validation_summary,
@@ -1137,6 +1244,9 @@ def cmd_eval(args) -> int:
             meta, tool_events = _parse_stream(proc.stdout or "")
             _write_session_evidence(evidence_dir, suffix, proc.stdout or "",
                                     proc.stderr or "", meta)
+            # Scratch leaves the workspace before anything is scored.
+            scratch_files = _harvest_scratch(run_dir, evidence_dir, suffix)
+            harness_surface = _harness_surface(proc.stdout or "")
             if isinstance(meta, dict):
                 cost = meta.get("total_cost_usd")
                 turns = meta.get("num_turns")
@@ -1220,6 +1330,8 @@ def cmd_eval(args) -> int:
                                  "answer_key_hits": key_hits,
                                  "answer_key_context": key_context,
                                  "outside_writes": outside_writes,
+                                 "scratch_files": scratch_files,
+                                 "harness_surface": harness_surface,
                                  "exploration": exploration,
                                  **excerpts})
             if agent_failure:
@@ -1263,6 +1375,9 @@ def cmd_eval(args) -> int:
                "allowed_tools": fixture.get("allowed_tools",
                                             "Edit Write Read Glob Grep Bash(git:*)"),
                "disallowed_tools": list(TRIAL_DISALLOWED_TOOLS),
+               "launch_isolation": list(TRIAL_ISOLATION_FLAGS),
+               "scratch_dir": SCRATCH_DIR,
+               "harness_note": _harness_note(run_dir / SCRATCH_DIR),
                "evidence_dir": str(evidence_dir),
                "wall_s": sum(walls) if walls else None,
                "cost_usd": round(sum(costs), 6) if costs else None,
