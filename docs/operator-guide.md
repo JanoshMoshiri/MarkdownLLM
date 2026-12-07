@@ -295,7 +295,7 @@ at the next poll — cascade without a reverse map.
 Triggers can watch the membrane: `type: import` fires on the state
 `imports-check` computes (`stale` / `diverged` / `withdrawn`) or when a face
 offers things you haven't imported — the trigger that once sat in prose and
-fired unseen is mechanically evaluable. Human-gated waits stay prose and gain
+fired unseen is mechanically evaluable. Operator-gated waits stay prose and gain
 a **dated chase-by** partner (`trigger-specification.md`), so waiting on a
 person is visible instead of silent. The question across your workspaces —
 *what needs doing?* — is one loop at the root that holds them:

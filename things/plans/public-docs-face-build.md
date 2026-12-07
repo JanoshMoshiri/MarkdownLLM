@@ -2,7 +2,7 @@
 id: public-docs-face-build
 type: plan
 status: in-progress
-version: 1.15
+version: 1.16
 created: 2026-08-13
 priority: high
 tags: [documentation, accessibility, derivation, publication, pages, visibility]
@@ -449,8 +449,19 @@ never write a claim.
       seat row is now the clone's declared actor, naming the 2026-12-01
       seats `substrate` and `substrate-workspace-2`; the lease has its own
       claim row; first-hour's harness list points to the generated usage.
-- [ ] **D4 — The wording rulings, by hand** ("workspace", "operator", from
+- [x] **D4 — The wording rulings, by hand** ("workspace", "operator", from
       the 2026-10-20 rulings). Done when a one-off count reaches zero.
+      **Done 2026-12-07:** a one-off count of `domain`, `estate`, `driver`,
+      `expert` and role-`human` in the prose of `README.md` and `docs/*.md`
+      (code spans, file names, generated blocks and front matter excluded)
+      went from 123 to 3 against `documentation-rulings-2026-10-20`
+      (decisions 3 and 4), every one deliberate: the README tree's
+      `domains/` path, "human terms" as an adjective, and the
+      `## 1 · Inside a single domain` heading, which `docs_blocks.py`
+      matches verbatim (renaming it is a tool change, left for its own
+      item). The glossary's mapping rows keep the old words on purpose;
+      `harness` stays, since the glossary defines it outward and
+      `--harness` is a flag. Commit: the one carrying this tick.
 - [x] **D5 — The operator guide to its shape.** The toolbox moves to its
       own page, plan statuses are generated, and restated defaults are
       dropped: from 54 KB to under 25 KB. **Done 2026-12-05:** check

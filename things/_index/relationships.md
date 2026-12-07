@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-05
-generated: 2026-12-05T13:23:31
-generated_from: HEAD@461b314
-coverage: 743
+created: 2026-12-07
+generated: 2026-12-07T22:55:43
+generated_from: HEAD@0c783c7
+coverage: 749
 framework_version: 3.52.0
 ---
 
@@ -602,6 +602,7 @@ framework_version: 3.52.0
 - cue-belief-revision-specification-2026-10-05 --subject--> belief-revision-specification
 - cue-belief-revision-specification-2026-10-08 --subject--> belief-revision-specification
 - cue-calculation-reference-2026-12-05 --subject--> calculation-reference
+- cue-calculation-reference-2026-12-07 --subject--> calculation-reference
 - cue-carrier --references--> an-owed-act-is-not-a-false-fact
 - cue-carrier --implements--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - cue-carrier --references--> the-verdict-is-asked-where-the-change-lands-2026-10-05
@@ -664,6 +665,7 @@ framework_version: 3.52.0
 - cue-estate-mechanics-guide-2026-12-02-git-gate-report-only --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-12-03 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-12-05 --subject--> estate-mechanics-guide
+- cue-estate-mechanics-guide-2026-12-07 --subject--> estate-mechanics-guide
 - cue-estate-retrospective-synthesis-2026-08-2026-09-13 --subject--> estate-retrospective-synthesis-2026-08
 - cue-estate-workflow-derivation-2026-09-13 --subject--> estate-workflow-derivation
 - cue-estate-workflow-derivation-2026-10-17 --subject--> estate-workflow-derivation
@@ -706,6 +708,7 @@ framework_version: 3.52.0
 - cue-framework-map-2026-11-27 --subject--> framework-map
 - cue-framework-map-2026-12-03 --subject--> framework-map
 - cue-framework-map-2026-12-05 --subject--> framework-map
+- cue-framework-map-2026-12-07 --subject--> framework-map
 - cue-framework-map-cloud-2026-09-24 --references--> codex-cloud-workspace
 - cue-framework-map-cloud-2026-09-24 --subject--> framework-map
 - cue-framework-retrospective-2026-08b-2026-09-24 --subject--> framework-retrospective-2026-08b
@@ -746,6 +749,7 @@ framework_version: 3.52.0
 - cue-limitations-guide-2026-11-09 --subject--> limitations-guide
 - cue-limitations-guide-2026-12-03 --subject--> limitations-guide
 - cue-limitations-guide-2026-12-05 --subject--> limitations-guide
+- cue-limitations-guide-2026-12-07 --subject--> limitations-guide
 - cue-llm-driven-systems-manifesto-2026-10-27 --subject--> llm-driven-systems-manifesto
 - cue-markdownllm-desktop-is-primary-accessible-product-2026-09-13 --subject--> markdownllm-desktop-is-primary-accessible-product
 - cue-mechanical-coherence-checks-backlog-2026-09-13 --subject--> mechanical-coherence-checks-backlog
@@ -776,6 +780,7 @@ framework_version: 3.52.0
 - cue-operator-guide-2026-12-02-git-gate-report-only --subject--> operator-guide
 - cue-operator-guide-2026-12-03 --subject--> operator-guide
 - cue-operator-guide-2026-12-05 --subject--> operator-guide
+- cue-operator-guide-2026-12-07 --subject--> operator-guide
 - cue-operator-guide-cloud-2026-09-24 --references--> codex-cloud-workspace
 - cue-operator-guide-cloud-2026-09-24 --subject--> operator-guide
 - cue-operator-queue-2026-08-28-2026-09-13 --subject--> operator-queue-2026-08-28
@@ -857,6 +862,7 @@ framework_version: 3.52.0
 - cue-thing-specification-2026-10-20 --subject--> thing-specification
 - cue-thing-specification-own-tail-2026-09-13 --subject--> thing-specification
 - cue-ticket-is-the-ad-hoc-carrier-2026-09-30-2026-11-03 --subject--> ticket-is-the-ad-hoc-carrier-2026-09-30
+- cue-toolbox-2026-12-07 --subject--> toolbox
 - cue-trigger-specification-2026-09-12 --subject--> trigger-specification
 - cue-unattended-cue-carrier-2026-09-12-own-tail-2026-09-13 --subject--> unattended-cue-carrier-2026-09-12
 - cue-unattended-cue-carrier-2026-09-12-provenance-2026-09-13 --subject--> unattended-cue-carrier-2026-09-12

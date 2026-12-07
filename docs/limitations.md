@@ -64,7 +64,7 @@ around.
 - **Interfaces without a filesystem.** A chat window that cannot read and
   write files cannot run this at all.
 - **Anyone who wants contradictions settled automatically.** The framework
-  routes "is this still true" to a human on purpose: forty years of
+  routes "is this still true" to an operator on purpose: forty years of
   belief-revision theory say the general case cannot be automated, and the
   model-only resolvers in the field are retreating from it. If you want a
   system that quietly decides, pick one that does.
@@ -95,9 +95,9 @@ seven dependants, and where the workspace's gate is set to block it waits
 until that question is on record
 ([what runs at every commit](toolbox.md#what-runs-at-every-commit));
 the agent reads each one and marks
-it as still holding, revised, or needing a human's ruling; the question
+it as still holding, revised, or needing an operator's ruling; the question
 persists, re-listed at every session start, until it is answered;
-the human rules on the one the agent may not settle; and the ruling is
+the operator rules on the one the agent may not settle; and the ruling is
 committed. That is the whole difference. It costs a file per question and a
 slower commit, and it is only worth paying when the record will be reasoned
 from for longer than anyone will remember writing it.
@@ -114,7 +114,7 @@ with sources in the [critical comparison](../reviews/REVIEW-critical-comparison-
   "left to application-layer decisions".
 - **Zep / Graphiti** keeps every fact bi-temporal: when it was true in the
   world and when the system knew it. New information invalidates old facts
-  rather than deleting them. The decision is the model's; no human step.
+  rather than deleting them. The decision is the model's; no operator step.
 - **Letta** rebuilt memory in 2026 as git-backed markdown with background
   "dreaming" passes that consolidate and update memory and, in its own words,
   do not ask for approval.
@@ -144,12 +144,12 @@ instruction files, without undo. Hermes gained a write-approval gate
 always require approval. Codex, absent from the first reading, now has a
 background two-phase memory with usage decay. The general movement is that
 four vendors run a model over the memory while nobody is watching, and the
-human gates appearing are at *write* time, on security grounds, off by
+operator gates appearing are at *write* time, on security grounds, off by
 default — none at the moment a definition others depend on changes.
 
 What this framework does, and no surveyed system does, is refuse to let a
 model settle that question silently: the walk, the persisted cue, the pinned
-decision, the human residue. What it does not do, and several of them do:
+decision, the operator's residue. What it does not do, and several of them do:
 retrieve at scale, model when a fact was true as distinct from when it was
 recorded, run without a filesystem, or consolidate in the background without
 asking.
@@ -168,7 +168,7 @@ asking.
   sessions, this framework against a plain notes folder, detection rate and
   false positives — is designed and not yet run.
 - **Whether anyone else can run it.** All evidence of the mechanisms in use
-  comes from one author's estate. No independent operator has scaffolded a
+  comes from one author's workspaces. No independent operator has scaffolded a
   workspace from the public repository alone and reached a validated commit on
   record.
 - **Whether the reconciliation cue pays for itself.** Of the first 173 cues,

@@ -19,7 +19,7 @@ linked_things:
 
 # Calculation Reference — `computed:` and `mdllm calc`
 
-The floor does every sum. A figure a domain derives says how it was derived,
+The floor does every sum. A figure a workspace derives says how it was derived,
 and the tool computes it — on demand, and again at every commit.
 
 This is reference material, not a foundational spec: nothing here loads at
@@ -72,7 +72,7 @@ computed:
 
 `computed:` maps a **target** — a dotted path to a field of this thing — to an
 **expression**. `computed` is a core field: the framework ships it and the tool
-reads it, so no domain declares it in `known_fields`.
+reads it, so no workspace declares it in `known_fields`.
 
 A target with no asserted value is legitimate: the figure then lives only as
 its derivation, and `mdllm calc` is how you read it.
@@ -179,7 +179,7 @@ test.
 - **`round()` is HALF_UP**, the money convention — not Python's banker's
   rounding — so an operator checking by hand gets the same answer.
 - **Scale is presentation, but authored scale is retained.** With lexical
-  inputs, `10.00 + 5.50` prints `15.50`; comparison remains numeric. A domain
+  inputs, `10.00 + 5.50` prints `15.50`; comparison remains numeric. A workspace
   that needs an explicitly different output scale declares it with
   `round(x, 2)` (or the required scale) rather than relying on ambient
   formatting.
@@ -190,7 +190,7 @@ test.
 Mechanically:
 
 - **Within the thing itself** — computing the totals of an unverified
-  statement is allowed, because that is precisely how a human comes to verify
+  statement is allowed, because that is precisely how an operator comes to verify
   it. Every line of the report is stamped `UNVERIFIED`, so a provisional
   figure cannot be lifted out of its context unseen.
 - **Across the corpus** — `things(...)` **excludes** quarantined things from
@@ -224,6 +224,6 @@ Every one of these reports a reason rather than producing a number:
 Named so their absence reads as a decision, not an oversight: substring
 matching on descriptions (categorise at ingestion and filter on the category),
 date arithmetic, units, `group by`, and any form of writing back to a thing.
-When a domain is genuinely blocked without one, that is the felt evidence for
+When a workspace is genuinely blocked without one, that is the felt evidence for
 adding it — and the answer to "group by" is probably a report in a thing, not
 a bigger language in the floor.
