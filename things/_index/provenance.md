@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-07
-generated: 2026-12-07T23:08:53
-generated_from: HEAD@1859615
+generated: 2026-12-07T23:16:16
+generated_from: HEAD@35e445b
 coverage: 170
 framework_version: 3.52.0
 ---
@@ -230,14 +230,20 @@ framework_version: 3.52.0
 - substrate-reconciliation-2026-08-09 (pinned @d327309)
 
 ## drop-what-was-not-felt-2026-12-03
+- cue-codex-cloud-workspace-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-coherence-mechanism-build-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-conformance-phases-publish-themselves-2026-12-01-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
+- cue-conformance-roadmap-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
+- cue-cowork-integrity-estate-sweep-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-cue-carrier-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-drop-what-was-not-felt-2026-12-03-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
 - cue-estate-workflow-derivation-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-every-spec-stays-and-gauges-come-before-clearing-2026-11-23-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
+- cue-explorer-publication-readiness-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-floor-structure-residue-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
+- cue-framework-upward-signal-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
+- cue-scaffold-declares-visibility-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-session-start-hardening-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-the-reckoning-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-the-record-holds-unattended-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
@@ -560,6 +566,17 @@ framework_version: 3.52.0
 - watertight-membrane-sprint-2026-08-30 (derived-from)
 
 ## operator-rulings-at-the-reckoning-2026-10-20
+- cue-codex-cloud-workspace-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-cohesiveness-sensors-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-cowork-adapter-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-estate-retrospective-synthesis-2026-08-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-explorer-publication-readiness-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-external-review-response-2026-08-10-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-floor-block-requirements-2026-08-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-pretooluse-action-boundary-gate-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-review-critical-comparison-2026-10-17-claude-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-substrate-review-consolidated-remedy-2026-08-20-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-v3-33-release-and-external-acceptance-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
 - run-reckoning-phase-4-2026-10 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
 
 ## orchestration-specification
