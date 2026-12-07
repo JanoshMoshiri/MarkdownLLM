@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-07
-generated: 2026-12-07T22:53:36
-generated_from: HEAD@0c783c7
+generated: 2026-12-07T23:02:47
+generated_from: HEAD@674ebd6
 coverage: 779
 framework_version: 3.52.0
 ---
@@ -28,8 +28,8 @@ framework_version: 3.52.0
 | verdict_reason | 330 |
 | origin | 254 |
 | session | 244 |
+| informed_by | 237 |
 | confidence | 234 |
-| informed_by | 228 |
 | source | 164 |
 | disposition_reason | 72 |
 | disposition | 71 |
