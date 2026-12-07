@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-05
-generated: 2026-12-05T13:23:31
-generated_from: HEAD@461b314
-coverage: 743
+created: 2026-12-07
+generated: 2026-12-07T23:24:16
+generated_from: HEAD@0c783c7
+coverage: 744
 framework_version: 3.52.0
 ---
 
@@ -688,6 +688,7 @@ framework_version: 3.52.0
 - cue-first-hour-guide-2026-10-21 --subject--> first-hour-guide
 - cue-first-hour-guide-2026-12-03 --subject--> first-hour-guide
 - cue-first-hour-guide-2026-12-05 --subject--> first-hour-guide
+- cue-first-hour-guide-2026-12-07 --subject--> first-hour-guide
 - cue-flagship-models-look-around-the-edges-2026-10-30 --subject--> flagship-models-look-around-the-edges
 - cue-flagship-models-look-around-the-edges-2026-11-09 --subject--> flagship-models-look-around-the-edges
 - cue-floor-structure-residue-2026-09-13 --subject--> floor-structure-residue
@@ -1131,6 +1132,7 @@ framework_version: 3.52.0
 - first-hour-guide --derived-from--> harness-native-onramp-supersedes-desktop
 - first-hour-guide --references--> the-onramp-is-the-operators-own-sentence
 - first-hour-guide --implements--> documentation-rulings-2026-10-20
+- first-hour-guide --implements--> operator-seat-and-harness-native-onramp
 - fixture-fixes-correct-bugs-not-difficulty --supports--> hook-compliance-correlates-with-scope-not-awareness
 - fixture-fixes-correct-bugs-not-difficulty --complements--> operative-rules-are-a-small-fraction-of-spec-prose
 - flagship-models-look-around-the-edges --supports--> withholding-is-not-isolation
@@ -1585,6 +1587,7 @@ framework_version: 3.52.0
 - operator-seat-and-harness-native-onramp --references--> first-hour-guide
 - operator-seat-and-harness-native-onramp --informs--> a-surface-without-a-floor-accumulates-repairs-not-progress
 - operator-seat-and-harness-native-onramp --references--> claude-code-cloud-first-session-2026-09-24
+- operator-seat-and-harness-native-onramp --supersedes--> response-depth-control
 - orchestration-specification --extends--> thing-specification
 - orchestration-specification --references--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - orchestration-specification --informs--> estate-git-sync
@@ -1709,6 +1712,7 @@ framework_version: 3.52.0
 - repeated-drift-promotes-a-fact-into-the-floor --extends--> prose-references-are-mechanically-checkable
 - repeated-drift-promotes-a-fact-into-the-floor --references--> tracking-artifacts-can-drift-from-reality
 - repeated-drift-promotes-a-fact-into-the-floor --references--> framework-retrospective-2026-06d
+- response-depth-control --superseded-by--> operator-seat-and-harness-native-onramp
 - response-depth-control --extends--> assistant-register
 - response-depth-control --implements--> tiered-loading-is-tiered-reading-applied-to-specs
 - response-depth-control --extends--> interface-specification

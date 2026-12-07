@@ -2,7 +2,7 @@
 id: first-hour-guide
 type: guide
 status: evolving
-version: 1.9
+version: 2.0
 created: 2026-06-12
 linked_things:
   - id: operator-guide
@@ -25,10 +25,13 @@ linked_things:
     notes: "v1.7 recorded Desktop frozen and named the harness-native onramp; that onramp is paused, and v1.8 says so."
   - id: the-onramp-is-the-operators-own-sentence
     relation: references
-    notes: "The domain-expert newcomer — ten minutes, four ideas — is the guide still to be written."
+    notes: "The domain-expert newcomer — ten minutes, four ideas — was the guide still to be written; v2.0 opens on the operator's sentence and keeps the four ideas as a footnote. The install still needs a terminal."
   - id: documentation-rulings-2026-10-20
     relation: implements
     notes: "v1.8 is package 5: workspace wording, the generated install pin, and an hour that ends in one whole session — /orient, real work, a refused commit walked, /end-session."
+  - id: operator-seat-and-harness-native-onramp
+    relation: implements
+    notes: "v2.0 is Phase 5 written from the operator's account (ruling 2026-12-07): the hour opens on one sentence to the agent, the agent creates the workspace, the newcomer looks at what was made, and a couple of lines say it can be extended. The manual material is kept below the opening, not lost."
 ---
 
 # The First Hour
@@ -36,17 +39,52 @@ linked_things:
 ## Who This Is For
 
 You have never used this framework. You have an agent tool that can read
-files, write files and run commands — Claude Code, Codex or Cowork — sixty
-minutes, and a healthy suspicion of long guides. By the end of the hour you will
-have a [workspace](glossary.md#workspace) of your own, you will have watched the
-[floor](glossary.md#floor) refuse a mistake, and you will have run one whole
-session from start to close.
-
-Almost everything else in this repository is written for your agent to read.
-This page and the [operator guide](operator-guide.md) are written for you. When
+files, write files and run commands — Claude Code, Codex or Cowork — and an
+hour. This page and the [operator guide](operator-guide.md) are written for
+you; almost everything else in this repository is written for your agent. When
 a word gets in the way, the [glossary](glossary.md) has its plain name; if you
 are still deciding whether to use this at all, [limitations](limitations.md)
 says when a notes folder would serve you better.
+
+## Your First Workspace, in One Sentence
+
+1. **Install once.** Follow [Get started](../README.md#get-started) in the
+   README. It ends on a check that should read **FLOOR ACTIVE**.
+2. **Open the `MarkdownLLM` folder in your agent tool.**
+3. **Say what you want, in one sentence.** For example:
+
+   > Create a legal workspace for a UK Ltd: contracts, NDAs.
+
+4. **Watch the agent create it.** It makes a new folder with its own history,
+   decides what kinds of record the workspace keeps — here, perhaps contracts
+   and NDAs, each with a status — writes the instructions it will read every
+   time it opens the workspace, adds a first record or two, and saves each
+   step as it goes. It may ask you a question or two first: which agent tool
+   you will work in, and anything only you know.
+5. **Look at what was made.** The agent tells you where the new folder is
+   (usually inside `domains/`). Three things are worth a minute:
+   - `AGENTS.md` — what the agent reads when it arrives: what the workspace
+     is for and how to work in it.
+   - `things/_schema.yaml` — the kinds of record, and the statuses each may
+     have.
+   - the records in `things/` — plain text files you can read and edit, each
+     a short header of fields above a body of notes.
+
+   `git log` in that folder lists every step the agent saved. If anything is
+   not how you think about the subject, say so — rename it, cut it, add to
+   it — and the agent changes it. Its reports stay short; ask "why did you
+   set it up this way?" and it shows its working.
+
+From now on you open that folder, not `MarkdownLLM`, to work.
+
+**It grows when you need it.** Ask for more kinds of record when the work
+shows you what is missing, describe a routine and the agent turns it into a
+[workflow](glossary.md#workflow) it follows, and
+[link workspaces](operator-guide.md#running-more-than-one-workspace) so one
+can read what another chooses to share. None of that is needed on day one.
+
+The rest of this page is the remainder of the hour: what just happened, the
+check that refuses a mistake, and one whole working session.
 
 ## What This Is, In Three Sentences
 
@@ -57,77 +95,57 @@ and refuses anything that breaks the workspace's declared structure. The agent
 reasons about meaning, and the questions it may not settle on its own come to
 you.
 
-## Minutes 0–10: Install, Then a Look Around
-
-Follow [Get started](../README.md#get-started) in the README: it fetches the
-newest release by its exact commit, checks the installer's SHA-256, and runs it.
-Do not pipe a moving branch into a shell. The installer finishes on an
-`mdllm doctor` report that should read **FLOOR ACTIVE**.
-
 Below, `mdllm <command>` means the repository's tool: on Windows run
 `./tools/mdllm.ps1 <command>`, elsewhere `sh tools/mdllm.sh <command>`.
 
-Before involving the agent, look at two files yourself:
+## If the Agent Did Not Recognise the Framework
 
-1. **One real record.** Open
-   `examples/life-manager/things/task-choose-worktop.md`. That is the whole
-   unit of the system: a header of structured fields (identity, status, dates,
-   links — what the tool checks) above a plain body (context and reasoning —
-   what the agent reads). Every workspace is files shaped like this. The
-   framework calls each one a [*thing*](glossary.md#thing).
-2. **The example's entry file.** Skim the headings of
-   `examples/life-manager/AGENTS.md`. This is what the agent reads on arrival:
-   what the workspace is, which record types exist, what to do first. Yours
-   will be written for you.
-
-Skip `domain-specification-guide.md` — that one is your agent's reading.
-
-## Minutes 10–15: Confirm the Agent Found the Framework
-
-Open the `MarkdownLLM` folder in your agent tool and ask:
-
-> What is this repository, and what would you do here on my behalf?
-
-A correctly oriented agent answers in the framework's terms — workspaces,
-records, skills, the floor. If it answers generically ("this appears to be a
-documentation project"), your tool did not find `AGENTS.md` on its own. That
-happens; it is a property of the tool, not of the framework. One pasted line
-fixes it:
+When you open the `MarkdownLLM` folder, a correctly oriented agent answers in
+the framework's terms — workspaces, records, skills, the
+[floor](glossary.md#floor). If you ask "What is this repository, and what
+would you do here on my behalf?" and it answers generically ("this appears to
+be a documentation project"), your tool did not find `AGENTS.md` on its own.
+That happens; it is a property of the tool, not of the framework. One pasted
+line fixes it:
 
 > Read AGENTS.md at the repository root and follow its startup instructions
 > before anything else.
 
-## Minutes 15–40: Create a Real Workspace
+## What Happened Behind Your Sentence
 
-Pick something real but small — expense tracking, a hiring pipeline, your
-allotment. Real, because an invented subject teaches you nothing about the fit;
-small, because the structure grows with use by design. Say what you want in one
-honest paragraph:
+Pick something real but small for your first workspace — a legal file, expense
+tracking, a hiring pipeline, your allotment. Real, because an invented subject
+teaches you nothing about the fit; small, because the structure grows with use
+by design. If one sentence feels thin, a short paragraph that says what you
+care about most works the same way:
 
 > I want a workspace for tracking my freelance clients: each client, the
 > projects I run for them, invoices and whether they're paid. I care most about
 > never losing track of an unpaid invoice.
 
-What should happen, and what you do:
+What the agent did, so you can check it:
 
-- **The agent proposes** record types, skills and a folder structure, and asks
-  you to confirm. Rename the types into *your* words and cut anything you do not
-  recognise as yours. You know the subject; it knows the structure.
-- **The agent builds it as its own repository.** The workspace gets its own git
-  history, and the framework ignores its folder. The mechanical half is one
-  command the agent should reach for: `mdllm scaffold <path> --harness
-  <selection>` — omit the selection and it asks; the harnesses it accepts
-  are in [the toolbox](toolbox.md#every-subcommand), read from the tool
-  itself. A red flag worth catching now: the workspace's files appearing in the
+- **It built the workspace as its own repository.** The workspace gets its
+  own git history, and the framework ignores its folder. The mechanical half is
+  one command: `mdllm scaffold <path> --harness <selection>`. The selection is
+  never guessed — omitted, it asks, which is why the agent may have asked you
+  which tool you use; the harnesses it accepts are in
+  [the toolbox](toolbox.md#every-subcommand), read from the tool itself. A red
+  flag worth catching now: the workspace's files appearing in the
   *framework's* `git log`.
-- **You get a seed record or two**, not an empty shell. Ask for one if you
-  don't.
+- **It filled in the half only you and it can write** — the kinds of record
+  and their statuses, the workspace's instructions, its first records. You
+  know the subject; it knows the structure. Rename the record types into
+  *your* words and cut anything you do not recognise as yours.
+- **You got a first record or two**, not an empty shell. Ask for one if you
+  didn't.
 
-When it is done, open the workspace's own folder in your agent tool. From now on
-you work there; the framework folder is only for creating workspaces and
-changing the framework itself.
+Each record is a [*thing*](glossary.md#thing) — the whole unit of the system.
+For a populated example, open `examples/life-manager/things/task-choose-worktop.md`
+and skim the headings of `examples/life-manager/AGENTS.md`. Skip
+`domain-specification-guide.md` — that one is your agent's reading.
 
-## Minutes 40–45: Watch the Floor Catch Something
+## Watch the Floor Catch Something
 
 `scaffold` installed git hooks in your workspace: the floor runs before every
 commit. Prove it bites — open any record, change its `status:` to `banana`, and
@@ -146,7 +164,7 @@ nor you spot-checks it by eye. What stays yours and the agent's is what code
 cannot check: whether a status is *true*, whether a link *means* something,
 whether the text still matches the world.
 
-## Minutes 45–60: One Whole Session
+## One Whole Session
 
 This is what every working session looks like from here on. In Claude Code the
 start and the end are typed commands; in another tool, say "orient" and "end the
@@ -156,20 +174,20 @@ session" and the agent runs the same steps.
    workspace's current state whole, then tells you in plain words what matters
    today — what changed, what is due, what is stuck. It should read like a
    colleague catching you up, not a dashboard. ([orient](glossary.md#orient))
-2. **Work by talking.** "Add the client I signed yesterday, invoice due at the
-   end of the month." The agent writes the records and commits as it goes; `git
+2. **Work by talking.** "Add the NDA we signed yesterday; it renews at the end
+   of next year." The agent writes the records and commits as it goes; `git
    log` in the workspace shows each step.
 3. **Change something other records rely on.** Ask for a rule to change — "our
-   payment terms are 14 days now, not 30" — where the rule lives in the
+   standard NDA term is three years now, not two" — where the rule lives in the
    workspace's skills or a record others link to. The agent reads every record
    that depends on it before the change is final; where the commit gate is set
    to refuse, the commit waits until that walk's question is on record
    ([what runs at every commit](toolbox.md#what-runs-at-every-commit)
    says where git refuses and where it only reports). It tells you which still
    hold, which it revised, and asks you only what it may not settle — "do
-   existing invoices keep 30 days?" Your answer is committed with the change.
-   That walk is the point: nothing a later session relies on changes silently.
-   ([walk](glossary.md#walk))
+   NDAs already signed keep two years?" Your answer is committed with the
+   change. That walk is the point: nothing a later session relies on changes
+   silently. ([walk](glossary.md#walk))
 4. **End: `/end-session`.** The close: anything worth keeping becomes a lesson
    on record, up to ten open items are decided, and the ones only you can rule on
    come to you as one question with options. The session ends in a commit;
@@ -191,14 +209,20 @@ to, not because you must.
 
 ## Honest Footnotes for Hour One
 
-- **The person this framework most needs to reach is not yet written for.** This
-  guide assumes a terminal and a healthy suspicion. A guide for someone who will
-  never open a terminal would be ten minutes and four ideas: the agent writes
-  things down in files you can read; nothing is real until it is committed, and
-  you can always see what changed; the agent proposes, and some things only you
-  can rule on; what you rule on accumulates. The route that would serve them —
-  your agent doing this hour's setup for you — is planned and paused
-  (`operator-seat-and-harness-native-onramp`).
+- **Installing still needs a terminal.** The sentence is the whole of creating
+  a workspace, but getting the framework onto your machine is the README's
+  copy-and-paste step. An agent that does that part for you — and that picks up
+  an existing workspace from "I want to work on X today" — is the planned next
+  step of `operator-seat-and-harness-native-onramp`, not something to expect
+  yet.
+- **The one-sentence route is the agent's judgement over a fixed command.** The
+  folder, its history and its hooks are made by `scaffold` the same way every
+  time; the record types and first records are the agent's reading of your
+  sentence, which is why looking at what was made is a step, not a courtesy.
+- **Four ideas carry the whole hour.** The agent writes things down in files
+  you can read; nothing is real until it is committed, and you can always see
+  what changed; the agent proposes, and some things only you can rule on; what
+  you rule on accumulates.
 - **Finding the entry file varies by tool.** Claude Code and the named Codex
   builds have execution records; Copilot, Cursor, Windsurf and Gemini are
   designed for but not yet exercised. The pasted bootstrap line works in any

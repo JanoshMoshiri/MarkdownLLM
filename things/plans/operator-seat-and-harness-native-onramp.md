@@ -2,7 +2,7 @@
 id: operator-seat-and-harness-native-onramp
 type: plan
 status: paused
-version: 1.5
+version: 1.6
 created: 2026-09-06
 session: 2026-09-06
 priority: high
@@ -29,6 +29,9 @@ linked_things:
   - id: claude-code-cloud-first-session-2026-09-24
     relation: references
     notes: "Phase 3 route evidence for Claude Code on the web, and the clone defects Phase 2's silent bootstrap must survive."
+  - id: response-depth-control
+    relation: supersedes
+    notes: "Folded in 2026-12-07 where it serves the first session: D1 as the newcomer's default, 'show me why' as the only dial the first session needs, the consequence override, and its Phase 4 walk of first-hour. The persistent selector and the projection contract are not carried — see The Fold below."
 triggers:
   - type: time
     condition: "2026-11-30 reached"
@@ -55,6 +58,80 @@ phase is a skill, an adapter, a string change or a guide, and each lives in a
 harness the operator already has. **Nothing here changes the substrate** —
 domains stay ordinary Markdown/Git repositories, operable by any compatible
 route, and no phase makes any of this mandatory for a valid Domain.
+
+## The ruling that centres this plan (2026-12-07)
+
+The account Phase 5 waited for since 2026-09-22 arrived as a ruling. The
+operator, on what onboarding should be: it should **"take the user through
+the simple create and then explain in a couple lines that it can be
+extended"**. Behind it, his own practice: he starts a workspace with one
+plain sentence to an agent — the shape of "create a legal workspace for a UK
+Ltd: contracts, NDAs" — and the agent does the rest: scaffold, schema, first
+records.
+
+So the flow every phase now serves is four beats:
+
+1. **The sentence.** The operator opens the harness and says, in their own
+   words, the workspace they want.
+2. **The create.** The agent runs the birth (`scaffold`), writes the semantic
+   half (types and statuses, the entry file, the skill bodies) and the first
+   records, committing as it goes; it asks only what it cannot know.
+3. **The look.** The operator looks at what was made — the entry file, the
+   schema, the records, the log — and corrects it in words.
+4. **A couple of lines on extension.** More record types, workflows, linking
+   workspaces — named and linked, not taught.
+
+Anything the newcomer meets before the sentence that is not the install is a
+regression against this ruling; anything taught before the look is too
+early. The manual material (the floor demonstration, one whole session,
+footnotes) stays, below the opening.
+
+### Order of the remaining work, re-read against the flow
+
+- **Phase 5 — landed 2026-12-07** as the first-hour rewrite: the opening is
+  the four beats; the older walkthrough is kept below it. README's Get
+  started aligned to the same sentence.
+- **Phase 6 (new) — close the gaps between the sentence and the tool.** The
+  next build. Listed below from a read of `scaffold` and the entry contract
+  against every claim the new opening makes.
+- **Phase 2 — the intent sentence** is the same flow's second day: "I want
+  to work on X today" opens an existing workspace the way the birth sentence
+  opens a new one. Unchanged in substance.
+- **Phase 4 — the seat rendering** is what the operator sees at beat 3 and
+  every day after; it now carries the folded depth control (below).
+- **Phase 3 — routes** decides where the sentence can be said; unchanged.
+- **Phase 1 — Explorer vocabulary** and **Phase 0 — Desktop freeze** do not
+  serve the flow directly; they stay listed, last.
+
+The plan remains `paused` in frontmatter: the ruling directed the onboarding
+text, and it landed under the existing delegation; it did not release the
+slot the eval backlog holds (the 2026-10-17 ruling). Whether Phase 6 starts
+now is the operator's call at the next chase.
+
+## The fold — response-depth-control (2026-12-07)
+
+`response-depth-control` is folded into this plan where it serves the first
+session, and cancelled as a separate plan. Carried here:
+
+- **D1 is the default everywhere, a newcomer's first session included** —
+  the report after the create is the conclusion: what was made, what needs
+  the operator. The first-hour opening says so in plain words ("its reports
+  stay short").
+- **The per-turn ask is the only dial the first session needs** — "why did
+  you set it up this way?" reaches the agent's working with no
+  configuration (its Phase 2, the free selector). The first-hour opening
+  names it.
+- **The consequence override holds at every depth** — anything consequential
+  or irreversible is stated in full however short the report.
+- **Its Phase 4 walk** — first-hour describes the dial as part of the first
+  session, not an advanced feature — is done by the same rewrite.
+
+Not carried, and why: the projection contract in `interface.md` (its Phase 1)
+and the persistent operator-local selector (its Phase 3) serve the steady
+state, not arrival, and its own Phase 0 said a persistent setting is wanted
+only if the per-turn ask proves insufficient. Its five open questions stay
+recorded in its own file; if the per-turn ask is felt as insufficient on a
+live seat, they reopen as a new plan from that evidence.
 
 ## Sequencing (2026-09-26)
 
@@ -136,10 +213,14 @@ sequencing judgement under delegated authority, overturnable by editing it.
       refresh, kernel, tier, estate, floor.
 - [ ] Rulings flow back as commits under the existing conventions. The
       operator never sees Git; the record is still Git.
+- [ ] Depth (folded from `response-depth-control`, 2026-12-07): the seat
+      renders the conclusion by default; "why?" reaches the working per
+      turn; a consequential or irreversible call is stated in full at every
+      depth. No setting, no second rendering.
 
 ### Phase 5 — The persona
 
-- [ ] `first-hour.md` gains the domain-expert newcomer: the four seat ideas,
+- [x] `first-hour.md` gains the domain-expert newcomer: the four seat ideas,
       in ten minutes, before any tool — the agent writes things down in
       files you can read; nothing is real until it is committed and you can
       always see what changed; the agent proposes and some things only you
@@ -155,6 +236,52 @@ sequencing judgement under delegated authority, overturnable by editing it.
       account, as the script of the route — not from this reading.
       Sequenced first on 2026-09-23, with the guided birth
       (`scaffold-carries-the-universal-workflow`) as one arc.*
+      *Landed 2026-12-07 from his account (the ruling above), first-hour
+      v2.0: the opening is install once, open the harness, one sentence,
+      watch the create, look at what was made, then a couple of lines that it
+      can be extended. The four ideas survive as a footnote; the floor
+      demonstration and the whole session stay below the opening. The
+      2026-09-22 divergences are answered: design-before-birth is gone (the
+      agent births, then fills the semantic half), and minutes 0–15 of
+      developer onboarding are reduced to the install link. The session gate
+      a newborn carries stays the agent's to meet, not the newcomer's to
+      learn.*
+
+### Phase 6 — Close the gaps between the sentence and the tool (next build)
+
+Read 2026-12-07 against `scaffold` (`tools/markdownllm/scaffold.py`), the
+entry contract and `domain-specification-guide.md`. Every claim the new
+first-hour opening makes is true today; these are the places where it is true
+only because the agent fills a gap by judgement, or where the operator's
+described flow goes further than the tool.
+
+- [ ] **The harness question.** `scaffold --harness` is never defaulted, and
+      in an agent's non-interactive shell an omitted selection refuses — so
+      the one sentence always costs a question ("which tool will you work
+      in?") unless the agent names its own harness. Whether the agent may
+      name the harness it is running in, as the operator's choice, is a
+      ruling for the operator, not a build.
+- [ ] **The semantic half has no script.** `scaffold` prints "still yours"
+      (types, schema, skills, first things) and the domain guide's Step 3
+      describes it; nothing turns *one sentence* into that half the same way
+      twice. Candidate: a bound prompt (`templates/prompts/`) — sentence in;
+      schema, entry file, skill bodies and two seed records out; ask only
+      what cannot be inferred — following how `/orient` and `/end-session`
+      are bound.
+- [ ] **The newborn's session gate.** A scaffolded workspace is born
+      `session_gate: strict`: the agent's second commit (the semantic half)
+      needs `mdllm session-start` in the new folder first. `scaffold` prints
+      it; the bound prompt above should carry it so the create never stalls
+      on a refused commit in front of a newcomer.
+- [ ] **No execution record of the sentence.** The operator's own births are
+      the evidence that the flow works for him; no newcomer run is recorded.
+      Record the first one (route, sentence, questions asked, what was made,
+      anything that stalled) before any public claim beyond the first-hour
+      text.
+- [ ] **The install is still a terminal step.** The sentence is the whole of
+      the create, not of the install. An agent-run install belongs with
+      Phase 2's silent bootstrap, not here; first-hour says so in a
+      footnote.
 
 ## Gates — the human's, listed, never worked around
 
@@ -164,6 +291,6 @@ sequencing judgement under delegated authority, overturnable by editing it.
 
 ## Stop condition
 
-Phases 1–5 done or gated. This plan does not resume Desktop work, the
+Phases 1–6 done or gated. This plan does not resume Desktop work, the
 white-label increment, or Explorer hosting; those are dispositioned by the
 decision it implements and stay where they are.
