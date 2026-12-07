@@ -2,7 +2,7 @@
 id: peer-loops
 type: plan
 status: in-progress
-version: 2.11
+version: 2.12
 created: 2026-11-10
 priority: high
 origin: stated
@@ -82,12 +82,12 @@ linked_things:
     notes: "Came with substrate-native-a2a's round trip, folded in 2026-12-03: a ring or a round trip that has never fired cannot tell broken from never-run."
 triggers:
   - type: time
-    condition: "2026-11-24 reached"
+    condition: "2026-12-19 reached"
     action: surface
-    note: "Has Phase 1's proof crossed? One ticket between the two substrate clones, a note landing mid-task, no body past a page, and the wake carrying the two lines and the last turns. If it has not, say which of the three it stopped at: the payload was not built, the clones were not armed, or the ticket crossed and the body still grew. Then Phase 2: has the operator picked the star lane, and has it started? Also read whether the operator has declared a seat and a signing key, which Phase 5 waits on and no agent may do for them."
+    note: "Read on 2026-12-19, beside the light doorbell's judgement (Log, 2026-12-05: long waits, warnings acted on, false off lines, operator nudges). Answered 2026-12-07 from the record: Phase 1's proof has not crossed — no ticket between the two substrate clones is on record (the 2026-11-30 round trip was between workspace seats, Folded In item 4; 3aced55 kept the substrate crossing open); Phase 2's star lane has not started; Phase 5, the operator's signed seat, returned here unscheduled on 2026-12-03 (drop-what-was-not-felt-2026-12-03). Earlier (fired 2026-11-24): Has Phase 1's proof crossed? One ticket between the two substrate clones, a note landing mid-task, no body past a page, and the wake carrying the two lines and the last turns. If it has not, say which of the three it stopped at: the payload was not built, the clones were not armed, or the ticket crossed and the body still grew. Then Phase 2: has the operator picked the star lane, and has it started? Also read whether the operator has declared a seat and a signing key, which Phase 5 waits on and no agent may do for them."
 disposition: keep-active
 disposition_reason: "Acted on in part: the ticket body was given its shape on 2026-11-27 (ca29c74), and peer-loops Phase 1 now lists what is left (2026-11-28). The proof has not crossed; it now needs a ticket created from 2026-11-28 in the new shape. The ticket stream picks it up in a fresh session."
-settles_when: 2026-12-12
+settles_when: 2026-12-19
 ---
 
 # Peer Loops: Conversations Between Seats That Nobody Has To Carry
