@@ -615,3 +615,67 @@ every commit is a new publication path from the floor. It would apply
 dispositions with no one asked, which is the half of let-go the operator
 wanted brought to him. In this corpus the mechanical band is empty today,
 and session start already lists it first.
+
+## The scheduled run is vendor-neutral — 2026-12-07, the operator's ruling
+
+The sign-in question above is answered by refusing both vendor-locked
+options. The operator: the dispatcher "should use whatever we can use
+across vendors". Recorded as `the-scheduled-run-is-vendor-neutral-2026-12-07`.
+
+**The shape.** The run splits by what each half needs.
+
+1. *Mechanical half — no model.* Fired triggers, due items and estate
+   status are the floor. A scheduler the host already has runs
+   `mdllm estate-sync .` then `mdllm triggers . --estate --json --fired-exit`.
+   No harness, no sign-in, no tokens; it cannot expire the way the tick did.
+2. *Where it lands.* The tool prints and writes nothing. The scheduler
+   redirects stdout into the clone's own `.git/mdllm-dispatch/` (beside the
+   tick's logs): per clone, never committed, never pushed. Any harness's
+   next session can read it. Exit 5 means something fired, the same ring
+   code as `estate-sync --silence-exit`, so the scheduler's own notify rule
+   is the alert.
+3. *Judgement half — any harness's headless mode.* What needs reasoning
+   (drafting a ritual, working a fired trigger) is launched through the
+   adapter registry's harness choice, never one vendor's path. The existing
+   tick (`tools/dispatch/tick.ps1`) is that half and already takes the
+   harness as a parameter; it is not run by the mechanical schedule.
+4. *External boards.* A check of an external board in one workspace is that
+   workspace's adapter and its own schedule entry. Not framework.
+5. *Remotes.* By default nothing reaches any remote. Whether CI may push is
+   owed (below).
+
+**Built (tests first, `tools/tests/test_scheduled_check.py`):**
+`mdllm triggers --json` and `--fired-exit`. The human report and the
+default exit 0 are unchanged.
+
+**Scheduler recipes** (the operator's act to register; each is read-only):
+
+- Windows Task Scheduler: a daily task whose action is
+  `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command` with this
+  command (run from `<estate-root>`):
+  `& .\tools\mdllm.ps1 estate-sync .; New-Item -Force -ItemType Directory .git\mdllm-dispatch | Out-Null; & .\tools\mdllm.ps1 triggers . --estate --json --fired-exit | Set-Content -Encoding utf8 .git\mdllm-dispatch\check-latest.json; exit $LASTEXITCODE`
+  (`Set-Content -Encoding utf8`, not `>`: Windows PowerShell's `>` writes
+  UTF-16.)
+- cron (macOS, Linux):
+  `30 7 * * * cd <estate-root> && sh tools/mdllm.sh estate-sync . && mkdir -p .git/mdllm-dispatch && sh tools/mdllm.sh triggers . --estate --json --fired-exit > .git/mdllm-dispatch/check-latest.json`
+- A CI cron (GitHub Actions shape, not added to this repo's workflows):
+  a `schedule:` job that checks out the repository, installs PyYAML, runs
+  `python tools/mdllm.py triggers . --json --fired-exit > check.json`, and
+  uploads `check.json` as a job artifact. Read-only permissions
+  (`contents: read`); no push step. CI holds only the repositories it
+  checks out, so the estate-wide walk is a local-scheduler job.
+
+**Next build (new mechanism, so not built here):** session start reads the
+newest `.git/mdllm-dispatch/check-*.json` when one exists and names its
+fired lines in the digest, so a fired trigger in a workspace nobody opened
+reaches the next session in any harness. It joins the silence line's owed
+second source (the last launch's exit, Phase 4 above): one reader for the
+local dispatch directory, not two.
+
+**Owed rulings (the operator's):**
+
+- Whether a CI run may push to the repository — to commit a digest or file
+  a ticket. Until ruled, every recipe is read-only.
+- For the judgement half, when it is next wanted: which harness's headless
+  mode, and how that harness signs in under the scheduler's user. This is
+  the seat item's option (i), now narrowed to the model half only.

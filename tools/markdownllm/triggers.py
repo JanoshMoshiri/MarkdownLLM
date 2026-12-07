@@ -886,6 +886,13 @@ def cmd_triggers(args) -> int:
         # fresh (an-unpulled-checkout-orients-on-a-past-domain).
         from .sync import discover_repos
         repos = discover_repos(root)
+        if getattr(args, "json", False):
+            records = []
+            for repo in repos:
+                rec = _repo_record(repo)
+                rec["retrospective"] = _retrospective_state(repo)
+                records.append(rec)
+            return _emit_json(args, root, today, True, records)
         if not repos:
             print(f"triggers --estate: no local clones under {root}")
             return 0
@@ -942,9 +949,63 @@ def cmd_triggers(args) -> int:
             tailbits.append(f"{unknown_retro} domain(s) with unknown "
                             f"retrospective state")
         print(f"\n{'; '.join(tailbits)}. Ephemeral — never an index.")
-        return 0
+        return _ring(args, total_hits)
 
+    if getattr(args, "json", False):
+        return _emit_json(args, root, today, False, [_repo_record(root)])
     hits, upcoming, horizon, skipped, selfanswer = evaluate(root)
     print(f"## Trigger Evaluation — {root}  ({today})\n")
     _print_evaluation(hits, upcoming, horizon, skipped, selfanswer)
-    return 0
+    return _ring(args, len(hits))
+
+
+# The scheduled check (the-scheduled-run-is-vendor-neutral-2026-12-07). The
+# mechanical half of the between-sessions run needs no model: it is this
+# command on an OS or CI schedule. --json renders the same evaluation as one
+# JSON object on stdout — the tool writes no file and touches no remote; a
+# scheduler redirects it where any harness's next session can read it.
+# --fired-exit rings 5 when anything fired: the same value
+# `estate-sync --silence-exit` returns, so one scheduler rule ("notify on 5")
+# serves both. Without the flag the exit stays 0, as it always was.
+FIRED_EXIT = 5
+JSON_SCHEMA = "mdllm-triggers/1"
+
+
+def _ring(args, fired: int) -> int:
+    return FIRED_EXIT if getattr(args, "fired_exit", False) and fired else 0
+
+
+def _repo_record(repo: Path) -> dict:
+    hits, upcoming, horizon, skipped, selfanswer = evaluate(repo)
+    return {
+        "name": repo.name,
+        "path": str(repo),
+        "fired": list(hits),
+        "upcoming": [{"days": d, "line": s} for d, s in sorted(upcoming)],
+        "horizon": [{"days": d, "line": s} for d, s in sorted(horizon)],
+        "not_evaluable": list(skipped),
+        "self_answering": list(selfanswer),
+    }
+
+
+def _retrospective_state(repo: Path) -> str | None:
+    """"" = computed and quiet; a string = the debt; None = could not
+    compute — never rendered as "no debt owed" (the estate sweep's rule)."""
+    try:
+        from .model import scan as _scan
+        from .validation import retrospective_findings as _retro
+        _corpus, _ = _scan(repo)
+        rf = _retro(repo, _corpus)
+        return rf[0].message.split(" — ")[0].split(" (")[0] if rf else ""
+    except Exception:
+        return None
+
+
+def _emit_json(args, root: Path, today, estate: bool, records: list) -> int:
+    import json
+    fired = sum(len(r["fired"]) for r in records)
+    print(json.dumps({
+        "schema": JSON_SCHEMA, "date": today.isoformat(), "root": str(root),
+        "estate": estate, "repos": records, "fired_total": fired,
+    }, indent=2, ensure_ascii=False))
+    return _ring(args, fired)

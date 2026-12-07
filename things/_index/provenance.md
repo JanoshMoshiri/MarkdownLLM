@@ -3,9 +3,9 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-12-05
-generated: 2026-12-05T13:23:31
-generated_from: HEAD@461b314
+created: 2026-12-07
+generated: 2026-12-07T23:14:01
+generated_from: HEAD@0c783c7
 coverage: 170
 framework_version: 3.52.0
 ---
@@ -58,6 +58,7 @@ framework_version: 3.52.0
 - mesh-safety-is-the-floor-not-the-topology (derived-from)
 - run-membership-is-realisation-2026-09-22 (pinned @dc673b5e41755511c47f0a98e7b97e9f6bd52aaf)
 - standing-watch-specification (derived-from)
+- the-scheduled-run-is-vendor-neutral-2026-12-07 (pinned @0c783c7852229aeaf4fcde5c1647dae1c4731cdc)
 
 ## change-reconciliation-specification
 - the-verdict-is-asked-where-the-change-lands-2026-10-05 (pinned @8d3a635f49dfb5a58e3b44ebe4facd50e7e36c5a)
@@ -108,6 +109,7 @@ framework_version: 3.52.0
 - open-questions-arrive-as-a-prompt-2026-09-23 (pinned @446155b8936ef32de98af6d713d77a8700f4b4a2)
 - the-reckoning-is-the-digestion-beat-2026-10-05 (pinned @68c83cee2b400b75c52f346c0506c01dfd273bb2)
 - the-record-holds-unattended (pinned @992bf04ddf69bc44bd8ef7d16985c7dc0e2cfe6d)
+- the-scheduled-run-is-vendor-neutral-2026-12-07 (pinned @0c783c7852229aeaf4fcde5c1647dae1c4731cdc)
 - unattended-cue-carrier-2026-09-12 (pinned @7c5c21111295793ccb50ec41a67545bf62c82f47)
 
 ## codex-desktop-session-start-negative-2026-08-14
@@ -194,6 +196,7 @@ framework_version: 3.52.0
 
 ## dispatch-design-2026-08
 - dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23 (pinned @446155b8936ef32de98af6d713d77a8700f4b4a2)
+- the-scheduled-run-is-vendor-neutral-2026-12-07 (pinned @0c783c7852229aeaf4fcde5c1647dae1c4731cdc)
 
 ## dispatch-digest-home-2026-08-29
 - a-records-home-must-not-sit-behind-the-gate-it-reports-on (derived-from)
@@ -211,6 +214,7 @@ framework_version: 3.52.0
 - cue-closed-loop-operating-state-2026-09-24 (pinned @8d3a635f49dfb5a58e3b44ebe4facd50e7e36c5a)
 - cue-closed-loop-operating-state-2026-09-26 (pinned @8d3a635f49dfb5a58e3b44ebe4facd50e7e36c5a)
 - cue-closed-loop-operating-state-2026-10-17 (pinned @8d3a635f49dfb5a58e3b44ebe4facd50e7e36c5a)
+- the-scheduled-run-is-vendor-neutral-2026-12-07 (pinned @0c783c7852229aeaf4fcde5c1647dae1c4731cdc)
 
 ## divergence-is-an-unrouted-decision
 - divergence-primitive-promotion (pinned @aae0712)
@@ -702,6 +706,7 @@ framework_version: 3.52.0
 - review-agent-coordination-leaders-2026-11-13-workspace-2 (pinned @2adf194f657f2e1f815185ae477282c2b941552e)
 - review-peer-agent-loops-field-research-2026-11-10-workspace-2 (pinned @ef7215d2186a844beabef705300a7cb0e6c5a015)
 - run-membership-is-realisation-2026-09-22 (pinned @dc673b5e41755511c47f0a98e7b97e9f6bd52aaf)
+- the-scheduled-run-is-vendor-neutral-2026-12-07 (pinned @0c783c7852229aeaf4fcde5c1647dae1c4731cdc)
 - ticket-is-the-ad-hoc-carrier-2026-09-30 (pinned @38ab1d8643f6baaa9df5ce92f356a5134603cca0)
 
 ## status-vocabulary-universal-vs-domain

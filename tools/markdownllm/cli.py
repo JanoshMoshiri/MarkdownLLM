@@ -171,6 +171,14 @@ def build_cli() -> argparse.ArgumentParser:
     t.add_argument("--estate", action="store_true",
                    help="batch per-domain evaluation over the local clones the "
                         "estate-sync walk finds — ephemeral, never an index")
+    t.add_argument("--json", action="store_true",
+                   help="print the same evaluation as one JSON object on "
+                        "stdout (writes no file, touches no remote) — for a "
+                        "scheduled check whose output any harness reads")
+    t.add_argument("--fired-exit", action="store_true",
+                   help="exit 5 when any trigger fired (the ring code "
+                        "estate-sync --silence-exit also uses); default exit "
+                        "stays 0")
     t.set_defaults(fn=cmd_triggers)
 
     w = sub.add_parser("watch", help="the doorbell: poll the remote ref and "

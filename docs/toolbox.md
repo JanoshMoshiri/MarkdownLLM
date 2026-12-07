@@ -77,7 +77,7 @@ Requires Python 3.10+ and PyYAML (`tiktoken` optional, for `tokens`).
 | `ticket` | `mdllm ticket {send,new} ...` | write a ticket's turn: replace the message, keep the standing list, set whose turn it is; checks the result and never commits |
 | `tokens` | `mdllm tokens [path]` | measure spec token costs by tier |
 | `touchpoints` | `mdllm touchpoints id [path]` | Assimilate beat: what a thing's change disturbs (declared edges + literal refs) |
-| `triggers` | `mdllm triggers [--estate] [path]` | evaluate trigger conditions; --estate sweeps every local clone with a roll-up (run after estate-sync) |
+| `triggers` | `mdllm triggers [--estate] [--json] [--fired-exit] [path]` | evaluate trigger conditions; --estate sweeps every local clone with a roll-up (run after estate-sync) |
 | `validate` | `mdllm validate [--quiet] [--view {worktree,index}] [path]` | Levels 1-3 mechanical validation |
 | `vault-map` | `mdllm vault-map [--out NAME] [--views {obsidian}] [--commits N] vault` | generate a map folder beside a folder of domains, for markdown-vault tools: each thing's structural references as links, the open work and the newest commits per domain; writes only its own folder |
 | `watch` | `mdllm watch [--role ROLE] --definition DEFINITION [--run RUN] [--field FIELD] [--remote REMOTE] [--branch BRANCH] [--interval INTERVAL] [--exit-on-wake] [--once] [--state STATE] [path]` | the doorbell: poll the remote ref and report when a watched thing reaches a stage this role acts at; reads only, never writes |

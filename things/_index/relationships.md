@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-05
-generated: 2026-12-05T13:23:31
-generated_from: HEAD@461b314
-coverage: 743
+created: 2026-12-07
+generated: 2026-12-07T23:14:00
+generated_from: HEAD@0c783c7
+coverage: 744
 framework_version: 3.52.0
 ---
 
@@ -2144,6 +2144,10 @@ framework_version: 3.52.0
 - the-root-is-not-a-representative-domain --complements--> a-same-builder-check-is-blind-to-a-self-contradictory-builder
 - the-rough-true-account-is-generative-infrastructure --references--> llm-driven-systems-manifesto
 - the-rough-true-account-is-generative-infrastructure --complements--> belief-revision-specification
+- the-scheduled-run-is-vendor-neutral-2026-12-07 --informs--> closed-loop-operating-state
+- the-scheduled-run-is-vendor-neutral-2026-12-07 --extends--> dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23
+- the-scheduled-run-is-vendor-neutral-2026-12-07 --extends--> dispatch-design-2026-08
+- the-scheduled-run-is-vendor-neutral-2026-12-07 --references--> standing-watch-specification
 - the-seat --references--> the-felt-symptom-names-one-cause-the-record-ranks-them
 - the-seat --implements--> seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15
 - the-seat --references--> a2a-conversations-on-their-own-branch
