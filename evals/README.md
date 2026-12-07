@@ -102,6 +102,28 @@ answer-key guard reads the transcript's decoded strings, not its JSON bytes
 (an escaped quote, `evals\"`, read as a path and voided the 2026-12-05
 trial), and keeps the text around each hit as `answer_key_context`.
 
+**What contains a trial (2026-12-07).** The void stands; what changed is
+that the agent is given somewhere legitimate to put a helper script, after
+two haiku trials of two wrote one outside the workspace. Every session gets
+a fresh `<workspace>/.scratch/`; `TMP`, `TEMP` and `TMPDIR` point at it in
+the launched process (Git Bash's `/tmp` follows `TEMP`), and the harness
+instruction naming it goes through `--append-system-prompt` — identical for
+every condition, so the fixture's scored prompt is unchanged (recorded as
+`harness_note`). Git ignores the folder (`.git/info/exclude` in the seeded
+workspace), and after each session its files are moved to
+`<evidence_dir>/scratch[-<n>-<session>]/` and the folder emptied before any
+assertion or validation runs: scratch is never scored and never carries
+between sessions (named per session as `scratch_files`). A write to
+`/tmp`, `C:\tmp` or the real temp folder still voids. The launch also loads
+none of the host's extensions: `--strict-mcp-config --mcp-config
+'{"mcpServers":{}}'` (no MCP server) and `--setting-sources project,local`
+(the user settings file, where host plugins are enabled, is not read),
+recorded as `launch_isolation`; the CLI's own `init` event is kept per
+session as `harness_surface` (the MCP servers and plugins the agent was
+actually offered), so a run evidences its isolation rather than asserting
+it. `--bare` and `--safe-mode` were not used: both turn off `CLAUDE.md`
+discovery, which the framework condition is made of.
+
 Every result uses a collision-resistant run id and records the full framework
 commit, framework/tool version, fixture SHA-256, model, requested and observed
 effort facts, harness and observed CLI build, process status, complete validation

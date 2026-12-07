@@ -2,9 +2,9 @@
 id: run-eval-cycle-0-polar-baseline-2026-10
 type: workflow-run
 status: active
-version: 1.4
+version: 1.5
 created: 2026-10-30
-session: 2026-12-05
+session: 2026-12-07
 definition: eval-cycle
 definition_commit: 99327652afc99d85a508e0ad759f3d53a7afd5fc
 current_stage: baseline
@@ -42,6 +42,8 @@ At `baseline`. The scene is set below. The one trial before the arm ran on
 2026-12-05 and was **voided** (see Log), so the baseline cell still has
 zero clean trials toward its five. The stage belongs to the operator: five
 clean trials from an authenticated terminal, one arm, polar-station first.
+Since 2026-12-07 the runner contains scratch work and the host's extensions
+(see Log); the rerun waits on the operator's approval.
 
 ## The frozen set (set-scene, 2026-10-30)
 
@@ -215,6 +217,22 @@ Result: `evals/results/20261205-121443-776762-claude-haiku-4-5-20251001-fw-t1-ef
   example a run-local `TMP`/`TEMP` and a refusal of absolute paths outside
   the workspace on the launch), or the ruling stands and the void rate is
   itself the finding.
+
+**2026-12-07 — the containment exists; the rerun awaits the operator's
+approval.** The second option above is built, with the void kept exactly as
+it was: the runner now gives every session a fresh `<workspace>/.scratch/`,
+points `TMP`/`TEMP`/`TMPDIR` at it, names it in a harness instruction
+appended to the system prompt (not the scored prompt; the same text in every
+condition), git-ignores it, and moves its files to the evidence directory
+before anything is scored. The launch also drops the host's MCP servers
+(`--strict-mcp-config` with an empty `--mcp-config`) and plugins
+(`--setting-sources project,local`), and records what the CLI actually
+offered as `harness_surface`. See `evals/README.md` → *What contains a
+trial*. Built and tested only — no trial was run and nothing was spent.
+Trial 2's voided evidence stays as it is. Whether the appended harness
+instruction counts as a change to the frozen set (it is launch text, not
+fixture text, and is recorded on every result) is the operator's to rule
+with the rerun. Stage stays `baseline`; zero clean trials toward n=5.
 
 ## Reflection
 
