@@ -13,7 +13,7 @@ linked_things:
     notes: "The reconciliation radius: the four beats and the blast radius of a change, diagrammed at the three levels an operator works at."
   - id: retrospective-specification
     relation: documents
-    notes: "The cadence radius: the 60-day domain clock and the 30-day estate clock this guide states side by side."
+    notes: "The cadence radius: the 60-day workspace clock and the 30-day estate clock this guide states side by side."
   - id: autopush-requires-explicit-authority
     relation: documents
     notes: "Publication transport is standing automation only under literal git.autopush true; absence never authorizes a send."
@@ -22,15 +22,15 @@ linked_things:
     notes: "v1.5 clarifies that Explorer observes estate state but does not perform any operation in these three radii."
 ---
 
-# Estate Mechanics — publication, reconciliation and cadence at three radii
+# Workspace Mechanics — publication, reconciliation and cadence at three radii
 
 How state flows and stays coherent after v3.26.0, told at the three levels
-an operator actually works at: inside one domain, between domains, and at
+an operator actually works at: inside one workspace, between workspaces, and at
 the substrate. The diagrams carry most of the words. One sentence governs
 everything below, at every level: **the floor asks questions, gathers
 facts, transports state, and applies only what a field or a git fact
 derives; the agent walks what a change disturbs and decides what the record
-already settles; the human rules on what the walk cannot settle, routes
+already settles; the operator rules on what the walk cannot settle, routes
 divergences, and decides.** Nothing anywhere auto-merges, and nothing judges
 meaning without a person (since 2026-10-05:
 `the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05`,
@@ -63,7 +63,7 @@ authority.
 
 ```mermaid
 flowchart TD
-    accTitle: The life of one commit inside a single domain
+    accTitle: The life of one commit inside a single workspace
     accDescr {
         A top-to-bottom sequence with two rails. Writing or modifying a thing
         enters the pre-commit floor, whose legs all read the frozen index
@@ -81,7 +81,7 @@ flowchart TD
         with published, disabled, debt or REJECTED outcomes. Branching off the
         mechanical rail, the cue gate and the advisory (and, earlier, a
         harness's gate) feed the agent's walk of the dependants — Cue,
-        Assimilate, Walk, Seal — with the human ruling only on what the walk
+        Assimilate, Walk, Seal — with the operator ruling only on what the walk
         cannot settle. A REJECTED push is divergence on the push side, routed
         by the operator and never forced.
     }
@@ -103,30 +103,30 @@ flowchart TD
     subgraph AP["Post-commit — fail-closed autopush"]
         O["published · disabled · debt · REJECTED"]
     end
-    R["Remote — real to the estate"]
+    R["Remote — real to your workspaces"]
     W --> FLOOR --> ADV --> MSG --> K --> AP
     AP -->|"only when authorized and accepted"| R
-    CG -.-> H["Agent walks the dependants:<br/>restatements revised · the residue to the human"]
+    CG -.-> H["Agent walks the dependants:<br/>restatements revised · the residue to the operator"]
     Q -.-> H
     H -.-> FB["The four beats:<br/>Cue → Assimilate → Walk → Seal"]
     O -.-> RT["REJECTED = divergence on the push side —<br/>the operator routes it, never forced"]
 ```
 
-The mental model: the left rail is mechanical, the right rail is human.
+The mental model: the left rail is mechanical, the right rail is the operator's.
 `candidates` makes the cue *question* unavoidable for all four candidate
 classes, and `cues` keeps it unavoidable — a modified reasoned-from thing
 stays in every session-start digest until a `type: cue` thing records its
 walk. Wherever the floor's git hooks are installed and the repository's
 git gate blocks, a commit waits for that walk — elsewhere the
 hook reports the walk owed and the commit lands; the agent marks each dependant and the verdict, and the
-driver rules only on what the walk cannot settle. A recorded walk that
+operator rules only on what the walk cannot settle. A recorded walk that
 found nothing is a result; a change nobody walked was drift. Autopush is transport of
 floor-validated state — bounded, never forcing, and enabled only by literal
 `git: autopush: true`. False, absence, or malformed policy is disabled.
 
 ---
 
-## 2 · Domain to domain — the membrane
+## 2 · Workspace to workspace — the membrane
 
 The consumer side always had the machinery (estate-sync, imports-check,
 quarantine). v3.26.0 gave the producer side a voice and closed the
@@ -137,33 +137,33 @@ named as debt rather than silently treated as current.
 
 ```mermaid
 flowchart LR
-    accTitle: The membrane between a producer domain and a consumer domain
+    accTitle: The membrane between a producer workspace and a consumer workspace
     accDescr {
-        Left to right, three zones. In the producer domain, an authoring-time
-        human call sets exposed to true, which raises a serve advisory saying
+        Left to right, three zones. In the producer workspace, an authoring-time
+        operator call sets exposed to true, which raises a serve advisory saying
         this change publishes, then the commit is floor-validated and, when
         explicitly authorized, autopushed.
-        That reaches the middle zone, the remote face. In the consumer domain,
+        That reaches the middle zone, the remote face. In the consumer workspace,
         estate-sync fetches fast-forward-only at session start, imports-check
         compares against pins and reports stale or DIVERGED, imports land in
         quarantine marked origin external and verified false, and only a named
-        human flips verified in its own commit. Transport is accelerated but
+        operator flips verified in its own commit. Transport is accelerated but
         trust is not: the producer never learns who pulls.
     }
-    subgraph PROD["Producer domain"]
-        E["expose: true<br/><i>authoring-time human call</i>"] --> SA["serve advisory<br/><i>'this change publishes'</i>"]
+    subgraph PROD["Producer workspace"]
+        E["expose: true<br/><i>authoring-time operator call</i>"] --> SA["serve advisory<br/><i>'this change publishes'</i>"]
         SA --> PC["commit — floor validates"] --> PA["autopush<br/><i>only under literal true</i>"]
     end
     F[("the remote<br/>face")]
-    subgraph CONS["Consumer domain"]
+    subgraph CONS["Consumer workspace"]
         S["estate-sync at session start<br/><i>fetch + ff-only</i>"] --> IC["imports-check<br/><i>stale / DIVERGED vs pins</i>"]
-        IC --> QU["quarantine<br/><i>origin: external · verified: false</i>"] --> VF["verified flip — human,<br/>named, own commit"]
+        IC --> QU["quarantine<br/><i>origin: external · verified: false</i>"] --> VF["verified flip — operator,<br/>named, own commit"]
     end
     PA --> F --> S
 ```
 
 The invariant that did **not** move: **autopush accelerates transport,
-never trust.** Imports still land quarantined; only a named human flips
+never trust.** Imports still land quarantined; only a named operator flips
 `verified`, in its own commit. And the producer never learns who pulls —
 publication is a commit to the face, not a dispatch.
 
@@ -176,7 +176,7 @@ push there is a *release* — outsider-consumed, judgement-gated, with no
 mechanical completeness check — so the root declares `autopush: false` and
 its push stays the deliberate act. What a release owes first is a walk,
 because a release is an inflection *by construction*: it changes the
-definition surfaces every domain reasons from.
+definition surfaces every workspace reasons from.
 
 ```mermaid
 flowchart TD
@@ -186,50 +186,50 @@ flowchart TD
         autopush false, so a spec or tool change there is an inflection by
         construction. It runs three beats in sequence. First Assimilate, using
         touchpoints plus an estate-wide grep. Then Walk, where generated
-        surfaces reconcile by regeneration - every managed domain kernel from one
+        surfaces reconcile by regeneration - every managed workspace kernel from one
         string - and authored surfaces are judged one by one. Then Seal, which
         writes a decision thing and records the walked set in the CHANGELOG. Only then
-        does a human publish, because the walk earns the push. Publication
+        does an operator publish, because the walk earns the push. Publication
         flows into distribution - refresh, seal, domain-kernel regen and hooks -
-        which reaches the domains, whose kernel blocks regenerate from one
-        source. Each domain then carries two cadence clocks: a 60-day domain
-        clock checked at session start and by the estate sweep, and a 30-day
-        estate clock held as a dated trigger in the vantage domain.
+        which reaches the workspaces, whose kernel blocks regenerate from one
+        source. Each workspace then carries two cadence clocks: a 60-day workspace
+        clock checked at session start and by the sweep across your workspaces, and a 30-day
+        cross-workspace clock held as a dated trigger in the vantage workspace.
     }
     RT["Framework root — release surface<br/><i>git: autopush: false</i>"]
     CH["A spec or tool change —<br/>an inflection by construction"]
     A["Assimilate<br/><i>touchpoints + estate-wide grep</i>"] --> WK["Walk<br/><i>generated → one regen source<br/>authored → judged</i>"]
-    WK --> SE["Seal<br/><i>decision thing · CHANGELOG<br/>records the walked set</i>"] --> PB["Publish — human<br/><i>the walk earns the push</i>"]
+    WK --> SE["Seal<br/><i>decision thing · CHANGELOG<br/>records the walked set</i>"] --> PB["Publish — operator<br/><i>the walk earns the push</i>"]
     RT --> CH --> A
     PB --> D["Distribution — refresh · seal ·<br/>domain-kernel regen · hooks"]
-    D --> DOMS["the domains<br/><i>kernel blocks regenerate from one source</i>"]
-    DOMS --> CK1["Domain clock — 60 days<br/><i>session start + estate sweep</i>"]
-    DOMS --> CK2["Estate clock — 30 days<br/><i>dated trigger in the vantage domain</i>"]
+    D --> DOMS["the workspaces<br/><i>kernel blocks regenerate from one source</i>"]
+    DOMS --> CK1["Workspace clock — 60 days<br/><i>session start + cross-workspace sweep</i>"]
+    DOMS --> CK2["Cross-workspace clock — 30 days<br/><i>dated trigger in the vantage workspace</i>"]
 ```
 
 The Walk's cost model is the load-bearing idea
 (`a-generated-surface-collapses-its-walk`): a truth stated once and
 *derived* everywhere reconciles by regeneration — one generator string
-reconciles every managed domain kernel — while a truth
+reconciles every managed workspace kernel — while a truth
 *restated by hand* costs a judged walk step per restatement, forever.
 Restatement count **is** reconciliation cost; promote a restatement into
 derivation when a walk revisits it twice.
 
 ### The root pointer's second position
 
-One more substrate↔domain interaction, observed live on 2026-08-17: Claude
+One more substrate↔workspace interaction, observed live on 2026-08-17: Claude
 Code loads `CLAUDE.md` files from every directory *above* the workspace,
-root-down, so a session opened in a nested domain inherits the framework
+root-down, so a session opened in a nested workspace inherits the framework
 root's entry pointer alongside its own. The two then behave differently by
-documented harness rule: the domain pointer's `@AGENTS.md` resolves inside
+documented harness rule: the workspace pointer's `@AGENTS.md` resolves inside
 the workspace and expands, while the inherited root pointer's resolves
 *outside* it and is gated as an external import — delivered as literal
-text, its target unloaded. That outcome is the right one (a domain session
+text, its target unloaded. That outcome is the right one (a workspace session
 must not inherit the framework's own entry file), but until 2026-08-17 it
 held only by the gate staying unapproved. The wrapper now routes both of
 its positions explicitly, and a drift test holds the wording identical
-across the tracked root file and both installers. Domain pointers need no
-equivalent — nothing nests beneath a domain.
+across the tracked root file and both installers. Workspace pointers need no
+equivalent — nothing nests beneath a workspace.
 
 ---
 
@@ -241,11 +241,11 @@ safety nets: what one misses falls to the net beneath. (The three *radii*
 above are how far a change reaches; the four *boundaries* here are where it
 is caught.)
 
-| Boundary | The floor — asks · gathers · transports | The human — decides · routes |
+| Boundary | The floor — asks · gathers · transports | The operator — decides · routes |
 |---|---|---|
 | **Commit** | `candidates` asks the cue · `cues --staged` gates every commit until the walk is recorded (reports instead, under a `report` git gate) · `cues` holds it until then · `autopush` transports | the residue of the walk (a change of meaning, a contradiction) · route rejected pushes |
 | **Membrane** | `estate-sync` freshens · `imports-check` detects drift | exposure call · verified flip |
-| **Epoch** | cadence clocks (60d domain / 30d estate) · dated triggers | retrospectives · estate rulings, routed home via porch |
+| **Epoch** | cadence clocks (60d workspace / 30d across workspaces) · dated triggers | retrospectives · rulings across your workspaces, routed home via porch |
 | **Release** | release-walk Assimilate, estate-wide | walk judgement · the deliberate push |
 
 ```mermaid
@@ -264,7 +264,7 @@ flowchart TD
     E1 -->|"epochs feed"| R1["Release —<br/>the walk resets the substrate"]
 ```
 
-Detection mechanical, settled judgement the agent's, the residue human,
+Detection mechanical, settled judgement the agent's, the residue the operator's,
 verdicts never scored — the
 boundary every v3.24–v3.26 change preserved, which is the strongest
 evidence it is drawn where reality wants it.
