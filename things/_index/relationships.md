@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-07
-generated: 2026-12-07T23:27:23
-generated_from: HEAD@0bebfbc
-coverage: 750
+generated: 2026-12-07T23:33:50
+generated_from: HEAD@00cab7b
+coverage: 786
 framework_version: 3.52.0
 ---
 
@@ -583,6 +583,7 @@ framework_version: 3.52.0
 - cue-a-uniform-answer-is-a-dead-judgment-2026-10-17 --subject--> a-uniform-answer-is-a-dead-judgment
 - cue-a-well-kept-record-reads-as-a-governed-world-2026-12-01 --subject--> a-well-kept-record-reads-as-a-governed-world
 - cue-a2a-conversations-on-their-own-branch-2026-10-24 --subject--> a2a-conversations-on-their-own-branch
+- cue-a2a-conversations-on-their-own-branch-2026-12-07 --subject--> a2a-conversations-on-their-own-branch
 - cue-a2a-conversations-run-on-their-own-branch-2026-10-09-2026-10-10 --subject--> a2a-conversations-run-on-their-own-branch-2026-10-09
 - cue-a2a-conversations-run-on-their-own-branch-2026-10-09-2026-10-14 --subject--> a2a-conversations-run-on-their-own-branch-2026-10-09
 - cue-a2a-conversations-run-on-their-own-branch-2026-10-09-2026-10-24 --subject--> a2a-conversations-run-on-their-own-branch-2026-10-09
@@ -631,21 +632,29 @@ framework_version: 3.52.0
 - cue-closed-loop-operating-state-2026-09-24 --subject--> closed-loop-operating-state
 - cue-closed-loop-operating-state-2026-09-26 --subject--> closed-loop-operating-state
 - cue-closed-loop-operating-state-2026-10-17 --subject--> closed-loop-operating-state
+- cue-closed-loop-operating-state-2026-12-07 --subject--> closed-loop-operating-state
 - cue-codex-cloud-workspace-2026-09-27 --subject--> codex-cloud-workspace
+- cue-codex-cloud-workspace-2026-12-07 --subject--> codex-cloud-workspace
 - cue-coherence-mechanism-build-2026-09-24 --subject--> coherence-mechanism-build
 - cue-coherence-mechanism-build-2026-09-26 --subject--> coherence-mechanism-build
+- cue-coherence-mechanism-build-2026-12-07 --subject--> coherence-mechanism-build
+- cue-cohesiveness-sensors-2026-12-07 --subject--> cohesiveness-sensors
 - cue-composition-is-the-inverse-of-decomposition-2026-10-17 --subject--> composition-is-the-inverse-of-decomposition
 - cue-conformance-phases-publish-themselves-2026-12-01-2026-12-01 --subject--> conformance-phases-publish-themselves-2026-12-01
 - cue-conformance-phases-publish-themselves-2026-12-01-2026-12-03 --subject--> conformance-phases-publish-themselves-2026-12-01
+- cue-conformance-roadmap-2026-12-07 --subject--> conformance-roadmap
 - cue-consequence-is-recoverable-only-in-retrospect-2026-10-20 --subject--> consequence-is-recoverable-only-in-retrospect
 - cue-consistency-is-maintained-at-change-not-by-sweeping-2026-10-08 --subject--> consistency-is-maintained-at-change-not-by-sweeping
 - cue-continuity-across-surfaces-is-the-purpose-2026-11-23-2026-12-05 --subject--> continuity-across-surfaces-is-the-purpose-2026-11-23
 - cue-coordination-claim-specification-2026-09-13 --subject--> coordination-claim-specification
+- cue-cowork-adapter-2026-12-07 --subject--> cowork-adapter
+- cue-cowork-integrity-estate-sweep-2026-12-07 --subject--> cowork-integrity-estate-sweep
 - cue-cross-domain-handoff-is-verified-external-input-2026-10-17 --subject--> cross-domain-handoff-is-verified-external-input
 - cue-cue-carrier-2026-09-24 --subject--> cue-carrier
 - cue-cue-carrier-2026-09-26 --subject--> cue-carrier
 - cue-cue-carrier-2026-10-05 --subject--> cue-carrier
 - cue-cue-carrier-2026-10-17 --subject--> cue-carrier
+- cue-cue-carrier-2026-12-07 --subject--> cue-carrier
 - cue-cumulative-drift-is-invisible-to-per-change-walks-retro-2026-09-13 --subject--> cumulative-drift-is-invisible-to-per-change-walks
 - cue-derivation-shape-brief-2026-08-2026-09-13 --subject--> derivation-shape-brief-2026-08
 - cue-derivation-shape-settled-2026-08-2026-09-13 --subject--> derivation-shape-settled-2026-08
@@ -667,20 +676,26 @@ framework_version: 3.52.0
 - cue-estate-mechanics-guide-2026-12-05 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-12-07 --subject--> estate-mechanics-guide
 - cue-estate-retrospective-synthesis-2026-08-2026-09-13 --subject--> estate-retrospective-synthesis-2026-08
+- cue-estate-retrospective-synthesis-2026-08-2026-12-07 --subject--> estate-retrospective-synthesis-2026-08
 - cue-estate-workflow-derivation-2026-09-13 --subject--> estate-workflow-derivation
 - cue-estate-workflow-derivation-2026-10-17 --subject--> estate-workflow-derivation
+- cue-estate-workflow-derivation-2026-12-07 --subject--> estate-workflow-derivation
 - cue-eval-cycle-2026-11-09 --subject--> eval-cycle
 - cue-eval-cycle-2026-11-13 --subject--> eval-cycle
+- cue-eval-record-2026-2026-12-07 --subject--> eval-record-2026
 - cue-every-spec-stays-and-gauges-come-before-clearing-2026-11-23-2026-12-03 --subject--> every-spec-stays-and-gauges-come-before-clearing-2026-11-23
 - cue-evidence-and-eval-backlog-2026-09-24 --subject--> evidence-and-eval-backlog
 - cue-evidence-and-eval-backlog-2026-09-26 --subject--> evidence-and-eval-backlog
 - cue-evidence-and-eval-backlog-2026-10-17 --subject--> evidence-and-eval-backlog
+- cue-evidence-and-eval-backlog-2026-12-07 --subject--> evidence-and-eval-backlog
 - cue-existence-is-not-currency-2026-10-22 --subject--> existence-is-not-currency
 - cue-expertise-is-an-output-not-a-prerequisite-2026-10-08 --subject--> expertise-is-an-output-not-a-prerequisite
 - cue-explorer-extraction-and-hosting-2026-09-13 --subject--> explorer-extraction-and-hosting
 - cue-explorer-publication-position-2026-09-13 --subject--> explorer-publication-position
 - cue-explorer-publication-readiness-2026-09-13 --subject--> explorer-publication-readiness
+- cue-explorer-publication-readiness-2026-12-07 --subject--> explorer-publication-readiness
 - cue-explorer-ui-increment-2026-08-2026-09-13 --subject--> explorer-ui-increment-2026-08
+- cue-external-review-response-2026-08-10-2026-12-07 --subject--> external-review-response-2026-08-10
 - cue-feels-automatic-is-persistence-of-the-question-2026-10-08 --subject--> feels-automatic-is-persistence-of-the-question
 - cue-first-hour-guide-2026-09-13 --subject--> first-hour-guide
 - cue-first-hour-guide-2026-09-15 --subject--> first-hour-guide
@@ -693,7 +708,9 @@ framework_version: 3.52.0
 - cue-first-hour-guide-2026-12-07 --subject--> first-hour-guide
 - cue-flagship-models-look-around-the-edges-2026-10-30 --subject--> flagship-models-look-around-the-edges
 - cue-flagship-models-look-around-the-edges-2026-11-09 --subject--> flagship-models-look-around-the-edges
+- cue-floor-block-requirements-2026-08-2026-12-07 --subject--> floor-block-requirements-2026-08
 - cue-floor-structure-residue-2026-09-13 --subject--> floor-structure-residue
+- cue-floor-structure-residue-2026-12-07 --subject--> floor-structure-residue
 - cue-framework-map-2026-09-12 --subject--> framework-map
 - cue-framework-map-2026-09-19 --subject--> framework-map
 - cue-framework-map-2026-09-22 --subject--> framework-map
@@ -715,6 +732,7 @@ framework_version: 3.52.0
 - cue-framework-retrospective-2026-08b-2026-09-24 --subject--> framework-retrospective-2026-08b
 - cue-framework-retrospective-2026-08b-2026-09-26 --subject--> framework-retrospective-2026-08b
 - cue-framework-retrospective-2026-09-2026-10-17 --subject--> framework-retrospective-2026-09
+- cue-framework-upward-signal-2026-12-07 --subject--> framework-upward-signal
 - cue-gates-census-2026-08-2026-09-13 --subject--> gates-census-2026-08
 - cue-gates-census-ratified-2026-08-28-2026-09-13 --subject--> gates-census-ratified-2026-08-28
 - cue-git-workflow-cloud-pr-2026-09-24 --references--> codex-cloud-workspace
@@ -755,6 +773,7 @@ framework_version: 3.52.0
 - cue-markdownllm-desktop-is-primary-accessible-product-2026-09-13 --subject--> markdownllm-desktop-is-primary-accessible-product
 - cue-mechanical-coherence-checks-backlog-2026-09-13 --subject--> mechanical-coherence-checks-backlog
 - cue-mechanical-coherence-checks-backlog-2026-09-15 --subject--> mechanical-coherence-checks-backlog
+- cue-mechanical-coherence-checks-backlog-2026-12-07 --subject--> mechanical-coherence-checks-backlog
 - cue-operating-is-programming-2026-10-08 --subject--> operating-is-programming
 - cue-operating-layer-quality-loop-2026-09-13 --subject--> operating-layer-quality-loop
 - cue-operator-guide-2026-09-12 --subject--> operator-guide
@@ -798,11 +817,14 @@ framework_version: 3.52.0
 - cue-orchestration-specification-2026-12-02-git-gate-report-only --subject--> orchestration-specification
 - cue-orient-and-reconciliation-are-the-corpus-two-sides-2026-10-20 --subject--> orient-and-reconciliation-are-the-corpus-two-sides
 - cue-out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01-2026-12-03 --subject--> out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01
+- cue-peer-loops-2026-12-07 --subject--> peer-loops
+- cue-pretooluse-action-boundary-gate-2026-12-07 --subject--> pretooluse-action-boundary-gate
 - cue-protecting-one-budget-displaces-the-failure-into-the-other-2026-09-24 --subject--> protecting-one-budget-displaces-the-failure-into-the-other
 - cue-protecting-one-budget-displaces-the-failure-into-the-other-2026-09-26 --subject--> protecting-one-budget-displaces-the-failure-into-the-other
 - cue-protecting-one-budget-displaces-the-failure-into-the-other-2026-10-17 --subject--> protecting-one-budget-displaces-the-failure-into-the-other
 - cue-public-docs-face-build-2026-09-24 --subject--> public-docs-face-build
 - cue-public-docs-face-build-2026-10-23 --subject--> public-docs-face-build
+- cue-public-docs-face-build-2026-12-07 --subject--> public-docs-face-build
 - cue-reconciliation-candidates-are-detectable-from-the-commit-stream-2026-10-05 --subject--> reconciliation-candidates-are-detectable-from-the-commit-stream
 - cue-reconciliation-candidates-are-detectable-from-the-commit-stream-retro-2026-09-13 --subject--> reconciliation-candidates-are-detectable-from-the-commit-stream
 - cue-relative-path-hooks-break-in-nested-domain-repos-2026-11-10 --subject--> relative-path-hooks-break-in-nested-domain-repos
@@ -810,10 +832,16 @@ framework_version: 3.52.0
 - cue-retrospective-specification-2026-10-20 --subject--> retrospective-specification
 - cue-retrospective-specification-2026-10-21 --subject--> retrospective-specification
 - cue-retrospective-specification-cadence-2026-09-13 --subject--> retrospective-specification
+- cue-review-agent-coordination-leaders-2026-11-13-workspace-2-2026-12-07 --subject--> review-agent-coordination-leaders-2026-11-13-workspace-2
+- cue-review-catch-on-the-road-2026-12-07 --subject--> review-catch-on-the-road
+- cue-review-critical-comparison-2026-10-17-claude-2026-12-07 --subject--> review-critical-comparison-2026-10-17-claude
 - cue-review-external-conflict-lifecycle-2026-09-08-2026-09-12 --subject--> review-external-conflict-lifecycle-2026-09-08
 - cue-review-external-conflict-lifecycle-2026-09-08-2026-10-20 --subject--> review-external-conflict-lifecycle-2026-09-08
 - cue-review-holistic-substrate-2026-10-21-codex-2026-10-23 --subject--> review-holistic-substrate-2026-10-21-codex
 - cue-review-independent-operating-model-2026-08-26-codex-2026-10-20 --subject--> review-independent-operating-model-2026-08-26-codex
+- cue-run-eval-cycle-0-polar-baseline-2026-10-2026-12-07 --subject--> run-eval-cycle-0-polar-baseline-2026-10
+- cue-run-eval-cycle-0-review-catch-baseline-2026-11-2026-12-07 --subject--> run-eval-cycle-0-review-catch-baseline-2026-11
+- cue-scaffold-declares-visibility-2026-12-07 --subject--> scaffold-declares-visibility
 - cue-scalability-guide-2026-10-20 --subject--> scalability-guide
 - cue-seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15-2026-10-24 --subject--> seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15
 - cue-serve-side-blindness-dissolves-into-composition-2026-09-13 --subject--> serve-side-blindness-dissolves-into-composition
@@ -828,6 +856,7 @@ framework_version: 3.52.0
 - cue-session-memory-specification-own-tail-2026-09-13 --subject--> session-memory-specification
 - cue-session-start-hardening-2026-09-13 --subject--> session-start-hardening
 - cue-session-start-hardening-2026-10-20 --subject--> session-start-hardening
+- cue-session-start-hardening-2026-12-07 --subject--> session-start-hardening
 - cue-session-start-loses-to-the-first-request-2026-10-22 --subject--> session-start-loses-to-the-first-request
 - cue-shared-domain-failures-are-a-framework-signal-without-a-path-2026-12-03 --subject--> shared-domain-failures-are-a-framework-signal-without-a-path
 - cue-standing-watch-specification-2026-09-22 --subject--> standing-watch-specification
@@ -848,15 +877,20 @@ framework_version: 3.52.0
 - cue-substrate-native-a2a-2026-09-24 --subject--> substrate-native-a2a
 - cue-substrate-native-a2a-2026-09-26 --subject--> substrate-native-a2a
 - cue-substrate-native-a2a-2026-10-01 --subject--> substrate-native-a2a
+- cue-substrate-native-a2a-2026-12-07 --subject--> substrate-native-a2a
+- cue-substrate-review-consolidated-remedy-2026-08-20-2026-12-07 --subject--> substrate-review-consolidated-remedy-2026-08-20
 - cue-the-gate-is-git-the-harness-is-convenience-2026-12-02-2026-12-02 --subject--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - cue-the-harness-bound-path-is-the-least-tested-path-2026-12-01 --subject--> the-harness-bound-path-is-the-least-tested-path
 - cue-the-harness-bound-path-is-the-least-tested-path-2026-12-02 --subject--> the-harness-bound-path-is-the-least-tested-path
 - cue-the-operating-layer-has-no-quality-loop-2026-09-13 --subject--> the-operating-layer-has-no-quality-loop
 - cue-the-reckoning-2026-10-17 --subject--> the-reckoning
+- cue-the-reckoning-2026-12-07 --subject--> the-reckoning
 - cue-the-reckoning-is-the-digestion-beat-2026-10-05-2026-10-08 --subject--> the-reckoning-is-the-digestion-beat-2026-10-05
 - cue-the-record-answers-the-direction-question-first-2026-10-27 --subject--> the-record-answers-the-direction-question-first
+- cue-the-record-holds-unattended-2026-12-07 --subject--> the-record-holds-unattended
 - cue-the-remaining-phase-0-rulings-2026-11-26-2026-11-27 --subject--> the-remaining-phase-0-rulings-2026-11-26
 - cue-the-remaining-phase-0-rulings-2026-11-26-2026-12-03 --subject--> the-remaining-phase-0-rulings-2026-11-26
+- cue-the-seat-2026-12-07 --subject--> the-seat
 - cue-the-substrate-is-a-discipline-prosthesis-2026-10-08 --subject--> the-substrate-is-a-discipline-prosthesis
 - cue-the-verdict-is-asked-where-the-change-lands-2026-10-05-2026-10-05 --subject--> the-verdict-is-asked-where-the-change-lands-2026-10-05
 - cue-thing-specification-2026-09-12 --subject--> thing-specification
@@ -867,6 +901,7 @@ framework_version: 3.52.0
 - cue-trigger-specification-2026-09-12 --subject--> trigger-specification
 - cue-unattended-cue-carrier-2026-09-12-own-tail-2026-09-13 --subject--> unattended-cue-carrier-2026-09-12
 - cue-unattended-cue-carrier-2026-09-12-provenance-2026-09-13 --subject--> unattended-cue-carrier-2026-09-12
+- cue-v3-33-release-and-external-acceptance-2026-12-07 --subject--> v3-33-release-and-external-acceptance
 - cue-validate-thing-specification-2026-09-12 --subject--> validate-thing-specification
 - cue-validate-thing-specification-2026-09-26 --subject--> validate-thing-specification
 - cue-validate-thing-specification-2026-10-17 --subject--> validate-thing-specification
@@ -882,6 +917,7 @@ framework_version: 3.52.0
 - cue-workflow-state-specification-2026-09-22 --subject--> workflow-state-specification
 - cue-workflow-state-specification-2026-10-07 --subject--> workflow-state-specification
 - cue-workflows-emerge-from-use-2026-10-08 --subject--> workflows-emerge-from-use
+- cue-workflows-emerge-from-use-2026-12-07 --subject--> workflows-emerge-from-use
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality

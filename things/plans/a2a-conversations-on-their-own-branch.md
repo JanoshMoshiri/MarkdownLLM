@@ -2,7 +2,7 @@
 id: a2a-conversations-on-their-own-branch
 type: plan
 status: in-progress
-version: 1.4
+version: 1.5
 created: 2026-10-10
 session: 2026-10-09
 priority: high
@@ -188,7 +188,9 @@ The reasons each phase exists, so a later session does not re-derive them:
 - [ ] **Phase 6 — Cloud and Codex.** Cloud sessions are separate clones
       (their flows require a real `.git` directory), so a conversation there
       is its branch checked out in that clone, with `mdllm.cloud.branch`
-      naming it. Codex parity rides `cue-carrier` (g). *Done when one
+      naming it. Codex parity rode `cue-carrier` (g); that plan closed on
+      2026-12-03 with (g) dropped, so the parity item has no carrier now
+      (noted 2026-12-07). *Done when one
       conversation runs with one party in a cloud session.*
 
 ## Done when

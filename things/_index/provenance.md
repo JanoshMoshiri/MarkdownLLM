@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-07
-generated: 2026-12-07T23:27:24
-generated_from: HEAD@0bebfbc
-coverage: 170
+generated: 2026-12-07T23:33:50
+generated_from: HEAD@00cab7b
+coverage: 173
 framework_version: 3.52.0
 ---
 
@@ -37,6 +37,9 @@ framework_version: 3.52.0
 
 ## a-well-kept-record-reads-as-a-governed-world
 - estate-retrospective-synthesis-2026-08 (derived-from)
+
+## a2a-conversations-run-on-their-own-branch-2026-10-09
+- cue-a2a-conversations-on-their-own-branch-2026-12-07 (pinned @d4b059145c6b3862dd89863f2d2708e06ad77541)
 
 ## ad-hoc-message-loop
 - peer-loops (pinned @ef7215d2186a844beabef705300a7cb0e6c5a015)
@@ -137,6 +140,9 @@ framework_version: 3.52.0
 - the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 (pinned @8b633511dd7dfbf455efbdd1244eaf0decdbd9ff)
 - the-remaining-phase-0-rulings-2026-11-26 (pinned @a88fee404c97493337fa741d741fe19001e589fa)
 
+## continuity-across-surfaces-is-the-purpose-2026-11-23
+- cue-review-catch-on-the-road-2026-12-07 (pinned @cfca68a8b26113ea9fde59b90a666a235b2a36ff)
+
 ## coordination-claim-specification
 - review-agent-swarms-scaling-limit-2026-11-16-workspace-2 (pinned @20c56827419e9c4a58174f1ac6c008ba0b650281)
 
@@ -230,11 +236,26 @@ framework_version: 3.52.0
 - substrate-reconciliation-2026-08-09 (pinned @d327309)
 
 ## drop-what-was-not-felt-2026-12-03
+- cue-codex-cloud-workspace-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
+- cue-coherence-mechanism-build-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-conformance-phases-publish-themselves-2026-12-01-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
+- cue-conformance-roadmap-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
+- cue-cowork-integrity-estate-sweep-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
+- cue-cue-carrier-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-drop-what-was-not-felt-2026-12-03-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
+- cue-estate-workflow-derivation-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-every-spec-stays-and-gauges-come-before-clearing-2026-11-23-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
+- cue-explorer-publication-readiness-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
+- cue-floor-structure-residue-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
+- cue-framework-upward-signal-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
+- cue-scaffold-declares-visibility-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
+- cue-session-start-hardening-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
+- cue-the-reckoning-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
+- cue-the-record-holds-unattended-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 - cue-the-remaining-phase-0-rulings-2026-11-26-2026-12-03 (pinned @2018629af183f2da4b4e2a4d6f12b0bd95b3feb0)
+- cue-the-seat-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
+- cue-workflows-emerge-from-use-2026-12-07 (pinned @2eb38478be33e70550d3481f6e0e64287ebc9f39)
 
 ## emitted-content-is-read-instructed-content-is-economised
 - retrospective-cadence-is-a-dated-chase-2026-09-13 (pinned @43dc588d461076773ff3a65b66537d2610bb03d5)
@@ -551,6 +572,17 @@ framework_version: 3.52.0
 - watertight-membrane-sprint-2026-08-30 (derived-from)
 
 ## operator-rulings-at-the-reckoning-2026-10-20
+- cue-codex-cloud-workspace-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-cohesiveness-sensors-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-cowork-adapter-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-estate-retrospective-synthesis-2026-08-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-explorer-publication-readiness-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-external-review-response-2026-08-10-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-floor-block-requirements-2026-08-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-pretooluse-action-boundary-gate-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-review-critical-comparison-2026-10-17-claude-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-substrate-review-consolidated-remedy-2026-08-20-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
+- cue-v3-33-release-and-external-acceptance-2026-12-07 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
 - run-reckoning-phase-4-2026-10 (pinned @cb192bf747eab0651aadc08730a374ef2a36abdd)
 
 ## orchestration-specification
@@ -610,6 +642,8 @@ framework_version: 3.52.0
 
 ## review-catch-runs-each-harness-on-one-road-2026-11-16
 - continuity-across-surfaces-is-the-purpose-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
+- cue-review-catch-on-the-road-2026-12-07 (pinned @d273f697238a9eae558628665218ecdb4c92a837)
+- cue-run-eval-cycle-0-review-catch-baseline-2026-11-2026-12-07 (pinned @d273f697238a9eae558628665218ecdb4c92a837)
 
 ## review-critical-comparison-2026-10-17-claude
 - glossary (derived-from)
@@ -720,6 +754,9 @@ framework_version: 3.52.0
 ## substrate-review-consolidated-remedy-2026-08-20
 - floor-block-requirements-2026-08 (derived-from)
 - floor-sprint-1-scope-2026-08-21 (pinned @1209f646767c16dfff2a36c574095aca3f97a0a1)
+
+## the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08
+- cue-evidence-and-eval-backlog-2026-12-07 (pinned @9bcf5c6132d00799aa4f697f350f9a2d691832f3)
 
 ## the-onramp-is-the-operators-own-sentence
 - harness-native-onramp-supersedes-desktop (pinned @64774c5b0ece07063b0354957b5009aa2d34fd0d)
