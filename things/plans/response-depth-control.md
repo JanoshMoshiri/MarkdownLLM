@@ -1,12 +1,15 @@
 ---
 id: response-depth-control
 type: plan
-status: paused
-version: 1.1
+status: cancelled
+version: 1.2
 created: 2026-08-01
 priority: high
 tags: [interface, register, verbosity, depth, operator-experience, configuration]
 linked_things:
+  - id: operator-seat-and-harness-native-onramp
+    relation: superseded-by
+    notes: "Folded 2026-12-07: the parts that serve the first session (D1 default for a newcomer, the per-turn 'why?' ask, the consequence override, the first-hour walk) are carried there; the persistent selector and the projection contract are not. Cancelled as a separate plan, not completed."
   - id: assistant-register
     relation: extends
     notes: "assistant-register specifies the default depth and the rules that govern it. This plan adds the control surface: who selects depth, how, and the guarantee that depths are projections of one rendering rather than competing variants. Its Phase 0 findings are this plan's evidence base."
@@ -160,3 +163,26 @@ hand.
 ## Disposition 2026-10-20 (the reckoning)
 
 **Paused.** No actor; by its own Phase 0 it sits behind the harness-native onramp's second drive, and the onramp is paused (`operator-seat-and-harness-native-onramp`). Resumes when the onramp does.
+
+## Folded into the onramp (2026-12-07)
+
+**Cancelled as a separate plan; folded into
+`operator-seat-and-harness-native-onramp`.** The operator ruled on
+2026-12-07 that onboarding should "take the user through the simple create
+and then explain in a couple lines that it can be extended". That re-centred
+the onramp on one sentence to the agent, and this plan's first-session
+content moved with it:
+
+- D1 as the default for a newcomer's first session — carried (the onramp's
+  "The fold"; first-hour v2.0 says the agent's reports stay short).
+- Phase 2, the free per-turn selector — carried as the only dial the first
+  session needs ("why did you set it up this way?").
+- The rule-4 consequence override — carried, unchanged.
+- Phase 4, the first-hour walk — done by first-hour v2.0.
+
+Not carried: Phase 1 (the projection contract in `interface.md`) and Phase 3
+(the persistent operator-local selector). Both serve the steady state, and
+Phase 0 of this plan made the persistent setting conditional on the per-turn
+ask proving insufficient — evidence no live seat has produced. The open
+questions above stay here as the record; if that evidence arrives, a new plan
+starts from it rather than reopening this one.

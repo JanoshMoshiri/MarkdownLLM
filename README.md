@@ -146,13 +146,16 @@ with each release. The trust roots are this repository's identity and TLS, git,
 and the package sources the installer offers to use with your consent; releases
 are not yet signed.
 
-Then open the `MarkdownLLM` folder in your agent tool and say what you want:
+Then open the `MarkdownLLM` folder in your agent tool and say what you want, in
+one sentence:
 
-> "I want a workspace for tracking architectural decisions across our services —
-> each decision with its context, the options, the choice and its consequences."
+> "Create a legal workspace for a UK Ltd: contracts, NDAs."
 
-The agent proposes a structure and builds it; you open the new workspace's
-folder and work there. In Claude Code, start each session with `/orient` and
+The agent creates the workspace — its folder and history, the kinds of record
+it keeps, a first record or two — asking only what it cannot know, such as
+which agent tool you use. Look at what it made, then open the new workspace's
+folder and work there. It can be extended later with more record types,
+workflows and links between workspaces. In Claude Code, start each session with `/orient` and
 end it with `/end-session`. **[The first hour](docs/first-hour.md)** is the paced
 walkthrough, including the floor refusing a deliberate mistake.
 
