@@ -87,7 +87,7 @@ def _setup(tmp_path: Path, monkeypatch, scripts: dict[str, str]):
 
     monkeypatch.setattr(evals.subprocess, "run", fake_run)
     args = SimpleNamespace(path=str(root), report=False, fixture=str(fixture),
-                           run=True, dry_run=False, model="haiku", trials=1,
+                           run=True, dry_run=False, model="claude-haiku-4-5-20251001", trials=1,
                            condition=None, bare=False, timeout=60)
     return root, runs, args, launches
 
