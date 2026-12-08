@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-08
-generated: 2026-12-08T19:15:51
-generated_from: HEAD@84f6a1d
-coverage: 789
+generated: 2026-12-08T20:33:10
+generated_from: HEAD@b2383be
+coverage: 790
 framework_version: 3.52.0
 ---
 
@@ -706,6 +706,7 @@ framework_version: 3.52.0
 - cue-first-hour-guide-2026-12-03 --subject--> first-hour-guide
 - cue-first-hour-guide-2026-12-05 --subject--> first-hour-guide
 - cue-first-hour-guide-2026-12-07 --subject--> first-hour-guide
+- cue-first-hour-guide-2026-12-08 --subject--> first-hour-guide
 - cue-flagship-models-look-around-the-edges-2026-10-30 --subject--> flagship-models-look-around-the-edges
 - cue-flagship-models-look-around-the-edges-2026-11-09 --subject--> flagship-models-look-around-the-edges
 - cue-floor-block-requirements-2026-08-2026-12-07 --subject--> floor-block-requirements-2026-08

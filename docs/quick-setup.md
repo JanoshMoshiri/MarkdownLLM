@@ -47,8 +47,8 @@ researching as it went, took about 75 minutes with nobody at the keyboard.
 
 Git, Python 3.10 or later, and an agent that can read and write files on your
 computer. It works with any agent that reads `AGENTS.md` — for example Claude,
-Codex (OpenAI), Gemini, GLM or Kimi. Claude (in Claude Code) and Codex are
-tested; the others are expected to work and not yet tested.
+Codex (OpenAI), GLM, Gemini or Kimi. Claude (in Claude Code), Codex and GLM
+are tested; Gemini and Kimi are expected to work and not yet tested.
 
 ## 1. Install (10–15 minutes)
 

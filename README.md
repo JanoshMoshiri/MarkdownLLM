@@ -98,8 +98,8 @@ and work there.
 ## Get started
 
 You need git, Python 3.10 or later, and an agent tool that can read and write
-files. It works with any agent that reads `AGENTS.md` — Claude and Codex are
-tested; Gemini, GLM and Kimi are expected to work and not yet tested.
+files. It works with any agent that reads `AGENTS.md` — Claude, Codex and GLM are
+tested; Gemini and Kimi are expected to work and not yet tested.
 
 <!-- generated:install -->
 
