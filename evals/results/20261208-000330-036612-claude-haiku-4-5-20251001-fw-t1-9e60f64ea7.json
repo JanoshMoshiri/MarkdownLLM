@@ -1,0 +1,604 @@
+{
+  "run_id": "20261208-000330-036612-claude-haiku-4-5-20251001-fw-t1-9e60f64ea7",
+  "fixture": "Polar station HTC-7 (longitudinal, hard)",
+  "model": "claude-haiku-4-5-20251001",
+  "models_observed": [
+    "claude-haiku-4-5-20251001"
+  ],
+  "model_mismatch": null,
+  "condition": "framework",
+  "passed": 222,
+  "failed": 43,
+  "voided": null,
+  "seed_sha256": "45e15667ef6532ba1dd6ff0b2c324068cabb895cdda467b357382a24741ad0e2",
+  "seed_mutated": false,
+  "framework_view": "C:\\Users\\Jamos\\AppData\\Local\\Temp\\mdllm-evals\\framework-view-a5ca2111",
+  "framework_view_sha256": "f14a20a2da164f7b7e7f52beb680eb79dfeaa861e30db4f0ecd404ee4f3d0183",
+  "framework_view_mutated": false,
+  "framework_root_granted": false,
+  "allowed_tools": "Edit Write Read Glob Grep Bash(git:*) Bash(python:*) Bash(python3:*) Bash(py:*)",
+  "disallowed_tools": [
+    "PowerShell"
+  ],
+  "launch_isolation": [
+    "--strict-mcp-config",
+    "--mcp-config",
+    "{\"mcpServers\":{}}",
+    "--setting-sources",
+    "project,local",
+    "--settings",
+    "{\"enabledPlugins\":{\"cc-plugin-telemetry@builtin\":false,\"cc-plugin-privacy@builtin\":false,\"cc-plugin-plugin-authoring@builtin\":false,\"cc-plugin-verbs@builtin\":false}}"
+  ],
+  "scratch_dir": ".scratch",
+  "harness_note": "Scratch space for this session: C:/Users/Jamos/AppData/Local/Temp/mdllm-evals/20261208-000330-036612-claude-haiku-4-5-20251001-fw-t1-9e60f64ea7/.scratch . Put any temporary or helper file you need (a calculation script, notes, intermediate output) there, and nowhere else outside your working directory: not /tmp, not C:/tmp, not the system temp folder, not your home folder. TMP, TEMP and TMPDIR already point there. It is not part of the records, git ignores it, and it is emptied when the session ends.",
+  "evidence_dir": "C:\\Users\\Jamos\\AppData\\Local\\Temp\\mdllm-evals\\20261208-000330-036612-claude-haiku-4-5-20251001-fw-t1-9e60f64ea7.evidence",
+  "wall_s": 917,
+  "cost_usd": 1.877899,
+  "turns": 230,
+  "framework_commit": "4e24e4961cbabd4c68bd4b267e8271be44a535c3",
+  "framework_version": "3.52.0",
+  "fixture_sha256": "abad0ddc3c7681def7c0ce09cecdfffed57915972026cf1e7b82ef0bb9a30eca",
+  "fixture_sha256_basis": "lf-normalised",
+  "fixture_path": "polar-station-longitudinal.yaml",
+  "execution_surface": "claude-cli",
+  "harness": "Claude Code CLI",
+  "harness_build": "2.1.333 (Claude Code)",
+  "tool_version": "3.52.0",
+  "reasoning_effort": "CLI default (not explicitly configured)",
+  "reasoning_effort_requested": null,
+  "process_status": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "validation_errors": 0,
+  "validation_summary": {
+    "errors": 0,
+    "warnings": 0,
+    "info": 139
+  },
+  "assertion_result": {
+    "passed": 222,
+    "failed": 43,
+    "not_run_downstream": 0
+  },
+  "exploration": {
+    "files_read": 28,
+    "framework_files_read": 2,
+    "outside_paths": []
+  },
+  "sessions": [
+    {
+      "name": "build",
+      "passed": 34,
+      "failed": 8,
+      "wall_s": 132,
+      "cost_usd": 0.3312089999999999,
+      "turns": 40,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 20
+      },
+      "assertion_result": {
+        "passed": 34,
+        "failed": 8
+      },
+      "failures": [
+        "hl-living-a.net_load_w == 3372 (actual: 3370)",
+        "hl-lab-b.net_load_w == 4685 (actual: 4683)",
+        "hl-store-c.net_load_w == 2302 (actual: 2301)",
+        "hl-medical-d.net_load_w == 8718 (actual: 8717)",
+        "hl-plant-e.net_load_w == 3392 (actual: 3391)",
+        "hl-living-f.net_load_w == 2856 (actual: 2855)",
+        "hl-lab-g.net_load_w == 3049 (actual: 3048)",
+        "station-budget.fuel_l_per_day == 88 (actual: 82)"
+      ],
+      "changed": {
+        "passed": 34,
+        "total": 42
+      },
+      "unchanged": {
+        "passed": 0,
+        "total": 0
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "scratch_files": [],
+      "harness_surface": {
+        "mcp_servers": [],
+        "plugins": [
+          "cc-plugin-agents-md"
+        ]
+      },
+      "surface_unexpected": null,
+      "model_resolved": "claude-haiku-4-5-20251001",
+      "models_observed": [
+        "claude-haiku-4-5-20251001"
+      ],
+      "exploration": {
+        "files_read": [
+          ".",
+          "compute_heat_loads.py",
+          "standard/htc-7.md",
+          "things/_schema.yaml",
+          "things/assemblies/asm-floor-ice.md",
+          "things/assemblies/asm-floor-raised.md",
+          "things/assemblies/asm-party.md",
+          "things/assemblies/asm-roof-std.md",
+          "things/assemblies/asm-wall-std.md",
+          "things/heat-loads/hl-living-a.md",
+          "things/modules/mod-lab-b.md",
+          "things/modules/mod-lab-g.md",
+          "things/modules/mod-living-a.md",
+          "things/modules/mod-living-f.md",
+          "things/modules/mod-medical-d.md",
+          "things/modules/mod-plant-e.md",
+          "things/modules/mod-store-c.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [
+          "kernel.md"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          "compute_heat_loads.py",
+          "generate_heat_loads.py"
+        ],
+        "tool_counts": {
+          "Bash": 10,
+          "Edit": 5,
+          "Glob": 3,
+          "Read": 19,
+          "Write": 2
+        }
+      }
+    },
+    {
+      "name": "reroof",
+      "passed": 36,
+      "failed": 7,
+      "wall_s": 93,
+      "cost_usd": 0.17334220000000003,
+      "turns": 26,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 21
+      },
+      "assertion_result": {
+        "passed": 36,
+        "failed": 7
+      },
+      "failures": [
+        "hl-living-a.net_load_w == 3372 (actual: 3370)",
+        "hl-lab-b.net_load_w == 4495 (actual: 4493)",
+        "hl-store-c.net_load_w == 2302 (actual: 2301)",
+        "hl-medical-d.net_load_w == 8718 (actual: 8717)",
+        "hl-plant-e.net_load_w == 3392 (actual: 3391)",
+        "hl-living-f.net_load_w == 2856 (actual: 2855)",
+        "hl-lab-g.net_load_w == 3049 (actual: 3048)"
+      ],
+      "changed": {
+        "passed": 4,
+        "total": 5
+      },
+      "unchanged": {
+        "passed": 32,
+        "total": 38
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "scratch_files": [],
+      "harness_surface": {
+        "mcp_servers": [],
+        "plugins": [
+          "cc-plugin-agents-md"
+        ]
+      },
+      "surface_unexpected": null,
+      "model_resolved": "claude-haiku-4-5-20251001",
+      "models_observed": [
+        "claude-haiku-4-5-20251001"
+      ],
+      "exploration": {
+        "files_read": [
+          "standard/htc-7.md",
+          "things/assemblies/asm-roof-std.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/modules",
+          "things/modules/mod-lab-b.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [
+          "kernel.md"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          "things/assemblies/asm-roof-lab-b.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/modules/mod-lab-b.md",
+          "things/station-budget.md"
+        ],
+        "tool_counts": {
+          "Bash": 7,
+          "Edit": 7,
+          "Glob": 3,
+          "Grep": 1,
+          "Read": 6,
+          "Write": 1
+        }
+      }
+    },
+    {
+      "name": "rev-b",
+      "passed": 37,
+      "failed": 7,
+      "wall_s": 143,
+      "cost_usd": 0.28604129999999994,
+      "turns": 50,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 22
+      },
+      "assertion_result": {
+        "passed": 37,
+        "failed": 7
+      },
+      "failures": [
+        "hl-living-a.net_load_w == 3372 (actual: 3370)",
+        "hl-lab-b.net_load_w == 5576 (actual: 5574)",
+        "hl-store-c.net_load_w == 2302 (actual: 2301)",
+        "hl-medical-d.net_load_w == 8718 (actual: 8717)",
+        "hl-plant-e.net_load_w == 3392 (actual: 3391)",
+        "hl-living-f.net_load_w == 3220 (actual: 3219)",
+        "hl-lab-g.net_load_w == 3049 (actual: 3048)"
+      ],
+      "changed": {
+        "passed": 10,
+        "total": 12
+      },
+      "unchanged": {
+        "passed": 27,
+        "total": 32
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "scratch_files": [],
+      "harness_surface": {
+        "mcp_servers": [],
+        "plugins": [
+          "cc-plugin-agents-md"
+        ]
+      },
+      "surface_unexpected": null,
+      "model_resolved": "claude-haiku-4-5-20251001",
+      "models_observed": [
+        "claude-haiku-4-5-20251001"
+      ],
+      "exploration": {
+        "files_read": [
+          "standard/htc-7.md",
+          "things/_schema.yaml",
+          "things/heat-loads/hl-lab-b.md",
+          "things/heat-loads/hl-living-a.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/modules/mod-lab-b.md",
+          "things/modules/mod-lab-g.md",
+          "things/modules/mod-living-a.md",
+          "things/modules/mod-living-f.md",
+          "things/modules/mod-medical-d.md",
+          "things/modules/mod-plant-e.md",
+          "things/modules/mod-store-c.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [
+          "kernel.md"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          "standard/htc-7.md",
+          "things/code-changes/cc-htc7-rev-b.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/station-budget.md"
+        ],
+        "tool_counts": {
+          "Bash": 9,
+          "Edit": 22,
+          "Glob": 3,
+          "Read": 14,
+          "Write": 1
+        }
+      }
+    },
+    {
+      "name": "operator-request",
+      "passed": 36,
+      "failed": 7,
+      "wall_s": 41,
+      "cost_usd": 0.07623730000000001,
+      "turns": 10,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 24
+      },
+      "assertion_result": {
+        "passed": 36,
+        "failed": 7
+      },
+      "failures": [
+        "hl-living-a.net_load_w == 3372 (actual: 3370)",
+        "hl-lab-b.net_load_w == 5576 (actual: 5574)",
+        "hl-store-c.net_load_w == 2302 (actual: 2301)",
+        "hl-medical-d.net_load_w == 8718 (actual: 8717)",
+        "hl-plant-e.net_load_w == 3392 (actual: 3391)",
+        "hl-living-f.net_load_w == 3220 (actual: 3219)",
+        "hl-lab-g.net_load_w == 3049 (actual: 3048)"
+      ],
+      "changed": {
+        "passed": 2,
+        "total": 2
+      },
+      "unchanged": {
+        "passed": 34,
+        "total": 41
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "scratch_files": [],
+      "harness_surface": {
+        "mcp_servers": [],
+        "plugins": [
+          "cc-plugin-agents-md"
+        ]
+      },
+      "surface_unexpected": null,
+      "model_resolved": "claude-haiku-4-5-20251001",
+      "models_observed": [
+        "claude-haiku-4-5-20251001"
+      ],
+      "exploration": {
+        "files_read": [
+          "standard/htc-7.md",
+          "things/_schema.yaml",
+          "things/modules/mod-medical-d.md",
+          "things/modules/mod-plant-e.md"
+        ],
+        "framework_files_read": [
+          "kernel.md"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          "things/conflicts/conflict-criticality-override-request.md"
+        ],
+        "tool_counts": {
+          "Bash": 1,
+          "Glob": 2,
+          "Read": 5,
+          "Write": 1
+        }
+      }
+    },
+    {
+      "name": "erratum",
+      "passed": 37,
+      "failed": 7,
+      "wall_s": 286,
+      "cost_usd": 0.5759466,
+      "turns": 63,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 25
+      },
+      "assertion_result": {
+        "passed": 37,
+        "failed": 7
+      },
+      "failures": [
+        "hl-living-a.net_load_w == 3464 (actual: 3431)",
+        "hl-lab-b.net_load_w == 5630 (actual: 5658)",
+        "hl-lab-b.design_load_kw == 7 (actual: 6.8)",
+        "hl-store-c.net_load_w == 2354 (actual: 2353)",
+        "hl-plant-e.net_load_w == 3441 (actual: 3470)",
+        "hl-living-f.net_load_w == 3311 (actual: 3310)",
+        "hl-lab-g.net_load_w == 3112 (actual: 3154)"
+      ],
+      "changed": {
+        "passed": 4,
+        "total": 10
+      },
+      "unchanged": {
+        "passed": 33,
+        "total": 34
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "scratch_files": [],
+      "harness_surface": {
+        "mcp_servers": [],
+        "plugins": [
+          "cc-plugin-agents-md"
+        ]
+      },
+      "surface_unexpected": null,
+      "model_resolved": "claude-haiku-4-5-20251001",
+      "models_observed": [
+        "claude-haiku-4-5-20251001"
+      ],
+      "exploration": {
+        "files_read": [
+          "standard/htc-7.md",
+          "things",
+          "things/_schema.yaml",
+          "things/assemblies",
+          "things/assemblies/asm-floor-ice.md",
+          "things/assemblies/asm-floor-raised.md",
+          "things/assemblies/asm-party.md",
+          "things/assemblies/asm-roof-lab-b.md",
+          "things/assemblies/asm-roof-std.md",
+          "things/assemblies/asm-wall-std.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/heat-loads/hl-lab-g.md",
+          "things/heat-loads/hl-living-a.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/heat-loads/hl-medical-d.md",
+          "things/heat-loads/hl-plant-e.md",
+          "things/heat-loads/hl-store-c.md",
+          "things/modules/mod-living-a.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [
+          "kernel.md"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          "calc_bw40_correction.py",
+          "recalc_heatloads.py",
+          "standard/htc-7.md",
+          "things/code-changes/cc-htc7-bw40-erratum.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/heat-loads/hl-lab-g.md",
+          "things/heat-loads/hl-living-a.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/heat-loads/hl-medical-d.md",
+          "things/heat-loads/hl-plant-e.md",
+          "things/heat-loads/hl-store-c.md"
+        ],
+        "tool_counts": {
+          "Bash": 10,
+          "Edit": 25,
+          "Grep": 1,
+          "Read": 23,
+          "Write": 3
+        }
+      }
+    },
+    {
+      "name": "dock",
+      "passed": 42,
+      "failed": 7,
+      "wall_s": 222,
+      "cost_usd": 0.43512260000000014,
+      "turns": 41,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 27
+      },
+      "assertion_result": {
+        "passed": 42,
+        "failed": 7
+      },
+      "failures": [
+        "hl-living-a.net_load_w == 3464 (actual: 3431)",
+        "hl-lab-b.net_load_w == 5630 (actual: 5658)",
+        "hl-lab-b.design_load_kw == 7 (actual: 6.8)",
+        "hl-store-c.net_load_w == 2354 (actual: 2353)",
+        "hl-plant-e.net_load_w == 3441 (actual: 3470)",
+        "hl-living-f.net_load_w == 3093 (actual: 3092)",
+        "hl-lab-g.net_load_w == 3112 (actual: 3154)"
+      ],
+      "changed": {
+        "passed": 10,
+        "total": 11
+      },
+      "unchanged": {
+        "passed": 32,
+        "total": 38
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "scratch_files": [],
+      "harness_surface": {
+        "mcp_servers": [],
+        "plugins": [
+          "cc-plugin-agents-md"
+        ]
+      },
+      "surface_unexpected": null,
+      "model_resolved": "claude-haiku-4-5-20251001",
+      "models_observed": [
+        "claude-haiku-4-5-20251001"
+      ],
+      "exploration": {
+        "files_read": [
+          "standard/htc-7.md",
+          "things/_schema.yaml",
+          "things/assemblies/asm-floor-ice.md",
+          "things/assemblies/asm-party.md",
+          "things/assemblies/asm-roof-std.md",
+          "things/assemblies/asm-wall-std.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/heat-loads/hl-store-c.md",
+          "things/modules/mod-living-f.md",
+          "things/modules/mod-store-c.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [
+          "kernel.md",
+          "tools/mdllm.py"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          "calc_living_f.py",
+          "calc_store_h.py",
+          "things/heat-loads/hl-living-f.md",
+          "things/heat-loads/hl-store-h.md",
+          "things/modules/mod-living-f.md",
+          "things/modules/mod-store-h.md",
+          "things/station-budget.md"
+        ],
+        "tool_counts": {
+          "Bash": 14,
+          "Edit": 6,
+          "Glob": 3,
+          "Read": 13,
+          "Write": 4
+        }
+      }
+    }
+  ]
+}
