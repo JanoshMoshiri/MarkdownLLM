@@ -169,7 +169,7 @@ def test_a_helper_model_beside_the_requested_one_is_recorded_not_voided(
     evals.cmd_eval(args)
     res = _only_result(root)
     assert res["voided"] is None
-    assert res["models_observed"] == ["claude-helper-1", FROZEN]
+    assert res["models_observed"] == [FROZEN, "claude-helper-1"]
 
 
 # ---- 3. the fixture hash is over the committed (LF) bytes -------------------
