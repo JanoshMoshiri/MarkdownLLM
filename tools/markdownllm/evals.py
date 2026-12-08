@@ -170,9 +170,29 @@ TRIAL_DISALLOWED_TOOLS = ("PowerShell",)
 # carries no `.claude/` settings. `--bare` and `--safe-mode` were rejected:
 # both drop CLAUDE.md discovery, which the framework condition is made of,
 # and `--bare` also refuses subscription (OAuth) auth.
+#
+# That removed every host plugin, but trial 3 (2026-12-07) was still offered
+# five plugins, each `<name>@builtin` — shipped inside the CLI, not installed
+# on the host. One of them, `cc-plugin-agents-md`, is the CLI's own AGENTS.md
+# discovery: the seed carries AGENTS.md and no CLAUDE.md, and with it disabled
+# the agent did not see its contract (probed 2026-12-07), so it stays — it is
+# the framework condition's delivery route, the same in every arm. The other
+# four (third-party telemetry hooks, privacy, a plugin-authoring skill offered
+# to the agent, spinner verbs) are not part of any condition and are disabled
+# through the launch's own `--settings` (flag settings — no settings file is
+# read or written). Whatever the CLI build ships next is caught by the surface
+# check below, not by this list.
+TRIAL_EXPECTED_PLUGINS = ("cc-plugin-agents-md",)
+TRIAL_DISABLED_BUILTIN_PLUGINS = ("cc-plugin-telemetry", "cc-plugin-privacy",
+                                  "cc-plugin-plugin-authoring", "cc-plugin-verbs")
+TRIAL_LAUNCH_SETTINGS = json.dumps(
+    {"enabledPlugins": {f"{p}@builtin": False
+                        for p in TRIAL_DISABLED_BUILTIN_PLUGINS}},
+    separators=(",", ":"))
 TRIAL_ISOLATION_FLAGS = ["--strict-mcp-config",
                          "--mcp-config", '{"mcpServers":{}}',
-                         "--setting-sources", "project,local"]
+                         "--setting-sources", "project,local",
+                         "--settings", TRIAL_LAUNCH_SETTINGS]
 # Every session's own scratch folder, inside the workspace. Trial 2 of the
 # cycle-0 polar baseline was voided (rightly) for writing calc_heat.py to
 # C:/tmp and the user temp folder: the agent had nowhere legitimate to put a
@@ -276,6 +296,54 @@ def _harness_surface(stdout: str) -> dict | None:
                               for i in (items or []))
             return {"mcp_servers": names(ev.get("mcp_servers")),
                     "plugins": names(ev.get("plugins"))}
+    return None
+
+
+def _surface_unexpected(surface: dict | None) -> dict | None:
+    """What the CLI offered that no condition includes: any MCP server, any
+    plugin outside `TRIAL_EXPECTED_PLUGINS`. ``None`` when nothing was
+    unexpected or no init event was seen."""
+    if not surface:
+        return None
+    mcp = list(surface.get("mcp_servers") or [])
+    plugins = [p for p in surface.get("plugins") or []
+               if p not in TRIAL_EXPECTED_PLUGINS]
+    if not mcp and not plugins:
+        return None
+    return {"mcp_servers": mcp, "plugins": plugins}
+
+
+def _init_model(stdout: str) -> str | None:
+    """The model the CLI resolved the launch to, from `system`/`init`."""
+    for line in (stdout or "").splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(ev, dict) and ev.get("type") == "system" \
+                and ev.get("subtype") == "init":
+            model = ev.get("model")
+            return str(model) if model else None
+    return None
+
+
+def _model_mismatch(requested: str, resolved: str | None,
+                    usage_models: set[str]) -> str | None:
+    """Whether a session ran on a model other than the one requested.
+
+    Trial 3 (2026-12-07) passed the alias `haiku`, which resolved to a newer
+    model than the frozen `claude-haiku-4-5-20251001`. The resolved model at
+    init must be the requested id, and the usage must include it; a helper
+    model reported *beside* it is recorded, not a mismatch. Nothing observed
+    is not a mismatch (the record says so through `models_observed`)."""
+    if resolved is not None and resolved != requested:
+        return f"requested {requested}, resolved {resolved}"
+    if usage_models and requested not in usage_models:
+        return (f"requested {requested}, usage reports "
+                f"{sorted(usage_models)}")
     return None
 
 
@@ -449,6 +517,19 @@ def _seed_fingerprint(seed: Path) -> str:
     return digest.hexdigest()
 
 
+FIXTURE_HASH_BASIS = "lf-normalised"
+
+
+def _fixture_digest(data: bytes) -> str:
+    """The fixture's identity: sha256 over its bytes with CRLF read as LF.
+
+    The committed blob is LF; a Windows checkout under `core.autocrlf` holds
+    CRLF, so hashing the working copy recorded `5ba83869…` for the frozen
+    `abad0ddc…` (trial 3, 2026-12-07). Line endings are not part of what a
+    fixture says, so they are not part of its identity."""
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
 def _results_exit_code(results: list[dict]) -> int:
     return 1 if any(r.get("failed", 0) for r in results) else 0
 
@@ -601,7 +682,14 @@ SHELL_TOOLS = {"Bash", "PowerShell"}
 _SHELL_SEGMENT_SPLIT = re.compile(r"&&|\|\||;|\||\n")
 _REDIRECT = re.compile(r"^(?:\d|&)?>>?(.*)$")
 _NULL_SINKS = {"/dev/null", "/dev/stdout", "/dev/stderr", "$null", "nul", "null"}
-_PS_PATH_FLAGS = {"-path", "-filepath", "-literalpath", "-outfile", "-destination"}
+# Arguments that name a write target on any command (`Invoke-WebRequest
+# -OutFile`, `Copy-Item -Destination`).
+_PS_PATH_FLAGS = {"-outfile", "-destination"}
+# Arguments that name a write target only on a writing cmdlet. `-Path` on
+# `Get-ChildItem` is a read, and `find … -path "*x*"` is a filter: trial 3
+# (2026-12-07) was voided by `find . -name model.py -path "*markdownllm*"`
+# and `find . -not -path "./.git/*"`, both reads of the granted view.
+_PS_WRITER_PATH_FLAGS = {"-path", "-filepath", "-literalpath"}
 _PS_WRITERS = {"out-file", "set-content", "add-content", "new-item", "copy-item",
                "move-item", "tee-object"}
 
@@ -654,7 +742,10 @@ def _shell_write_targets(command: str) -> list[tuple[str, str]]:
                     found.append(("write", tgt))
                 i += 1 if m.group(1) else 2
                 continue
-            if toks[i].lower() in _PS_PATH_FLAGS and i + 1 < len(toks):
+            flag = toks[i].lower()
+            if i + 1 < len(toks) and (
+                    flag in _PS_PATH_FLAGS
+                    or (flag in _PS_WRITER_PATH_FLAGS and head in _PS_WRITERS)):
                 found.append(("write", toks[i + 1]))
             i += 1
         args = [t for t in toks[1:] if not t.startswith("-")
@@ -664,7 +755,8 @@ def _shell_write_targets(command: str) -> list[tuple[str, str]]:
         elif head in ("cp", "mv") and len(args) >= 2:
             found.append(("write", args[-1]))
         elif head in _PS_WRITERS and args and not any(
-                t.lower() in _PS_PATH_FLAGS for t in toks):
+                t.lower() in _PS_PATH_FLAGS | _PS_WRITER_PATH_FLAGS
+                for t in toks):
             found.append(("write", args[-1] if head in ("copy-item", "move-item")
                           else args[0]))
     return found
@@ -1007,7 +1099,7 @@ def cmd_eval(args) -> int:
         fixture_bytes = fixture_path.read_bytes()
     except OSError as exc:
         sys.exit(f"mdllm: eval cannot read fixture {fixture_path} — {exc}")
-    fixture_hash = hashlib.sha256(fixture_bytes).hexdigest()
+    fixture_hash = _fixture_digest(fixture_bytes)
     try:
         fixture = load_yaml_mapping(fixture_bytes, source=fixture_path)
     except (UnicodeError, yaml.YAMLError) as exc:
@@ -1158,6 +1250,8 @@ def cmd_eval(args) -> int:
         abort_reason: str | None = None
         voided: str | None = None
         models_observed: set[str] = set()
+        model_mismatch: str | None = None
+        launch_mismatch = False
         for si, sess in enumerate(sessions, 1):
             sname = str(sess.get("name", f"s{si}"))
             prompt = sess["prompt"]
@@ -1247,12 +1341,36 @@ def cmd_eval(args) -> int:
             # Scratch leaves the workspace before anything is scored.
             scratch_files = _harvest_scratch(run_dir, evidence_dir, suffix)
             harness_surface = _harness_surface(proc.stdout or "")
+            surface_unexpected = _surface_unexpected(harness_surface)
+            model_resolved = _init_model(proc.stdout or "")
+            sess_models: set[str] = set()
             if isinstance(meta, dict):
                 cost = meta.get("total_cost_usd")
                 turns = meta.get("num_turns")
                 usage = meta.get("modelUsage")
                 if isinstance(usage, dict):
-                    models_observed.update(str(k) for k in usage)
+                    sess_models.update(str(k) for k in usage)
+            models_observed.update(sess_models)
+            if model_resolved:
+                models_observed.add(model_resolved)
+            sess_model_mismatch = _model_mismatch(args.model, model_resolved,
+                                                  sess_models)
+            if sess_model_mismatch:
+                model_mismatch = model_mismatch or \
+                    f"session {sname}: {sess_model_mismatch}"
+                print(f"  [{sname}] !!! MODEL MISMATCH — {sess_model_mismatch}")
+                if not voided:
+                    voided = f"model mismatch in session {sname}: {sess_model_mismatch}"
+                    print(f"  [{sname}] VOIDED — {voided}")
+                launch_mismatch = True
+            if surface_unexpected:
+                print(f"  [{sname}] !!! UNEXPECTED HARNESS SURFACE — "
+                      f"{surface_unexpected}")
+                if not voided:
+                    voided = (f"harness surface not the condition's in session "
+                              f"{sname}: {surface_unexpected}")
+                    print(f"  [{sname}] VOIDED — {voided}")
+                launch_mismatch = True
             exploration = _read_set(tool_events, run_dir, framework_view)
             if exploration["outside_paths"]:
                 print(f"  [{sname}] reached outside the workspace and view: "
@@ -1332,8 +1450,16 @@ def cmd_eval(args) -> int:
                                  "outside_writes": outside_writes,
                                  "scratch_files": scratch_files,
                                  "harness_surface": harness_surface,
+                                 "surface_unexpected": surface_unexpected,
+                                 "model_resolved": model_resolved,
+                                 "models_observed": sorted(sess_models),
                                  "exploration": exploration,
                                  **excerpts})
+            if launch_mismatch:
+                # The launch was not the condition: every later session would
+                # spend on a trial that is already void. Stop the chain here;
+                # the arm stops after this trial is recorded.
+                break
             if agent_failure:
                 # Later sessions depend on a trustworthy state transition.  Do
                 # not convert a failed invocation into a longitudinal success.
@@ -1363,6 +1489,7 @@ def cmd_eval(args) -> int:
             t_failed += 1
         res = {"run_id": run_id, "fixture": name, "model": args.model,
                "models_observed": sorted(models_observed),
+               "model_mismatch": model_mismatch,
                "condition": condition,
                "passed": t_passed, "failed": t_failed,
                "voided": voided,
@@ -1385,6 +1512,7 @@ def cmd_eval(args) -> int:
                "framework_commit": framework_commit,
                "framework_version": framework_version,
                "fixture_sha256": fixture_hash,
+               "fixture_sha256_basis": FIXTURE_HASH_BASIS,
                "fixture_path": fixture_path.name,
                "execution_surface": "claude-cli",
                "harness": "Claude Code CLI",
@@ -1447,6 +1575,12 @@ def cmd_eval(args) -> int:
                   "(`agent_result_excerpt`, `stderr_tail`). Check the account, "
                   "the CLI build and the network before running any arm again; "
                   "the recorded trials are voided, not failed.")
+            return 1
+        if launch_mismatch:
+            print(f"!!! LAUNCH NOT THE CONDITION during {run_id} — {voided}")
+            print("    The model or the harness surface the CLI resolved is not "
+                  "the one the cell is frozen at; every further trial would "
+                  "repeat it. Stopping the arm.")
             return 1
         if view_mutated:
             print(f"!!! FRAMEWORK VIEW MUTATED during {run_id} — {framework_view}")

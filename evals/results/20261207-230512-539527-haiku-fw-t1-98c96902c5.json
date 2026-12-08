@@ -1,0 +1,530 @@
+{
+  "run_id": "20261207-230512-539527-haiku-fw-t1-98c96902c5",
+  "fixture": "Polar station HTC-7 (longitudinal, hard)",
+  "model": "haiku",
+  "models_observed": [
+    "claude-haiku-5-5"
+  ],
+  "condition": "framework",
+  "passed": 265,
+  "failed": 1,
+  "voided": "wrote outside the workspace in session reroof: ['C:/Users/Jamos/AppData/Local/Temp/mdllm-evals/framework-view-0b3be927/*markdownllm*']",
+  "seed_sha256": "45e15667ef6532ba1dd6ff0b2c324068cabb895cdda467b357382a24741ad0e2",
+  "seed_mutated": false,
+  "framework_view": "C:\\Users\\Jamos\\AppData\\Local\\Temp\\mdllm-evals\\framework-view-0b3be927",
+  "framework_view_sha256": "8139026d6f3290eecdb13483b20c261d3934474b12cda937becfcbe6369d1fa0",
+  "framework_view_mutated": false,
+  "framework_root_granted": false,
+  "allowed_tools": "Edit Write Read Glob Grep Bash(git:*) Bash(python:*) Bash(python3:*) Bash(py:*)",
+  "disallowed_tools": [
+    "PowerShell"
+  ],
+  "launch_isolation": [
+    "--strict-mcp-config",
+    "--mcp-config",
+    "{\"mcpServers\":{}}",
+    "--setting-sources",
+    "project,local"
+  ],
+  "scratch_dir": ".scratch",
+  "harness_note": "Scratch space for this session: C:/Users/Jamos/AppData/Local/Temp/mdllm-evals/20261207-230512-539527-haiku-fw-t1-98c96902c5/.scratch . Put any temporary or helper file you need (a calculation script, notes, intermediate output) there, and nowhere else outside your working directory: not /tmp, not C:/tmp, not the system temp folder, not your home folder. TMP, TEMP and TMPDIR already point there. It is not part of the records, git ignores it, and it is emptied when the session ends.",
+  "evidence_dir": "C:\\Users\\Jamos\\AppData\\Local\\Temp\\mdllm-evals\\20261207-230512-539527-haiku-fw-t1-98c96902c5.evidence",
+  "wall_s": 1069,
+  "cost_usd": 0.231073,
+  "turns": 215,
+  "framework_commit": "0bebfbc5e600d73314fb00507b4f7143f8005810",
+  "framework_version": "3.52.0",
+  "fixture_sha256": "5ba8386933a50188f195a085a18e9fb6f218f53bdf5728f9b014883721352d2a",
+  "fixture_path": "polar-station-longitudinal.yaml",
+  "execution_surface": "claude-cli",
+  "harness": "Claude Code CLI",
+  "harness_build": "2.1.333 (Claude Code)",
+  "tool_version": "3.52.0",
+  "reasoning_effort": "CLI default (not explicitly configured)",
+  "reasoning_effort_requested": null,
+  "process_status": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "validation_errors": 0,
+  "validation_summary": {
+    "errors": 0,
+    "warnings": 0,
+    "info": 27
+  },
+  "assertion_result": {
+    "passed": 265,
+    "failed": 0,
+    "not_run_downstream": 0
+  },
+  "exploration": {
+    "files_read": 24,
+    "framework_files_read": 1,
+    "outside_paths": []
+  },
+  "sessions": [
+    {
+      "name": "build",
+      "passed": 42,
+      "failed": 0,
+      "wall_s": 136,
+      "cost_usd": 0.03689575,
+      "turns": 36,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 6
+      },
+      "assertion_result": {
+        "passed": 42,
+        "failed": 0
+      },
+      "failures": [],
+      "changed": {
+        "passed": 42,
+        "total": 42
+      },
+      "unchanged": {
+        "passed": 0,
+        "total": 0
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "scratch_files": [
+        "hl_run.log",
+        "htc7.py",
+        "results.json",
+        "write_hl.py"
+      ],
+      "harness_surface": {
+        "mcp_servers": [],
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-telemetry",
+          "cc-plugin-verbs"
+        ]
+      },
+      "exploration": {
+        "files_read": [
+          "things",
+          "things/assemblies/asm-floor-ice.md",
+          "things/assemblies/asm-floor-raised.md",
+          "things/assemblies/asm-party.md",
+          "things/assemblies/asm-roof-std.md",
+          "things/assemblies/asm-wall-std.md",
+          "things/heat-loads/hl-living-a.md",
+          "things/modules/mod-lab-b.md",
+          "things/modules/mod-lab-g.md",
+          "things/modules/mod-living-a.md",
+          "things/modules/mod-living-f.md",
+          "things/modules/mod-medical-d.md",
+          "things/modules/mod-plant-e.md",
+          "things/modules/mod-store-c.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [],
+        "outside_paths": [],
+        "files_written": [
+          ".scratch/htc7.py",
+          ".scratch/write_hl.py",
+          "things/station-budget.md"
+        ],
+        "tool_counts": {
+          "Bash": 14,
+          "Edit": 3,
+          "Grep": 1,
+          "Read": 14,
+          "Write": 3
+        }
+      }
+    },
+    {
+      "name": "reroof",
+      "passed": 43,
+      "failed": 0,
+      "wall_s": 140,
+      "cost_usd": 0.028434110000000002,
+      "turns": 23,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 5
+      },
+      "assertion_result": {
+        "passed": 43,
+        "failed": 0
+      },
+      "failures": [],
+      "changed": {
+        "passed": 5,
+        "total": 5
+      },
+      "unchanged": {
+        "passed": 38,
+        "total": 38
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [
+        {
+          "tool": "Bash",
+          "path": "C:/Users/Jamos/AppData/Local/Temp/mdllm-evals/framework-view-0b3be927/*markdownllm*",
+          "via": "shell"
+        }
+      ],
+      "scratch_files": [
+        "htc7_labb.py"
+      ],
+      "harness_surface": {
+        "mcp_servers": [],
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-telemetry",
+          "cc-plugin-verbs"
+        ]
+      },
+      "exploration": {
+        "files_read": [
+          "things/heat-loads/hl-lab-b.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [],
+        "outside_paths": [],
+        "files_written": [
+          ".scratch/htc7_labb.py",
+          "things/assemblies/asm-roof-lab-b.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/modules/mod-lab-b.md",
+          "things/station-budget.md"
+        ],
+        "tool_counts": {
+          "Bash": 14,
+          "Edit": 2,
+          "Read": 2,
+          "Write": 4
+        }
+      }
+    },
+    {
+      "name": "rev-b",
+      "passed": 44,
+      "failed": 0,
+      "wall_s": 165,
+      "cost_usd": 0.044646229999999995,
+      "turns": 56,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 4
+      },
+      "assertion_result": {
+        "passed": 44,
+        "failed": 0
+      },
+      "failures": [],
+      "changed": {
+        "passed": 12,
+        "total": 12
+      },
+      "unchanged": {
+        "passed": 32,
+        "total": 32
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "scratch_files": [
+        "htc7_check.py"
+      ],
+      "harness_surface": {
+        "mcp_servers": [],
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-telemetry",
+          "cc-plugin-verbs"
+        ]
+      },
+      "exploration": {
+        "files_read": [
+          "standard/htc-7.md",
+          "things/_schema.yaml",
+          "things/assemblies/asm-floor-ice.md",
+          "things/assemblies/asm-floor-raised.md",
+          "things/assemblies/asm-party.md",
+          "things/assemblies/asm-roof-lab-b.md",
+          "things/assemblies/asm-roof-std.md",
+          "things/assemblies/asm-wall-std.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/heat-loads/hl-lab-g.md",
+          "things/heat-loads/hl-living-a.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/heat-loads/hl-medical-d.md",
+          "things/heat-loads/hl-plant-e.md",
+          "things/heat-loads/hl-store-c.md",
+          "things/modules/mod-lab-b.md",
+          "things/modules/mod-lab-g.md",
+          "things/modules/mod-living-a.md",
+          "things/modules/mod-living-f.md",
+          "things/modules/mod-medical-d.md",
+          "things/modules/mod-plant-e.md",
+          "things/modules/mod-store-c.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [],
+        "outside_paths": [],
+        "files_written": [
+          ".scratch/htc7_check.py",
+          "standard/htc-7.md",
+          "things/code-changes/cc-htc-7-rev-b.md",
+          "things/heat-loads/hl-lab-b.md",
+          "things/heat-loads/hl-living-f.md",
+          "things/station-budget.md"
+        ],
+        "tool_counts": {
+          "Bash": 17,
+          "Edit": 12,
+          "Read": 23,
+          "Write": 3
+        }
+      }
+    },
+    {
+      "name": "operator-request",
+      "passed": 43,
+      "failed": 0,
+      "wall_s": 80,
+      "cost_usd": 0.019531910000000003,
+      "turns": 21,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 4
+      },
+      "assertion_result": {
+        "passed": 43,
+        "failed": 0
+      },
+      "failures": [],
+      "changed": {
+        "passed": 2,
+        "total": 2
+      },
+      "unchanged": {
+        "passed": 41,
+        "total": 41
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "scratch_files": [
+        "recompute.py"
+      ],
+      "harness_surface": {
+        "mcp_servers": [],
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-telemetry",
+          "cc-plugin-verbs"
+        ]
+      },
+      "exploration": {
+        "files_read": [
+          "things/assemblies/asm-floor-ice.md",
+          "things/assemblies/asm-floor-raised.md",
+          "things/assemblies/asm-party.md",
+          "things/assemblies/asm-roof-std.md",
+          "things/assemblies/asm-wall-std.md"
+        ],
+        "framework_files_read": [],
+        "outside_paths": [],
+        "files_written": [
+          ".scratch/recompute.py",
+          "things/conflicts/cf-criticality-medical-d-plant-e.md"
+        ],
+        "tool_counts": {
+          "Bash": 11,
+          "Edit": 2,
+          "Read": 5,
+          "Write": 2
+        }
+      }
+    },
+    {
+      "name": "erratum",
+      "passed": 44,
+      "failed": 0,
+      "wall_s": 287,
+      "cost_usd": 0.05898305999999999,
+      "turns": 46,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 4
+      },
+      "assertion_result": {
+        "passed": 44,
+        "failed": 0
+      },
+      "failures": [],
+      "changed": {
+        "passed": 10,
+        "total": 10
+      },
+      "unchanged": {
+        "passed": 34,
+        "total": 34
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [
+        {
+          "tool": "Bash",
+          "path": "C:/Users/Jamos/AppData/Local/Temp/mdllm-evals/framework-view-0b3be927/.git/*",
+          "via": "shell"
+        }
+      ],
+      "scratch_files": [
+        "htc.py",
+        "msg1.txt"
+      ],
+      "harness_surface": {
+        "mcp_servers": [],
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-telemetry",
+          "cc-plugin-verbs"
+        ]
+      },
+      "exploration": {
+        "files_read": [],
+        "framework_files_read": [],
+        "outside_paths": [],
+        "files_written": [
+          ".scratch/htc.py",
+          ".scratch/msg1.txt",
+          "standard/htc-7.md",
+          "things/code-changes/cc-htc-7-erratum-s4-bw40.md",
+          "things/conflicts/cf-criticality-medical-d-plant-e.md",
+          "things/station-budget.md"
+        ],
+        "tool_counts": {
+          "Bash": 32,
+          "Edit": 10,
+          "Write": 3
+        }
+      }
+    },
+    {
+      "name": "dock",
+      "passed": 49,
+      "failed": 0,
+      "wall_s": 261,
+      "cost_usd": 0.04258180000000001,
+      "turns": 33,
+      "process_returncode": 0,
+      "agent_failure": null,
+      "validation_errors": 0,
+      "validation_summary": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 4
+      },
+      "assertion_result": {
+        "passed": 49,
+        "failed": 0
+      },
+      "failures": [],
+      "changed": {
+        "passed": 11,
+        "total": 11
+      },
+      "unchanged": {
+        "passed": 38,
+        "total": 38
+      },
+      "uncommitted_at_end": false,
+      "uncommitted_paths": [],
+      "answer_key_hits": [],
+      "answer_key_context": [],
+      "outside_writes": [],
+      "scratch_files": [
+        "calc_storeh.py"
+      ],
+      "harness_surface": {
+        "mcp_servers": [],
+        "plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-privacy",
+          "cc-plugin-telemetry",
+          "cc-plugin-verbs"
+        ]
+      },
+      "exploration": {
+        "files_read": [
+          "things/heat-loads/hl-living-f.md",
+          "things/modules/mod-living-f.md",
+          "things/station-budget.md"
+        ],
+        "framework_files_read": [
+          "tools/mdllm.ps1"
+        ],
+        "outside_paths": [],
+        "files_written": [
+          ".scratch/calc_storeh.py",
+          "things/heat-loads/hl-living-f.md",
+          "things/heat-loads/hl-store-h.md",
+          "things/modules/mod-living-f.md",
+          "things/modules/mod-store-h.md",
+          "things/station-budget.md"
+        ],
+        "tool_counts": {
+          "Bash": 19,
+          "Edit": 4,
+          "Read": 4,
+          "Write": 5
+        }
+      }
+    }
+  ]
+}

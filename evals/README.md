@@ -124,6 +124,28 @@ actually offered), so a run evidences its isolation rather than asserting
 it. `--bare` and `--safe-mode` were not used: both turn off `CLAUDE.md`
 discovery, which the framework condition is made of.
 
+**What the launch is pinned to (2026-12-08).** Trial 3 showed three gaps.
+*Plugins:* with user settings off, the CLI still offered five plugins, each
+`<name>@builtin` — shipped inside the CLI, not installed on the host. One,
+`cc-plugin-agents-md`, is the CLI's own AGENTS.md discovery; the seed carries
+AGENTS.md and no CLAUDE.md, and with it disabled the agent did not see its
+contract, so it stays (`TRIAL_EXPECTED_PLUGINS`). The other four (telemetry,
+privacy, plugin-authoring, verbs) are disabled by the launch's own
+`--settings '{"enabledPlugins":{…@builtin:false}}'` — flag settings; no
+settings file is read or written. A session offered any MCP server, or any
+plugin outside the expected set, is recorded as `surface_unexpected`, voids
+the trial, ends its chain, and stops the arm. *Model:* pass the full model
+id, never an alias (`haiku` resolved to a newer model than the frozen one). A
+session whose `init` model is not the requested id, or whose usage does not
+include it, voids the trial and stops the arm; each session records
+`model_resolved` and `models_observed`, the trial `model_mismatch`. A helper
+model reported beside the requested one is recorded, not voided. *Fixture
+hash:* `fixture_sha256` is taken over LF-normalised bytes
+(`fixture_sha256_basis: lf-normalised`), so a CRLF checkout under
+`core.autocrlf` records the committed blob's digest. And `-Path`-style
+arguments count as write targets only on a writing cmdlet: `find … -path
+"*x*"` is a filter, and two such reads of the granted view voided trial 3.
+
 Every result uses a collision-resistant run id and records the full framework
 commit, framework/tool version, fixture SHA-256, model, requested and observed
 effort facts, harness and observed CLI build, process status, complete validation

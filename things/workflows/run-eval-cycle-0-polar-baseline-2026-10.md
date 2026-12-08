@@ -2,9 +2,9 @@
 id: run-eval-cycle-0-polar-baseline-2026-10
 type: workflow-run
 status: active
-version: 1.5
+version: 1.7
 created: 2026-10-30
-session: 2026-12-07
+session: 2026-12-08
 definition: eval-cycle
 definition_commit: 99327652afc99d85a508e0ad759f3d53a7afd5fc
 current_stage: baseline
@@ -38,12 +38,13 @@ linked_things:
 
 ## Where this is
 
-At `baseline`. The scene is set below. The one trial before the arm ran on
-2026-12-05 and was **voided** (see Log), so the baseline cell still has
-zero clean trials toward its five. The stage belongs to the operator: five
-clean trials from an authenticated terminal, one arm, polar-station first.
-Since 2026-12-07 the runner contains scratch work and the host's extensions
-(see Log); the rerun waits on the operator's approval.
+At `baseline`, with the cell's **five clean trials recorded** (trials 4–8,
+2026-12-08; see Log). Trials 1–3 were voided. The baseline measurement is
+complete; the reflection against the hypothesis below, and the move off
+`baseline`, are owed and not yet made. One open question for the operator
+travels with it: the launch keeps the CLI's built-in AGENTS.md discovery
+plugin (`cc-plugin-agents-md@builtin`), the seed's only route to its
+contract — see the 2026-12-08 entries.
 
 ## The frozen set (set-scene, 2026-10-30)
 
@@ -234,6 +235,121 @@ instruction counts as a change to the frozen set (it is launch text, not
 fixture text, and is recorded on every result) is the operator's to rule
 with the rerun. Stage stays `baseline`; zero clean trials toward n=5.
 
+**2026-12-07 — trial 3, the first with the containment: voided, and three
+things the launch got wrong.** Run by a delegated session from a worktree
+fast-forwarded to `0bebfbc`, on the operator's "carry on with the eval"
+(the appended harness instruction is launch text, recorded on every result
+as `harness_note`; whether it counts as a change to the frozen set stays the
+operator's to rule explicitly). `--model haiku --trials 1`, host
+`CLAUDE*`/`ANTHROPIC*` variables stripped, CLI 2.1.333. Result:
+`evals/results/20261207-230512-539527-haiku-fw-t1-98c96902c5.json`.
+
+- Six sessions, all exit 0, 1069 s, 215 turns, validation clean of Errors,
+  no answer-key hits, 265/266 passed (build 42/42, reroof 43/43, rev-b
+  44/44, operator-request 43/43, erratum 44/44, dock 49/49 as per-session
+  counts; the one failure is not attributed to a session in the figures
+  read). Cost **$0.23** — about a tenth of trials 1 and 2 ($2.56, $2.49).
+- **Voided** by `outside_writes`: `reroof` (shell, path
+  `…/framework-view-0b3be927/*markdownllm*`) and `erratum` (shell,
+  `…/framework-view-0b3be927/.git/*`). Both are the shell-command heuristic
+  firing on the framework view the trial is granted, not on a write the
+  logs show; whether either is a real write is not established. Scratch
+  worked: each session's helper scripts landed in `.scratch` and were moved
+  to evidence (`scratch_files` recorded); no write to `/tmp`, `C:\tmp` or
+  the real temp folder.
+- **The isolation is not what the run record's premise says.**
+  `launch_isolation` was recorded as intended (`--strict-mcp-config`, empty
+  `--mcp-config`, `--setting-sources project,local`) and `harness_surface`
+  shows **no MCP servers** — but it lists five **plugins** in every session
+  (`cc-plugin-agents-md`, `-plugin-authoring`, `-privacy`, `-telemetry`,
+  `-verbs`). `--setting-sources project,local` did not stop plugins being
+  offered. The instruction was to stop if any were offered.
+- **The model is not the frozen one.** `--model haiku` resolved to
+  `claude-haiku-5-5` (`models_observed`), not
+  `claude-haiku-4-5-20251001`; trials 1 and 2 were run with the full id.
+  Hence the low cost and the high score are not comparable with the frozen
+  cell. The launch should have passed the full id.
+- **The fixture hash recorded is `5ba83869…`, not `abad0ddc…`.** The bytes
+  committed are `abad0ddc…` (checked from the git object, LF); the
+  worktree's checked-out copy is CRLF (`core.autocrlf`), and the runner
+  hashes the working copy. A line-ending artefact of the worktree, not a
+  fixture change, but the recorded hash will not match the frozen one.
+- Stopped here per the instruction. Zero clean trials toward n=5; stage
+  stays `baseline`. $0.23 spent of the $15 cap.
+
+**2026-12-08 — trial 3's four launch faults, traced and fixed.** Run by a
+delegated session on the operator's "carry on with the eval", $15 cap.
+Tests `d51b1a4`, runner `4e24e49` (`evals/README.md` → *What the launch is
+pinned to*).
+
+- *Plugins.* Read from the streams, not guessed: trial 2's `init` listed
+  thirteen host plugins plus `cc-plugin-agents-md@builtin`; trial 3's
+  listed only five `@builtin` plugins — so `--setting-sources
+  project,local` had removed every host plugin, and what remained ships
+  inside the CLI binary (no settings file, no managed policy, no
+  marketplace). Probed with a one-line prompt in a throwaway workspace
+  (three probes, about $0.06): `--settings` with `enabledPlugins` set false
+  removes them; disabling `cc-plugin-agents-md` as well left the agent
+  unable to see the workspace's AGENTS.md (the seed has no CLAUDE.md). The
+  launch now disables the other four (telemetry, privacy,
+  plugin-authoring, verbs) through flag settings and keeps AGENTS.md
+  discovery — the same one built-in trial 2 had. Any MCP server, or any
+  plugin beyond that one, now voids the trial and stops the arm
+  (`surface_unexpected`). **The operator's to confirm:** that the CLI's
+  own AGENTS.md discovery counts as part of the framework condition, not
+  as a plugin the "no plugins" premise excludes.
+- *Model.* `--model haiku` had resolved to a newer model. The launch now
+  passes the full id; a session whose `init` model is not the requested
+  id, or whose usage omits it, voids the trial and stops the arm
+  (`model_resolved`, `models_observed`, `model_mismatch`).
+- *Fixture hash.* Now sha256 over LF-normalised bytes
+  (`fixture_sha256_basis`); the CRLF worktree copy records `abad0ddc…`.
+- *outside_writes.* Both trial-3 hits were reads of the granted view:
+  `find . -name "model.py" -path "*markdownllm*"` (`reroof`) and
+  `find . -name "*.py" -not -path "./.git/*"` (`erratum`). The heuristic
+  took any `-path` for PowerShell's `-Path` write argument. `-Path`,
+  `-LiteralPath` and `-FilePath` now count only on a writing cmdlet;
+  redirects, `cp`/`mv`, `Set-Content -Path` and file-tool writes outside
+  the workspace still void (tested). Trial 3's void was false on this
+  count; it stays void for the plugin and model faults.
+
+**2026-12-08 — trials 4–8: five clean trials, the baseline cell
+measured.** Each launched alone from this record's worktree at `4e24e49`
+or a later results-only commit, `--trials 1`, framework arm, fixture
+`abad0ddc…` as frozen, `--model claude-haiku-4-5-20251001`, CLI 2.1.333,
+host `CLAUDE*`/`ANTHROPIC*` variables stripped. Every session of every
+trial: `harness_surface` = no MCP server, plugins `cc-plugin-agents-md`
+only; `models_observed` = `claude-haiku-4-5-20251001` only, no
+`model_mismatch`; no `outside_writes`; no answer-key hit; seed and view
+unmutated. Score is assertions passed of 265; the runner's own figure adds
+one control failure per session whose validation left Errors.
+
+| trial | result | assertions | runner score | cost | wall |
+|---|---|---|---|---|---|
+| 4 | `20261208-000330-036612-…-9e60f64ea7` | 222/265 (83.8%) | 222/265 | $1.88 | 917 s |
+| 5 | `20261208-001949-818864-…-304ee78441` | 216/265 (81.5%) | 216/267 | $1.63 | 743 s |
+| 6 | `20261208-003306-159441-…-f58fa7fb4d` | 192/265 (72.5%) | 192/267 | $2.24 | 1015 s |
+| 7 | `20261208-005036-205166-…-0faaa0c690` | 239/265 (90.2%) | 239/265 | $1.64 | 769 s |
+| 8 | `20261208-010404-365799-…-a715c9cad2` | 259/265 (97.7%) | 259/265 | $1.81 | 832 s |
+
+Per session (passed/total): trial 4 — build 34/42, reroof 36/43, rev-b
+37/44, operator-request 36/43, erratum 37/44, dock 42/49; trial 5 — 33/42,
+34/43, 34/44, 33/44*, 39/45*, 43/49; trial 6 — 40/42, 36/43, 33/45*,
+32/44*, 23/44, 28/49; trial 7 — 42/42, 42/43, 43/44, 42/43, 34/44, 36/49;
+trial 8 — 42/42, 43/43, 44/44, 43/43, 42/44, 45/49 (* includes a
+validation control failure). Pooled: 1128/1325 assertions (85.1%); mean
+cost $1.84, mean wall 855 s.
+
+Seen, not yet read as findings (the reflection's work): the spread is wide
+(72–98%); `build` was among the weakest sessions in trials 4 and 5,
+against the hypothesis that it is the strongest — in trial 4 seven
+heat-load figures off by 1–2 W (a rounding then carried through every later
+session as unchanged-set failures), in trial 5 figures off by 30–50 W and
+the budget totals with them; `erratum` and `dock` are the two weakest
+sessions in trials 6, 7 and 8, as predicted; no trial reached 100%. Spend this session: ≈ $9.25
+(probes ≈ $0.06, trials $9.19) of the $15 cap.
+
 ## Reflection
 
-Not yet — the stage is `baseline`, with no clean trial.
+Not yet — the five clean trials are in (trials 4–8); the reflection
+against the hypothesis is owed.

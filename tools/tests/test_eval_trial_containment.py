@@ -197,16 +197,18 @@ def test_the_harness_surface_the_agent_saw_is_recorded(tmp_path, monkeypatch):
     init = {"type": "system", "subtype": "init",
             "mcp_servers": [{"name": "leak", "status": "connected"}],
             "plugins": [{"name": "host-plugin", "path": "x"}]}
-    s1 = _stream(init, _result())
-    s2 = _stream({"type": "system", "subtype": "init", "mcp_servers": [],
+    s1 = _stream({"type": "system", "subtype": "init", "mcp_servers": [],
                   "plugins": []}, _result())
+    s2 = _stream(init, _result())
     root, _, args, _ = _setup(tmp_path, monkeypatch, {"S1": s1, "S2": s2})
     evals.cmd_eval(args)
     res = _only_result(root)
     assert res["sessions"][0]["harness_surface"] == {
-        "mcp_servers": ["leak"], "plugins": ["host-plugin"]}
-    assert res["sessions"][1]["harness_surface"] == {
         "mcp_servers": [], "plugins": []}
+    assert res["sessions"][1]["harness_surface"] == {
+        "mcp_servers": ["leak"], "plugins": ["host-plugin"]}
+    # A surface that is not the condition's voids the trial (trial 3, 2026-12-07).
+    assert res["voided"] and "surface" in res["voided"]
 
 
 # ---- the void rule is unchanged ---------------------------------------------
