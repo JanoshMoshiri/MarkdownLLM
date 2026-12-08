@@ -223,7 +223,7 @@ to ask.
       and the entry-tier declaration belong.
 - [ ] **Scaffold change + tests.** The transactional birth sequence gains
       the new step; focused tests; budgets unchanged.
-- [ ] **Docs walk.** `first-hour.md` and `operator-guide.md` learn that a
+- [ ] **Docs walk.** `quick-setup.md` (was `first-hour.md`) and `operator-guide.md` learn that a
       newborn workspace arrives with the methodology; `domain-refresh.md` if
       the import shape interacts with refresh.
 

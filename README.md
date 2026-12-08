@@ -2,7 +2,7 @@
 
 *The record that becomes what training is for a model — kept in files you can read and correct, rather than weights no one can open.*
 
-[The guides as a site](https://janoshmoshiri.github.io/MarkdownLLM/) · [First hour](docs/first-hour.md) · [Glossary](docs/glossary.md) · [Limitations](docs/limitations.md)
+[The guides as a site](https://janoshmoshiri.github.io/MarkdownLLM/) · [20-minute setup](docs/quick-setup.md) · [Glossary](docs/glossary.md) · [Limitations](docs/limitations.md)
 
 ## What it is
 
@@ -98,7 +98,8 @@ and work there.
 ## Get started
 
 You need git, Python 3.10 or later, and an agent tool that can read and write
-files — Claude Code, Codex or Cowork today.
+files. It works with any agent that reads `AGENTS.md` — Claude and Codex are
+tested; Gemini, GLM and Kimi are expected to work and not yet tested.
 
 <!-- generated:install -->
 
@@ -154,8 +155,8 @@ it keeps, a first record or two — asking only what it cannot know, such as
 which agent tool you use. Look at what it made, then open the new workspace's
 folder and work there. It can be extended later with more record types,
 workflows and links between workspaces. In Claude Code, start each session with `/orient` and
-end it with `/end-session`. **[The first hour](docs/first-hour.md)** is the paced
-walkthrough, including the floor refusing a deliberate mistake.
+end it with `/end-session`. **[The 20-minute setup](docs/quick-setup.md)** walks
+through it, and ends on turning a process you do into a workflow.
 
 ## Which agent tools work
 
@@ -231,7 +232,7 @@ it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
 
 | | |
 |---|---|
-| [First hour](docs/first-hour.md) | install, create a workspace, one whole session |
+| [20-minute setup](docs/quick-setup.md) | install, one sentence, your first workspace and a workflow |
 | [Glossary](docs/glossary.md) | every coined word, its plain name, its prior art |
 | [Limitations](docs/limitations.md) | when not to use this, and what the other memory systems do |
 | [Operator guide](docs/operator-guide.md) | the steady state: what the tooling carries for you, and what is still yours |

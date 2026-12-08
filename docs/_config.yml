@@ -65,8 +65,8 @@ defaults:
   - scope: { path: "" }
     values: { layout: default }
   # Start: the newcomer's path, in reading order.
-  - scope: { path: "first-hour.md" }
-    values: { title: "The First Hour", nav_order: 1 }
+  - scope: { path: "quick-setup.md" }
+    values: { title: "The 20-Minute Setup", nav_order: 1 }
   - scope: { path: "glossary.md" }
     values: { title: "Glossary", nav_order: 2 }
   - scope: { path: "limitations.md" }

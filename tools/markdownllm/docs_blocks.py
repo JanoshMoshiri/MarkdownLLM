@@ -241,9 +241,9 @@ def subcommand_names(rows: tuple[SubcommandRow, ...]) -> set[str]:
 
 @dataclass(frozen=True)
 class SpecRef:
-    rel: str            # e.g. "docs/first-hour.md"
-    basename: str       # "first-hour.md"
-    stem: str           # "first-hour"
+    rel: str            # e.g. "docs/quick-setup.md"
+    basename: str       # "quick-setup.md"
+    stem: str           # "quick-setup"
     id: str
     type: str
     status: str

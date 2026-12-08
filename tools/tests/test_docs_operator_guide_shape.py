@@ -127,7 +127,7 @@ def test_the_when_lines_are_alphabetical_and_requirements_stand_alone():
 
 def test_every_link_to_what_runs_at_every_commit_reaches_the_toolbox():
     for rel in ("README.md", "docs/glossary.md", "docs/limitations.md",
-                "docs/first-hour.md", "docs/estate-mechanics.md"):
+                "docs/quick-setup.md", "docs/estate-mechanics.md"):
         assert "operator-guide.md#what-runs-at-every-commit" not in _read(rel), rel
     index = _read("docs/index.html")
     assert "'/toolbox.html' | relative_url }}#what-runs-at-every-commit" in index

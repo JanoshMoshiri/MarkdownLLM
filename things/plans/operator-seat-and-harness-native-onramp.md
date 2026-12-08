@@ -2,7 +2,7 @@
 id: operator-seat-and-harness-native-onramp
 type: plan
 status: paused
-version: 1.7
+version: 1.8
 created: 2026-09-06
 session: 2026-09-06
 priority: high
@@ -22,7 +22,7 @@ linked_things:
     notes: "The seat is the loop's human half. The three triggers that fired 2026-09-06 all pointed at it; this plan is how someone other than the framework's author sits in it."
   - id: first-hour-guide
     relation: references
-    notes: "Phase 5 gives it the persona it lacks."
+    notes: "Phase 5 gives it the persona it lacks. The file moved from docs/first-hour.md to docs/quick-setup.md on 2026-12-08; the id stays first-hour-guide because ten historical cues and a review pin it as their subject."
   - id: a-surface-without-a-floor-accumulates-repairs-not-progress
     relation: informs
     notes: "Why nothing here is an application: every phase is a skill, a string change or a guide — forms the floor can read."
@@ -99,6 +99,24 @@ footnotes) stays, below the opening.
 - **Phase 3 — routes** decides where the sentence can be said; unchanged.
 - **Phase 1 — Explorer vocabulary** and **Phase 0 — Desktop freeze** do not
   serve the flow directly; they stay listed, last.
+
+**2026-12-08, the operator — renamed and cut.** "First hour" goes: nobody
+wants to spend an hour on this. The guide is now *The 20-Minute Setup* at
+`docs/quick-setup.md` — the minutes live in the title, never the file name,
+so the name cannot lie when the timing changes. The steps are install, open
+the folder, one plain sentence, leave the agent to build; the newcomer is
+never told to say "read AGENTS.md" except as the one fallback line for an
+agent that does not pick it up on its own. Agents are named by vendor (Claude,
+Codex, Gemini, GLM, Kimi), marked tested or expected per the README's
+evidence. The floor demonstration, the whole-session tour and the footnotes
+are cut — this supersedes the 2026-12-07 line above that kept the manual
+material below the opening; one sentence keeps the differentiator. The guide
+ends on the moment that sold it to him: describe a process you do, have the
+agent turn it into a workflow, then have it walk you through it — then two
+lines that it can be extended. The twenty minutes are the newcomer's own
+time; the agent's unattended build is longer and the guide says so (a
+one-sentence legal workspace took about 75 minutes, measured from its
+transcript).
 
 The plan remains `paused` in frontmatter: the ruling directed the onboarding
 text, and it landed under the existing delegation; it did not release the

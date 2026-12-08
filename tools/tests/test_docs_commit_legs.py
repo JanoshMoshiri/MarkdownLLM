@@ -331,7 +331,7 @@ POINTERS = [
     ("README.md", f"docs/toolbox.md#{ANCHOR}"),
     ("docs/glossary.md", f"toolbox.md#{ANCHOR}"),
     ("docs/limitations.md", f"toolbox.md#{ANCHOR}"),
-    ("docs/first-hour.md", f"toolbox.md#{ANCHOR}"),
+    ("docs/quick-setup.md", f"toolbox.md#{ANCHOR}"),
     ("docs/index.html", f"'/toolbox.html' | relative_url }}}}#{ANCHOR}"),
     ("docs/estate-mechanics.md", f"toolbox.md#{ANCHOR}"),
 ]
@@ -361,7 +361,7 @@ UNCONDITIONAL = [
     ("docs/glossary.md", "a pre-commit refusal: a change to a definition surface "
                          "cannot be committed until its walk is on record"),
     ("docs/index.html", "cannot land until the agent has worked through what depends on it"),
-    ("docs/first-hour.md", "(Claude Code does)"),
+    ("docs/quick-setup.md", "(Claude Code does)"),
 ]
 
 

@@ -137,7 +137,7 @@ into a second file always eventually does.
 | Two instances taking turns on one thing; the doorbell; a process that runs while no session does; `mdllm watch` and the scope of a watch; an ad-hoc message from one agent to another with no artefact behind it (the ticket) | `standing-watch.md` |
 | Human operator asking what working in a workspace is like / what is still theirs | `docs/operator-guide.md` |
 | Human operator asking what the tools are, what runs at every commit, which adapters exist | `docs/toolbox.md` |
-| Human newcomer's first session; onboarding a non-author operator | `docs/first-hour.md` |
+| Human newcomer's first session; onboarding a non-author operator | `docs/quick-setup.md` |
 | Orienting in the framework structure; what links to what; spec graph navigation | `docs/framework-map.md` |
 | How publication, reconciliation and cadence interact — the three radii, diagrammed | `docs/estate-mechanics.md` |
 | Meeting a coined word; mapping the vocabulary to its standard name and prior art | `docs/glossary.md` |
@@ -214,7 +214,7 @@ The framework defines itself through these interconnected specifications:
 - **domain-specification-guide.md** — How to create a new domain using the framework. (`type: guide`, `status: stable`)
 - **docs/operator-guide.md** — Human-facing: what working in a workspace feels like — eight scenarios, the membrane and the machine axis, the probe ladder — and what remains the operator's job, with the status of every plan it names generated. The specs are agent-first; this is the human's walkthrough. (`type: guide`, `status: draft`)
 - **docs/toolbox.md** — Human-facing reference: every `mdllm` subcommand (generated from argparse) with an authored line on when you would type it, what the git hooks run at every commit, and the registered harness adapters — moved out of the operator guide on 2026-12-05. (`type: guide`, `status: draft`)
-- **docs/first-hour.md** — Human-facing: a newcomer's first sixty minutes — orientation, scaffolding a first domain, installing the floor, one real session. Covers arrival; the operator-guide covers the steady state. (`type: guide`, `status: evolving`)
+- **docs/quick-setup.md** — Human-facing: "The 20-Minute Setup" — install, open the folder, one plain sentence, leave the agent to build the workspace, then turn a process into a workflow and be walked through it. Renamed from `docs/first-hour.md` on 2026-12-08; the number of minutes lives in the title, never the file name. Covers arrival; the operator-guide covers the steady state. (`type: guide`, `status: evolving`)
 - **docs/estate-mechanics.md** — Human-facing: how publication, reconciliation and cadence interact at three radii (inside a domain, between domains, at the substrate), diagrammed. (`type: guide`, `status: evolving` — born frontmatter-less; a review-loop finding made it a thing, ending its no-special-cases exemption)
 - **docs/framework-map.md** — Visual architecture map (Mermaid): the five-band elevation, the spec-layer dependency graph, and the mdllm subcommand → spec mapping. Derived from frontmatter links, `mdllm --help`, and the tier table; the frontmatter wins on disagreement. (`type: guide`, `status: draft`)
 - **docs/glossary.md** — Human-facing: every coined word (thing, floor, walk, cue, reckoning, seat, estate, porch …) with its plain name, its nearest prior art, and the spec that defines it. The translation table the first non-author operator needed and did not have. (`type: guide`, `status: draft`)

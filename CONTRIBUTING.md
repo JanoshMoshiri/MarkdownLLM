@@ -88,7 +88,7 @@ You need an **LLM tool with file-system access** — one that can traverse direc
 ### Setting Up Your Own Workspace
 
 1. **Install the framework** — follow *Get started* in the README (the verified install of the newest release), or clone the repository if you are contributing
-2. **Follow [the first hour](docs/first-hour.md)** — it is written for you; `domain-specification-guide.md` is your agent's reading, not yours
+2. **Follow [the quick setup](docs/quick-setup.md)** — it is written for you; `domain-specification-guide.md` is your agent's reading, not yours
 3. **Read the manifesto if you want the why** — `llm-driven-systems.manifesto.md`
 4. **Let the agent scaffold** — `mdllm scaffold domains/my-workspace --harness <selection>` performs the whole birth sequence deterministically (templates, `git init`, `.gitignore` isolation, hooks, the selected adapter, first commit). Don't hand-roll it — hand-rolled births drop steps.
 5. **Tell your agent to fill the semantic half** — describe what you want to track; the agent declares the record types in `_schema.yaml`, writes the skill bodies, and creates seed records
