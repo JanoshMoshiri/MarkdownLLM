@@ -29,10 +29,6 @@ rewrites itself.
 
 Nothing a later session relies on changes silently.
 
-Over time the record becomes, for whoever keeps it, what training is for a
-model: the specifics no training set contains, kept in files you can read and
-correct rather than in weights no one can open.
-
 Most of the parts are old and borrowed — the [glossary](docs/glossary.md) gives
 each word its plain name and its prior art. What is specific is the assembly.
 
