@@ -1,6 +1,6 @@
 # MarkdownLLM
 
-*Records your agent keeps in markdown and git — where nothing a later session relies on changes silently.*
+*The record that becomes what training is for a model — kept in files you can read and correct, rather than weights no one can open.*
 
 [The guides as a site](https://janoshmoshiri.github.io/MarkdownLLM/) · [First hour](docs/first-hour.md) · [Glossary](docs/glossary.md) · [Limitations](docs/limitations.md)
 
@@ -15,7 +15,7 @@ memory against the branch, Letta's background pass consolidates without asking,
 Karpathy's LLM wiki has a lint step, Hermes keeps a short memory page the agent
 rewrites itself.
 
-**MarkdownLLM refuses to let a model settle that question silently.**
+**MarkdownLLM is the curated context for your model — readable, and curated by you.**
 
 - A **workspace** is a folder of plain markdown records in git, each with typed
   frontmatter the workspace declares for itself.
@@ -26,6 +26,8 @@ rewrites itself.
   everything that depends on it. The agent works through it, you rule on what
   the agent may not settle, and the ruling is committed. The history is the git
   log, not a retention window.
+
+Nothing a later session relies on changes silently.
 
 Over time the record becomes, for whoever keeps it, what training is for a
 model: the specifics no training set contains, kept in files you can read and
