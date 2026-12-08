@@ -28,7 +28,8 @@ What these tests hold:
 - every glossary row's "Defined in" file exists and uses the row's word
   (or the spec word the row gives in italics); a dash means nowhere;
 - the substrate row points at estate-mechanics, the seat row is split into
-  seat and claim, and first-hour stops restating the harness list.
+  seat and claim, and the quick setup (first-hour until 2026-12-08) stops
+  restating the harness list.
 
 Each test failed at `210f471` (the commit D3 started from).
 """
@@ -197,8 +198,8 @@ def test_the_seat_row_is_split_from_the_claim():
     assert "held_by" in claim and "coordination-claim.md" in claim
 
 
-def test_first_hour_does_not_restate_the_harness_list():
-    text = _read("docs/first-hour.md")
+def test_quick_setup_does_not_restate_the_harness_list():
+    text = _read("docs/quick-setup.md")
     assert "(`claude`, `codex`, `cowork`, `all` or `none`" not in text
 
 

@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-08
-generated: 2026-12-08T01:21:40
-generated_from: HEAD@c56bb3d
-coverage: 787
+generated: 2026-12-08T19:15:51
+generated_from: HEAD@84f6a1d
+coverage: 789
 framework_version: 3.52.0
 ---
 
@@ -727,6 +727,7 @@ framework_version: 3.52.0
 - cue-framework-map-2026-12-03 --subject--> framework-map
 - cue-framework-map-2026-12-05 --subject--> framework-map
 - cue-framework-map-2026-12-07 --subject--> framework-map
+- cue-framework-map-2026-12-08 --subject--> framework-map
 - cue-framework-map-cloud-2026-09-24 --references--> codex-cloud-workspace
 - cue-framework-map-cloud-2026-09-24 --subject--> framework-map
 - cue-framework-retrospective-2026-08b-2026-09-24 --subject--> framework-retrospective-2026-08b
@@ -749,6 +750,7 @@ framework_version: 3.52.0
 - cue-glossary-2026-10-27 --subject--> glossary
 - cue-glossary-2026-12-03 --subject--> glossary
 - cue-glossary-2026-12-05 --subject--> glossary
+- cue-glossary-2026-12-08 --subject--> glossary
 - cue-hard-hook-vocabulary-contradicts-observable-trigger-insight-2026-09-13 --subject--> hard-hook-vocabulary-contradicts-observable-trigger-insight
 - cue-hard-hooks-require-observable-agent-caused-triggers-2026-09-13 --subject--> hard-hooks-require-observable-agent-caused-triggers
 - cue-hard-invariants-encode-a-semantic-assumption-2026-10-22 --subject--> hard-invariants-encode-a-semantic-assumption

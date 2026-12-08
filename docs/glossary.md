@@ -11,7 +11,7 @@ linked_things:
     notes: "The operator guide uses the terms; this file translates them."
   - id: first-hour-guide
     relation: complements
-    notes: "The newcomer meets most of these words in the first hour; the 90-minute onboarding wall was this cost measured once."
+    notes: "The newcomer meets most of these words in the first session; the 90-minute onboarding wall was this cost measured once."
   - id: review-critical-comparison-2026-10-17-claude
     relation: derived-from
     notes: "The prior-art column is that review's rulings; eight coined terms appear roughly two thousand times across the root with no glossary — this is the glossary it asked for."
