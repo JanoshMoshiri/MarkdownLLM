@@ -2,7 +2,7 @@
 id: board-skill
 type: plan
 status: in-progress
-version: 1.4
+version: 1.5
 created: 2026-12-02
 priority: high
 tags: [orchestration, board, seat, derived-view, skill]
@@ -180,3 +180,4 @@ The page opens with a doctype, a UTF-8 charset and a viewport.
   last; the age badge reads the last body change, skipping frontmatter-only
   commits, while lanes keep the any-commit age.
 - 2026-12-05: Phase 3 built on the operator's approval. `mdllm board`, the `/board` command and its build-only Copilot prompt; the address kept in local git config, never the repository; the charset fix that garbled the middle dot when the page was opened from disk. Existing workspaces receive `/board` by domain refresh, the way they received `/watch`. Phase 4 (the proof on two boards) is next.
+- 2026-12-09: Phase 4, substrate half: the substrate bridge regenerated its board with the skill (119 cards at `7342d9e`; the template now carries its own doctype and charset, no hand fix needed) and republished it to its own address. Only public record ids appear on it. The box stays open for the other half, a private seat regenerating an estate-wide board.
