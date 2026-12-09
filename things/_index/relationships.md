@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-09
-generated: 2026-12-09T20:04:05
-generated_from: HEAD@6c8332d
-coverage: 793
+generated: 2026-12-09T20:29:17
+generated_from: HEAD@dda8691
+coverage: 794
 framework_version: 3.52.0
 ---
 
@@ -1855,6 +1855,7 @@ framework_version: 3.52.0
 - review-remediation-v3-17 --implements--> a-crossing-thing-carries-its-producers-private-graph
 - review-remediation-v3-17 --implements--> directional-graph-reads-come-in-inbound-outbound-pairs
 - review-remediation-v3-17 --implements--> repeated-drift-promotes-a-fact-into-the-floor
+- review-substrate-critical-2026-12-09-claude --informs--> evidence-and-eval-backlog
 - review-substrate-examination-2026-10-24-claude --informs--> llm-driven-systems-manifesto
 - review-substrate-examination-2026-10-24-claude --informs--> the-record-holds-unattended
 - review-substrate-examination-2026-10-24-claude --informs--> the-gate-reads-presence-the-spec-promises-the-walk

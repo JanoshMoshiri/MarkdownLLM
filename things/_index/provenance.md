@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-09
-generated: 2026-12-09T20:04:05
-generated_from: HEAD@6c8332d
+generated: 2026-12-09T20:29:17
+generated_from: HEAD@dda8691
 coverage: 173
 framework_version: 3.52.0
 ---
@@ -299,6 +299,7 @@ framework_version: 3.52.0
 
 ## evidence-and-eval-backlog
 - review-memory-systems-reread-2026-11-09-workspace-1 (pinned @b9bb9a716e928f446d8b9a99ae16b5b52ba605e8)
+- review-substrate-critical-2026-12-09-claude (pinned @dda869122e852c4530264f4e211473b786360fb5)
 - the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08 (pinned @b9bb9a716e928f446d8b9a99ae16b5b52ba605e8)
 
 ## expertise-is-an-output-not-a-prerequisite
