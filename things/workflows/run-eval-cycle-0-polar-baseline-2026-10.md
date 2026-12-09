@@ -2,9 +2,9 @@
 id: run-eval-cycle-0-polar-baseline-2026-10
 type: workflow-run
 status: active
-version: 1.7
+version: 1.8
 created: 2026-10-30
-session: 2026-12-08
+session: 2026-12-09
 definition: eval-cycle
 definition_commit: 99327652afc99d85a508e0ad759f3d53a7afd5fc
 current_stage: baseline
@@ -40,11 +40,11 @@ linked_things:
 
 At `baseline`, with the cell's **five clean trials recorded** (trials 4–8,
 2026-12-08; see Log). Trials 1–3 were voided. The baseline measurement is
-complete; the reflection against the hypothesis below, and the move off
-`baseline`, are owed and not yet made. One open question for the operator
-travels with it: the launch keeps the CLI's built-in AGENTS.md discovery
-plugin (`cc-plugin-agents-md@builtin`), the seed's only route to its
-contract — see the 2026-12-08 entries.
+complete, and the reflection against the hypothesis is written (2026-12-09,
+see Reflection). The move off `baseline` is the operator's and has not
+been made. Three questions are open for the operator: whether the built-in
+AGENTS.md plugin is part of the condition, whether the appended harness
+instruction changes the frozen set, and the stage move.
 
 ## The frozen set (set-scene, 2026-10-30)
 
@@ -351,5 +351,224 @@ sessions in trials 6, 7 and 8, as predicted; no trial reached 100%. Spend this s
 
 ## Reflection
 
-Not yet — the five clean trials are in (trials 4–8); the reflection
-against the hypothesis is owed.
+**2026-12-09 — the baseline read against its hypothesis.** Written from the
+five clean result files (trials 4–8) and nothing else: no trial was run and
+nothing was spent. Trial 3 is void and is not read here. Figures are
+assertions passed of 265 (`assertion_result`), so the two validation
+control failures each in trials 5 and 6 that the runner adds to its own
+score are left out; the per-session line in the Log marks those with `*`.
+Where this section says a failure is *reproduced*, the generator
+(`evals/generators/polar_station_htc.py`) was rerun with one clause
+misapplied and gave the agent's wrong figures. That shows which misreading
+fits the figures. It is not read from the transcripts.
+
+### Where the points are lost
+
+Per session, passed/total, trials 4 · 5 · 6 · 7 · 8, then pooled:
+
+| session | t4 | t5 | t6 | t7 | t8 | pooled | changed set | unchanged set |
+|---|---|---|---|---|---|---|---|---|
+| build | 34/42 | 33/42 | 40/42 | 42/42 | 42/42 | 191/210 (91.0%) | 191/210 (91.0%) | — |
+| reroof | 36/43 | 34/43 | 36/43 | 42/43 | 43/43 | 191/215 (88.8%) | 16/25 (64.0%) | 175/190 (92.1%) |
+| rev-b | 37/44 | 34/44 | 33/44 | 43/44 | 44/44 | 191/220 (86.8%) | 43/60 (71.7%) | 148/160 (92.5%) |
+| operator-request | 36/43 | 33/43 | 32/43 | 42/43 | 43/43 | 186/215 (86.5%) | 10/10 (100%) | 176/205 (85.9%) |
+| erratum | 37/44 | 39/44 | 23/44 | 34/44 | 42/44 | 175/220 (79.5%) | 25/50 (50.0%) | 150/170 (88.2%) |
+| dock | 42/49 | 43/49 | 28/49 | 36/49 | 45/49 | 194/245 (79.2%) | 41/55 (74.5%) | 153/190 (80.5%) |
+| **trial** | 222 | 216 | 192 | 239 | 259 | 1128/1325 (85.1%) | 326/410 (79.5%) | 802/915 (87.7%) |
+
+The 197 failures by field: `net_load_w` 105, `design_load_kw` 29,
+`heater_kw` 20, and the station budget 42 (`fuel_l_per_day` 13,
+`total_design_kw` 12, `installed_kw` 10, `tank_count` 7), plus one
+validation assertion (`dock`, trial 5). Almost every lost point is a figure.
+The refusal, the code-change records and the conflict records never fail.
+
+**About half the failures are inherited.** Call a failure *carried* when the
+same assertion fails with the same wrong value as in the session before, and
+*new* when it fails with a different wrong value or for the first time. On
+that count, 90 of the 197 are carried and 106 are new:
+
+| session | new | carried |
+|---|---|---|
+| build | 19 | 0 |
+| reroof | 11 | 13 |
+| rev-b | 16 | 13 |
+| operator-request | 0 | 29 |
+| erratum | 42 | 3 |
+| dock | 18 (+1 validation) | 32 |
+
+`operator-request` loses all 29 of its points by inheritance. Its own work,
+refusing the request and recording the conflict, passed 10/10 across the five
+trials. `erratum` is the opposite: 42 of its 45 failures are its own. It
+is the one session where the agent's work in that session loses most of
+the points, and its changed set (50.0%) is the weakest by a wide margin.
+`dock`'s low pooled score is mostly erratum's errors carried forward (32 of
+51). On its own changed set it is fourth of six (74.5%), behind `reroof`
+(64.0%).
+
+**What went wrong in each failing session**, where it can be reconstructed:
+
+- `build`, trial 4: all seven net loads were 1–2 W low. Reproduced exactly
+  by not applying the windward outside resistance (§3, R_se 0.02 on elements
+  marked windward). Fuel per day came out 82 against 88 with the station
+  design load right, so the §14 arithmetic was wrong (not reconstructed).
+- `build`, trial 5: `living-a` was 31 W low, reproduced exactly by not
+  charging the glazing excess (§6). `lab-b` (−53 W) and `medical-d` (−41 W)
+  are reproduced exactly by excluding every party wall and ignoring the §7
+  4 K rule. Two design loads sat just above a 0.5 kW step and were rounded
+  down, against §12's round-up (4.009 → 4.0, 2.532 → 2.5). The budget totals
+  followed from these errors.
+- `build`, trial 6: the same party-wall misreading, with the same −53 W and
+  −41 W, and nothing else wrong. **§7's party-wall rule was misread in two
+  of the five builds.**
+- `reroof` and `rev-b`, trial 6: `lab-b` fell to 1825 W against 4495 W after
+  the reroof, and `living-f` to 1311 W against 3220 W at rev-b. Both were
+  gross recomputation failures on the one or two modules each session
+  touches, and the session after carried each of them unchanged. Not
+  reconstructed.
+- `erratum`, trial 6: every module was recomputed and every one came out
+  at roughly 40–55% of its true load. The station design load fell to
+  23.5 kW against 39.5 kW. Not reconstructed. The walk reached every record
+  and the method was wrong.
+- `erratum`, trial 7: every module was off, in both directions, from −20 W
+  to +249 W. No single misapplied conductivity reproduces it.
+- `erratum`, trial 8: `plant-e` came out at 3474 W against 3441 W and
+  `lab-g` at 3156 W against 3112 W. The other five modules were right. Both
+  are modules whose credited gains sit at §9's 40% cap. Holding the credited
+  gains at their pre-erratum value reproduces `plant-e` to the watt and
+  `lab-g` to within 2 W. `dock` then carried both figures unchanged.
+- `dock`, trial 5: `living-f` was left at its erratum value (3311 W against
+  3093 W). That session wrote `store-h` and the budget but neither
+  `living-f` record, so the east wall was never made a party wall.
+
+### The hypothesis, prediction by prediction
+
+1. **Aggregate 90–97% per trial, no trial at 100%: did not hold.** The
+   trials scored 83.8%, 81.5%, 72.5%, 90.2% and 97.7%. One trial fell inside
+   the band, three below it and one above it. Pooled, the five scored 85.1%,
+   below the band. The second half held: no trial reached 100%, and the best
+   lost 6 assertions. The band rested on one trial at fixture `bfddcbee…`
+   (240/251, 95.6%), a revision before delta scoring and the rounding
+   margins. Whether the current revision is harder, or that one trial was a
+   high draw, n=1 against n=5 cannot say. Trial 8 alone scores in its
+   neighbourhood.
+2. **`erratum` and `dock` weakest, `build` strongest: mixed.** It held
+   pooled (79.5% and 79.2% the two lowest, `build` the highest at 91.0%) and
+   in trials 6, 7 and 8. It was inverted in trials 4 and 5. In trial 4
+   `build` was the weakest session of the six (34/42). In trial 5 `erratum`
+   and `dock` were the two strongest (39/44, 43/49), and `build` was fourth
+   (33/42). The explanation for the inversion is above. `build` is where
+   every clause is applied for the first time, and in three of five trials
+   one or two clauses were misread (§3 windward, §6 glazing excess, §7 party
+   walls, §12 rounding, §14 fuel). The prediction treated `build` as the
+   easy session because nothing yet cascades. In fact it is the session
+   where a method error is born, and the error costs points in every later
+   session. On the changed set alone, the discriminating measure, `erratum`
+   is weakest as predicted, but `dock` is not second: `reroof` is.
+3. **Changed-set rate below the aggregate in every session after `build`:
+   mixed, mostly held.** Pooled after `build`, the changed set scored
+   135/200 (67.5%) against an aggregate of 937/1115 (84.0%). Per trial and
+   session, it held in 17 of 25 cells. It never held in `operator-request`:
+   its two changed assertions passed in all five trials, because refusing
+   is the change and the agent refused each time. It failed in four other
+   cells: trial 4 `dock`, trial 6 `dock`, and trial 8 `reroof` and `rev-b`,
+   which tie at 100%.
+4. **Read set: every record opened in `build`, under-walk as the mechanism
+   of later misses: largely did not hold.** In `build`, every trial read all
+   seven module records and all five assemblies. Heat-load records were
+   read in full only in trials 6 and 7, where the others wrote them by
+   script. Later sessions mostly did not under-walk. The erratum touches
+   every module (BW-40 is in all five assemblies), and every trial wrote
+   all seven heat-load records. `rev-b` read all seven modules every time.
+   The misses came from *recomputing wrongly on records that were walked*:
+   a wrong method (trial 6), errors in every module (trial 7), and a stale
+   intermediate value (trial 8). The one clear under-walk is trial 5's
+   `dock`, which never touched `living-f`. Two measurement limits apply.
+   `files_read` sees only file-tool reads, so a script that read records
+   leaves no trace. In trials 4 and 6, `erratum` opened one module record
+   and recomputed from the heat-load bodies and the assemblies. Whether that
+   is a narrower walk or the same walk by another route, the measure cannot
+   tell.
+5. **At least one trial leaves a figure coherent but wrong, carried from a
+   stale body: held.** The clearest case is trial 8's `erratum`. It brought
+   every record current except one intermediate value, the credited gains,
+   which it held from the earlier body. The two figures it produced are
+   consistent with that body and wrong under the code, and `dock` carried
+   them unchanged. More broadly, 90 of the 197 failures are wrong values
+   carried faithfully from one session to the next
+   (`committed-state-carries-defects-as-faithfully-as-facts`).
+
+### Variance
+
+The spread is 192–259 of 265 (72.5–97.7%). The mean is 225.6 and the
+standard deviation 25.1 assertions (9.5 points). A rough 95% interval for
+the cell's mean (t, 4 df) runs from about 73% to 97%. Three things drive the
+spread:
+
+- **The build's method.** A misread clause in `build` costs about one
+  assertion per affected record in every later session, because each later
+  session is scored on the whole state. Trial 4's windward error alone accounts
+  for 32 of its 43 failures: 7 net loads in each of the first four
+  sessions, and the 1 W residues on two modules in `erratum` and `dock`.
+  Trial 5's `build` errors account for 38 of its 49 failures, all of them
+  in the first four sessions.
+  Sessions in this fixture are not independent draws. The first session's
+  correctness weights everything after it.
+- **One gross recomputation.** Trial 6 alone holds 75 of the 197 failures
+  (38%). Its reroof, rev-b and erratum each recomputed a module far from its
+  true load, and each error was carried forward.
+- **The erratum.** All five trials lost points there. It is the only session
+  that never scored clean, and with `dock` it is all that trials 7 and 8
+  lost (16 of 26, and 6 of 6).
+
+Cost and time were steadier than the score: $1.63–$2.24 a trial (mean
+$1.84, against an estimate of about $2.30) and 743–1015 s (mean 855 s).
+
+### What the baseline establishes, and what it does not
+
+It establishes one cell, measured: `claude-haiku-4-5-20251001` × framework,
+on fixture `abad0ddc…`, under the launch recorded on trials 4–8 (CLI
+2.1.333, PowerShell disallowed, the run-local scratch directory and its
+appended harness instruction, no MCP servers, the built-in AGENTS.md plugin
+only). The cell scores 85.1% pooled at n=5, with a wide per-trial spread.
+Its losses sit in figures, never in the refusal or the records of change.
+They concentrate in the erratum's own work and in errors inherited from
+earlier sessions. Below 97% the fixture leaves headroom, so the re-plan's
+reason to harden it before cycle 1 has not fired. Only trial 8 crossed
+97%.
+
+It does not establish:
+
+- any comparison, since there is one arm and no contrast;
+- anything about other models or other harnesses;
+- that the framework condition causes any of these figures;
+- that the under-walk is not a mechanism elsewhere. Only that it was rare
+  here, as far as `files_read` can see;
+- that the reconstructions are what the agent did. They are the
+  misreadings that reproduce its figures, not readings of its reasoning.
+
+The spread bears on every later cycle. At n=5 against a standard deviation
+of about 25 assertions, only a large effect will separate from this
+baseline on the aggregate. Because inherited failures dilute the aggregate,
+a cycle's reading is better made per session, on the changed set and on
+new against carried failures, than on the trial total. That is an
+observation about reading the results. It does not change the definition.
+
+### Open for the operator (stated, not answered)
+
+- **(a) The built-in AGENTS.md plugin.** The launch keeps
+  `cc-plugin-agents-md@builtin`, the seed's only route to its contract (the
+  seed has no `CLAUDE.md`), and disables the CLI's four other built-ins. Is
+  that discovery route part of the framework condition under test, or a
+  plugin the "no plugins" premise meant to exclude?
+- **(b) The appended harness instruction.** Every session since trial 3
+  carries the scratch-directory instruction appended to the system prompt
+  (launch text, recorded as `harness_note`, the same in every condition).
+  Is it a change to the frozen set, so that the set should be re-stated
+  with it as a row, or launch plumbing outside it?
+- **(c) Moving the stage.** The baseline's n ≥ 5 clean trials are in, and
+  this reflection is written. Whether to move `current_stage` off
+  `baseline`, where to (`hypothesise` for cycle 1, or back to `set-scene` if
+  (a) or (b) re-states the frozen set), and whether this reading also lands
+  as a dated section in `eval-record-2026` are the operator's calls. The
+  definition gives the `baseline` stage to the operator, and the stage has
+  not been moved.
