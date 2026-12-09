@@ -175,6 +175,17 @@ if [ -z "$PY" ] || [ ! -f "$MDLLM" ]; then
   echo "Run \\`mdllm runtime-probe .\\` (or \\`python <framework>/tools/mdllm.py runtime-probe .\\`) for a per-candidate report."
   exit 1
 fi
+# A merge in progress: the mdllm-index merge driver (.gitattributes) settled
+# things/_index/ by keeping one side, since a derived index is regenerated,
+# never merged. Regenerate the deployed indexes from the staged merge result
+# and stage them BEFORE the candidate is frozen; the drift check below is
+# unchanged and still refuses a stale index on every other commit.
+if git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1 && [ -d "$ROOT/things/_index" ]; then
+  mdllm_python "$MDLLM" index "$ROOT" rebuild --staged || {{
+    echo "mdllm: could not regenerate the derived indexes for this merge — commit blocked."
+    exit 1
+  }}
+fi
 # Freeze one exact candidate for every floor subprocess. Without this pin,
 # four individually immutable RepositoryView.index constructions could still
 # observe four different trees if another process changed the index between

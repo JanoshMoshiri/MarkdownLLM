@@ -64,10 +64,16 @@ def test_git_hooks_are_read_from_the_code_not_restated():
     assert [h.name for h in hooks] == ["pre-commit", "commit-msg", "post-commit"]
     pre, msg, post = hooks
 
-    # pre-commit is the coordinator's legs, in its own order and with its
-    # own blocking flags; the git gate governs exactly the legs it says.
-    assert [leg.command for leg in pre.legs] == [n for n, *_ in precommit._LEGS]
-    for leg, (name, suffix, blocking, _message) in zip(pre.legs, precommit._LEGS):
+    # pre-commit first runs the merge leg (only while MERGE_HEAD exists: the
+    # derived indexes regenerated and staged before the freeze), then the
+    # coordinator's legs, in its own order and with its own blocking flags;
+    # the git gate governs exactly the legs it says.
+    merge, *coordinated = pre.legs
+    assert (merge.command, merge.args, merge.refuses) == (
+        "index", "rebuild --staged", "always")
+    assert merge.when == "could not regenerate the derived indexes for this merge"
+    assert [leg.command for leg in coordinated] == [n for n, *_ in precommit._LEGS]
+    for leg, (name, suffix, blocking, _message) in zip(coordinated, precommit._LEGS):
         assert leg.args == " ".join(suffix)
         expected = ("never" if not blocking else
                     "gate" if name in precommit._GATE_GOVERNED else "always")
@@ -235,11 +241,12 @@ def test_the_diagram_check_finds_what_the_old_drawing_missed():
     assert all(f.severity == SEV_ERROR for f in findings), findings
     assert all(f.thing == db.ESTATE_MECHANICS for f in findings)
     text = "\n".join(_messages(findings))
-    missing = sorted(leg for leg in ("boundary", "validate", "coherence", "cues")
+    missing = sorted(leg for leg in ("boundary", "validate", "coherence", "cues",
+                                     "index")
                      if f"no node for the `{leg}` leg" in text)
-    assert missing == ["boundary", "cues"], text
+    assert missing == ["boundary", "cues", "index"], text
     assert "draws no `commit-msg` subgraph" in text, text
-    assert len(findings) == 3, text
+    assert len(findings) == 4, text
 
 
 _GOOD_DIAGRAM = '''\
@@ -248,6 +255,7 @@ _GOOD_DIAGRAM = '''\
 ```mermaid
 flowchart TD
     subgraph FLOOR["Pre-commit — the floor"]
+        IX["index rebuild --staged<br/>merge only (blocks if it cannot)"]
         BD["boundary --quiet<br/>disclosure (blocks)"]
         V["validate --view index<br/>(blocks)"] --> C["coherence --view index<br/>(blocks)"]
         CG["cues --staged --view index<br/>blocks or reports: the git gate"]

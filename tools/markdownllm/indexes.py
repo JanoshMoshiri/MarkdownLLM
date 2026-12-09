@@ -169,52 +169,134 @@ def index_drift_findings(root: Path, corpus: Corpus) -> list[Finding]:
     return out
 
 
+_TITLES = {"triggers": "Triggers Index", "schema": "Schema Registry",
+           "relationships": "Relationships Index",
+           "provenance": "Provenance Index (reverse)"}
+
+# One rebuild pass converges unless the corpus it scanned held an index file
+# that did not parse (a merge's conflict markers) or was absent (an index
+# deployed for the first time): index things are things, so the schema signal
+# counts their own frontmatter fields, and a missing one shifts its counts by
+# one. That is why merges were rebuilt by hand twice. The rebuild now rescans
+# and repeats until every stored body equals a fresh build; three is a cap.
+_MAX_PASSES = 3
+
+
+def _render_index(root: Path, corpus: Corpus, signal: str) -> tuple[str, str, int]:
+    """Returns (file content, body, coverage) for one signal."""
+    body, coverage = build_index_body(corpus, signal)
+    domain = (corpus.schema or {}).get("domain", root.name)
+    content = (
+        "---\n"
+        f"id: {domain}-{signal}-index\n"
+        "type: index\n"
+        "status: live\n"
+        f"index_of: {signal}\n"
+        f"created: {dt.date.today().isoformat()}\n"
+        f"generated: {dt.datetime.now().isoformat(timespec='seconds')}\n"
+        f"generated_from: HEAD@{git_short_sha(root)}\n"
+        f"coverage: {coverage}\n"
+        f"framework_version: {framework_version(root)}\n"
+        "---\n\n"
+        f"# {_TITLES[signal]} — {domain}\n\n"
+        f"{body}\n"
+    )
+    return content, body, coverage
+
+
+def _stored_index_text(root: Path, signal: str,
+                       view: RepositoryView | None) -> str | None:
+    path = root / "things" / "_index" / INDEX_FILES[signal]
+    if view is not None:
+        logical = path.resolve().relative_to(view.root).as_posix()
+        return view.read_text(logical) if view.exists(logical) else None
+    return path.read_text(encoding="utf-8") if path.exists() else None
+
+
+def _in_sync(stored: str | None, body: str) -> bool:
+    if stored is None:
+        return False
+    try:
+        _, ex_body, _ = parse_frontmatter(stored)
+    except Exception:  # conflict markers or other unparseable bytes
+        return False
+    return _stored_index_payload(ex_body) == body.strip()
+
+
+def rebuild_indexes(root: Path, signals: list[str], *,
+                    staged: bool = False) -> dict[str, int]:
+    """Rebuild `signals` to a fixed point; returns {signal: coverage} written.
+
+    Worktree mode (the default) writes every named signal on the first pass,
+    as `index rebuild` always has, then rewrites only what still differs.
+    Staged mode is the merge leg of the pre-commit hook: it reads the staged
+    candidate, touches only indexes deployed there whose body differs from a
+    fresh build, and stages each file it writes — so the merge commit carries
+    the regenerated index and the floor's unchanged drift check reads it in
+    sync. It never deploys an index the candidate does not already carry.
+    """
+    root = Path(root).resolve()
+    idx_dir = root / "things" / "_index"
+    written: dict[str, int] = {}
+    for _ in range(_MAX_PASSES):
+        view = RepositoryView.index(root) if staged else None
+        corpus, _ = scan(root, view)
+        pending: list[tuple[str, str, int]] = []
+        for signal in signals:
+            stored = _stored_index_text(root, signal, view)
+            if staged and stored is None:
+                continue  # not deployed in the candidate — opt-in
+            content, body, coverage = _render_index(root, corpus, signal)
+            if (staged or signal in written) and _in_sync(stored, body):
+                continue
+            pending.append((signal, content, coverage))
+        if not pending:
+            return written
+        idx_dir.mkdir(parents=True, exist_ok=True)
+        paths: list[str] = []
+        for signal, content, coverage in pending:
+            path = idx_dir / INDEX_FILES[signal]
+            path.write_text(content, encoding="utf-8")
+            paths.append(str(path))
+            written[signal] = coverage
+        if staged:
+            subprocess.run(["git", "add", "--", *paths], cwd=root, check=True)
+    raise SystemExit(f"mdllm: derived indexes under {idx_dir} did not "
+                     f"converge in {_MAX_PASSES} passes")
+
+
 def cmd_index(args) -> int:
     root = Path(args.path).resolve()
-    corpus, _ = scan(root)
     signals = [args.signal] if args.signal else ["triggers", "schema",
                                                  "relationships", "provenance"]
+    staged = getattr(args, "staged", False)
+    if args.action == "rebuild":
+        written = rebuild_indexes(root, signals, staged=staged)
+        for signal, coverage in written.items():
+            path = root / "things" / "_index" / INDEX_FILES[signal]
+            print(f"rebuilt {path.relative_to(root)} (coverage {coverage})")
+        if staged and not written:
+            print("derived indexes: the staged candidate is already in sync")
+        return 0
+    if staged:
+        raise SystemExit("mdllm: --staged applies to `index rebuild` only")
+    corpus, _ = scan(root)
     idx_dir = root / "things" / "_index"
     rc = 0
     for signal in signals:
         body, coverage = build_index_body(corpus, signal)
-        fname = INDEX_FILES[signal]
-        path = idx_dir / fname
-        domain = (corpus.schema or {}).get("domain", root.name)
-        title = {"triggers": "Triggers Index", "schema": "Schema Registry",
-                 "relationships": "Relationships Index",
-                 "provenance": "Provenance Index (reverse)"}[signal]
-        content = (
-            "---\n"
-            f"id: {domain}-{signal}-index\n"
-            "type: index\n"
-            "status: live\n"
-            f"index_of: {signal}\n"
-            f"created: {dt.date.today().isoformat()}\n"
-            f"generated: {dt.datetime.now().isoformat(timespec='seconds')}\n"
-            f"generated_from: HEAD@{git_short_sha(root)}\n"
-            f"coverage: {coverage}\n"
-            f"framework_version: {framework_version(root)}\n"
-            "---\n\n"
-            f"# {title} — {domain}\n\n"
-            f"{body}\n"
-        )
-        if args.action == "rebuild":
-            idx_dir.mkdir(parents=True, exist_ok=True)
-            path.write_text(content, encoding="utf-8")
-            print(f"rebuilt {path.relative_to(root)} (coverage {coverage})")
-        else:  # check
-            if not path.exists():
-                print(f"{signal}: no index at {path.relative_to(root)} — not deployed")
-                continue
-            existing = path.read_text(encoding="utf-8")
-            ex_meta, ex_body, _ = parse_frontmatter(existing)
-            if _stored_index_payload(ex_body) != (f"{body}").strip():
-                print(f"{signal}: DRIFT — stored body differs from rebuild; "
-                      f"run `mdllm index {root} rebuild --signal {signal}`")
-                rc = 1
-            else:
-                print(f"{signal}: in sync (coverage {coverage})")
-            for note in _anchor_notes(root, ex_meta or {}, signal):
-                print(f"{signal}: ANCHOR — {note}")
+        path = idx_dir / INDEX_FILES[signal]
+        if not path.exists():
+            print(f"{signal}: no index at {path.relative_to(root)} — not deployed")
+            continue
+        existing = path.read_text(encoding="utf-8")
+        ex_meta, ex_body, _ = parse_frontmatter(existing)
+        if _stored_index_payload(ex_body) != (f"{body}").strip():
+            print(f"{signal}: DRIFT — stored body differs from rebuild; "
+                  f"run `mdllm index {root} rebuild --signal {signal}`")
+            rc = 1
+        else:
+            print(f"{signal}: in sync (coverage {coverage})")
+        for note in _anchor_notes(root, ex_meta or {}, signal):
+            print(f"{signal}: ANCHOR — {note}")
     return rc

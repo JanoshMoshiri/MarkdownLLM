@@ -23,3 +23,9 @@ tools/tests/fixtures/** text eol=lf
 # Windows checkout must expose the same LF bytes on both sides of each pair.
 .claude/commands/** text eol=lf
 .github/prompts/** text eol=lf
+
+# Derived indexes are regenerated, never merged. The mdllm-index driver
+# (registered in local git config by `mdllm install-hook`) keeps one side, and
+# the pre-commit hook rebuilds the deployed indexes while a merge is in
+# progress. Without the driver registered, git merges these as ordinary text.
+things/_index/*.md merge=mdllm-index
