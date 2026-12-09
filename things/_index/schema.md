@@ -3,10 +3,10 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-08
-generated: 2026-12-08T20:33:10
-generated_from: HEAD@b2383be
-coverage: 790
+created: 2026-12-09
+generated: 2026-12-09T19:41:21
+generated_from: HEAD@7342d9e
+coverage: 791
 framework_version: 3.52.0
 ---
 
@@ -14,18 +14,18 @@ framework_version: 3.52.0
 
 | field | things using it |
 |---|---|
-| id | 790 |
-| type | 790 |
-| status | 790 |
-| created | 790 |
-| version | 715 |
-| tags | 682 |
+| id | 791 |
+| type | 791 |
+| status | 791 |
+| created | 791 |
+| version | 716 |
+| tags | 683 |
 | linked_things | 445 |
-| subject | 340 |
-| raised_at | 340 |
-| raised_by | 340 |
-| verdict | 340 |
-| verdict_reason | 340 |
+| subject | 341 |
+| raised_at | 341 |
+| raised_by | 341 |
+| verdict | 341 |
+| verdict_reason | 341 |
 | informed_by | 257 |
 | origin | 255 |
 | session | 245 |
