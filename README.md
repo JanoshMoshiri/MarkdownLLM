@@ -84,7 +84,7 @@ waits for the finance lead's approval.
 
 ```text
 MarkdownLLM/                 the framework: specifications, the mdllm tool, the floor
-└── domains/
+└── domains/                 the folder name is fixed; each workspace inside is yours
     └── your-workspace/      its own git repository, ignored by the framework's
         ├── AGENTS.md        the agent's entry contract
         ├── skills/          how to read, write and run this workspace
@@ -261,7 +261,7 @@ need to know your own workspace.
 git keeps every accepted change with its reason.
 
 **Why "MarkdownLLM"?** Markup pointed text at a parser; markdown pointed it back
-at a person; the LLM is the first machine that reads it on human terms.
+at a person; the LLM is the first machine that reads it the way a person does.
 
 **Is it production-ready?** It runs daily across more than a dozen private
 workspaces — regulated compliance, finance and life operations among them — on

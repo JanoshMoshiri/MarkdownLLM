@@ -48,7 +48,7 @@ them in one place. (Normative sources:
 
 ---
 
-## 1 · Inside a single domain — the life of one commit
+## 1 · Inside a single workspace — the life of one commit
 
 Every Git candidate has a truthful change class: addition, modification,
 deletion, or rename. A new thing has no inbound dependents yet, but can still

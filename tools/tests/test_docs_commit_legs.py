@@ -204,7 +204,7 @@ def test_a_missing_or_hand_edited_commit_legs_block_is_an_error(tmp_path, capsys
 # as validate then coherence, the cue among the advisories that never block,
 # commit-msg as the disclosure boundary alone.
 OLD_DIAGRAM = '''\
-## 1 · Inside a single domain — the life of one commit
+## 1 · Inside a single workspace — the life of one commit
 
 ```mermaid
 flowchart TD
@@ -243,7 +243,7 @@ def test_the_diagram_check_finds_what_the_old_drawing_missed():
 
 
 _GOOD_DIAGRAM = '''\
-## 1 · Inside a single domain — the life of one commit
+## 1 · Inside a single workspace — the life of one commit
 
 ```mermaid
 flowchart TD

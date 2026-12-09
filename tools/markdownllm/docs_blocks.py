@@ -102,7 +102,7 @@ DOCS_BLOCKS: dict[str, tuple[str, ...]] = {
 
 # The estate-mechanics commit diagram: the first mermaid block under this
 # heading is checked against the legs (`_commit_diagram_findings`).
-COMMIT_DIAGRAM_HEADING = "1 · Inside a single domain"
+COMMIT_DIAGRAM_HEADING = "1 · Inside a single workspace"
 
 # The README's verified-install block (documentation arc, package 2). It is
 # built from the release record rather than from a file: the newest commit

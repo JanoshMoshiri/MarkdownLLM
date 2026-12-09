@@ -253,7 +253,6 @@ Next:
        cd "$REPO_DIR"
        code .          # VS Code / Copilot / Cursor (or open the folder in your tool)
   2. Let the agent discover AGENTS.md, then tell it what to build, e.g.:
-       "I want a domain for tracking architectural decisions across our
-        microservices — context, options considered, decision, consequences."
+       "Create a legal workspace for a UK Ltd: contracts, NDAs."
   3. The 20-minute setup guide is docs/quick-setup.md.
 EOF
