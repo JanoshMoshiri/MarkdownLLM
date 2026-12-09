@@ -144,6 +144,55 @@ def _raise_hook_failure(
     raise original
 
 
+# The derived-index merge driver. A `things/_index/*` file is regenerated,
+# never merged, so `.gitattributes` names `merge=mdllm-index` for it and this
+# driver settles the file by keeping our side (`true` leaves %A untouched and
+# reports success). The pre-commit hook then rebuilds the deployed indexes
+# from the merged corpus while MERGE_HEAD exists (`index rebuild --staged`).
+# Git reads drivers only from config, never from the tree, so installing the
+# floor registers it — local repository config only. A clone without it falls
+# back to git's ordinary text merge: the old conflict, never a silent pass.
+MERGE_DRIVER = "mdllm-index"
+MERGE_DRIVER_COMMAND = "true"
+MERGE_DRIVER_NAME = ("mdllm derived index: keep one side; the pre-commit "
+                     "hook regenerates it")
+
+
+def _git_config(repo: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(repo), "config", "--local", *args],
+                          capture_output=True, text=True)
+
+
+def register_merge_driver(root: Path) -> str:
+    """Register the index merge driver; returns 'registered', 'current' or
+    'foreign' (an operator-set driver of the same name is never replaced)."""
+    repo = repository_root(Path(root).resolve())
+    key = f"merge.{MERGE_DRIVER}.driver"
+    existing = _git_config(repo, "--get", key)
+    current = existing.stdout.strip() if existing.returncode == 0 else None
+    if current == MERGE_DRIVER_COMMAND:
+        return "current"
+    if current is not None:
+        return "foreign"
+    for k, v in ((f"merge.{MERGE_DRIVER}.name", MERGE_DRIVER_NAME),
+                 (key, MERGE_DRIVER_COMMAND)):
+        result = _git_config(repo, k, v)
+        if result.returncode != 0:
+            sys.exit(f"mdllm: could not register the {MERGE_DRIVER} merge "
+                     f"driver: {result.stderr.strip()}")
+    return "registered"
+
+
+def unregister_merge_driver(root: Path) -> bool:
+    """Remove the driver only when it is still the one install registered."""
+    repo = repository_root(Path(root).resolve())
+    existing = _git_config(repo, "--get", f"merge.{MERGE_DRIVER}.driver")
+    if existing.returncode != 0 or existing.stdout.strip() != MERGE_DRIVER_COMMAND:
+        return False
+    return _git_config(repo, "--remove-section",
+                       f"merge.{MERGE_DRIVER}").returncode == 0
+
+
 def install_hook(root: Path) -> str:
     """Install mdllm's three hooks without overwriting operator hooks.
 
@@ -198,6 +247,7 @@ def install_hook(root: Path) -> str:
     finally:
         for tmp, _ in staged.values():
             tmp.unlink(missing_ok=True)
+    register_merge_driver(repo)
     return rel
 
 
@@ -230,6 +280,7 @@ def uninstall_hook(root: Path) -> Path:
     except BaseException as exc:
         rollback = _restore_applied_hooks(applied)
         _raise_hook_failure("uninstall", exc, rollback)
+    unregister_merge_driver(repo)
     return hooks_dir
 
 
@@ -243,6 +294,13 @@ def cmd_install_hook(args) -> int:
     hooks_dir = resolve_hooks_dir(root)
     print(f"installed {hooks_dir / 'pre-commit'} + {hooks_dir / 'commit-msg'} "
           f"+ {hooks_dir / 'post-commit'} (mdllm via {rel})")
+    if register_merge_driver(root) == "foreign":
+        print(f"merge driver: merge.{MERGE_DRIVER}.driver is set to something "
+              f"else in this repository's config — left as the operator set it")
+    else:
+        print(f"merge driver: merge.{MERGE_DRIVER} registered in local git "
+              f"config (things/_index/ merges keep one side; pre-commit "
+              f"regenerates)")
     # The execution test fires a real pre-commit, which is a full validate.
     # On a large domain that is minutes, and chaining it in a harness silently
     # blew a 120s tool timeout and read as a hang (field report 2026-08-13).

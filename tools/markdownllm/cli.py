@@ -16,6 +16,9 @@ unqualified heading — a hand list drifts; argparse does not):
                        relationship triggers (and blocked_duration) are listed
                        as not mechanically evaluable — left to the agent.
   index    [path] check|rebuild [--signal triggers|schema|relationships|provenance]
+                       Rebuild repeats until stable (one run suffices).
+                       rebuild --staged: the pre-commit hook's merge leg —
+                       staged candidate, deployed indexes only, result staged.
   touchpoints <id> [path]  Assimilate beat (change-reconciliation): the declared
                        inbound set + literal references for one thing — "what did
                        I just put at risk?". Human-invoked, never hooked; live.
@@ -63,7 +66,9 @@ unqualified heading — a hand list drifts; argparse does not):
                        gate and the close follow the repository's git gate:
                        the framework root blocks, other repositories report
                        unless their schema declares `options: {git_gate:
-                       block}`.
+                       block}`. Also registers the mdllm-index merge driver
+                       in local git config (derived indexes keep one side;
+                       pre-commit regenerates them during a merge).
   precommit [path]     The pre-commit legs run concurrently against one
                        frozen candidate tree; composes the individual
                        commands without changing their semantics.
@@ -229,6 +234,10 @@ def build_cli() -> argparse.ArgumentParser:
     i.add_argument("path", nargs="?", default=".")
     i.add_argument("action", choices=["check", "rebuild"])
     i.add_argument("--signal", choices=["triggers", "schema", "relationships", "provenance"])
+    i.add_argument("--staged", action="store_true",
+                   help="rebuild: read the staged candidate, regenerate only "
+                        "deployed indexes that differ, and stage them (the "
+                        "pre-commit hook's merge leg)")
     i.set_defaults(fn=cmd_index)
 
     tp = sub.add_parser("touchpoints", help="Assimilate beat: what a thing's change "

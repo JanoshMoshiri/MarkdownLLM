@@ -66,8 +66,9 @@ flowchart TD
     accTitle: The life of one commit inside a single workspace
     accDescr {
         A top-to-bottom sequence with two rails. Writing or modifying a thing
-        enters the pre-commit floor, whose legs all read the frozen index
-        candidate: the disclosure boundary, validation for structure, schema
+        enters the pre-commit floor. During a merge it first regenerates the
+        derived indexes from the staged merge result and stages them; then
+        its legs all read the frozen index candidate: the disclosure boundary, validation for structure, schema
         and references, and coherence for generated artifacts, which block;
         and the cue gate, which asks whether a changed definition surface has
         a cue on record and blocks or only reports, as the repository's git
@@ -87,6 +88,7 @@ flowchart TD
     }
     W["Add · modify · delete · rename"]
     subgraph FLOOR["Pre-commit — the floor, over the frozen index candidate"]
+        IX["index rebuild --staged<br/>merge in progress only: derived indexes regenerated and staged before the freeze (blocks if it cannot)"]
         BD["boundary --quiet<br/>disclosure terms (blocks)"]
         V["validate --view index<br/>structure · schema · refs (blocks)"]
         C["coherence --view index<br/>generated artifacts fresh (blocks)"]

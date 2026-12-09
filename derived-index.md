@@ -2,7 +2,7 @@
 id: derived-index-specification
 type: specification
 status: draft
-version: 1.2
+version: 1.3
 created: 2026-06-08
 linked_things:
   - id: thing-specification
@@ -123,7 +123,11 @@ Incremental update can still drift: a hand-edited thing, a `git revert`, a file 
 - On explicit request ("rebuild the indexes")
 - When `framework_version` in the index lags the current framework
 
-Rebuild is authoritative: discard the index body, re-scan all things, regenerate, and reset all provenance fields. A rebuild can never be wrong relative to the things — that is the whole point of keeping the things as the source of truth.
+Rebuild is authoritative: discard the index body, re-scan all things, regenerate, and reset all provenance fields. A rebuild can never be wrong relative to the things — that is the whole point of keeping the things as the source of truth. One `mdllm index . rebuild` reaches that state: index things are things, so the schema index counts their own fields, and a rebuild over an index file that is absent or does not parse rescans and repeats until it is stable.
+
+### 3. Merges — regenerated, never merged
+
+Two branches that both touched things both rebuilt the indexes, so a text merge of `things/_index/*` conflicts every time, and the conflict carries no information: the merged things already say what the index must be. `.gitattributes` names `merge=mdllm-index` for those files; `mdllm install-hook` registers that driver in the repository's local git config (git never reads drivers from the tree), and it keeps one side. While `MERGE_HEAD` exists, the pre-commit hook runs `mdllm index . rebuild --staged` before it freezes the candidate: the deployed indexes are regenerated from the staged merge result and staged, so the merge commit carries them and the drift check — unchanged — reads them in sync. This covers every merge that commits through pre-commit (`--no-commit`, or any merge that stopped on another conflict). A merge git commits by itself runs no commit hook, so it can land the kept side stale; the next ordinary commit is then refused by the drift check until the index is rebuilt. A clone without the driver registered falls back to the old text conflict, never to a silent pass.
 
 ## Drift Safety — Validation
 

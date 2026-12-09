@@ -61,7 +61,7 @@ Requires Python 3.10+ and PyYAML (`tiktoken` optional, for `tokens`).
 | `external-trust` | `mdllm external-trust [--path PATH] [--hash EXPECTED_HASH] [--allow {command,network,headers,body-read} [{command,network,headers,body-read} ...]] {review,trust,revoke} [server]` | review, hash-confirm, or revoke clone-local authority for one .mcp.json server entry; repository content is inert by default |
 | `harness-event` | `mdllm harness-event {claude-code,codex,cowork,openclaw,perplexity} {session-start,post-write,pre-commit} path definition_hash` | internal project-hook dispatch for one ordered lifecycle binding |
 | `imports-check` | `mdllm imports-check [path]` | re-quarantine-on-drift: check a domain's external imports against their sources' exposed faces (both directions: stale = source moved, diverged = mirror moved) |
-| `index` | `mdllm index [--signal {triggers,schema,relationships,provenance}] [path] {check,rebuild}` | check or rebuild derived indexes |
+| `index` | `mdllm index [--signal {triggers,schema,relationships,provenance}] [--staged] [path] {check,rebuild}` | check or rebuild derived indexes |
 | `install-hook` | `mdllm install-hook [--no-test] [--uninstall] [path]` | install the three mdllm git hooks (pre-commit, commit-msg, post-commit) and execution-test pre-commit where git supports it |
 | `kernel` | `mdllm kernel [--check] [path]` | generate kernel.md from spec kernel blocks |
 | `mcp-serve` | `mdllm mcp-serve [--http] [--port PORT] [--host HOST] [--token [TOKEN]] path` | serve a domain's exposed face over MCP — the cross-domain producing side (read-only). Default transport is stdio (the client spawns the server); --http serves the same face over Streamable HTTP, loopback-only (public exposure waits for the OAuth 2.1 leg) |
@@ -154,6 +154,7 @@ runs; the git gate below does not govern that earlier refusal (see
 
 | Hook | Leg | Refuses the commit | When it refuses |
 |---|---|---|---|
+| `pre-commit` | `mdllm index rebuild --staged` | always | could not regenerate the derived indexes for this merge |
 | `pre-commit` | `mdllm boundary --quiet` | always | staged content crosses the disclosure boundary |
 | `pre-commit` | `mdllm validate --quiet --view index` | always | validation Errors |
 | `pre-commit` | `mdllm coherence --quiet --view index` | always | coherence Errors — a generated artifact (kernel/index) or the spec catalog is stale |

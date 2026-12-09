@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-08
-generated: 2026-12-08T20:33:10
-generated_from: HEAD@b2383be
-coverage: 790
+created: 2026-12-09
+generated: 2026-12-09T19:55:31
+generated_from: HEAD@7342d9e
+coverage: 792
 framework_version: 3.52.0
 ---
 
@@ -659,6 +659,7 @@ framework_version: 3.52.0
 - cue-derivation-shape-brief-2026-08-2026-09-13 --subject--> derivation-shape-brief-2026-08
 - cue-derivation-shape-settled-2026-08-2026-09-13 --subject--> derivation-shape-settled-2026-08
 - cue-derived-index-specification-2026-09-12 --subject--> derived-index-specification
+- cue-derived-index-specification-2026-12-09 --subject--> derived-index-specification
 - cue-directional-graph-reads-come-in-inbound-outbound-pairs-2026-10-22 --subject--> directional-graph-reads-come-in-inbound-outbound-pairs
 - cue-domain-refresh-specification-2026-09-13 --subject--> domain-refresh-specification
 - cue-domain-refresh-specification-2026-10-27 --subject--> domain-refresh-specification
@@ -675,6 +676,7 @@ framework_version: 3.52.0
 - cue-estate-mechanics-guide-2026-12-03 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-12-05 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-12-07 --subject--> estate-mechanics-guide
+- cue-estate-mechanics-guide-2026-12-09 --subject--> estate-mechanics-guide
 - cue-estate-retrospective-synthesis-2026-08-2026-09-13 --subject--> estate-retrospective-synthesis-2026-08
 - cue-estate-retrospective-synthesis-2026-08-2026-12-07 --subject--> estate-retrospective-synthesis-2026-08
 - cue-estate-workflow-derivation-2026-09-13 --subject--> estate-workflow-derivation
