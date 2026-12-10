@@ -30,7 +30,21 @@ _WALK_PRUNE = frozenset({
     ".git", ".venv", "venv", ".env", "node_modules", "__pycache__",
     ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox", ".eggs",
     ".idea", ".vs", ".cache",
+    # Nested workspaces: each is its own repository, ignored by the outer one
+    # (`.gitignore` names `domain/` and `domains/`), so the COMMIT arm never
+    # lists them and the corpus scan already excludes them by name
+    # (model.DEFAULT_EXCLUDES). Walking them only cost time — the private
+    # workspaces under `domain/` are most of the files a framework-root walk
+    # stat'd (archive-into-git Phase 0).
+    "domain", "domains",
 })
+
+# Repository-relative directories pruned by their whole path, for the names
+# too common to prune everywhere: `.claude/` itself is walked (its commands
+# and settings are tracked), but `.claude/worktrees/` holds other checkouts
+# of this same repository — a full second (and third...) corpus per agent
+# worktree, which took worktree-view coherence from ~6s to ~45s.
+_WALK_PRUNE_PATHS = frozenset({".claude/worktrees"})
 
 
 class RepositoryViewError(RuntimeError):
@@ -213,6 +227,11 @@ class RepositoryView:
                 # — 36s at the framework root, which pushed the session-start
                 # hook past its 60s budget (2026-08-20).
                 dirnames[:] = [d for d in dirnames if d not in _WALK_PRUNE]
+                if _WALK_PRUNE_PATHS:
+                    here = Path(dirpath).relative_to(self.root).as_posix()
+                    prefix = "" if here == "." else here + "/"
+                    dirnames[:] = [d for d in dirnames
+                                   if prefix + d not in _WALK_PRUNE_PATHS]
                 for name in filenames:
                     if suffix is not None and not name.endswith(suffix):
                         continue

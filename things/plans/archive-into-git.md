@@ -2,7 +2,7 @@
 id: archive-into-git
 type: plan
 status: in-progress
-version: 1.0
+version: 1.1
 created: 2026-12-10
 priority: high
 tags: [metabolism, archive, lifecycle, outflow, floor, git]
@@ -68,7 +68,7 @@ hold what is live (`archive-into-git-evidence-2026-12-10`).
 
 ## Phases
 
-- [ ] **0. The walk prunes private and worktree folders.** Path walks skip
+- [x] **0. The walk prunes private and worktree folders.** Path walks skip
       `domain/` and `.claude/worktrees/` (`repository_view.py`
       `_WALK_PRUNE`); worktree-view coherence ~45 s → ~6 s.
 - [ ] **1. Register and floor.** The register, validate resolving archived
