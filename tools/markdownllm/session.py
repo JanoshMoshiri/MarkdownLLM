@@ -280,6 +280,30 @@ def _cue_lines(domain: Path, corpus) -> list[str]:
     return lines
 
 
+def _archive_lines(corpus) -> list[str]:
+    """How many things left the tree into git since the digest's baseline
+    (archive-into-git): an archive removes a file and leaves no cue, so its
+    loud half is this line. Quiet when nothing was archived in the window."""
+    if corpus is None or not corpus.archived:
+        return []
+    try:
+        from .archive import archived_since
+        from .touchpoints import cue_baseline
+        since, why = cue_baseline(corpus)
+        rows = archived_since(corpus, since)
+    except Exception:
+        return []
+    if not rows:
+        return []
+    shown = ", ".join(f"`{r.id}`" for r in rows[:6])
+    more = f" and {len(rows) - 6} more" if len(rows) > 6 else ""
+    return [f"- **Archived since {since} ({len(rows)}):** finished things that "
+            f"left the tree into git — {shown}{more}; read one with `git show "
+            f"<archived_from>:<path>` from `things/_archive.yaml`, bring one "
+            f"back with `mdllm archive . --restore <id>` only if live work "
+            f"relies on it ({len(corpus.archived)} archived in all; baseline: {why})."]
+
+
 def _verified_flips_recent(domain: Path) -> list[str]:
     """`verified: true` flips since the last `session-end:` commit (fallback:
     the last 15 commits) — the visibility leg of the quarantine flip
@@ -975,6 +999,7 @@ def cmd_session_start(args) -> int:
 
     out.extend(_orient_forward(domain, session_corpus))
     out.extend(_cue_lines(domain, session_corpus))
+    out.extend(_archive_lines(session_corpus))
     # The let-go list (the-reckoning-is-the-digestion-beat-2026-10-05; moved
     # here from the unattended run on 2026-12-05, the operator's approval):
     # what the reckoning found finished, by id, with the question the live

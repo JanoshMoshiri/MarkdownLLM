@@ -2,7 +2,7 @@
 id: session-memory-specification
 type: specification
 status: evolving
-version: 1.15
+version: 1.16
 created: 2026-05-27
 linked_things:
   - id: thing-specification
@@ -92,7 +92,7 @@ linked_things:
 |--------|---------|
 | `active` | Still live — needs to return in a future session |
 | `promoted` | Crystallised into a spec, decision, or domain thing — `promoted_to` field is populated |
-| `dismissed` | Considered and deliberately set aside — kept for audit trail, not deleted |
+| `dismissed` | Considered and deliberately set aside — kept for audit trail, never deleted by hand; archived into git once nothing live cites it (`thing.md` → Archiving) |
 
 **Location:** `things/insights/` within the domain.
 
@@ -392,6 +392,20 @@ unattended run's drafts, and that run needed a sign-in nobody was present to
 renew. Now it needs no unattended identity, works in every harness and every
 workspace, and the dispatcher's drafts are adopted when they exist but are
 not required.
+
+**The close archives what it finished** (archive-into-git, ruled
+2026-12-10). The mechanical band carries one more item: the finished things
+in `things/` that no live thing references. `--apply` removes them, stages
+their register rows and the rebuilt indexes, and names the commit —
+`archive:` first, alone, then the rest as `reckon:`. It is part of the band,
+not a decision: it adds nothing to the ten a day. A thing finished in the
+delta in hand — or whose last live referrer settled there — waits for the
+next close, because the archive pins `HEAD` and a `session-end:` commit must
+never be refused for an archive its own disposition made possible. The rate
+counts an archive as a disposal (`disposed N (M archived)`), and the
+session-start digest names what was archived since its baseline, so the
+outflow stays loud without the dangling-reference Error it used to make
+(`thing.md` → Archiving).
 
 **A disposition is not a walk.** A change that only records a disposition — a
 status the reckoning moved, a hold and its reason, a look-again date, a

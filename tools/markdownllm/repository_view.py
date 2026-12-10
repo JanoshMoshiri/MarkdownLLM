@@ -30,8 +30,14 @@ _WALK_PRUNE = frozenset({
     ".git", ".venv", "venv", ".env", "node_modules", "__pycache__",
     ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox", ".eggs",
     ".idea", ".vs", ".cache",
+    # Nested workspaces: each is its own repository, ignored by the outer one
+    # (`.gitignore` names `domain/` and `domains/`), so the COMMIT arm never
+    # lists them and the corpus scan already excludes them by name
+    # (model.DEFAULT_EXCLUDES). Walking them only cost time — the private
+    # workspaces under `domain/` are most of the files a framework-root walk
+    # stat'd (archive-into-git Phase 0).
+    "domain", "domains",
 })
-
 
 class RepositoryViewError(RuntimeError):
     """The requested repository view could not be constructed or read."""
@@ -213,6 +219,15 @@ class RepositoryView:
                 # — 36s at the framework root, which pushed the session-start
                 # hook past its 60s budget (2026-08-20).
                 dirnames[:] = [d for d in dirnames if d not in _WALK_PRUNE]
+                # A nested directory holding `.git` (a directory for a nested
+                # repository, a file for a linked worktree) is another
+                # checkout: its files are not this repository's, and the
+                # COMMIT arm lists none of them. Agent worktrees of this same
+                # repository live inside it, each a full second corpus — they
+                # took worktree-view coherence from ~6s to ~45s
+                # (archive-into-git Phase 0).
+                dirnames[:] = [d for d in dirnames
+                               if not os.path.lexists(os.path.join(dirpath, d, ".git"))]
                 for name in filenames:
                     if suffix is not None and not name.endswith(suffix):
                         continue

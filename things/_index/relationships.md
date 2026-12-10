@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-10
-generated: 2026-12-10T11:01:26
-generated_from: HEAD@b073815
-coverage: 796
+generated: 2026-12-10T11:49:22
+generated_from: HEAD@15e3d87
+coverage: 807
 framework_version: 3.52.0
 ---
 
@@ -611,6 +611,7 @@ framework_version: 3.52.0
 - cue-belief-revision-specification-2026-09-13 --subject--> belief-revision-specification
 - cue-belief-revision-specification-2026-10-05 --subject--> belief-revision-specification
 - cue-belief-revision-specification-2026-10-08 --subject--> belief-revision-specification
+- cue-belief-revision-specification-2026-12-10 --subject--> belief-revision-specification
 - cue-calculation-reference-2026-12-05 --subject--> calculation-reference
 - cue-calculation-reference-2026-12-07 --subject--> calculation-reference
 - cue-carrier --references--> an-owed-act-is-not-a-false-fact
@@ -669,6 +670,7 @@ framework_version: 3.52.0
 - cue-derivation-shape-settled-2026-08-2026-09-13 --subject--> derivation-shape-settled-2026-08
 - cue-derived-index-specification-2026-09-12 --subject--> derived-index-specification
 - cue-derived-index-specification-2026-12-09 --subject--> derived-index-specification
+- cue-derived-index-specification-2026-12-10 --subject--> derived-index-specification
 - cue-directional-graph-reads-come-in-inbound-outbound-pairs-2026-10-22 --subject--> directional-graph-reads-come-in-inbound-outbound-pairs
 - cue-domain-refresh-specification-2026-09-13 --subject--> domain-refresh-specification
 - cue-domain-refresh-specification-2026-10-27 --subject--> domain-refresh-specification
@@ -741,6 +743,7 @@ framework_version: 3.52.0
 - cue-framework-map-2026-12-05 --subject--> framework-map
 - cue-framework-map-2026-12-07 --subject--> framework-map
 - cue-framework-map-2026-12-08 --subject--> framework-map
+- cue-framework-map-2026-12-10 --subject--> framework-map
 - cue-framework-map-cloud-2026-09-24 --references--> codex-cloud-workspace
 - cue-framework-map-cloud-2026-09-24 --subject--> framework-map
 - cue-framework-retrospective-2026-08b-2026-09-24 --subject--> framework-retrospective-2026-08b
@@ -758,6 +761,7 @@ framework_version: 3.52.0
 - cue-git-workflow-specification-2026-12-02 --subject--> git-workflow-specification
 - cue-git-workflow-specification-2026-12-02-git-gate-report-only --subject--> git-workflow-specification
 - cue-git-workflow-specification-2026-12-03 --subject--> git-workflow-specification
+- cue-git-workflow-specification-2026-12-10 --subject--> git-workflow-specification
 - cue-git-workflow-specification-retro-2026-09-13 --subject--> git-workflow-specification
 - cue-glossary-2026-10-20 --subject--> glossary
 - cue-glossary-2026-10-27 --subject--> glossary
@@ -858,6 +862,7 @@ framework_version: 3.52.0
 - cue-run-eval-cycle-0-review-catch-baseline-2026-11-2026-12-07 --subject--> run-eval-cycle-0-review-catch-baseline-2026-11
 - cue-scaffold-declares-visibility-2026-12-07 --subject--> scaffold-declares-visibility
 - cue-scalability-guide-2026-10-20 --subject--> scalability-guide
+- cue-scalability-guide-2026-12-10 --subject--> scalability-guide
 - cue-seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15-2026-10-24 --subject--> seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15
 - cue-serve-side-blindness-dissolves-into-composition-2026-09-13 --subject--> serve-side-blindness-dissolves-into-composition
 - cue-session-memory-specification-2026-09-12 --subject--> session-memory-specification
@@ -868,6 +873,7 @@ framework_version: 3.52.0
 - cue-session-memory-specification-2026-12-02 --subject--> session-memory-specification
 - cue-session-memory-specification-2026-12-02-git-gate-report-only --subject--> session-memory-specification
 - cue-session-memory-specification-2026-12-05 --subject--> session-memory-specification
+- cue-session-memory-specification-2026-12-10 --subject--> session-memory-specification
 - cue-session-memory-specification-own-tail-2026-09-13 --subject--> session-memory-specification
 - cue-session-start-hardening-2026-09-13 --subject--> session-start-hardening
 - cue-session-start-hardening-2026-10-20 --subject--> session-start-hardening
@@ -886,6 +892,7 @@ framework_version: 3.52.0
 - cue-standing-watch-specification-2026-11-27 --subject--> standing-watch-specification
 - cue-standing-watch-specification-2026-12-01 --subject--> standing-watch-specification
 - cue-standing-watch-specification-2026-12-05 --subject--> standing-watch-specification
+- cue-standing-watch-specification-2026-12-10 --subject--> standing-watch-specification
 - cue-structural-pointers-need-reverse-edge-indexing-2026-10-17 --subject--> structural-pointers-need-reverse-edge-indexing
 - cue-substrate-floor-development-2026-09-13 --subject--> substrate-floor-development
 - cue-substrate-native-a2a-2026-09-22 --subject--> substrate-native-a2a
@@ -908,11 +915,14 @@ framework_version: 3.52.0
 - cue-the-seat-2026-12-07 --subject--> the-seat
 - cue-the-substrate-is-a-discipline-prosthesis-2026-10-08 --subject--> the-substrate-is-a-discipline-prosthesis
 - cue-the-verdict-is-asked-where-the-change-lands-2026-10-05-2026-10-05 --subject--> the-verdict-is-asked-where-the-change-lands-2026-10-05
+- cue-thing-lifecycle-specification-2026-12-10 --subject--> thing-lifecycle-specification
 - cue-thing-specification-2026-09-12 --subject--> thing-specification
 - cue-thing-specification-2026-10-20 --subject--> thing-specification
+- cue-thing-specification-2026-12-10 --subject--> thing-specification
 - cue-thing-specification-own-tail-2026-09-13 --subject--> thing-specification
 - cue-ticket-is-the-ad-hoc-carrier-2026-09-30-2026-11-03 --subject--> ticket-is-the-ad-hoc-carrier-2026-09-30
 - cue-toolbox-2026-12-07 --subject--> toolbox
+- cue-toolbox-2026-12-10 --subject--> toolbox
 - cue-trigger-specification-2026-09-12 --subject--> trigger-specification
 - cue-unattended-cue-carrier-2026-09-12-own-tail-2026-09-13 --subject--> unattended-cue-carrier-2026-09-12
 - cue-unattended-cue-carrier-2026-09-12-provenance-2026-09-13 --subject--> unattended-cue-carrier-2026-09-12
@@ -920,6 +930,7 @@ framework_version: 3.52.0
 - cue-validate-thing-specification-2026-09-12 --subject--> validate-thing-specification
 - cue-validate-thing-specification-2026-09-26 --subject--> validate-thing-specification
 - cue-validate-thing-specification-2026-10-17 --subject--> validate-thing-specification
+- cue-validate-thing-specification-2026-12-10 --subject--> validate-thing-specification
 - cue-validate-thing-specification-dark-region-2026-09-12 --subject--> validate-thing-specification
 - cue-vendor-harness-adapter-foundation-2026-09-24 --subject--> vendor-harness-adapter-foundation
 - cue-vendor-harness-adapter-foundation-2026-09-26 --subject--> vendor-harness-adapter-foundation

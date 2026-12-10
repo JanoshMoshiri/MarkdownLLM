@@ -30,6 +30,11 @@ unqualified heading — a hand list drifts; argparse does not):
                        (`computed:` blocks): the floor does every sum, so a
                        figure is computed rather than asserted. Reports, never
                        writes. Exit 1 on disagreement or non-evaluability.
+  archive  [path] [--apply [--id ID...]] [--restore ID]  Archive into git:
+                       list the finished things in `things/` no live thing
+                       references; --apply removes them, writes the register
+                       rows and stages it all for an `archive:` commit;
+                       --restore brings one back from its pin.
   cascade  <id> [path] Post-completion cascade (write.thing.md): the declared
                        downstream set a thing's completion unblocks — "what did I
                        just unblock?". Mirror of touchpoints; reports, never applies.
@@ -89,6 +94,7 @@ from .adapters import names as adapter_names, selection_choices
 from .boundary import cmd_boundary
 from .precommit import cmd_precommit
 from .adapter_install import run_adapter_install
+from .archive import cmd_archive
 from .calc import cmd_calc
 from .cascade import cmd_cascade
 from .coherence import cmd_coherence
@@ -245,6 +251,23 @@ def build_cli() -> argparse.ArgumentParser:
     tp.add_argument("id", help="the thing id to assimilate around")
     tp.add_argument("path", nargs="?", default=".")
     tp.set_defaults(fn=cmd_touchpoints)
+
+    ar = sub.add_parser("archive", help="archive into git: list the finished "
+                        "things in `things/` that no live thing references; "
+                        "--apply removes them and stages a register row each "
+                        "(commit as `archive:`); --restore brings one back")
+    ar.add_argument("path", nargs="?", default=".")
+    ar.add_argument("--apply", action="store_true",
+                    help="remove the candidates, write their register rows "
+                         "(archived_from = HEAD), rebuild the deployed indexes "
+                         "and stage it all; the caller commits as `archive:`")
+    ar.add_argument("--id", action="append", metavar="ID",
+                    help="with --apply: only this candidate (repeatable); a "
+                         "non-candidate is refused with its reason")
+    ar.add_argument("--restore", metavar="ID",
+                    help="the deliberate return: the file from its pin, its "
+                         "register row removed, both staged")
+    ar.set_defaults(fn=cmd_archive)
 
     cs = sub.add_parser("cascade", help="post-completion cascade: what a thing's "
                                         "completion unblocks downstream (mirror of touchpoints)")

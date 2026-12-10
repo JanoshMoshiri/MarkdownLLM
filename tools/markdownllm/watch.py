@@ -140,8 +140,17 @@ class BoardChange:
 class _Gone:
     thing_id: str
     was: str
+    # Set when the id left the tree in an archive (archive-into-git): the
+    # register row's last status and pin. An archived thing was finished and
+    # nothing live referenced it, so nothing can be in flight on it.
+    archived_at: str | None = None
 
     def line(self) -> str:
+        if self.archived_at:
+            return (f"ARCHIVED: {self.thing_id} left the board (was "
+                    f"{self.was}) — archived into git at "
+                    f"{self.archived_at[:12]}; it was finished, nothing to "
+                    "stop.")
         return (f"GONE: {self.thing_id} left the board (was {self.was}) — "
                 "deleted, renamed, or moved off this definition or run. If "
                 "work on it is in flight, stop and check.")
@@ -1069,7 +1078,13 @@ def _watch_loop(config: WatchConfig, stage_ids: set[str],
                 woke = woke or change.wakes
             for missing in gone:
                 # The analogue of the sibling's vanished line: the event that
-                # must stop anything in flight, for any role.
+                # must stop anything in flight, for any role. An archive is
+                # the one departure that is not: it is reported, not rung.
+                row = corpus.archived.get(missing.thing_id)
+                if row is not None:
+                    missing.archived_at = row.archived_from
+                    print(missing.line())
+                    continue
                 print(missing.line())
                 woke = True
             notes = diff_notes(state.board, board, state.content, content,

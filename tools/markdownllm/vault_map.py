@@ -86,6 +86,9 @@ class DomainMap:
     unreadable: int = 0     # files the scan could not parse
     links: int = 0
     unresolved: int = 0
+    # {id: (status, archived_from)} from the archive register: ids that left
+    # the tree into git (archive-into-git) resolve as archived, not missing.
+    archived: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -117,6 +120,8 @@ def _read_domain(vault: Path, root: Path) -> DomainMap:
         return dm
     dm.unreadable = sum(1 for f in findings if f.severity == "Error")
     dm.open_ids = open_loops(corpus)
+    dm.archived = {row.id: (row.status, row.archived_from)
+                   for row in corpus.archived.values()}
     for t in corpus.things:
         if not t.id:
             continue
@@ -144,6 +149,7 @@ class Resolver:
     def __init__(self, domains: list[DomainMap]):
         self._local: dict[str, dict[str, Entry]] = {}
         self._all: dict[str, list[Entry]] = {}
+        self._archived: dict[str, dict] = {dm.name: dm.archived for dm in domains}
         for dm in domains:
             local = self._local.setdefault(dm.name, {})
             for e in sorted(dm.entries, key=lambda e: (e.mirror, e.vpath)):
@@ -164,6 +170,10 @@ class Resolver:
 
     def link(self, thing_id: str, domain: str) -> tuple[str, bool]:
         target, why = self.find(thing_id, domain)
+        archived = self._archived.get(domain, {}).get(thing_id)
+        if target is None and archived is not None:
+            status, pin = archived
+            return f"`{thing_id}` (archived, {status}, in git at `{pin[:7]}`)", True
         if target is None:
             return f"`{thing_id}` ({why})", False
         return f"[[{target}|{thing_id}]]", True

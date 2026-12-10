@@ -524,3 +524,36 @@ def test_index_scan_git_spawn_count_is_bounded(tmp_path: Path, monkeypatch) -> N
     # deliberately above the exact count so incidental fixed calls do not
     # make the test brittle.
     assert len(calls) <= 6, [" ".join(c) for c in calls]
+
+
+def test_worktree_walk_prunes_nested_workspaces_and_agent_worktrees(
+        tmp_path: Path) -> None:
+    """archive-into-git Phase 0: `domain/`, `domains/` and any nested checkout
+    (a directory holding `.git` — an agent worktree under `.claude/worktrees/`)
+    are other repositories (ignored by this one, so the COMMIT arm never lists
+    them); the worktree walk skips them too. `.claude/` itself is still walked
+    and a view rooted at a folder named `domain` still lists its own files."""
+    root = tmp_path / "repo"
+    _init_repo(root)
+    _write(root, ".gitignore", "domain/\ndomains/\n.claude/worktrees/\n")
+    _write(root, "things/a.md", _validation_thing())
+    _write(root, "domain/private/things/x.md", _thing("private"))
+    _write(root, "domains/other/things/y.md", _thing("other"))
+    _write(root, ".claude/worktrees/agent-1/things/a.md", _validation_thing())
+    _write(root, ".claude/worktrees/agent-1/.git", "gitdir: elsewhere\n")
+    _write(root, "domain/private/.git/HEAD", "ref: refs/heads/main\n")
+    _write(root, ".claude/commands/orient.md", "# orient\n")
+    _commit_all(root, "seed")
+
+    worktree = {p.as_posix() for p in RepositoryView.worktree(root).list_paths()}
+    commit = {p.as_posix() for p in RepositoryView.commit(root).list_paths()}
+    assert "things/a.md" in worktree
+    assert ".claude/commands/orient.md" in worktree
+    assert not [p for p in worktree if p.startswith(
+        ("domain/", "domains/", ".claude/worktrees/"))]
+    assert worktree == commit
+
+    nested = tmp_path / "domain"
+    _write(nested, "things/own.md", _validation_thing())
+    assert [p.as_posix() for p in RepositoryView.worktree(nested).list_paths()] \
+        == ["things/own.md"]

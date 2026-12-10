@@ -185,6 +185,12 @@ def structural_pin_findings(root: Path, corpus: Corpus) -> list[Finding]:
             if pin.scope is not CommitPinScope.LOCAL or pin.resolved_elsewhere:
                 continue
             declared.append((name, pin.field, pin.pin))
+    # The archive register's pins (archive-into-git): each row's
+    # `archived_from` is a local commit pin like any other, read from
+    # `git rev-parse` when the archive was applied, and resolved here.
+    for row in sorted(corpus.archived.values(), key=lambda r: r.id):
+        declared.append((row.id, "archive register `archived_from`",
+                         row.archived_from))
     if not declared:
         return []
 
@@ -232,4 +238,82 @@ def structural_pin_findings(root: Path, corpus: Corpus) -> list[Finding]:
             f"({depth.horizon()}) — they may be valid pins below the boundary "
             f"or transcription errors; this run cannot tell. Run "
             f"{UNSHALLOW_REMEDY} and re-validate"))
+    return findings
+
+
+def archive_register_findings(root: Path, corpus: Corpus) -> list[Finding]:
+    """Every archive register row must describe a real archive (archive-into-git).
+
+    Three checks per row, beside the pin resolution `structural_pin_findings`
+    already makes for `archived_from`:
+
+    * **absent now** — an id archived and also live in the tree is a restore
+      left half done (Error);
+    * **finished** — the row's last status is terminal for its type under the
+      domain schema: only finished things are archived (Error);
+    * **present at its pin** — the file is at `path` in `archived_from`, so a
+      reader can always get it back (Error; a shallow clone that cannot see
+      the commit is the pin check's could-not-look Warning, not reported twice).
+
+    Quiet when the corpus has archived nothing.
+    """
+    from .model import terminal_statuses_for
+
+    if not corpus.archived:
+        return []
+    findings: list[Finding] = []
+    live = corpus.by_id()
+    for row in sorted(corpus.archived.values(), key=lambda r: r.id):
+        here = live.get(row.id)
+        if here is not None:
+            findings.append(Finding(
+                SEV_ERROR, row.id,
+                f"is in the archive register and live in the tree "
+                f"({here.path.name}) — a restore left half done: remove the "
+                f"row (`mdllm archive --restore {row.id}` does both) or the file"))
+        if row.status not in terminal_statuses_for(corpus.schema, row.type):
+            findings.append(Finding(
+                SEV_ERROR, row.id,
+                f"archived at status `{row.status}`, which is not terminal for "
+                f"type `{row.type}` — only finished things are archived"))
+
+    origin = Path(corpus.view.root if corpus.view is not None else root).resolve()
+    repo = repository_root(origin)
+    if repo is None:
+        return findings  # the pin check already says it could not look
+    rows = sorted(corpus.archived.values(), key=lambda r: r.id)
+    shas = list(dict.fromkeys(r.archived_from for r in rows))
+    paths: list[str] = []
+    for r in rows:
+        absolute = corpus.root.joinpath(*Path(r.path).parts).resolve()
+        try:
+            paths.append(absolute.relative_to(repo).as_posix())
+        except ValueError:
+            paths.append(r.path)
+    request = "".join(f"{sha}^{{commit}}\n" for sha in shas)
+    request += "".join(f"{r.archived_from}:{p}\n" for r, p in zip(rows, paths)
+                       if _sendable(p))
+    out = _git(repo, ["cat-file", "--batch-check"], stdin=request)
+    if out is None or out.returncode != 0:
+        findings.append(Finding(
+            SEV_WARNING, PIN_SUBJECT,
+            f"{len(rows)} archive register row(s) could not be checked against "
+            f"git — this run could not look"))
+        return findings
+    answers = (out.stdout or "").splitlines()
+    resolved = {sha for sha, line in zip(shas, answers)
+                if len(line.split()) == 3 and line.split()[1] == "commit"}
+    blob_answers = iter(answers[len(shas):])
+    for r, p in zip(rows, paths):
+        line = next(blob_answers, "") if _sendable(p) else ""
+        if r.archived_from not in resolved:
+            continue  # unresolvable pin: structural_pin_findings reports it
+        fields = line.split()
+        if not (len(fields) == 3 and fields[1] == "blob"):
+            findings.append(Finding(
+                SEV_ERROR, r.id,
+                f"archive register says `{p}` is held at "
+                f"{r.archived_from[:12]}, but that commit has no such file — "
+                f"re-pin to the last commit that held it: the parent of "
+                f"`git log -1 --format=%H --diff-filter=D -- {p}`"))
     return findings

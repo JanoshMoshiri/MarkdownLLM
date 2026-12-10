@@ -322,6 +322,12 @@ def cmd_candidates(args) -> int:
 CUE_WINDOW_DAYS = 30  # the baseline for a domain that has never written a retrospective
 
 
+def cue_baseline(corpus) -> tuple[dt.date, str]:
+    """The digest's baseline, public: the cue walk and the archived line
+    (session-start) count from the same day."""
+    return _cue_baseline(corpus)
+
+
 def _cue_baseline(corpus) -> tuple[dt.date, str]:
     """The date the walk starts from: the newest retrospective's period end
     (scan 4 answered everything before it), else a fixed window."""
@@ -348,9 +354,16 @@ def _modifications_since(root: Path, since: dt.date):
     """One git walk: ``[(sha, date, [paths modified])]`` newest-first.
 
     Modifications only — an addition is new on a clean slate (no dependants
-    yet), and a deletion's dependants already dangle into a validate Error;
-    neither needs a carrier to stay loud.  Returns None when git cannot be
-    read, so the caller can say so rather than report an empty set as clean.
+    yet), and a deletion needs no carrier either. Until archive-into-git the
+    reason was that a deletion's dependants dangle into a validate Error; a
+    registered archive no longer does, so the reason is now the rule that
+    admits it: `mdllm archive` removes only a finished thing no live thing
+    references, so it has no live dependant to walk (a finished referrer
+    reads it as Info), and the session-start digest names every archive
+    since the baseline — loud by its own line, not by a cue. A deletion with
+    no register row still dangles into an Error wherever it is referenced.
+    Returns None when git cannot be read, so the caller can say so rather
+    than report an empty set as clean.
     """
     try:
         # Explicit midnight: git reads a bare `--since=YYYY-MM-DD` as that date

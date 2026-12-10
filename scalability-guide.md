@@ -2,7 +2,7 @@
 id: scalability-guide
 type: guide
 status: evolving
-version: 1.4
+version: 1.5
 created: 2026-05-17
 linked_things:
   - id: thing-specification
@@ -146,7 +146,7 @@ created: 2026-05-17
 
 **When to use:** When you have 200-500 things and notice patterns of "completed" or "archived" things that clutter current queries.
 
-> **Note on `type: summary` vs `thing-lifecycle.md`:** Summary things are an informal, manually-maintained mechanism — you decide when to write one and what it covers. `thing-lifecycle.md` (draft) defines a formal lifecycle mechanism for rolling things into stubs and disposition archives. Use summary things as a lightweight, immediate option; the lifecycle mechanism is for domains that need a structured, systematic approach.
+> **Note on `type: summary` vs archiving:** Summary things are an informal, manually-maintained mechanism — you decide when to write one and what it covers. Archiving is the formal outflow: a finished thing that nothing live references leaves the tree into git, automatically at the reckoning's close (`thing.md` → Archiving). It replaced `thing-lifecycle.md`'s stub design (deprecated 2026-12-10). Use summary things to condense what is still live; archiving removes what is finished.
 
 ### Approach 3: Full Tiered System (Long Term)
 

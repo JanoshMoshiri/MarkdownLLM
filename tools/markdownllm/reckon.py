@@ -161,7 +161,7 @@ def _hold_due(meta, idle: int | None, created: dt.date | None, interval: int,
 def reckon_report(root: Path, corpus, *, today: dt.date | None = None,
                   imports: bool = False, workflows: bool = False,
                   triggers: bool = True, composition: bool = False,
-                  touch: dict | None = None) -> dict:
+                  touch: dict | None = None, archive: bool = True) -> dict:
     """Every attention item's disposition candidate, banded, with evidence.
 
     A caller that already walked the things/ history passes its `touch` map
@@ -172,6 +172,9 @@ def reckon_report(root: Path, corpus, *, today: dt.date | None = None,
     today = today or clock.today()
     root = Path(root).resolve()
     by_id = {t.id: t for t in corpus.things if t.id}
+    # An archived id reads as a thing finished at its last status
+    # (archive-into-git) wherever the reckoning resolves an id.
+    known = corpus.by_id_with_archived()
     # Liveness is graph-keyed, as validate reads it: an inbound edge from a
     # thing whose status is not universally terminal keeps an item in
     # circulation (session-memory.md → Insight Lifecycle Management).
@@ -207,7 +210,7 @@ def reckon_report(root: Path, corpus, *, today: dt.date | None = None,
         promoted_to = m.get("promoted_to")
         if isinstance(promoted_to, list):
             promoted_to = promoted_to[0] if promoted_to else None
-        if promoted_to and str(promoted_to) in by_id:
+        if promoted_to and str(promoted_to) in known:
             items.append(Item("insight", t.id, "mechanical", "promote",
                               f"`promoted_to` names `{promoted_to}`, which exists; "
                               "status still active",
@@ -274,8 +277,8 @@ def reckon_report(root: Path, corpus, *, today: dt.date | None = None,
             parties = [str(l.get("id")) for l in (m.get("linked_things") or [])
                        if isinstance(l, dict) and l.get("id")
                        and str(l.get("relation")) in {"contradicts", "supersedes", "superseded-by"}]
-        party_things = [by_id[p] for p in parties if p in by_id]
-        gone = [p for p in parties if p not in by_id]
+        party_things = [known[p] for p in parties if p in known]
+        gone = [p for p in parties if p not in known]
         superseded = [p for p in party_things
                       if str(p.meta.get("status")) in {"superseded", "deprecated"}]
         if party_things and len(superseded) == 1 and len(party_things) >= 2:
@@ -445,6 +448,26 @@ def reckon_report(root: Path, corpus, *, today: dt.date | None = None,
                           + (f"; {ticked}/{len(boxes)} boxes ticked" if boxes else ""),
                           waited=idle))
 
+    # ---- archive (archive-into-git) ---------------------------------------
+    # Finished things nothing live references leave the tree in one item:
+    # the floor derives the set from statuses and edges, so it is mechanical
+    # and `--apply` performs it (archive.py), staging an `archive:` commit.
+    if archive:
+        try:
+            from .archive import committed_candidates
+            found = committed_candidates(root, corpus)
+        except Exception as exc:
+            found = []
+            notes.append(f"archive candidates could not be read: {type(exc).__name__}")
+        if found:
+            ids = ", ".join(f"`{c.id}`" for c in found[:5])
+            more = f" and {len(found) - 5} more" if len(found) > 5 else ""
+            items.append(Item("archive", f"{len(found)} finished thing(s)",
+                              "mechanical", "archive into git",
+                              f"finished, and nothing live references them: "
+                              f"{ids}{more}",
+                              {"archive": [c.id for c in found]}))
+
     # ---- workflows (workflow-state.md → Workflows Emerge From Use) ---------
     # Emergence and dissolution are the two halves of the workspace learning
     # its own process; both are the agent's, organically, and only a
@@ -586,7 +609,7 @@ def render(rep: dict, root: Path) -> list[str]:
 # bands, and never disarms a trigger (re-conditioning a declaration stays the
 # agent's, `trigger-specification.md`).
 
-_APPLIABLE_KINDS = {"insight", "conflict", "work", "workflow"}
+_APPLIABLE_KINDS = {"insight", "conflict", "work", "workflow", "archive"}
 
 
 def _set_frontmatter(path: Path, fields: dict) -> bool:
@@ -628,6 +651,9 @@ def apply_mechanical(root: Path, corpus, rep: dict) -> list[str]:
         if it.kind not in _APPLIABLE_KINDS or not it.fields:
             receipts.append(f"left to the agent: {it.kind} `{it.thing_id}` → {it.proposal}")
             continue
+        if it.kind == "archive":
+            receipts.extend(_apply_archive(root, corpus, it.fields["archive"]))
+            continue
         t = by_id.get(it.thing_id)
         if t is None:
             continue
@@ -640,6 +666,26 @@ def apply_mechanical(root: Path, corpus, rep: dict) -> list[str]:
     return receipts
 
 
+def _apply_archive(root: Path, corpus, ids: list[str]) -> list[str]:
+    """The archive half of the mechanical band: remove, register, stage.
+    Staged on its own so it commits as `archive:` ahead of the `reckon:`
+    receipts, which stay unstaged in place."""
+    from .archive import apply as _archive_apply, committed_candidates
+    found = committed_candidates(root, corpus)
+    chosen = [c for c in found if c.id in set(ids)]
+    try:
+        added, skipped = _archive_apply(root, corpus, chosen)
+    except RuntimeError as exc:
+        return [f"could not write: archive — {exc}"]
+    out = []
+    if added:
+        out.append(f"applied: archive — {len(added)} finished thing(s) into git, "
+                   f"staged: commit them first as `archive: {len(added)} finished "
+                   "thing(s) into git`, then the rest as `reckon:`")
+    out += [f"left to the agent: archive `{r.thing_id}` — {r.reason}" for r in skipped]
+    return out
+
+
 def keep(root: Path, corpus, thing_id: str, reason: str,
          until: dt.date | None = None, today: dt.date | None = None) -> str:
     """The agent's hold, written in one move: the reason and the next look.
@@ -650,6 +696,12 @@ def keep(root: Path, corpus, thing_id: str, reason: str,
     today = today or clock.today()
     t = next((x for x in corpus.things if x.id == thing_id), None)
     if t is None:
+        row = corpus.archived.get(thing_id)
+        if row is not None:
+            raise ValueError(
+                f"`{thing_id}` is archived (finished at `{row.status}`, in git "
+                f"at {row.archived_from[:12]}) — nothing to hold; if live work "
+                f"relies on it, `mdllm archive --restore {thing_id}` first")
         raise ValueError(f"no thing `{thing_id}` in this corpus")
     if not reason.strip():
         raise ValueError("a hold states its reason")
@@ -751,19 +803,22 @@ _PLUS_TYPE = re.compile(r"^\+type:\s*(\S+)")
 
 
 def rates(root: Path, corpus, days: int = 7) -> dict:
-    """{created: {kind: n}, disposed: n, surface_changes: n, walks: n, days}
-    for the last ``days`` days; None values when git cannot be read."""
+    """{created: {kind: n}, disposed: n, archived: n, surface_changes: n,
+    walks: n, days} for the last ``days`` days; None values when git cannot
+    be read. An archive (a thing file deleted from things/, archive-into-git)
+    is a disposal: the file left the tree finished, and counting only status
+    moves made the outflow invisible in the very rate built to show it."""
+    unread = {"days": days, "created": None, "disposed": None, "archived": None,
+              "surface_changes": None, "walks": None}
     try:
         r = subprocess.run(["git", "log", "-p", f"--since={days}.days",
-                            "--format=%x1e%H", "--diff-filter=AM", "--", "things",
+                            "--format=%x1e%H", "--diff-filter=AMD", "--", "things",
                             "*.md"], cwd=root, capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=120)
     except Exception:
-        return {"days": days, "created": None, "disposed": None,
-                "surface_changes": None, "walks": None}
+        return unread
     if r.returncode != 0:
-        return {"days": days, "created": None, "disposed": None,
-                "surface_changes": None, "walks": None}
+        return unread
     type_by_path = {}
     for t in corpus.things:
         rel = _rel(root, t)
@@ -771,11 +826,13 @@ def rates(root: Path, corpus, days: int = 7) -> dict:
             type_by_path[rel] = str(t.meta.get("type"))
     created: dict[str, int] = defaultdict(int)
     disposed = 0
+    archived = 0
     surfaces: set[str] = set()
     walks: set[str] = set()
     for rec in r.stdout.split("\x1e")[1:]:
         cur = None
         is_new = False
+        is_gone = False
         counted = False
         plus_type = None
         for line in rec.splitlines():
@@ -783,6 +840,7 @@ def rates(root: Path, corpus, days: int = 7) -> dict:
             if fm:
                 cur = fm.group(2)
                 is_new = False
+                is_gone = False
                 counted = False
                 plus_type = None
                 continue
@@ -791,6 +849,14 @@ def rates(root: Path, corpus, days: int = 7) -> dict:
             if line.startswith("new file mode"):
                 is_new = True
                 continue
+            if line.startswith("deleted file mode"):
+                is_gone = True
+                if cur.startswith("things/") and "/_index/" not in f"/{cur}":
+                    disposed += 1
+                    archived += 1
+                continue
+            if is_gone:
+                continue  # its removed lines are the archive, not a change
             mt = _PLUS_TYPE.match(line)
             if mt and plus_type is None:
                 plus_type = mt.group(1)
@@ -817,6 +883,7 @@ def rates(root: Path, corpus, days: int = 7) -> dict:
                     and not _DISPOSITION_LINE.match(line[1:])):
                 surfaces.add(cur)
     return {"days": days, "created": dict(created), "disposed": disposed,
+            "archived": archived,
             "surface_changes": len(surfaces), "walks": len(walks)}
 
 
@@ -877,7 +944,9 @@ def rate_line(rep: dict, rt: dict) -> str:
     bands = rep["bands"]
     return (f"- **Reckoning (last {rt['days']}d):** intake {intake}"
             + (f" ({parts})" if parts else "")
-            + f" · disposed {rt['disposed']} · walks {rt['walks']} of "
+            + f" · disposed {rt['disposed']}"
+            + (f" ({rt['archived']} archived)" if rt.get("archived") else "")
+            + f" · walks {rt['walks']} of "
             f"{rt['surface_changes']} definition-surface change(s) · now "
             f"{len(bands['mechanical'])} mechanical / {len(bands['settled'])} settled / "
             f"{len(bands['residue'])} residue — `mdllm reckon`")

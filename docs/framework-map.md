@@ -70,7 +70,7 @@ flowchart TD
         why, thing.md with the core operative specs, and the extension and guide
         specs. Below that, workspace memory in the things directory holds insights,
         decisions, conflicts, retrospectives and plans. Below that, the
-        deterministic floor is tools/mdllm.py, providing the mdllm CLI with 45
+        deterministic floor is tools/mdllm.py, providing the mdllm CLI with 46
         mechanical subcommands and a git pre-commit hook that, when current and
         runnable, blocks commits with mechanical Errors. At the base, git is
         the accepted-state machine, event stream and inspectable audit aid.
@@ -96,7 +96,7 @@ flowchart TD
         RETROS["retros & plans"]
     end
     subgraph floor ["deterministic floor — tools/mdllm.py"]
-        MDLLM["mdllm CLI<br/>45 mechanical subcommands"]
+        MDLLM["mdllm CLI<br/>46 mechanical subcommands"]
         HOOK["git pre-commit hook<br/>blocks mechanical Errors when active"]
     end
     GIT["git — accepted-state machine,<br/>event stream, inspectable history"]
@@ -178,7 +178,7 @@ flowchart TD
         BREV["belief-revision"]
         RETRO["retrospective"]
         EXTH["example-things"]
-        LIFE["thing-lifecycle (draft)"]
+        LIFE["thing-lifecycle (deprecated)"]
     end
     subgraph method ["method specs — no extends edge to thing.md"]
         UWORK["universal-workflow (draft)"]
@@ -277,7 +277,7 @@ a `(draft)` tag in the drawing above can be checked against it.
 - **`scalability-guide.md`** (`guide`, `evolving`): complements → `thing-lifecycle.md`, `derived-index.md`; extends → `thing.md`; informs → `read.thing.md`, `write.thing.md`; references → `example-things.md`
 - **`session-memory.md`** (`specification`, `evolving`): complements → `orchestration.md`, `write.thing.md`, `git-workflow.md`, `belief-revision.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md`
 - **`standing-watch.md`** (`specification`, `draft`): complements → `workflow-state.md`, `trigger-specification.md`, `orchestration.md`, `git-workflow.md`, `coordination-claim.md`, `session-memory.md`; extends → `thing.md` · +13 edge(s) outside the spec layer
-- **`thing-lifecycle.md`** (`specification`, `draft`): complements → `scalability-guide.md`, `git-workflow.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md`; informs → `read.thing.md`, `write.thing.md`
+- **`thing-lifecycle.md`** (`specification`, `deprecated`): complements → `scalability-guide.md`, `git-workflow.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md`; informs → `read.thing.md`, `write.thing.md`
 - **`thing.md`** (`specification`, `evolving`): complements → `read.thing.md`, `write.thing.md`, `git-workflow.md`, `interface.md`; implements → `llm-driven-systems.manifesto.md`
 - **`trigger-specification.md`** (`specification`, `stable`): complements → `orchestration.md`, `derived-index.md`; extends → `thing.md`; references → `provenance.md` · +1 edge(s) outside the spec layer
 - **`universal-workflow.md`** (`specification`, `draft`): implements → `workflow-state.md` · +2 edge(s) outside the spec layer
@@ -297,7 +297,7 @@ edges enforce or measure a spec; dashed edges generate an artifact.
 flowchart LR
     accTitle: View 3 - each mdllm subcommand mapped to the one spec it mechanises
     accDescr {
-        A left column of 45 mdllm subcommands, each with a single edge to the
+        A left column of 46 mdllm subcommands, each with a single edge to the
         spec surface it serves in the right column. The tool is a mapping, not
         a monolith. Solid edges enforce or measure a spec, and dashed edges
         generate an artifact. Enforcing or measuring: validate, triggers,
@@ -307,7 +307,8 @@ flowchart LR
         read back off the commit stream and held until an operator answers it),
         precommit (the hook's legs composed concurrently against one frozen
         candidate), runtime-probe, watch (the doorbell on the remote ref),
-        reckon (every attention item's exit), workflows (runs, departures and
+        reckon (every attention item's exit), archive (finished things
+        out of the tree and into git), workflows (runs, departures and
         emerging paths), seat (who sits in this clone), ticket (one turn of
         a ticket), assemble (explicit bootstrap), publish (guarded outbound
         publication), and the harness-event dispatcher.
@@ -369,6 +370,7 @@ flowchart LR
         C43["vault-map"]
         C44["ticket"]
         C45["board"]
+        C46["archive"]
     end
     subgraph target ["what it serves"]
         T1["validate.thing.md"]
@@ -412,6 +414,7 @@ flowchart LR
         T39["workflow-state.md<br/>Carrier Binding — workflows emerge from use"]
         T40["standing-watch.md<br/>The Ticket — actors are seats"]
         T41["interface.md<br/>optional inspection — a view beside the record, never a route"]
+        T42["thing.md<br/>Archiving — a finished record leaves the tree, git holds it"]
     end
 
     C1 -->|"enforces (levels 1–3)"| T1
@@ -458,6 +461,7 @@ flowchart LR
     C45 -.->|"regenerates a seat's work board, a derived view never stored, as"| T3
     C37 -->|"rings the doorbell on the remote ref for"| T36
     C38 -.->|"regenerates and drift-gates"| T37
+    C46 -->|"archives finished things nothing live references, and restores one, for"| T42
     C39 -.->|"prepares a host-owned checkout under"| T30
     C39 -.->|"assembles the input route defined by"| T31
 ```

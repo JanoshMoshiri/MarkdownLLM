@@ -2,7 +2,7 @@
 id: standing-watch-specification
 type: specification
 status: draft
-version: 0.13
+version: 0.14
 created: 2026-09-21
 linked_things:
   - id: a2a-conversations-run-on-their-own-branch-2026-10-09
@@ -341,7 +341,10 @@ looked free was not:
 **Leaving a run is an event.** A thing that stops declaring it realises this
 run leaves this watch's board, and the `GONE` line fires exactly as it does for
 a deletion — deleted, renamed, or moved off this definition *or run*. The
-watch for the run it moved *to* sees it arrive.
+watch for the run it moved *to* sees it arrive. An *archived* departure is the
+one exception: a thing that left the tree with a register row was finished, so
+the watch prints it as `ARCHIVED` with its pin and does not wake — nothing is
+owed (`thing.md` → Archiving).
 
 ## The Ticket — An Ad-Hoc Message With No Artefact Behind It
 

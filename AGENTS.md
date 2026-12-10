@@ -221,8 +221,8 @@ The framework defines itself through these interconnected specifications:
 - **docs/calculation-reference.md** — Human-facing reference: the grammar of `computed:` — targets, expressions, the functions and operators `mdllm calc` evaluates, and strict mode. Reference material, never loaded at session start; the rule itself lives in thing.md, validate.thing.md and provenance.md. Given frontmatter on 2026-12-05 so the floor, the map and this catalog can see it. (`type: guide`, `status: evolving`)
 - **docs/limitations.md** — Human-facing: when not to use this framework, the honest answer to "why not `CLAUDE.md` plus a notes folder", what Mem0, Zep, Letta, Claude Code, Copilot, Karpathy's wiki and Hermes each do about "is it still true", and what is not yet measured. (`type: guide`, `status: draft`)
 
-### Deferred (Spec When Foreseeable, Deploy When Felt)
-- **thing-lifecycle.md** — Rolling window, disposition to stubs, rehydration from git history, manifest index. Addresses the 200–300 thing ceiling. Deliberately outside the TIERS loading map and the `.markdownllm` catalog until reconciled with the live tool — it predates the mtime→git `stale` fix and the current index mechanics. (`type: specification`, `status: draft`)
+### Deprecated
+- **thing-lifecycle.md** — Rolling window, disposition to stubs, rehydration from git history, manifest index — the design once foreseen for the 200–300 thing ceiling. Superseded 2026-12-10 by archive-into-git (`thing.md` → Archiving): a finished thing nothing live references leaves the tree into git, no stubs; kept as the record of what was considered. Outside the TIERS loading map and the `.markdownllm` catalog. (`type: specification`, `status: deprecated`)
 
 ### Examples
 Each example is its own corpus with its own `_schema.yaml`; `mdllm validate` run at the framework root validates them in the same pass (they are excluded from the framework corpus walk — separate id space — but not from the floor).

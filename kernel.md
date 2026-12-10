@@ -3,9 +3,9 @@ id: framework-kernel
 type: index
 status: live
 index_of: kernel
-created: 2026-12-05
-generated: 2026-12-05T13:23:23
-generated_from: HEAD@461b314
+created: 2026-12-10
+generated: 2026-12-10T11:48:33
+generated_from: HEAD@15e3d87
 coverage: 6
 framework_version: 3.52.0
 ---
@@ -38,6 +38,8 @@ the framework or when the kernel says to. Regenerate after any spec change.
 **Cohesion (one reason to change):** decompose when content serves a different audience, changes at a different rate, or is independently reusable (`instance-of`/`derived-from`/`template-for`/`applies-to` = split). Compose the inverse: one responsibility spread across several things → consolidate into the cohesive survivor and mark the rest `superseded-by` it. Merge duplication, never contradiction.
 
 **Loading:** L1 metadata only · L2 +relationships · L3 full body. Match depth to query; never load everything for a broad question.
+
+**Archiving:** a thing in `things/` that is finished (terminal for its type) and that no live thing references leaves the tree in one `archive:` commit; git holds it at `archived_from`, recorded with its last status in the staged register `things/_archive.yaml`. `mdllm archive` lists, `--apply` performs (the reckoning's close applies it as mechanical band), `--restore <id>` brings one back deliberately — a link never does. A reference to an archived id is Info and reads as finished at its last status; an id in neither the tree nor the register is still an Error. Never delete a thing file by hand: an unregistered deletion is the dangling Error the register exists to prevent.
 
 ## read.thing.md
 

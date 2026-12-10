@@ -2,7 +2,7 @@
 id: archive-into-git
 type: plan
 status: in-progress
-version: 1.0
+version: 1.5
 created: 2026-12-10
 priority: high
 tags: [metabolism, archive, lifecycle, outflow, floor, git]
@@ -68,17 +68,17 @@ hold what is live (`archive-into-git-evidence-2026-12-10`).
 
 ## Phases
 
-- [ ] **0. The walk prunes private and worktree folders.** Path walks skip
+- [x] **0. The walk prunes private and worktree folders.** Path walks skip
       `domain/` and `.claude/worktrees/` (`repository_view.py`
       `_WALK_PRUNE`); worktree-view coherence ~45 s → ~6 s.
-- [ ] **1. Register and floor.** The register, validate resolving archived
+- [x] **1. Register and floor.** The register, validate resolving archived
       ids, row checks, triggers/cascade/reckon/watch/vault-map reading
       archived as terminal-at-last-status.
-- [ ] **2. `mdllm archive`.** List, `--apply`, `--restore`; refuses non-terminal
+- [x] **2. `mdllm archive`.** List, `--apply`, `--restore`; refuses non-terminal
       and live-referenced things.
-- [ ] **3. Guards and the close.** Disposal counted, digest line, the close's
+- [x] **3. Guards and the close.** Disposal counted, digest line, the close's
       mechanical band archives.
-- [ ] **4. Specs say it.** `thing.md` (the tombstone sentence),
+- [x] **4. Specs say it.** `thing.md` (the tombstone sentence),
       `belief-revision.md` (resolved conflicts), `git-workflow.md`,
       `session-memory.md` (the reckoning), `thing-lifecycle.md` marked as
       superseded by this mechanism; kernel and docs regenerated.

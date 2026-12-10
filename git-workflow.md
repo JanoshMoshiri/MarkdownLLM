@@ -2,7 +2,7 @@
 id: git-workflow-specification
 type: specification
 status: evolving
-version: "1.17"
+version: "1.18"
 created: 2026-05-19
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -163,7 +163,8 @@ Commit messages in this framework are not about files — they're about domain s
 | `split` | Thing broken into sub-things | `split: project-redesign → 4 subtasks` |
 | `merge` | Things combined | `merge: task-a + task-b → combined-task` |
 | `cancel` | Thing cancelled | `cancel: legacy-migration — no longer needed` |
-| `archive` | Thing archived or moved | `archive: q1 completed projects` |
+| `archive` | Finished things removed from the tree into git — the files `git rm`'d, one row each staged in `things/_archive.yaml` (pinning `archived_from`), the deployed indexes rebuilt; `mdllm archive --apply` or the reckoning's close stages it, and it commits alone, ahead of the close's other receipts (`thing.md` → Archiving) | `archive: 12 finished things into git` |
+| `restore` | An archived thing checked back out from its pin because live work relies on it again — `mdllm archive --restore <id>`; the file returns and its register row goes. A link never restores; this is the deliberate act | `restore: retire-the-old-hook — the migration plan depends on it again` |
 | `validate` | Validation fixes applied | `validate: fixed 3 broken links` |
 | `session-end` | The session-end ritual's closing commit — harvest, dispositions, open-loop updates; the delimiter `mdllm worklog` groups sessions on and the window `session-start`'s flip-surfacing reads from. Stray uncommitted changes found at close are swept into it and named — finding them is a `post-write:commit` breach worth noting, not the row's definition (this row defined session-end as the anomaly case for ten releases while every other surface and the tool treated it as the routine closer — a review-loop finding) | `session-end: 2026-08-09 — the substrate reconciliation sealed and rolled out` |
 | `framework` | Changes to skills, agent, or framework files | `framework: update write.thing.md — add trigger evaluation` |
