@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-09
-generated: 2026-12-09T20:29:17
-generated_from: HEAD@dda8691
-coverage: 794
+created: 2026-12-10
+generated: 2026-12-10T09:21:39
+generated_from: HEAD@63bcd21
+coverage: 795
 framework_version: 3.52.0
 ---
 
@@ -266,6 +266,11 @@ framework_version: 3.52.0
 - an-owed-act-is-not-a-false-fact --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - an-owed-act-is-not-a-false-fact --references--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
 - an-owed-act-is-not-a-false-fact --informs--> cue-carrier
+- archive-into-git-evidence-2026-12-10 --derived-from--> review-substrate-critical-2026-12-09-claude
+- archive-into-git-evidence-2026-12-10 --informs--> a-record-that-only-accumulates-has-no-metabolism
+- archive-into-git-evidence-2026-12-10 --references--> conformance-roadmap
+- archive-into-git-evidence-2026-12-10 --references--> thing-lifecycle-specification
+- archive-into-git-evidence-2026-12-10 --references--> drop-what-was-not-felt-2026-12-03
 - asks-travel-as-exposed-things --supports--> provenance-specification
 - asks-travel-as-exposed-things --derived-from--> vantage-brief-cluster
 - assistant-register --extends--> interface-specification

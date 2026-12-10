@@ -3,10 +3,10 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-12-09
-generated: 2026-12-09T20:29:17
-generated_from: HEAD@dda8691
-coverage: 173
+created: 2026-12-10
+generated: 2026-12-10T09:21:39
+generated_from: HEAD@63bcd21
+coverage: 174
 framework_version: 3.52.0
 ---
 
@@ -680,6 +680,9 @@ framework_version: 3.52.0
 ## review-peer-agent-loops-field-research-2026-11-10-workspace-2
 - peer-loops (derived-from)
 - review-agent-coordination-leaders-2026-11-13-workspace-2 (pinned @2adf194f657f2e1f815185ae477282c2b941552e)
+
+## review-substrate-critical-2026-12-09-claude
+- archive-into-git-evidence-2026-12-10 (derived-from)
 
 ## run-eval-cycle-0-polar-baseline-2026-10
 - the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08 (pinned @b9bb9a716e928f446d8b9a99ae16b5b52ba605e8)
