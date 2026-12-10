@@ -2,7 +2,7 @@
 id: archive-into-git
 type: plan
 status: in-progress
-version: 1.3
+version: 1.4
 created: 2026-12-10
 priority: high
 tags: [metabolism, archive, lifecycle, outflow, floor, git]
@@ -76,7 +76,7 @@ hold what is live (`archive-into-git-evidence-2026-12-10`).
       archived as terminal-at-last-status.
 - [x] **2. `mdllm archive`.** List, `--apply`, `--restore`; refuses non-terminal
       and live-referenced things.
-- [ ] **3. Guards and the close.** Disposal counted, digest line, the close's
+- [x] **3. Guards and the close.** Disposal counted, digest line, the close's
       mechanical band archives.
 - [ ] **4. Specs say it.** `thing.md` (the tombstone sentence),
       `belief-revision.md` (resolved conflicts), `git-workflow.md`,

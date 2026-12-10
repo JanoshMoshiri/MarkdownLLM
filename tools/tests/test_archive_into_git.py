@@ -353,3 +353,78 @@ def test_restore_brings_the_file_back_and_removes_the_row(tmp_path):
     _commit(root, "restore: done-cue")
     assert _findings(root, "Error") == []
     assert _archive_cli(root, restore="done-cue") == 2  # live, not archived
+
+
+# --------------------------------------------- Phase 3: guards and the close
+
+def test_rates_count_an_archive_as_a_disposal(tmp_path):
+    from markdownllm.reckon import rate_line, rates, reckon_report
+    root = _repo(tmp_path)
+    assert _archive_cli(root, apply=True, id=["done-cue", "old-note"]) == 0
+    _commit(root, "archive: two finished things into git")
+    corpus, _ = scan(root)
+    rt = rates(root, corpus)
+    assert rt["archived"] == 2 and rt["disposed"] >= 2, rt
+    # the deleted files' removed lines are the archive, not surface changes
+    assert rt["surface_changes"] == 0, rt
+    line = rate_line(reckon_report(root, corpus, triggers=False), rt)
+    assert "(2 archived)" in line, line
+
+
+def test_the_digest_names_what_was_archived_since_its_baseline(tmp_path):
+    from markdownllm.session import _archive_lines
+    root = _repo(tmp_path)
+    corpus, _ = scan(root)
+    assert _archive_lines(corpus) == []  # quiet when nothing was archived
+    assert _archive_cli(root, apply=True, id=["done-cue"]) == 0
+    _commit(root, "archive: done-cue")
+    corpus, _ = scan(root)
+    lines = _archive_lines(corpus)
+    assert len(lines) == 1 and "Archived since" in lines[0], lines
+    assert "(1)" in lines[0] and "`done-cue`" in lines[0]
+
+
+def test_the_close_archives_as_its_mechanical_band(tmp_path, capsys):
+    from markdownllm.reckon import cmd_reckon, reckon_report
+    root = _repo(tmp_path)
+    corpus, _ = scan(root)
+    mech = reckon_report(root, corpus, triggers=False)["bands"]["mechanical"]
+    archive_items = [it for it in mech if it.kind == "archive"]
+    assert len(archive_items) == 1
+    assert set(archive_items[0].fields["archive"]) == {"done-cue", "old-note"}
+    rc = cmd_reckon(argparse.Namespace(path=str(root), imports=False, apply=True,
+                                       rates=False, close=True))
+    out = capsys.readouterr().out
+    assert rc == 0 and "applied: archive — 2 finished thing(s)" in out, out
+    staged = _git(root, "diff", "--cached", "--name-status")
+    assert "D\tthings/done-cue.md" in staged and "D\tthings/old-note.md" in staged
+    _commit(root, "archive: 2 finished things into git")
+    corpus, _ = scan(root)
+    mech = reckon_report(root, corpus, triggers=False)["bands"]["mechanical"]
+    assert not [it for it in mech if it.kind == "archive"]
+    assert _findings(root, "Error") == []
+
+
+def test_a_thing_finished_in_the_delta_in_hand_waits_for_the_next_close(tmp_path):
+    """The close must not refuse a `session-end:` commit for an archive its own
+    disposition makes possible: archiving pins HEAD, which does not yet hold
+    the finished state — nor the settled state of a thing's last referrer."""
+    from markdownllm.reckon import reckon_report
+    root = _repo(tmp_path)
+    assert _archive_cli(root, apply=True, id=["done-cue", "old-note"]) == 0
+    _commit(root, "archive: the seed's finished things")
+    write(root, "things/kept.md", thing_text(
+        "id: kept\ntype: plan\nstatus: completed\ncreated: 2026-11-01"))
+    _commit(root, "kept, referenced by live-plan below")
+    plan = root / "things/live-plan.md"
+    plan.write_text(thing_text(
+        "id: live-plan\ntype: plan\nstatus: completed\ncreated: 2026-11-01\n"
+        "dependencies: [kept]"), encoding="utf-8")
+    corpus, _ = scan(root)
+    mech = reckon_report(root, corpus, triggers=False)["bands"]["mechanical"]
+    assert not [it for it in mech if it.kind == "archive"], mech
+    _commit(root, "complete: live-plan")
+    corpus, _ = scan(root)
+    mech = reckon_report(root, corpus, triggers=False)["bands"]["mechanical"]
+    items = [it for it in mech if it.kind == "archive"]
+    assert items and set(items[0].fields["archive"]) == {"kept", "live-plan"}

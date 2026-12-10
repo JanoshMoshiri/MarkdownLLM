@@ -148,15 +148,16 @@ def candidates(corpus: Corpus) -> tuple[list[Candidate], list[Refusal]]:
     return out, held
 
 
-def _dirty(root: Path, rels: list[str]) -> set[str]:
+def _dirty(root: Path, rels: list[str]) -> set[str] | None:
     """Paths whose worktree or index bytes differ from HEAD, or are untracked:
-    their latest content is not in git yet, so archiving would lose it."""
+    their latest content is not in git yet, so archiving would lose it. None
+    when git cannot say — every caller then treats everything as dirty."""
     if not rels:
         return set()
     r = _git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all",
              "--", *rels)
     if r.returncode != 0:
-        return set(rels)
+        return None
     dirty: set[str] = set()
     for entry in (r.stdout or "").split("\0"):
         if len(entry) > 3:
@@ -165,6 +166,30 @@ def _dirty(root: Path, rels: list[str]) -> set[str]:
     prefix = (top.stdout or "").strip() if top.returncode == 0 else ""
     return {d[len(prefix):] if prefix and d.startswith(prefix) else d
             for d in dirty}
+
+
+def committed_candidates(root: Path, corpus: Corpus) -> list[Candidate]:
+    """The candidates whose finished state is already committed — what the
+    reckoning's mechanical band archives. A thing finished in the delta in
+    hand is left for the next close: archiving pins HEAD, which does not yet
+    hold that state, and a `session-end:` commit carrying the disposition
+    must not be refused for an archive it makes possible. The same holds for
+    a referrer: a thing whose last live referrer was settled in the delta in
+    hand waits until that settlement is committed too."""
+    found, _ = candidates(corpus)
+    if not found:
+        return []
+    dirty = _dirty(Path(root).resolve(), ["things"])
+    if dirty is None:
+        return []  # git cannot say what is committed: archive nothing
+    referrers: dict[str, set[str]] = {}
+    for t in corpus.things:
+        rel = _rel(corpus, t)
+        if not t.id or rel is None or rel not in dirty:
+            continue
+        for ref in iter_structural_references(t.meta):
+            referrers.setdefault(ref.target, set()).add(rel)
+    return [c for c in found if c.rel not in dirty and c.id not in referrers]
 
 
 def _deployed_signals(root: Path) -> list[str]:
@@ -201,6 +226,8 @@ def apply(root: Path, corpus: Corpus, chosen: list[Candidate],
         raise RuntimeError("no commit to archive from: commit the things first")
     sha = head.stdout.strip().lower()
     dirty = _dirty(root, [c.rel for c in chosen])
+    if dirty is None:
+        dirty = {c.rel for c in chosen}
     skipped = [Refusal(c.id, "has changes not yet committed — commit it first")
                for c in chosen if c.rel in dirty]
     ready = [c for c in chosen if c.rel not in dirty]
