@@ -49,7 +49,8 @@ def _repo(tmp_path: Path) -> Path:
     _git(root, "init", "-q")
     write(root, "things/done-cue.md", thing_text(
         "id: done-cue\ntype: cue\nstatus: answered\ncreated: 2026-11-01\n"
-        "verdict: not-inflection\nsubject: live-plan"))
+        "verdict: not-inflection\nverdict_reason: nothing moved\n"
+        "subject: live-plan"))
     write(root, "things/old-note.md", thing_text(
         "id: old-note\ntype: plan\nstatus: completed\ncreated: 2026-10-01\n"
         "linked_things:\n  - id: done-cue\n    relation: references"))
@@ -154,7 +155,8 @@ def test_row_whose_pin_lacks_the_file_is_an_error(tmp_path):
     first = _git(root, "rev-parse", "HEAD")
     write(root, "things/late.md", thing_text(
         "id: late\ntype: cue\nstatus: answered\ncreated: 2026-11-01\n"
-        "verdict: not-inflection\nsubject: live-plan"))
+        "verdict: not-inflection\nverdict_reason: nothing moved\n"
+        "subject: live-plan"))
     _commit(root, "late")
     (root / "things/late.md").unlink()
     (root / ARCHIVE_REGISTER).write_text(render_archive_register([
@@ -247,3 +249,107 @@ def test_vault_map_links_an_archived_id_as_archived():
     assert ok and "archived" in shown
     shown, ok = Resolver([dm]).link("never", "dom")
     assert not ok
+
+
+# ------------------------------------------------- Phase 2: mdllm archive
+
+def _archive_cli(root: Path, **kw) -> int:
+    from markdownllm.archive import cmd_archive
+    ns = argparse.Namespace(path=str(root), apply=kw.get("apply", False),
+                            id=kw.get("id"), restore=kw.get("restore"))
+    return cmd_archive(ns)
+
+
+def test_candidates_are_finished_and_unreferenced_by_live_work(tmp_path):
+    from markdownllm.archive import candidates
+    root = _repo(tmp_path)
+    write(root, "things/cited.md", thing_text(
+        "id: cited\ntype: decision\nstatus: made\ncreated: 2026-10-01"))
+    write(root, "things/user.md", thing_text(
+        "id: user\ntype: plan\nstatus: in-progress\ncreated: 2026-11-01\n"
+        "linked_things:\n  - id: cited\n    relation: references"))
+    write(root, "things/served.md", thing_text(
+        "id: served\ntype: plan\nstatus: completed\ncreated: 2026-10-01\n"
+        "exposed: true"))
+    write(root, "things/armed.md", thing_text(
+        "id: armed\ntype: plan\nstatus: completed\ncreated: 2026-10-01\n"
+        "triggers:\n  - type: time\n    condition: \"on 2027-01-05\"\n"
+        "    action: look again"))
+    write(root, "spec-at-root.md", thing_text(
+        "id: spec-at-root\ntype: plan\nstatus: completed\ncreated: 2026-10-01"))
+    _commit(root, "more")
+    corpus, _ = scan(root)
+    found, held = candidates(corpus)
+    ids = {c.id for c in found}
+    why = {r.thing_id: r.reason for r in held}
+    # finished, referenced only by a finished thing: a candidate
+    assert {"done-cue", "old-note"} <= ids, ids
+    assert "live-plan" not in ids and "user" not in ids  # not finished
+    assert "cited" not in ids and "referenced by live `user`" in why["cited"]
+    assert "served" not in ids and "exposed" in why["served"]
+    assert "armed" not in ids and "triggers" in why["armed"]
+    assert "spec-at-root" not in ids  # outside things/: never archived
+
+
+def test_apply_archives_stages_and_validates_clean(tmp_path, capsys):
+    from markdownllm.indexes import index_drift_findings, rebuild_indexes
+    root = _repo(tmp_path)
+    rebuild_indexes(root, ["schema"])  # a deployed derived index
+    head = _commit(root, "index")
+    assert _archive_cli(root, apply=True, id=["done-cue"]) == 0
+    assert not (root / "things/done-cue.md").exists()
+    staged = _git(root, "diff", "--cached", "--name-status")
+    assert "D\tthings/done-cue.md" in staged
+    assert "A\tthings/_archive.yaml" in staged
+    assert "M\tthings/_index/schema.md" in staged  # rebuilt with it
+    corpus, _ = scan(root)
+    assert index_drift_findings(root, corpus) == []
+    corpus, _ = scan(root)
+    assert corpus.archived["done-cue"].archived_from == head
+    _commit(root, "archive: done-cue into git")
+    assert _findings(root, "Error") == []
+    # once archived, it is no longer a candidate, and a second apply says so
+    assert _archive_cli(root, apply=True, id=["done-cue"]) == 2
+    assert "already archived" in capsys.readouterr().out
+
+
+def test_apply_refuses_non_terminal_and_live_referenced(tmp_path, capsys):
+    root = _repo(tmp_path)
+    write(root, "things/needed.md", thing_text(
+        "id: needed\ntype: plan\nstatus: completed\ncreated: 2026-10-01"))
+    write(root, "things/needer.md", thing_text(
+        "id: needer\ntype: plan\nstatus: in-progress\ncreated: 2026-10-01\n"
+        "dependencies: [needed]"))
+    _commit(root, "needs")
+    assert _archive_cli(root, apply=True, id=["live-plan"]) == 2
+    assert "not a finished thing" in capsys.readouterr().out
+    assert _archive_cli(root, apply=True, id=["needed"]) == 2
+    assert "referenced by live `needer`" in capsys.readouterr().out
+    assert (root / "things/needed.md").exists()
+    assert (root / "things/live-plan.md").exists()
+
+
+def test_apply_skips_a_file_with_uncommitted_changes(tmp_path, capsys):
+    root = _repo(tmp_path)
+    path = root / "things/done-cue.md"
+    path.write_text(path.read_text(encoding="utf-8") + "\nAn unsaved line.\n",
+                    encoding="utf-8")
+    assert _archive_cli(root, apply=True, id=["done-cue"]) == 0
+    assert "commit it first" in capsys.readouterr().out
+    assert path.exists()
+
+
+def test_restore_brings_the_file_back_and_removes_the_row(tmp_path):
+    root = _repo(tmp_path)
+    original = (root / "things/done-cue.md").read_bytes()
+    assert _archive_cli(root, apply=True, id=["done-cue"]) == 0
+    _commit(root, "archive: done-cue")
+    assert _archive_cli(root, restore="done-cue") == 0
+    assert (root / "things/done-cue.md").read_bytes() == original
+    corpus, _ = scan(root)
+    assert "done-cue" not in corpus.archived and "done-cue" in corpus.by_id()
+    staged = _git(root, "diff", "--cached", "--name-status")
+    assert "A\tthings/done-cue.md" in staged
+    _commit(root, "restore: done-cue")
+    assert _findings(root, "Error") == []
+    assert _archive_cli(root, restore="done-cue") == 2  # live, not archived

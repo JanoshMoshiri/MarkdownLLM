@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-10
-generated: 2026-12-10T11:01:26
-generated_from: HEAD@b073815
-coverage: 796
+generated: 2026-12-10T11:29:11
+generated_from: HEAD@4681503
+coverage: 798
 framework_version: 3.52.0
 ---
 
@@ -741,6 +741,7 @@ framework_version: 3.52.0
 - cue-framework-map-2026-12-05 --subject--> framework-map
 - cue-framework-map-2026-12-07 --subject--> framework-map
 - cue-framework-map-2026-12-08 --subject--> framework-map
+- cue-framework-map-2026-12-10 --subject--> framework-map
 - cue-framework-map-cloud-2026-09-24 --references--> codex-cloud-workspace
 - cue-framework-map-cloud-2026-09-24 --subject--> framework-map
 - cue-framework-retrospective-2026-08b-2026-09-24 --subject--> framework-retrospective-2026-08b
@@ -913,6 +914,7 @@ framework_version: 3.52.0
 - cue-thing-specification-own-tail-2026-09-13 --subject--> thing-specification
 - cue-ticket-is-the-ad-hoc-carrier-2026-09-30-2026-11-03 --subject--> ticket-is-the-ad-hoc-carrier-2026-09-30
 - cue-toolbox-2026-12-07 --subject--> toolbox
+- cue-toolbox-2026-12-10 --subject--> toolbox
 - cue-trigger-specification-2026-09-12 --subject--> trigger-specification
 - cue-unattended-cue-carrier-2026-09-12-own-tail-2026-09-13 --subject--> unattended-cue-carrier-2026-09-12
 - cue-unattended-cue-carrier-2026-09-12-provenance-2026-09-13 --subject--> unattended-cue-carrier-2026-09-12
