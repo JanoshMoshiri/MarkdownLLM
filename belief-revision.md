@@ -2,7 +2,7 @@
 id: belief-revision-specification
 type: specification
 status: stable
-version: 1.4
+version: 1.5
 created: 2026-05-27
 linked_things:
   - id: thing-specification
@@ -198,7 +198,7 @@ Referenced things updated accordingly
 Conflict thing status: resolved (kept as audit trail)
 ```
 
-Resolved conflict things are **not deleted**. They are part of the domain's intellectual history — the record of what was contested and how it was settled. They may be eligible for disposition to semi-active storage (see `thing-lifecycle.md` — noting that spec is deliberately un-cataloged until reconciled with the live tool, per the AGENTS.md catalog; treat its disposition mechanics as directional, not operative) once resolved and aged.
+Resolved conflict things are **never deleted by hand**. They are part of the domain's intellectual history — the record of what was contested and how it was settled. Once resolved, a conflict is a finished thing like any other: when nothing live references it, the archive removes its file from the tree and git keeps it at the commit its register row pins (`thing.md` → Archiving). History is read from git (`git show <archived_from>:<path>`); a reference to it from a finished thing reads as Info. Two holds keep it in the tree: a live thing still citing it, and a party that still carries a `contradicts` link to the other — validate requires that conflict to exist, so the archive leaves it until the parties' edges are settled.
 
 ---
 

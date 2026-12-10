@@ -1,8 +1,8 @@
 ---
 id: thing-lifecycle-specification
 type: specification
-status: draft
-version: 0.1
+status: deprecated
+version: 0.2
 created: 2026-05-23
 linked_things:
   - id: thing-specification
@@ -20,6 +20,8 @@ linked_things:
 ---
 
 # Thing Lifecycle
+
+> **Deprecated 2026-12-10 — superseded by archive-into-git (`thing.md` → Archiving).** The ceiling this spec foresaw was felt: by December 2026 78% of the framework corpus was finished records. The operator ruled a simpler outflow than the one below: a finished thing no live thing references leaves the tree entirely in an `archive:` commit, recorded by a staged register row (`things/_archive.yaml`) and held by git at its pin — no stubs, no rolling window by age, no manifest index, and no rehydration on link (a link does not bring a record back; only `mdllm archive --restore` does). Liveness is read from the reference graph, not from a date. The design below is kept as the record of what was considered, not as operative instruction.
 
 ## What This Specifies
 

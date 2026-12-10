@@ -2,7 +2,7 @@
 id: derived-index-specification
 type: specification
 status: draft
-version: 1.3
+version: 1.4
 created: 2026-06-08
 linked_things:
   - id: thing-specification
@@ -128,6 +128,10 @@ Rebuild is authoritative: discard the index body, re-scan all things, regenerate
 ### 3. Merges — regenerated, never merged
 
 Two branches that both touched things both rebuilt the indexes, so a text merge of `things/_index/*` conflicts every time, and the conflict carries no information: the merged things already say what the index must be. `.gitattributes` names `merge=mdllm-index` for those files; `mdllm install-hook` registers that driver in the repository's local git config (git never reads drivers from the tree), and it keeps one side. While `MERGE_HEAD` exists, the pre-commit hook runs `mdllm index . rebuild --staged` before it freezes the candidate: the deployed indexes are regenerated from the staged merge result and staged, so the merge commit carries them and the drift check — unchanged — reads them in sync. This covers every merge that commits through pre-commit (`--no-commit`, or any merge that stopped on another conflict). A merge git commits by itself runs no commit hook, so it can land the kept side stale; the next ordinary commit is then refused by the drift check until the index is rebuilt. A clone without the driver registered falls back to the old text conflict, never to a silent pass.
+
+### 4. Archives — rebuilt in the same commit
+
+An archive removes thing files from the tree (`thing.md` → Archiving), and every deployed index that counted them is then stale. `mdllm archive --apply` (and the reckoning's close, which calls it) rebuilds the deployed indexes and stages them with the removals and the register rows, so the `archive:` commit passes the drift check as it stands. An archived thing is outside every index: the register `things/_archive.yaml` is its record, not the indexes. A restore rebuilds and stages them the same way.
 
 ## Drift Safety — Validation
 

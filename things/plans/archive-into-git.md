@@ -2,7 +2,7 @@
 id: archive-into-git
 type: plan
 status: in-progress
-version: 1.4
+version: 1.5
 created: 2026-12-10
 priority: high
 tags: [metabolism, archive, lifecycle, outflow, floor, git]
@@ -78,7 +78,7 @@ hold what is live (`archive-into-git-evidence-2026-12-10`).
       and live-referenced things.
 - [x] **3. Guards and the close.** Disposal counted, digest line, the close's
       mechanical band archives.
-- [ ] **4. Specs say it.** `thing.md` (the tombstone sentence),
+- [x] **4. Specs say it.** `thing.md` (the tombstone sentence),
       `belief-revision.md` (resolved conflicts), `git-workflow.md`,
       `session-memory.md` (the reckoning), `thing-lifecycle.md` marked as
       superseded by this mechanism; kernel and docs regenerated.

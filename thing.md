@@ -2,7 +2,7 @@
 id: thing-specification
 type: specification
 status: evolving
-version: 2.25
+version: 2.26
 created: 2026-05-13
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -37,6 +37,8 @@ linked_things:
 **Cohesion (one reason to change):** decompose when content serves a different audience, changes at a different rate, or is independently reusable (`instance-of`/`derived-from`/`template-for`/`applies-to` = split). Compose the inverse: one responsibility spread across several things → consolidate into the cohesive survivor and mark the rest `superseded-by` it. Merge duplication, never contradiction.
 
 **Loading:** L1 metadata only · L2 +relationships · L3 full body. Match depth to query; never load everything for a broad question.
+
+**Archiving:** a thing in `things/` that is finished (terminal for its type) and that no live thing references leaves the tree in one `archive:` commit; git holds it at `archived_from`, recorded with its last status in the staged register `things/_archive.yaml`. `mdllm archive` lists, `--apply` performs (the reckoning's close applies it as mechanical band), `--restore <id>` brings one back deliberately — a link never does. A reference to an archived id is Info and reads as finished at its last status; an id in neither the tree nor the register is still an Error. Never delete a thing file by hand: an unregistered deletion is the dangling Error the register exists to prevent.
 <!-- /kernel -->
 
 ## What Is A Thing?
@@ -464,11 +466,27 @@ The inverse of extraction, run with the same care:
 1. **Choose the survivor** — the thing that most cohesively owns the responsibility, or write a new one that does.
 2. **Fold in** the distinct content of the fragments; drop what was mere restatement.
 3. **Redirect** every inbound reference to the survivor.
-4. **Tombstone** each absorbed thing: the survivor `supersedes` them, each fragment is `superseded-by` the survivor and moves to its terminal status (`dismissed` for an insight, `superseded` for a decision). Do not delete it — the tombstone keeps the merge walkable and git keeps the content. This reuses the framework's existing replacement vocabulary; no new relation is needed.
+4. **Tombstone** each absorbed thing: the survivor `supersedes` them, each fragment is `superseded-by` the survivor and moves to its terminal status (`dismissed` for an insight, `superseded` for a decision). Do not delete it by hand — the tombstone keeps the merge walkable. Once nothing live references a tombstone, the archive removes its file in the ordinary way (Archiving, below) and git keeps the content at its register pin; the `supersedes` edge on the survivor then reads it as finished. This reuses the framework's existing replacement vocabulary; no new relation is needed.
 
 Two boundaries keep composition honest. It is **not contradiction resolution** — it merges things that *agree* but duplicate; two things that genuinely disagree are a `conflict`, resolved through `belief-revision.md`, not folded together. And it is run **conservatively** — when two things look redundant but carry distinct provenance or context, link them rather than collapse them. Relate, don't merge.
 
 Like the full conflict scan, composition is a sweep-class refactor: it reshapes the corpus and wants the whole field in view, so it belongs at retrospective cadence rather than mid-session (`retrospective.md`).
+
+## Archiving — A Finished Record Leaves The Tree
+
+Every outflow the framework had built changed a status or a date; none removed a file, so the working tree held every record ever finished — 78% of the corpus by December 2026 (`archive-into-git-evidence-2026-12-10`). Git already holds every version, so the tree need only hold what is live. The operator ruled the rule on 2026-12-10 (`archive-into-git`):
+
+- **What leaves:** a thing in `things/` — never a root specification — that is finished (terminal by its type's vocabulary, the one `is_terminal` every forward-work check reads) and that no live (non-terminal) thing references by any structural field. In-force records that live work cites stay *because* they are cited.
+- **It is automatic.** The reckoning's close applies it as part of its mechanical band (`session-memory.md` → The Reckoning), the way it applies a promotion; `mdllm archive` lists the candidates and `--apply` performs it by hand. A thing finished in the delta in hand — or whose last live referrer settled there — waits for the next close: the archive pins `HEAD`, which does not yet hold that state.
+- **A link does not bring a record back.** History is read from git (`git show <archived_from>:<path>`). A record returns only when something genuinely relies on it being live, and that is a deliberate `mdllm archive --restore <id>` — the file from its pin, its register row removed — committed as `restore:`.
+
+**The register is the staged half.** The pre-commit floor validates staged bytes and cannot read the commit message, so `archive:` cannot be the flag. Each archive stages one row per thing in `things/_archive.yaml` — `id`, `type`, last `status`, last `path`, `archived_from` (the last commit that held the file, read from `git rev-parse HEAD`, never typed) and the date. One flow-mapping row per line, sorted by id, so two branches archiving different things merge as lines (`merge=union`; a doubled id is an Error). YAML, not markdown, so the scan never reads it as a thing.
+
+**What the floor does with it.** A structural reference to an archived id is Info, not an Error; an id in neither the tree nor the register is still an Error. Every row is checked: absent from the tree now, terminal for its type, `archived_from` resolving (the commit-pin check, a could-not-look Warning in a shallow clone) and the file present at that pin. Triggers, cascade (unblocking), provenance and the reckoning read an archived id as a thing finished at its last status; the watch reports an archived departure from its board without ringing.
+
+**What it will not archive**, because removing the file would silence something still read: a reserved operative type (specification, guide, manifesto, skill, prompt, workflow-definition, index, continuity-brief — read by name, not by edge); a thing on the served face (`exposed: true`); a thing that declares `triggers` (a dated obligation on a settled carrier is surfaced, never dropped); a conflict whose parties carry a `contradicts` link (validate requires that conflict in the tree); and a file with changes not yet committed.
+
+**Guards against silence.** Removing the Error removes the loud signal a deletion used to make, so three replace it: only finished things are archived (the row check refuses any other status); an archive counts as a disposal in the reckoning's rate (`disposed N (M archived)`); and the session-start digest names what was archived since its baseline. This supersedes `thing-lifecycle.md`'s stub design: no stub stays in the tree.
 
 ## Special Type: Example
 

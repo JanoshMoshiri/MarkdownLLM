@@ -178,7 +178,7 @@ flowchart TD
         BREV["belief-revision"]
         RETRO["retrospective"]
         EXTH["example-things"]
-        LIFE["thing-lifecycle (draft)"]
+        LIFE["thing-lifecycle (deprecated)"]
     end
     subgraph method ["method specs — no extends edge to thing.md"]
         UWORK["universal-workflow (draft)"]
@@ -277,7 +277,7 @@ a `(draft)` tag in the drawing above can be checked against it.
 - **`scalability-guide.md`** (`guide`, `evolving`): complements → `thing-lifecycle.md`, `derived-index.md`; extends → `thing.md`; informs → `read.thing.md`, `write.thing.md`; references → `example-things.md`
 - **`session-memory.md`** (`specification`, `evolving`): complements → `orchestration.md`, `write.thing.md`, `git-workflow.md`, `belief-revision.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md`
 - **`standing-watch.md`** (`specification`, `draft`): complements → `workflow-state.md`, `trigger-specification.md`, `orchestration.md`, `git-workflow.md`, `coordination-claim.md`, `session-memory.md`; extends → `thing.md` · +13 edge(s) outside the spec layer
-- **`thing-lifecycle.md`** (`specification`, `draft`): complements → `scalability-guide.md`, `git-workflow.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md`; informs → `read.thing.md`, `write.thing.md`
+- **`thing-lifecycle.md`** (`specification`, `deprecated`): complements → `scalability-guide.md`, `git-workflow.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md`; informs → `read.thing.md`, `write.thing.md`
 - **`thing.md`** (`specification`, `evolving`): complements → `read.thing.md`, `write.thing.md`, `git-workflow.md`, `interface.md`; implements → `llm-driven-systems.manifesto.md`
 - **`trigger-specification.md`** (`specification`, `stable`): complements → `orchestration.md`, `derived-index.md`; extends → `thing.md`; references → `provenance.md` · +1 edge(s) outside the spec layer
 - **`universal-workflow.md`** (`specification`, `draft`): implements → `workflow-state.md` · +2 edge(s) outside the spec layer

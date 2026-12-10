@@ -2,7 +2,7 @@
 id: validate-thing-specification
 type: specification
 status: stable
-version: 3.6
+version: 3.7
 created: 2026-05-19
 linked_things:
   - id: thing-specification
@@ -65,8 +65,11 @@ The tool enforces, deterministically:
   reference has its declared shape; body and title presence.
 - **Referential (old Level 2):** all ids named by the canonical structural-
   reference registry exist (`linked_things`, `dependencies`, `blocks`, `parent`,
-  `parties`, `definition`, `subject`, trigger `watch`, `informed_by`); no duplicate
-  ids; no circular dependencies; bidirectional consistency; orphan detection;
+  `parties`, `definition`, `subject`, trigger `watch`, `informed_by`) — or are
+  archived: an id with a row in `things/_archive.yaml` is Info, read as finished
+  at its last status, and every row is itself checked (absent from the tree,
+  terminal, the file present at its `archived_from` pin; `thing.md` → Archiving);
+  an id in neither stays an Error; no duplicate ids; no circular dependencies; bidirectional consistency; orphan detection;
   a terminal-status thing may not depend on unfinished work (terminal deps count
   as resolved); `contradicts` requires a conflict thing listing both parties;
   `supersedes` requires a back-link or deprecation.
