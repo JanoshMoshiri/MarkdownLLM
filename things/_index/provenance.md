@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-10
-generated: 2026-12-10T09:21:39
-generated_from: HEAD@63bcd21
-coverage: 174
+generated: 2026-12-10T11:01:26
+generated_from: HEAD@b073815
+coverage: 175
 framework_version: 3.52.0
 ---
 
@@ -48,6 +48,9 @@ framework_version: 3.52.0
 ## agentic-workflow-across-tools-needs-a-mechanically-validated-record
 - the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 (pinned @8b633511dd7dfbf455efbdd1244eaf0decdbd9ff)
 - the-remaining-phase-0-rulings-2026-11-26 (pinned @a88fee404c97493337fa741d741fe19001e589fa)
+
+## archive-into-git-evidence-2026-12-10
+- archive-into-git (derived-from)
 
 ## assistant-register
 - operating-is-programming (derived-from)

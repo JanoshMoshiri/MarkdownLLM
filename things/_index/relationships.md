@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-10
-generated: 2026-12-10T09:21:39
-generated_from: HEAD@63bcd21
-coverage: 795
+generated: 2026-12-10T11:01:26
+generated_from: HEAD@b073815
+coverage: 796
 framework_version: 3.52.0
 ---
 
@@ -266,6 +266,10 @@ framework_version: 3.52.0
 - an-owed-act-is-not-a-false-fact --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - an-owed-act-is-not-a-false-fact --references--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
 - an-owed-act-is-not-a-false-fact --informs--> cue-carrier
+- archive-into-git --derived-from--> archive-into-git-evidence-2026-12-10
+- archive-into-git --implements--> a-record-that-only-accumulates-has-no-metabolism
+- archive-into-git --references--> thing-lifecycle-specification
+- archive-into-git --references--> conformance-roadmap
 - archive-into-git-evidence-2026-12-10 --derived-from--> review-substrate-critical-2026-12-09-claude
 - archive-into-git-evidence-2026-12-10 --informs--> a-record-that-only-accumulates-has-no-metabolism
 - archive-into-git-evidence-2026-12-10 --references--> conformance-roadmap
