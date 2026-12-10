@@ -204,7 +204,9 @@ def _evaluate_typed_impl(root: Path,
     if corpus is None:
         corpus, _ = scan(root)
     today = dt.date.today()
-    by_id = corpus.by_id()
+    # An archived id reads as finished at its last status (archive-into-git):
+    # a trigger watching it stays evaluable rather than going INVALID.
+    by_id = corpus.by_id_with_archived()
     hits: list[str] = []
     upcoming: list[tuple[int, str]] = []
     skipped: list[str] = []

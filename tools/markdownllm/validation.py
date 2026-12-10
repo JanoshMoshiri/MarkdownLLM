@@ -34,7 +34,7 @@ from .repository_view import (
 from .structural_refs import (
     iter_structural_references, structural_field_names, structural_shape_errors,
 )
-from .structural_pins import structural_pin_findings
+from .structural_pins import archive_register_findings, structural_pin_findings
 from .clone_depth import UNSHALLOW_REMEDY, clone_depth, shallow_warning_text
 from .session_contract import contract_fingerprint
 from .ticket import (  # noqa: F401 — the budgets are re-exported
@@ -193,7 +193,21 @@ def validate_level2(corpus: Corpus) -> list[Finding]:
             if src_live:
                 referenced_by_live.add(rid)
             if rid not in known:
-                f.append(Finding(SEV_ERROR, name, f"`{fld}` references unknown id `{rid}`"))
+                row = corpus.archived.get(rid)
+                if row is None:
+                    f.append(Finding(SEV_ERROR, name,
+                                     f"`{fld}` references unknown id `{rid}`"))
+                else:
+                    # archive-into-git: the file left the tree, git holds it.
+                    # A link does not bring it back; a restore is deliberate.
+                    f.append(Finding(SEV_INFO, name,
+                                     f"`{fld}` references archived `{rid}` "
+                                     f"({row.status}, in git at "
+                                     f"{row.archived_from[:12]}) — read it with "
+                                     f"`git show {row.archived_from[:12]}:"
+                                     f"{corpus.repository_path(row.path)}`; "
+                                     f"`mdllm archive --restore {rid}` only if live "
+                                     f"work relies on it"))
 
         # terminal-status invariant: a finished thing cannot depend on unfinished
         # work (detect-conflicts rule #1, mechanised). Terminal deps (completed,
@@ -517,6 +531,14 @@ def workflow_run_findings(
                 ))
         elif isinstance(definition_id, str):
             current_definition = by_id.get(definition_id)
+            archived_definition = (corpus.archived_stub(definition_id)
+                                   if current_definition is None else None)
+            if (archived_definition is not None
+                    and str(archived_definition.meta.get("type"))
+                    == "workflow-definition"):
+                # An archived definition is read where it still is: at the
+                # run's own pin (the stub's path is the fast path there).
+                current_definition = archived_definition
             if (current_definition is not None
                     and str(current_definition.meta.get("type"))
                     == "workflow-definition"):
@@ -1184,6 +1206,7 @@ def validate_corpus(root: Path,
     # this runs on whatever view produced the corpus: the pre-commit leg
     # checks the frozen candidate's pins against the repository's history.
     findings.extend(structural_pin_findings(root, corpus))
+    findings.extend(archive_register_findings(root, corpus))
     findings.extend(clone_depth_findings(root, corpus))
     return corpus, findings
 

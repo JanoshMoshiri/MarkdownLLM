@@ -98,12 +98,16 @@ def cmd_provenance(args) -> int:
                 # input is present in the corpus the decision can still be traced,
                 # so this is a non-blocking Warning to re-pin; only when the input
                 # is *also* absent is the chain genuinely broken.
-                if src is not None:
+                # An archived input (archive-into-git) is still traceable: git
+                # holds it at its register pin, so the chain is not broken.
+                if src is not None or pid in corpus.archived:
+                    where = ("is still in the corpus" if src is not None else
+                             f"is archived, held at "
+                             f"{corpus.archived[pid].archived_from[:12]}")
                     findings.append(Finding(SEV_WARNING, name,
                                     f"pinned commit `{sha}` for `{pid}` is not "
                                     f"reachable in this repository; the cited input "
-                                    f"is still in the corpus — re-pin to a current "
-                                    f"commit"))
+                                    f"{where} — re-pin to a current commit"))
                 else:
                     findings.append(Finding(SEV_ERROR, name,
                                     f"pinned commit `{sha}` is not reachable and "

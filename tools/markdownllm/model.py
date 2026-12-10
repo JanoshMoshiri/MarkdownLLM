@@ -332,6 +332,31 @@ class Finding:
     message: str
 
 
+@dataclass(frozen=True)
+class ArchivedThing:
+    """One row of the archive register: a finished thing whose file left the
+    tree in an `archive:` commit, and the commit that last held it.
+
+    The register is the staged half of an archive (archive-into-git): the
+    pre-commit floor cannot read the commit message, so the fact that a file
+    was archived — not lost — travels as a row in the candidate tree. Every
+    reader that resolves an id consults it, and reads the thing as finished
+    at its last status.
+    """
+
+    id: str
+    type: str
+    status: str
+    path: str            # corpus-relative POSIX path the file last had
+    archived_from: str   # full SHA of the last commit holding the file
+    archived: str        # ISO date the archive was applied
+
+    @property
+    def meta(self) -> dict:
+        return {"id": self.id, "type": self.type, "status": self.status,
+                "archived_from": self.archived_from}
+
+
 @dataclass
 class Corpus:
     root: Path
@@ -342,12 +367,43 @@ class Corpus:
     # Corpus root within the repository view. ``.`` is the common whole-repo
     # case; examples and other separately-scoped corpora use a logical prefix.
     view_prefix: PurePosixPath = PurePosixPath(".")
+    # The archive register (things/_archive.yaml), read from the same view as
+    # the things: {id: row}. Empty when the corpus has archived nothing.
+    archived: dict[str, ArchivedThing] = field(default_factory=dict)
 
     def by_id(self) -> dict[str, Thing]:
         out: dict[str, Thing] = {}
         for t in self.things:
             if t.id and t.id not in out:
                 out[t.id] = t
+        return out
+
+    def archived_stub(self, thing_id: str) -> Thing | None:
+        """An archived id as a frontmatter-only Thing at its last status, for
+        readers that ask "is this finished?" of an id (triggers, cascade, the
+        reckoning). None when the id is not archived. The body is empty: the
+        record itself is read from git at `archived_from`."""
+        row = self.archived.get(thing_id)
+        if row is None:
+            return None
+        return Thing(path=self.root.joinpath(*PurePosixPath(row.path).parts),
+                     meta=dict(row.meta), body="")
+
+    def repository_path(self, corpus_relative: str) -> str:
+        """A corpus-relative POSIX path as the owning repository names it
+        (what `git show <sha>:<path>` needs) — they differ for a nested corpus."""
+        if self.view_prefix == PurePosixPath("."):
+            return corpus_relative
+        return (self.view_prefix / corpus_relative).as_posix()
+
+    def by_id_with_archived(self) -> dict[str, Thing]:
+        """`by_id` plus a stub for every archived id not live in the tree."""
+        out = self.by_id()
+        for thing_id in self.archived:
+            if thing_id not in out:
+                stub = self.archived_stub(thing_id)
+                if stub is not None:
+                    out[thing_id] = stub
         return out
 
 
@@ -426,6 +482,129 @@ def load_schema(root: Path, view: RepositoryView | None = None) -> dict | None:
     return None
 
 
+# The archive register: one row per thing archived into git, sorted by id, a
+# flow mapping per line so two branches archiving different things merge as
+# lines (`.gitattributes` names `merge=union` for it). YAML, not markdown, so
+# the corpus scan never reads it as a thing.
+ARCHIVE_REGISTER = PurePosixPath("things/_archive.yaml")
+ARCHIVE_SUBJECT = ARCHIVE_REGISTER.as_posix()
+ARCHIVE_ROW_FIELDS = ("id", "type", "status", "path", "archived_from", "archived")
+_FULL_SHA = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
+
+
+def parse_archive_register(text: str, source: str = ARCHIVE_SUBJECT
+                           ) -> tuple[dict[str, ArchivedThing], list[Finding]]:
+    """Rows and shape findings. A malformed row is an Error and is left out,
+    so the ids it named read as unknown — loud, never silently archived."""
+    rows: dict[str, ArchivedThing] = {}
+    findings: list[Finding] = []
+    try:
+        data = load_yaml(text, source=source) if text.strip() else {}
+    except yaml.YAMLError as e:
+        return rows, [Finding(SEV_ERROR, source, f"archive register unparseable: {e}")]
+    if data is None:
+        data = {}
+    if not isinstance(data, dict) or not isinstance(data.get("archived", []), list):
+        return rows, [Finding(SEV_ERROR, source,
+                              "archive register must be a mapping whose `archived` "
+                              "is a list of rows")]
+    for i, raw in enumerate(data.get("archived") or []):
+        label = f"archive register row {i + 1}"
+        if not isinstance(raw, dict):
+            findings.append(Finding(SEV_ERROR, source, f"{label} is not a mapping"))
+            continue
+        values = {k: ("" if raw.get(k) is None else str(raw.get(k)).strip())
+                  for k in ARCHIVE_ROW_FIELDS}
+        missing = [k for k in ARCHIVE_ROW_FIELDS if not values[k]]
+        extra = sorted(str(k) for k in raw if k not in ARCHIVE_ROW_FIELDS)
+        if missing:
+            findings.append(Finding(SEV_ERROR, source,
+                                    f"{label} (`{values['id'] or '?'}`) lacks "
+                                    + ", ".join(f"`{k}`" for k in missing)))
+            continue
+        if extra:
+            findings.append(Finding(SEV_ERROR, source,
+                                    f"{label} (`{values['id']}`) carries unknown "
+                                    f"field(s) {', '.join(extra)}"))
+            continue
+        if not ID_RE.match(values["id"]):
+            findings.append(Finding(SEV_ERROR, source,
+                                    f"{label}: `{values['id']}` is not a kebab-case id"))
+            continue
+        if not _FULL_SHA.match(values["archived_from"].lower()):
+            findings.append(Finding(SEV_ERROR, source,
+                                    f"{label} (`{values['id']}`): `archived_from` must "
+                                    "be a full commit id read from `git rev-parse` — "
+                                    "never typed"))
+            continue
+        path = PurePosixPath(values["path"])
+        if (path.is_absolute() or ".." in path.parts or not path.parts
+                or path.parts[0] != "things" or path.suffix != ".md"):
+            findings.append(Finding(SEV_ERROR, source,
+                                    f"{label} (`{values['id']}`): `path` must be a "
+                                    "`things/…/*.md` path relative to the corpus root"))
+            continue
+        if not ISO_RE.match(values["archived"]):
+            findings.append(Finding(SEV_ERROR, source,
+                                    f"{label} (`{values['id']}`): `archived` must be "
+                                    "an ISO date"))
+            continue
+        if values["id"] in rows:
+            findings.append(Finding(SEV_ERROR, source,
+                                    f"`{values['id']}` is archived twice — keep one row "
+                                    "(two branches archived it; the later pin wins)"))
+            continue
+        values["archived_from"] = values["archived_from"].lower()
+        rows[values["id"]] = ArchivedThing(**values)
+    return rows, findings
+
+
+def render_archive_register(rows) -> str:
+    """The register's bytes: a header and one sorted flow-mapping row per id.
+    Values are JSON-quoted where YAML could misread them, and JSON strings are
+    valid YAML double-quoted scalars."""
+    import json
+
+    def scalar(k: str, v: str) -> str:
+        if k == "archived" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
+            return v
+        plain = (k in ("id", "type", "status")
+                 and re.fullmatch(r"[a-z][a-z0-9-]*", v)
+                 and v not in {"yes", "no", "on", "off", "true", "false",
+                               "null", "y", "n"})
+        return v if plain else json.dumps(v)
+
+    lines = [
+        "# Archive register — finished things whose files left the tree in an",
+        "# `archive:` commit; git holds each at `archived_from`, the last commit",
+        "# that held it (archive-into-git; thing.md → Archiving). Written by",
+        "# `mdllm archive --apply`, a row removed by `mdllm archive --restore <id>`.",
+        "# A reference to an id here is fine; an id in neither the tree nor here",
+        "# is still an Error. Never type a pin: it is read from `git rev-parse`.",
+        "archived:",
+    ]
+    ordered = sorted(rows, key=lambda r: r.id)
+    if not ordered:
+        lines[-1] = "archived: []"
+    for r in ordered:
+        lines.append("  - {" + ", ".join(
+            f"{k}: {scalar(k, str(getattr(r, k)))}" for k in ARCHIVE_ROW_FIELDS) + "}")
+    return "\n".join(lines) + "\n"
+
+
+def load_archive_register(root: Path, view: RepositoryView | None = None
+                          ) -> tuple[dict[str, ArchivedThing], list[Finding]]:
+    selected = view or RepositoryView.worktree(root)
+    logical = _in_view(_view_prefix(Path(root).resolve(), selected), ARCHIVE_REGISTER)
+    if not selected.exists(logical):
+        return {}, []
+    try:
+        text = selected.read_text(logical)
+    except UnicodeDecodeError as e:
+        return {}, [Finding(SEV_ERROR, ARCHIVE_SUBJECT, f"archive register unreadable: {e}")]
+    return parse_archive_register(text)
+
+
 def scan(root: Path, view: RepositoryView | None = None) -> tuple[Corpus, list[Finding]]:
     """Scan things and their schema from one explicit repository view.
 
@@ -446,6 +625,8 @@ def scan(root: Path, view: RepositoryView | None = None) -> tuple[Corpus, list[F
         corpus.schema = None
         findings.append(Finding(SEV_ERROR, "_schema.yaml",
                                 f"schema unparseable — validating without it: {e}"))
+    corpus.archived, archive_findings = load_archive_register(requested_root, selected)
+    findings.extend(archive_findings)
     excludes = set(DEFAULT_EXCLUDES)
     if corpus.schema and isinstance(corpus.schema.get("exclude"), list):
         excludes |= set(corpus.schema["exclude"])

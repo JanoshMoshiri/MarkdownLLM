@@ -29,3 +29,9 @@ tools/tests/fixtures/** text eol=lf
 # the pre-commit hook rebuilds the deployed indexes while a merge is in
 # progress. Without the driver registered, git merges these as ordinary text.
 things/_index/*.md merge=mdllm-index
+
+# The archive register (archive-into-git) is one flow-mapping row per archived
+# thing, sorted by id. Two branches archiving different things merge as lines:
+# git's built-in union driver keeps both sides' rows, and the floor reports a
+# doubled id as an Error. Built in, so no driver has to be registered.
+things/_archive.yaml merge=union

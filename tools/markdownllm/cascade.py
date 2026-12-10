@@ -46,6 +46,12 @@ def cmd_cascade(args) -> int:
     corpus, _ = scan(root)
     by_id = corpus.by_id()
     if target not in by_id:
+        row = corpus.archived.get(target)
+        if row is not None:
+            print(f"mdllm: `{target}` is archived (finished at `{row.status}`, "
+                  f"in git at {row.archived_from[:12]}) — its completion "
+                  f"cascaded before it left the tree")
+            return 1
         print(f"mdllm: no thing with id `{target}` in {root}")
         return 1
 
@@ -86,7 +92,12 @@ def cmd_cascade(args) -> int:
         if is_terminal(corpus.schema, y.meta):
             continue  # already terminal; nothing left to unblock
         pres = prereqs(y)
+        # An archived prerequisite was finished when it left the tree
+        # (archive-into-git: only terminal things are archived), so it is met
+        # at its last status; an id in neither the tree nor the register is
+        # still unmet — validate owns that Error.
         unmet = [p for p in pres if p != target
+                 and p not in corpus.archived
                  and (p not in by_id
                       or not is_terminal(corpus.schema, by_id[p].meta))]
         if not unmet:

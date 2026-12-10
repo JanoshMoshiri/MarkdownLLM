@@ -172,6 +172,9 @@ def reckon_report(root: Path, corpus, *, today: dt.date | None = None,
     today = today or clock.today()
     root = Path(root).resolve()
     by_id = {t.id: t for t in corpus.things if t.id}
+    # An archived id reads as a thing finished at its last status
+    # (archive-into-git) wherever the reckoning resolves an id.
+    known = corpus.by_id_with_archived()
     # Liveness is graph-keyed, as validate reads it: an inbound edge from a
     # thing whose status is not universally terminal keeps an item in
     # circulation (session-memory.md → Insight Lifecycle Management).
@@ -207,7 +210,7 @@ def reckon_report(root: Path, corpus, *, today: dt.date | None = None,
         promoted_to = m.get("promoted_to")
         if isinstance(promoted_to, list):
             promoted_to = promoted_to[0] if promoted_to else None
-        if promoted_to and str(promoted_to) in by_id:
+        if promoted_to and str(promoted_to) in known:
             items.append(Item("insight", t.id, "mechanical", "promote",
                               f"`promoted_to` names `{promoted_to}`, which exists; "
                               "status still active",
@@ -274,8 +277,8 @@ def reckon_report(root: Path, corpus, *, today: dt.date | None = None,
             parties = [str(l.get("id")) for l in (m.get("linked_things") or [])
                        if isinstance(l, dict) and l.get("id")
                        and str(l.get("relation")) in {"contradicts", "supersedes", "superseded-by"}]
-        party_things = [by_id[p] for p in parties if p in by_id]
-        gone = [p for p in parties if p not in by_id]
+        party_things = [known[p] for p in parties if p in known]
+        gone = [p for p in parties if p not in known]
         superseded = [p for p in party_things
                       if str(p.meta.get("status")) in {"superseded", "deprecated"}]
         if party_things and len(superseded) == 1 and len(party_things) >= 2:
@@ -650,6 +653,12 @@ def keep(root: Path, corpus, thing_id: str, reason: str,
     today = today or clock.today()
     t = next((x for x in corpus.things if x.id == thing_id), None)
     if t is None:
+        row = corpus.archived.get(thing_id)
+        if row is not None:
+            raise ValueError(
+                f"`{thing_id}` is archived (finished at `{row.status}`, in git "
+                f"at {row.archived_from[:12]}) — nothing to hold; if live work "
+                f"relies on it, `mdllm archive --restore {thing_id}` first")
         raise ValueError(f"no thing `{thing_id}` in this corpus")
     if not reason.strip():
         raise ValueError("a hold states its reason")
