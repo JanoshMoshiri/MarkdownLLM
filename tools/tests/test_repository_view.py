@@ -528,11 +528,11 @@ def test_index_scan_git_spawn_count_is_bounded(tmp_path: Path, monkeypatch) -> N
 
 def test_worktree_walk_prunes_nested_workspaces_and_agent_worktrees(
         tmp_path: Path) -> None:
-    """archive-into-git Phase 0: `domain/`, `domains/` and `.claude/worktrees/`
+    """archive-into-git Phase 0: `domain/`, `domains/` and any nested checkout
+    (a directory holding `.git` — an agent worktree under `.claude/worktrees/`)
     are other repositories (ignored by this one, so the COMMIT arm never lists
     them); the worktree walk skips them too. `.claude/` itself is still walked
-    — only the nested worktrees path is pruned — and a view rooted at a folder
-    named `domain` still lists its own files."""
+    and a view rooted at a folder named `domain` still lists its own files."""
     root = tmp_path / "repo"
     _init_repo(root)
     _write(root, ".gitignore", "domain/\ndomains/\n.claude/worktrees/\n")
@@ -540,6 +540,8 @@ def test_worktree_walk_prunes_nested_workspaces_and_agent_worktrees(
     _write(root, "domain/private/things/x.md", _thing("private"))
     _write(root, "domains/other/things/y.md", _thing("other"))
     _write(root, ".claude/worktrees/agent-1/things/a.md", _validation_thing())
+    _write(root, ".claude/worktrees/agent-1/.git", "gitdir: elsewhere\n")
+    _write(root, "domain/private/.git/HEAD", "ref: refs/heads/main\n")
     _write(root, ".claude/commands/orient.md", "# orient\n")
     _commit_all(root, "seed")
 
