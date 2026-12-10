@@ -1,8 +1,8 @@
 ---
 id: archive-into-git
 type: plan
-status: in-progress
-version: 1.5
+status: completed
+version: 1.6
 created: 2026-12-10
 priority: high
 tags: [metabolism, archive, lifecycle, outflow, floor, git]
@@ -82,7 +82,7 @@ hold what is live (`archive-into-git-evidence-2026-12-10`).
       `belief-revision.md` (resolved conflicts), `git-workflow.md`,
       `session-memory.md` (the reckoning), `thing-lifecycle.md` marked as
       superseded by this mechanism; kernel and docs regenerated.
-- [ ] **5. First pass.** Run it on this corpus; report the count.
+- [x] **5. First pass.** 940bf65 (2026-12-10): 415 things archived — 352 cues, 25 decisions, 15 plans, 13 insights, 4 retrospectives, 3 workflow-runs, 2 conflicts, 1 ticket; 127 held by live references. things/ went from 682 to 279 files. Left over: the advisory "is deleted — route its inbound" still fires once per registered archive (415 lines on this commit); it should recognise a register row.
 
 ## Next, not in this plan
 
