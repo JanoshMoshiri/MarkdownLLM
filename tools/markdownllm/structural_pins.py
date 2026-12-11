@@ -257,7 +257,8 @@ def archive_register_findings(root: Path, corpus: Corpus) -> list[Finding]:
 
     Quiet when the corpus has archived nothing.
     """
-    from .model import declares_in_force, is_in_force, terminal_statuses_for
+    from .model import (RESERVED_IN_FORCE, declares_in_force, is_in_force,
+                        terminal_statuses_for)
 
     if not corpus.archived:
         return []
@@ -276,6 +277,15 @@ def archive_register_findings(root: Path, corpus: Corpus) -> list[Finding]:
                 SEV_ERROR, row.id,
                 f"archived at status `{row.status}`, which is not terminal for "
                 f"type `{row.type}` — only finished things are archived"))
+        elif row.type in RESERVED_IN_FORCE \
+                and is_in_force(row.type, row.status, corpus.schema):
+            # The tool's own in-force set (a `decision` at `made`): always
+            # reported — no domain declaration is needed, or possible.
+            findings.append(Finding(
+                SEV_WARNING, row.id,
+                f"archived at status `{row.status}`, which is in force for "
+                f"type `{row.type}` (the tool's reserved set) — an in-force "
+                f"record stays in the tree: `mdllm archive --restore {row.id}`"))
         elif declares_in_force(corpus.schema, row.type) \
                 and is_in_force(row.type, row.status, corpus.schema):
             # Only under an explicit `in_force` declaration: the default

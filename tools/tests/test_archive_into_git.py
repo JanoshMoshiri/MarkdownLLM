@@ -285,7 +285,8 @@ def test_candidates_are_finished_and_unreferenced_by_live_work(tmp_path):
     # finished, referenced only by a finished thing: a candidate
     assert {"done-cue", "old-note"} <= ids, ids
     assert "live-plan" not in ids and "user" not in ids  # not finished
-    assert "cited" not in ids and "referenced by live `user`" in why["cited"]
+    # a made decision is in force (RESERVED_IN_FORCE) before it is referenced
+    assert "cited" not in ids and "in force" in why["cited"]
     assert "served" not in ids and "exposed" in why["served"]
     assert "armed" not in ids and "triggers" in why["armed"]
     assert "spec-at-root" not in ids  # outside things/: never archived
@@ -537,20 +538,85 @@ def test_register_row_at_a_default_in_force_status_stays_quiet(tmp_path):
                 if "in force" in m and "sop-retired" in m]
 
 
-def test_reserved_types_are_unchanged(tmp_path):
+def test_reserved_in_force_is_tool_owned(tmp_path):
+    """Operator ruling 2026-12-11: a decision at `made` is in force by the
+    tool's reserved set; no other reserved type has an in-force reading, and
+    a domain `in_force` on a reserved type is ignored with a Warning."""
     from markdownllm.archive import candidates
     from markdownllm.model import in_force_statuses_for, is_in_force
-    for typ in ("decision", "insight", "cue", "specification", "workflow-run"):
+    assert in_force_statuses_for(None, "decision") == {"made"}
+    for typ in ("insight", "cue", "specification", "workflow-run"):
         assert in_force_statuses_for(None, typ) == set()
     root = _repo(tmp_path)
     write(root, "_schema.yaml", "schema_version: 1\n" + _SOP_TYPES
-          + "  decision:\n    in_force: [made]\n")
+          + "  decision:\n    in_force: []\n")
     write(root, "things/made.md", thing_text(
         "id: made\ntype: decision\nstatus: made\ncreated: 2026-10-01"))
     _commit(root, "decision")
     corpus, _ = scan(root)
-    assert not is_in_force(corpus.by_id()["made"], schema=corpus.schema)
+    # the domain's empty declaration does not release the reserved default
+    assert is_in_force(corpus.by_id()["made"], schema=corpus.schema)
     found, _ = candidates(corpus)
-    assert {"made", "done-cue", "old-note"} <= {c.id for c in found}
+    assert "made" not in {c.id for c in found}
+    assert {"done-cue", "old-note"} <= {c.id for c in found}
     assert any("framework-reserved" in m and "in_force" in m
                for m in _findings(root, "Warning"))
+
+
+def _decision_repo(tmp_path: Path) -> Path:
+    root = _repo(tmp_path)
+    write(root, "things/made-alone.md", thing_text(
+        "id: made-alone\ntype: decision\nstatus: made\ncreated: 2026-10-01"))
+    write(root, "things/made-citer.md", thing_text(
+        "id: made-citer\ntype: decision\nstatus: made\ncreated: 2026-10-01\n"
+        "linked_things:\n  - id: input-plan\n    relation: references"))
+    write(root, "things/input-plan.md", thing_text(
+        "id: input-plan\ntype: plan\nstatus: completed\ncreated: 2026-09-01"))
+    write(root, "things/replaced.md", thing_text(
+        "id: replaced\ntype: decision\nstatus: superseded\ncreated: 2026-09-01"))
+    _commit(root, "decisions")
+    return root
+
+
+def test_a_made_decision_with_no_live_referrer_is_held_in_force(tmp_path):
+    from markdownllm.archive import candidates
+    root = _decision_repo(tmp_path)
+    corpus, _ = scan(root)
+    found, held = candidates(corpus)
+    why = {r.thing_id: r.reason for r in held}
+    assert "made-alone" not in {c.id for c in found}
+    assert "in force" in why["made-alone"] and "decision" in why["made-alone"]
+
+
+def test_a_superseded_decision_still_archives(tmp_path):
+    from markdownllm.archive import candidates
+    root = _decision_repo(tmp_path)
+    corpus, _ = scan(root)
+    found, _ = candidates(corpus)
+    assert "replaced" in {c.id for c in found}
+
+
+def test_a_made_decision_is_a_live_referrer(tmp_path):
+    from markdownllm.archive import candidates
+    root = _decision_repo(tmp_path)
+    corpus, _ = scan(root)
+    found, held = candidates(corpus)
+    why = {r.thing_id: r.reason for r in held}
+    assert "input-plan" not in {c.id for c in found}
+    assert "made-citer" in why["input-plan"]
+
+
+def test_register_row_at_a_made_decision_warns(tmp_path):
+    root = _decision_repo(tmp_path)
+    _archive_by_hand(root, "made-alone", status="made", typ="decision")
+    warnings = [m for m in _findings(root, "Warning") if "in force" in m]
+    assert any("made-alone" in m and "reserved" in m
+               and "mdllm archive --restore made-alone" in m
+               for m in warnings), warnings
+
+
+def test_register_row_at_a_superseded_decision_stays_quiet(tmp_path):
+    root = _decision_repo(tmp_path)
+    _archive_by_hand(root, "replaced", status="superseded", typ="decision")
+    assert not [m for m in _findings(root, "Warning")
+                if "in force" in m and "replaced" in m]

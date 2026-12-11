@@ -79,6 +79,19 @@ RESERVED_TERMINAL = {
     "cue": {"answered"},
 }
 
+# In-force statuses for the framework-reserved types — the settled values
+# that still govern, so the archive never removes them (thing.md ->
+# Archiving, the hold rule). Tool-owned for the same reason as
+# RESERVED_TERMINAL: a domain cannot redeclare a reserved type. A `decision`
+# at `made` is in force (operator ruling 2026-12-11: a decision that has been
+# made is kept, because it is what has been decided); it leaves the tree only
+# once `superseded`. Other reserved types are absent on purpose: the operative
+# ones (specification, skill, ...) are held by the archive's OPERATIVE_TYPES
+# refusal, and the rest have no in-force reading yet.
+RESERVED_IN_FORCE = {
+    "decision": {"made"},
+}
+
 
 def terminal_statuses_for(schema: dict | None, typ: str | None) -> set[str]:
     """The statuses that mean "settled" for one type — not forward work.
@@ -151,9 +164,11 @@ def in_force_statuses_for(schema: dict | None, typ: str | None) -> set[str]:
     archive: a finished record leaves the tree, an in-force one must not
     (thing.md → Archiving, the hold rule). Resolution order:
 
-    0. Framework-reserved types: the empty set. Which reserved statuses are
-       in force is a later ruling; until then the reserved behaviour is
-       unchanged (the archive keeps its operative-type refusal).
+    0. Framework-reserved types: `RESERVED_IN_FORCE` (today `decision` at
+       `made`), else the empty set — the archive keeps its operative-type
+       refusal for the rest. Tool-owned: a domain `in_force` on a reserved
+       type is ignored (and `validate` says so), exactly as its
+       `terminal_statuses` would be.
     1. A domain's own declaration, per type, in `_schema.yaml`:
 
            types:
@@ -173,7 +188,7 @@ def in_force_statuses_for(schema: dict | None, typ: str | None) -> set[str]:
     """
     typ = str(typ) if typ is not None else ""
     if typ in RESERVED_TERMINAL:
-        return set()
+        return set(RESERVED_IN_FORCE.get(typ, ()))
     terminal = terminal_statuses_for(schema, typ)
     if isinstance(schema, dict):
         types = schema.get("types")

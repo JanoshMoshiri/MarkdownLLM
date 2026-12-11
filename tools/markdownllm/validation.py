@@ -876,8 +876,8 @@ def validate_level3(corpus: Corpus) -> list[Finding]:
             if isinstance(tdef, dict) and "in_force" in tdef:
                 f.append(Finding(SEV_WARNING, "_schema.yaml",
                                  f"type `{typ}` is framework-reserved — which of "
-                                 f"its statuses are in force is not a domain "
-                                 f"declaration, and this `in_force` is ignored"))
+                                 f"its statuses are in force is owned by the tool "
+                                 f"(RESERVED_IN_FORCE), and this `in_force` is ignored"))
             if isinstance(tdef, dict) and "terminal_statuses" in tdef:
                 f.append(Finding(SEV_WARNING, "_schema.yaml",
                                  f"type `{typ}` is framework-reserved — its "
