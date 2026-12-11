@@ -3,14 +3,17 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-12-10
-generated: 2026-12-10T12:33:23
-generated_from: HEAD@940bf65
-coverage: 125
+created: 2026-12-11
+generated: 2026-12-11T17:44:25
+generated_from: HEAD@3a94eef
+coverage: 153
 framework_version: 3.52.0
 ---
 
 # Provenance Index (reverse) — framework
+
+## a-dispatch-layer-outside-the-corpus-is-a-second-brain
+- retrospective-cadence-is-a-dated-chase-2026-09-13 (pinned @43dc588d461076773ff3a65b66537d2610bb03d5)
 
 ## a-mechanism-fails-at-its-seams-not-in-its-body
 - between-sessions-surface-is-real-2026-09-21 (pinned @e0bc244da5572bfe6fef02cf32d0b962222f89e8)
@@ -24,6 +27,9 @@ framework_version: 3.52.0
 ## a-remembered-step-is-a-missing-actor
 - the-verdict-is-asked-where-the-change-lands-2026-10-05 (pinned @68c83cee2b400b75c52f346c0506c01dfd273bb2)
 
+## a-stated-dismissal-condition-needs-a-reader
+- the-reckoning-is-the-digestion-beat-2026-10-05 (pinned @7bffcb162f01c5cc6afb98756eca58bc5c5f79fe)
+
 ## a-true-primitive-is-discovered-not-authored
 - between-sessions-surface-is-real-2026-09-21 (pinned @e0bc244da5572bfe6fef02cf32d0b962222f89e8)
 
@@ -35,6 +41,7 @@ framework_version: 3.52.0
 - review-peer-agent-loops-field-research-2026-11-10-workspace-2 (pinned @ef7215d2186a844beabef705300a7cb0e6c5a015)
 
 ## agentic-workflow-across-tools-needs-a-mechanically-validated-record
+- the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 (pinned @8b633511dd7dfbf455efbdd1244eaf0decdbd9ff)
 - the-remaining-phase-0-rulings-2026-11-26 (pinned @a88fee404c97493337fa741d741fe19001e589fa)
 
 ## archive-into-git-evidence-2026-12-10
@@ -43,14 +50,21 @@ framework_version: 3.52.0
 ## assistant-register
 - operating-is-programming (derived-from)
 
+## autopush-requires-explicit-authority
+- estate-wide-autopush-2026-08-22 (pinned @a14b0c3f9439cb14e5058bc5820526e65e2ee402)
+
 ## between-sessions-surface-is-real-2026-09-21
 - mesh-safety-is-the-floor-not-the-topology (derived-from)
 - run-membership-is-realisation-2026-09-22 (pinned @dc673b5e41755511c47f0a98e7b97e9f6bd52aaf)
 - standing-watch-specification (derived-from)
+- the-scheduled-run-is-vendor-neutral-2026-12-07 (pinned @0c783c7852229aeaf4fcde5c1647dae1c4731cdc)
 
 ## change-reconciliation-specification
 - the-verdict-is-asked-where-the-change-lands-2026-10-05 (pinned @8d3a635f49dfb5a58e3b44ebe4facd50e7e36c5a)
 - the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05 (pinned @54e906dcad0955857c3a086d076c4dbe7e6a8284)
+
+## circulation-is-not-disposition
+- the-reckoning-is-the-digestion-beat-2026-10-05 (pinned @8c52a723496f4a45fbcb042b1c61f5b49816c60b)
 
 ## claude-entry-surface-unprovisioned-for-no-adapter-domains
 - a-missing-contract-degrades-to-semantic-drift-not-breakage (derived-from)
@@ -88,7 +102,11 @@ framework_version: 3.52.0
 - dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23 (pinned @446155b8936ef32de98af6d713d77a8700f4b4a2)
 - estate-retrospective-synthesis-2026-08 (pinned @3c1b449acf2c927cad3850d55c7b393f3a67f569)
 - gates-census-2026-08 (pinned @8f6d92c2b498ce18c2314fd7001c97a2ddcf5ca0)
+- gates-census-ratified-2026-08-28 (pinned @d818697185cdece9e50f8ad98fc93455ae81531c)
+- open-questions-arrive-as-a-prompt-2026-09-23 (pinned @446155b8936ef32de98af6d713d77a8700f4b4a2)
+- the-reckoning-is-the-digestion-beat-2026-10-05 (pinned @68c83cee2b400b75c52f346c0506c01dfd273bb2)
 - the-record-holds-unattended (pinned @992bf04ddf69bc44bd8ef7d16985c7dc0e2cfe6d)
+- the-scheduled-run-is-vendor-neutral-2026-12-07 (pinned @0c783c7852229aeaf4fcde5c1647dae1c4731cdc)
 - unattended-cue-carrier-2026-09-12 (pinned @7c5c21111295793ccb50ec41a67545bf62c82f47)
 
 ## codex-desktop-session-start-negative-2026-08-14
@@ -100,6 +118,9 @@ framework_version: 3.52.0
 ## codex-substrate-review-response-2026-08-20
 - autopush-requires-explicit-authority (pinned @27b95e739f78cad6fa609cee7b1359897ccf40ae)
 
+## coherence-mechanism-build
+- floor-sprint-3-scope-2026-08-23 (pinned @b764aaf96096caeea4be3ce2a77f9b1c9d4039d2)
+
 ## conformance-phases-publish-themselves-2026-12-01
 - drop-what-was-not-felt-2026-12-03 (pinned @e4ceeca676772770c429da2052256e2f7100b0e6)
 
@@ -108,6 +129,7 @@ framework_version: 3.52.0
 - drop-what-was-not-felt-2026-12-03 (pinned @e4ceeca676772770c429da2052256e2f7100b0e6)
 - review-conformance-roadmap-cold-start-2026-11-26-workspace-2 (pinned @915518243792ad7f0217fd6c82fa6ce098c29afd)
 - review-harness-guardrails-vs-the-floor-2026-12-01 (pinned @758b3428130aa147f6b3344ee68d2c8002d58252)
+- the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 (pinned @8b633511dd7dfbf455efbdd1244eaf0decdbd9ff)
 - the-remaining-phase-0-rulings-2026-11-26 (pinned @a88fee404c97493337fa741d741fe19001e589fa)
 
 ## coordination-claim-specification
@@ -130,6 +152,7 @@ framework_version: 3.52.0
 - review-catch-runs-each-harness-on-one-road-2026-11-16 (pinned @589e5b8f409da69431e51388a8b1e23cd760517f)
 
 ## cue-carrier
+- open-questions-arrive-as-a-prompt-2026-09-23 (pinned @446155b8936ef32de98af6d713d77a8700f4b4a2)
 - the-verdict-is-asked-where-the-change-lands-2026-10-05 (pinned @8d3a635f49dfb5a58e3b44ebe4facd50e7e36c5a)
 - the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05 (pinned @54e906dcad0955857c3a086d076c4dbe7e6a8284)
 
@@ -145,6 +168,7 @@ framework_version: 3.52.0
 
 ## dispatch-design-2026-08
 - dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23 (pinned @446155b8936ef32de98af6d713d77a8700f4b4a2)
+- the-scheduled-run-is-vendor-neutral-2026-12-07 (pinned @0c783c7852229aeaf4fcde5c1647dae1c4731cdc)
 
 ## dispatch-digest-home-2026-08-29
 - a-records-home-must-not-sit-behind-the-gate-it-reports-on (derived-from)
@@ -152,8 +176,20 @@ framework_version: 3.52.0
 ## dispatch-host-design-2026-08-29
 - dispatch-digest-home-2026-08-29 (pinned @c964b2ebf607dc233b8cd4ea358e274335e08a63)
 
+## dispatch-loop
+- retrospective-cadence-is-a-dated-chase-2026-09-13 (pinned @43dc588d461076773ff3a65b66537d2610bb03d5)
+
+## dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23
+- the-scheduled-run-is-vendor-neutral-2026-12-07 (pinned @0c783c7852229aeaf4fcde5c1647dae1c4731cdc)
+
+## divergence-is-an-unrouted-decision
+- divergence-primitive-promotion (pinned @aae0712)
+
 ## domain-specification-guide
 - substrate-reconciliation-2026-08-09 (pinned @d327309)
+
+## emitted-content-is-read-instructed-content-is-economised
+- retrospective-cadence-is-a-dated-chase-2026-09-13 (pinned @43dc588d461076773ff3a65b66537d2610bb03d5)
 
 ## estate-retrospective-synthesis-2026-08
 - a-well-kept-record-reads-as-a-governed-world (derived-from)
@@ -162,6 +198,7 @@ framework_version: 3.52.0
 - estate-workflow-derivation (derived-from)
 - operator-queue-2026-08-28 (pinned @e1ad077a01d31bc85c9904a1674cf9669e64cd89)
 - operator-queue-2026-08-28 (derived-from)
+- operator-rulings-at-the-reckoning-2026-10-20 (pinned @379f4970290d4f8792bf5ed898fb591bbd95b588)
 - serve-side-blindness-dissolves-into-composition (pinned @26b0777edca4a4a146891e0b52492b8b22ba0f49)
 - session-end-is-the-least-current-read-of-the-session (derived-from)
 - watertight-membrane-sprint-2026-08-30 (pinned @26b0777edca4a4a146891e0b52492b8b22ba0f49)
@@ -192,6 +229,9 @@ framework_version: 3.52.0
 - review-substrate-critical-2026-12-09-claude (pinned @dda869122e852c4530264f4e211473b786360fb5)
 - the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08 (pinned @b9bb9a716e928f446d8b9a99ae16b5b52ba605e8)
 
+## expertise-is-an-output-not-a-prerequisite
+- operating-scope-promotion (pinned @604dfc4)
+
 ## explorer-publication-position
 - estate-mechanics-guide (derived-from)
 - explorer-publication-readiness (derived-from)
@@ -204,6 +244,13 @@ framework_version: 3.52.0
 - an-attestation-bound-to-a-whole-tree-hash-is-terminal-by-construction (derived-from)
 - an-explanation-committed-to-a-specification-outlives-the-doubt-that-made-it (derived-from)
 
+## external-review-2026-08-10
+- floor-sprint-3-scope-2026-08-23 (pinned @5425f29437e94240c60ce0032ca3c424fa7c1ef9)
+
+## feels-automatic-is-persistence-of-the-question
+- framework-agent-closes-settled-cues-2026-09-13 (pinned @05c22b26cf978c1faf3f72d047cc27eafe7ebca7)
+- retrospective-cadence-is-a-dated-chase-2026-09-13 (pinned @43dc588d461076773ff3a65b66537d2610bb03d5)
+
 ## field-report-2026-08-13-domain-session
 - assistant-register-does-not-graduate (derived-from)
 - the-harness-bound-path-is-the-least-tested-path (derived-from)
@@ -211,11 +258,30 @@ framework_version: 3.52.0
 ## flagship-models-look-around-the-edges
 - run-eval-cycle-0-polar-baseline-2026-10 (pinned @0f403e54abb8cda4f4dc2ddbd36e28f7ee7547c4)
 
+## floor-block-requirements-2026-08
+- floor-sprint-1-scope-2026-08-21 (pinned @8521d0d7b99e1a72eb68ca8fa513012ec59b1a6f)
+- floor-sprint-2-scope-2026-08-22 (pinned @f6dccaf9ed4c3309fd871ce622715a6528fe7d12)
+- floor-sprint-3-scope-2026-08-23 (pinned @efed48d7f589c8e5a29d70c87d4ebb251d7c7358)
+- operating-model-seams-scope-2026-08-26 (pinned @19579efeea0dbd4abe1d0bdbd0499b60d79f1651)
+
+## floor-sprint-1-scope-2026-08-21
+- floor-sprint-2-scope-2026-08-22 (pinned @967773cb50f2dc9b9f661f8309c7aaacded8f4f1)
+
+## floor-structure-residue
+- floor-sprint-2-scope-2026-08-22 (pinned @e98cdd9a8cdcb3f40cc5eed936f7b3c9a485d656)
+- floor-sprint-3-scope-2026-08-23 (pinned @4cea3aa123c05a5d6c489f767ef08f5c0388fb0c)
+
 ## framework-agent-closes-settled-cues-2026-09-13
 - the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05 (pinned @e0fb483b2bed72edcb69f36a3e9fc56e900813d9)
 
 ## framework-discovery-specification
 - review-holistic-substrate-2026-10-21-codex (pinned @796aa2346c57c8f774c7d14f98a7b1e673c94412)
+
+## framework-kernel
+- estate-wide-autopush-2026-08-22 (pinned @6601f2e4c47e6e12277d165b37fbc7e7204f6b1f)
+
+## framework-retrospective-2026-06
+- decision-status-vocabulary-domain-owned (pinned @fa03c26)
 
 ## framework-retrospective-2026-08c
 - closed-loop-operating-state (derived-from)
@@ -227,11 +293,23 @@ framework_version: 3.52.0
 ## framework-retrospective-2026-09
 - the-corpus-answers-faster-than-it-is-asked (derived-from)
 
+## framework-retrospective-2026-10
+- operator-rulings-at-the-reckoning-2026-10-20 (pinned @2a0657a94031dbbff5277b9367df40d77a73096d)
+- operator-rulings-at-the-reckoning-2026-10-20 (derived-from)
+
+## framework-v3-transformation-plan
+- decision-status-vocabulary-domain-owned (pinned @da5d31d)
+
 ## gates-census-2026-08
 - estate-retrospective-synthesis-2026-08 (pinned @3c1b449acf2c927cad3850d55c7b393f3a67f569)
+- gates-census-ratified-2026-08-28 (pinned @47f709099f6551ba6b1968ca1da26a2b5a0618c6)
 - operator-queue-2026-08-28 (pinned @cc86f4568c8e591cfaed9897916a8f2b0b1e88cc)
 - operator-queue-2026-08-28 (derived-from)
 - settled-reasoning-is-standing-authority (pinned @47f709099f6551ba6b1968ca1da26a2b5a0618c6)
+
+## gates-census-ratified-2026-08-28
+- framework-agent-closes-settled-cues-2026-09-13 (pinned @e27240d35c954ee43c3b4f5af2998afee51155c6)
+- retrospective-cadence-is-a-dated-chase-2026-09-13 (pinned @e27240d35c954ee43c3b4f5af2998afee51155c6)
 
 ## git-workflow-specification
 - loop-turns-self-heal-2026-09-23 (pinned @446155b8936ef32de98af6d713d77a8700f4b4a2)
@@ -247,9 +325,11 @@ framework_version: 3.52.0
 - the-substrate-picks-no-surface-2026-11-10 (pinned @c502b0c599993ee43cf53681b4335f154e823727)
 
 ## independent-substrate-current-state-review-2026-08-20-codex
+- floor-sprint-1-scope-2026-08-21 (pinned @35de802608d896e4e533ed6c2990d89966948e17)
 - substrate-review-consolidated-remedy-2026-08-20 (derived-from)
 
 ## independent-substrate-review-2026-08-20-claude
+- floor-sprint-1-scope-2026-08-21 (pinned @ed5cb3d1f0f8ccd15a30627293c79290dd9cf51c)
 - floor-structure-residue (derived-from)
 - framework-retrospective-2026-08b (derived-from)
 - substrate-review-consolidated-remedy-2026-08-20 (derived-from)
@@ -302,11 +382,17 @@ framework_version: 3.52.0
 ## mcp-domain-server-design
 - phase-3-run-domain-task-reverted (pinned @fcd1c11)
 
+## mechanical-coherence-checks-backlog
+- floor-sprint-3-scope-2026-08-23 (pinned @4569360f7460e4a2aa97d4993d8cf6c1691f5648)
+
 ## mesh-safety-is-the-floor-not-the-topology
 - ticket-is-the-ad-hoc-carrier-2026-09-30 (pinned @38ab1d8643f6baaa9df5ce92f356a5134603cca0)
 
 ## open-questions-arrive-as-a-prompt-2026-09-23
 - the-verdict-is-asked-where-the-change-lands-2026-10-05 (pinned @8d3a635f49dfb5a58e3b44ebe4facd50e7e36c5a)
+
+## operating-is-programming
+- operating-scope-promotion (pinned @604dfc4)
 
 ## operating-layer-quality-loop
 - operating-layer-staleness-review-2026-08-30 (derived-from)
@@ -316,6 +402,7 @@ framework_version: 3.52.0
 - review-holistic-substrate-2026-10-21-codex (pinned @796aa2346c57c8f774c7d14f98a7b1e673c94412)
 
 ## operator-queue-2026-08-28
+- gates-census-ratified-2026-08-28 (pinned @c3b357cc1b66f0467f603df01bf5d6578bb9b991)
 - serve-side-blindness-dissolves-into-composition (pinned @26b0777edca4a4a146891e0b52492b8b22ba0f49)
 - settled-reasoning-is-standing-authority (pinned @779db04b681549336a0709933ce1ced5323ca042)
 - watertight-membrane-sprint-2026-08-30 (pinned @26b0777edca4a4a146891e0b52492b8b22ba0f49)
@@ -338,13 +425,19 @@ framework_version: 3.52.0
 - posix-live-dispatch-record-2026-08-14 (derived-from)
 
 ## public-docs-face-build
+- public-face-links-out-not-hosts-2026-09-22 (pinned @cdcdb36442c992692b684721050062c51930cc8c)
 - review-docs-scoping-2026-12-03-claude (pinned @e4ceeca676772770c429da2052256e2f7100b0e6)
+
+## public-docs-face-is-derived-not-restated
+- public-face-links-out-not-hosts-2026-09-22 (pinned @35aae16b2c185b6aa2d63c20d8eabae8d9432f28)
 
 ## retrospective-cadence-is-a-dated-chase-2026-09-13
 - dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23 (pinned @446155b8936ef32de98af6d713d77a8700f4b4a2)
 
 ## retrospective-specification
 - estate-retrospective-synthesis-2026-08 (pinned @3c1b449acf2c927cad3850d55c7b393f3a67f569)
+- retrospective-cadence-is-a-dated-chase-2026-09-13 (pinned @43dc588d461076773ff3a65b66537d2610bb03d5)
+- the-reckoning-is-the-digestion-beat-2026-10-05 (pinned @7487ab3c219946dc468ecda2ee228e4157437d6e)
 
 ## review-agent-coordination-leaders-2026-11-13-workspace-2
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 (pinned @83ad75d008fdc7ad2f96a3f799c9c4327ca01b26)
@@ -388,6 +481,7 @@ framework_version: 3.52.0
 - review-substrate-examination-2026-10-24-claude (pinned @68a1d30493c1b8c83a0196bfa7c20720c01849a1)
 
 ## review-independent-operating-model-2026-08-26-codex
+- operating-model-seams-scope-2026-08-26 (pinned @ed44b2d91b84215fb7a5d95f33a8dbbf2325468b)
 - run-operating-model-seams-2026-08 (pinned @ed44b2d91b84215fb7a5d95f33a8dbbf2325468b)
 
 ## review-peer-agent-loops-field-research-2026-11-10-workspace-2
@@ -403,8 +497,12 @@ framework_version: 3.52.0
 ## run-eval-cycle-0-review-catch-baseline-2026-11
 - review-catch-runs-each-harness-on-one-road-2026-11-16 (pinned @589e5b8f409da69431e51388a8b1e23cd760517f)
 
+## run-floor-sprint-1-2026-08
+- floor-sprint-2-scope-2026-08-22 (pinned @967773cb50f2dc9b9f661f8309c7aaacded8f4f1)
+
 ## run-floor-sprint-2-2026-08
 - a-performance-requirement-inherits-its-measurement-context (derived-from)
+- floor-sprint-3-scope-2026-08-23 (pinned @4c7383b9221f8dd67748393d49de6d50b8521112)
 - prove-identity-before-you-change-bytes (derived-from)
 - recognition-data-must-be-frozen-not-derived (derived-from)
 - some-changes-are-verifiable-only-by-publishing (derived-from)
@@ -413,6 +511,7 @@ framework_version: 3.52.0
 - a-filter-is-a-missing-instance (derived-from)
 
 ## run-operating-model-seams-2026-08
+- operating-model-seams-scope-2026-08-26 (pinned @bc4aabcf140445baae2c824e17fcf1249e0eda09)
 - operating-model-seams-self-application (pinned @45a582b3fc424cb3bf812e235be3cc576615098d)
 - operating-model-seams-self-application (derived-from)
 
@@ -421,6 +520,13 @@ framework_version: 3.52.0
 
 ## session-end-is-the-least-current-read-of-the-session
 - estate-retrospective-synthesis-2026-08 (derived-from)
+
+## session-memory-specification
+- the-reckoning-is-the-digestion-beat-2026-10-05 (pinned @214770d5a267aa102c8c2a0eb36fd7a0e571bbea)
+
+## settled-reasoning-is-standing-authority
+- framework-agent-closes-settled-cues-2026-09-13 (pinned @c3b357cc1b66f0467f603df01bf5d6578bb9b991)
+- gates-census-ratified-2026-08-28 (pinned @c3b357cc1b66f0467f603df01bf5d6578bb9b991)
 
 ## source-behind-mirror-is-still-a-consumer-side-read
 - serve-side-blindness-dissolves-into-composition (derived-from)
@@ -431,7 +537,11 @@ framework_version: 3.52.0
 - review-agent-coordination-leaders-2026-11-13-workspace-2 (pinned @2adf194f657f2e1f815185ae477282c2b941552e)
 - review-peer-agent-loops-field-research-2026-11-10-workspace-2 (pinned @ef7215d2186a844beabef705300a7cb0e6c5a015)
 - run-membership-is-realisation-2026-09-22 (pinned @dc673b5e41755511c47f0a98e7b97e9f6bd52aaf)
+- the-scheduled-run-is-vendor-neutral-2026-12-07 (pinned @0c783c7852229aeaf4fcde5c1647dae1c4731cdc)
 - ticket-is-the-ad-hoc-carrier-2026-09-30 (pinned @38ab1d8643f6baaa9df5ce92f356a5134603cca0)
+
+## status-vocabulary-universal-vs-domain
+- decision-status-vocabulary-domain-owned (pinned @fa03c26)
 
 ## substrate-currency-sweep
 - cumulative-drift-is-invisible-to-per-change-walks (derived-from)
@@ -445,6 +555,7 @@ framework_version: 3.52.0
 
 ## substrate-review-consolidated-remedy-2026-08-20
 - floor-block-requirements-2026-08 (derived-from)
+- floor-sprint-1-scope-2026-08-21 (pinned @1209f646767c16dfff2a36c574095aca3f97a0a1)
 
 ## the-onramp-is-the-operators-own-sentence
 - harness-native-onramp-supersedes-desktop (pinned @64774c5b0ece07063b0354957b5009aa2d34fd0d)
@@ -464,10 +575,14 @@ framework_version: 3.52.0
 - peer-loops (pinned @ef7215d2186a844beabef705300a7cb0e6c5a015)
 - review-peer-agent-loops-field-research-2026-11-10-workspace-2 (pinned @ef7215d2186a844beabef705300a7cb0e6c5a015)
 
+## the-substrate-is-a-discipline-prosthesis
+- operating-scope-promotion (pinned @604dfc4)
+
 ## the-verdict-is-asked-where-the-change-lands-2026-10-05
 - the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05 (pinned @3c59f9cf8b77c681c159fd9756b4e6686f4cb518)
 
 ## the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
+- the-reckoning-is-the-digestion-beat-2026-10-05 (pinned @69dade015b2d6114c706d8539dfb58434e11e488)
 - workflows-emerge-from-use-2026-10-07 (pinned @69dade015b2d6114c706d8539dfb58434e11e488)
 
 ## thing-specification
@@ -484,6 +599,8 @@ framework_version: 3.52.0
 
 ## unattended-cue-carrier-2026-09-12
 - feels-automatic-is-persistence-of-the-question (derived-from)
+- framework-agent-closes-settled-cues-2026-09-13 (pinned @069007b51977ac9150e1c8d5ffe9d7d9e7d7bfe7)
+- open-questions-arrive-as-a-prompt-2026-09-23 (pinned @446155b8936ef32de98af6d713d77a8700f4b4a2)
 - the-verdict-is-asked-where-the-change-lands-2026-10-05 (pinned @2b12791fcfb2d6eb6c3f971bf444169667fb0815)
 - the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05 (pinned @2b12791fcfb2d6eb6c3f971bf444169667fb0815)
 
@@ -504,6 +621,7 @@ framework_version: 3.52.0
 - an-interface-is-what-its-consumers-call-not-what-it-declares (derived-from)
 - installation-is-not-activation (derived-from)
 - live-eval-scope-bounded-to-claude (pinned @c199002)
+- scaffold-harness-is-an-explicit-selection-2026-09-15 (pinned @81b34e80c4f53922776d7dd2ebab16f74241aee0)
 
 ## watertight-membrane-sprint-2026-08-30
 - a-never-crossed-gate-hides-the-defects-behind-it (derived-from)

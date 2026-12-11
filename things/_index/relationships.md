@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-11
-generated: 2026-12-11T17:38:40
-generated_from: HEAD@9effd6c
-coverage: 394
+generated: 2026-12-11T17:44:25
+generated_from: HEAD@3a94eef
+coverage: 416
 framework_version: 3.52.0
 ---
 
@@ -220,6 +220,7 @@ framework_version: 3.52.0
 - ad-hoc-message-loop --implements--> standing-watch-specification
 - ad-hoc-message-loop --implements--> peer-loops
 - adoption-reopens-birth-gaps --extends--> a-ruling-triages-more-cheaply-than-a-mechanism
+- agent-ready-is-an-owner-field-2026-12-02 --informs--> board-skill
 - agentic-workflow-across-tools-needs-a-mechanically-validated-record --extends--> continuity-across-surfaces-is-the-purpose-2026-11-23
 - agentic-workflow-across-tools-needs-a-mechanically-validated-record --complements--> conformance-not-determinism
 - agentic-workflow-across-tools-needs-a-mechanically-validated-record --informs--> conformance-roadmap
@@ -575,6 +576,8 @@ framework_version: 3.52.0
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality
 - cumulative-drift-is-invisible-to-per-change-walks --derived-from--> substrate-currency-sweep
+- decision-status-vocabulary-domain-owned --informs--> thing-specification
+- decision-status-vocabulary-domain-owned --informs--> validate-thing-specification
 - declaring-derivation-from-the-atom --implements--> universal-workflow-methodology
 - declaring-derivation-from-the-atom --derived-from--> derivation-shape-settled-2026-08
 - declaring-derivation-from-the-atom --implements--> estate-workflow-derivation
@@ -615,11 +618,19 @@ framework_version: 3.52.0
 - dispatch-digest-home-2026-08-29 --implements--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
 - dispatch-digest-home-2026-08-29 --implements--> coordination-claim-specification
 - dispatch-digest-home-2026-08-29 --implements--> consequence-is-recoverable-only-in-retrospect
+- dispatch-host-design-2026-08-29 --implements--> closed-loop-operating-state
+- dispatch-host-design-2026-08-29 --implements--> a-dispatch-layer-outside-the-corpus-is-a-second-brain
+- dispatch-host-design-2026-08-29 --implements--> emitted-content-is-read-instructed-content-is-economised
+- dispatch-host-design-2026-08-29 --references--> portability-claims-need-execution-tests
+- dispatch-host-design-2026-08-29 --implements--> coordination-claim-specification
+- dispatch-host-design-2026-08-29 --implements--> consequence-is-recoverable-only-in-retrospect
 - dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23 --informs--> closed-loop-operating-state
 - dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23 --extends--> dispatch-design-2026-08
 - dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23 --informs--> retrospective-cadence-is-a-dated-chase-2026-09-13
 - dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23 --references--> a-dispatch-layer-outside-the-corpus-is-a-second-brain
 - divergence-is-an-unrouted-decision --informs--> llm-driven-systems-manifesto
+- divergence-primitive-promotion --informs--> llm-driven-systems-manifesto
+- divergence-primitive-promotion --informs--> divergence-is-an-unrouted-decision
 - documentation-rulings-2026-10-20 --derived-from--> review-documentation-audit-2026-10-20-claude
 - documentation-rulings-2026-10-20 --informs--> glossary
 - documentation-rulings-2026-10-20 --informs--> first-hour-guide
@@ -674,6 +685,8 @@ framework_version: 3.52.0
 - estate-retrospective-synthesis-2026-08 --references--> framework-retrospective-2026-08c
 - estate-retrospective-synthesis-2026-08 --informs--> operator-queue-2026-08-28
 - estate-retrospective-synthesis-2026-08 --derived-from--> session-end-is-the-least-current-read-of-the-session
+- estate-wide-autopush-2026-08-22 --implements--> autopush-requires-explicit-authority
+- estate-wide-autopush-2026-08-22 --references--> estate-cadence-cluster
 - estate-workflow-derivation --references--> workflows-emerge-from-use
 - estate-workflow-derivation --implements--> derivation-shape-settled-2026-08
 - estate-workflow-derivation --implements--> universal-workflow-methodology
@@ -785,6 +798,10 @@ framework_version: 3.52.0
 - floor-block-requirements-2026-08 --references--> evidence-and-eval-backlog
 - floor-block-requirements-2026-08 --references--> a-sharing-parameter-no-caller-passes-is-a-fix-that-did-not-happen
 - floor-block-requirements-2026-08 --implements--> a-performance-requirement-inherits-its-measurement-context
+- floor-sprint-1-scope-2026-08-21 --informs--> run-floor-sprint-1-2026-08
+- floor-sprint-2-scope-2026-08-22 --informs--> run-floor-sprint-2-2026-08
+- floor-sprint-3-scope-2026-08-23 --informs--> run-floor-sprint-3-2026-08
+- floor-sprint-3-scope-2026-08-23 --implements--> an-adversarial-review-loop-converges-on-its-own-fix-residue
 - floor-structure-residue --derived-from--> independent-substrate-review-2026-08-20-claude
 - floor-structure-residue --implements--> a-same-builder-check-is-blind-to-a-self-contradictory-builder
 - floor-structure-residue --references--> srp-extraction-is-tier-promotion
@@ -795,6 +812,12 @@ framework_version: 3.52.0
 - floor-structure-residue --implements--> a-declaration-is-inert-until-its-mechanism-is-current
 - floor-tests-are-calendar-proof --references--> floor-structure-residue
 - floor-tests-are-calendar-proof --references--> the-reckoning
+- framework-agent-closes-settled-cues-2026-09-13 --extends--> settled-reasoning-is-standing-authority
+- framework-agent-closes-settled-cues-2026-09-13 --extends--> unattended-cue-carrier-2026-09-12
+- framework-agent-closes-settled-cues-2026-09-13 --implements--> feels-automatic-is-persistence-of-the-question
+- framework-agent-closes-settled-cues-2026-09-13 --implements--> closed-loop-operating-state
+- framework-agent-closes-settled-cues-2026-09-13 --implements--> consequence-is-recoverable-only-in-retrospect
+- framework-agent-closes-settled-cues-2026-09-13 --informs--> cue-carrier
 - framework-discovery-specification --extends--> domain-specification-guide
 - framework-discovery-specification --references--> thing-specification
 - framework-discovery-specification --references--> git-workflow-specification
@@ -877,6 +900,11 @@ framework_version: 3.52.0
 - gates-census-2026-08 --derived-from--> framework-retrospective-2026-08c
 - gates-census-2026-08 --implements--> consequence-is-recoverable-only-in-retrospect
 - gates-census-2026-08 --references--> agents-cannot-self-install-permission-bearing-hooks
+- gates-census-ratified-2026-08-28 --implements--> gates-census-2026-08
+- gates-census-ratified-2026-08-28 --implements--> closed-loop-operating-state
+- gates-census-ratified-2026-08-28 --informs--> operator-queue-2026-08-28
+- gates-census-ratified-2026-08-28 --complements--> settled-reasoning-is-standing-authority
+- gates-census-ratified-2026-08-28 --implements--> consequence-is-recoverable-only-in-retrospect
 - git-workflow-specification --implements--> llm-driven-systems-manifesto
 - git-workflow-specification --informs--> estate-git-sync
 - git-workflow-specification --references--> divergence-is-an-unrouted-decision
@@ -1089,6 +1117,10 @@ framework_version: 3.52.0
 - nested-isolation-is-declared-upward-and-silent-downward --complements--> isolation-must-contain-writes-not-just-reads
 - nested-isolation-is-declared-upward-and-silent-downward --informs--> session-start-hardening
 - nested-isolation-is-declared-upward-and-silent-downward --references--> read-thing-specification
+- open-questions-arrive-as-a-prompt-2026-09-23 --informs--> closed-loop-operating-state
+- open-questions-arrive-as-a-prompt-2026-09-23 --extends--> unattended-cue-carrier-2026-09-12
+- open-questions-arrive-as-a-prompt-2026-09-23 --informs--> cue-carrier
+- open-questions-arrive-as-a-prompt-2026-09-23 --references--> emitted-content-is-read-instructed-content-is-economised
 - openclaw-adapter --extends--> vendor-harness-adapter-foundation
 - openclaw-adapter --implements--> orchestration-specification
 - openclaw-adapter --extends--> framework-discovery-specification
@@ -1114,6 +1146,7 @@ framework_version: 3.52.0
 - operating-layer-staleness-review-2026-08-30 --implements--> watertight-membrane-sprint-2026-08-30
 - operating-layer-staleness-review-2026-08-30 --derived-from--> operating-layer-quality-loop
 - operating-layer-staleness-review-2026-08-30 --informs--> mechanical-coherence-checks-backlog
+- operating-model-seams-scope-2026-08-26 --informs--> run-operating-model-seams-2026-08
 - operating-model-seams-self-application --implements--> universal-workflow-methodology
 - operating-model-seams-self-application --implements--> operating-model-specification
 - operating-model-seams-self-application --derived-from--> run-operating-model-seams-2026-08
@@ -1123,6 +1156,9 @@ framework_version: 3.52.0
 - operating-model-specification --complements--> provenance-specification
 - operating-model-specification --complements--> coordination-claim-specification
 - operating-model-specification --references--> interface-specification
+- operating-scope-promotion --informs--> llm-driven-systems-manifesto
+- operating-scope-promotion --references--> divergence-primitive-promotion
+- operating-scope-promotion --references--> assistant-register
 - operative-rules-are-a-small-fraction-of-spec-prose --extends--> tiered-loading-is-tiered-reading-applied-to-specs
 - operative-rules-are-a-small-fraction-of-spec-prose --supports--> hook-compliance-correlates-with-scope-not-awareness
 - operator-gated-work-is-scheduled-on-the-operators-calendar --extends--> felt-deployment-lands-in-undisclosable-work
@@ -1143,6 +1179,10 @@ framework_version: 3.52.0
 - operator-queue-2026-08-28 --derived-from--> gates-census-2026-08
 - operator-queue-2026-08-28 --derived-from--> estate-retrospective-synthesis-2026-08
 - operator-queue-2026-08-28 --derived-from--> estate-workflow-derivation
+- operator-rulings-at-the-reckoning-2026-10-20 --derived-from--> framework-retrospective-2026-10
+- operator-rulings-at-the-reckoning-2026-10-20 --informs--> estate-retrospective-synthesis-2026-08
+- operator-rulings-at-the-reckoning-2026-10-20 --informs--> cue-carrier
+- operator-rulings-at-the-reckoning-2026-10-20 --references--> the-reckoning
 - operator-seat-and-harness-native-onramp --implements--> harness-native-onramp-supersedes-desktop
 - operator-seat-and-harness-native-onramp --informs--> the-onramp-is-the-operators-own-sentence
 - operator-seat-and-harness-native-onramp --references--> an-attestation-bound-to-a-whole-tree-hash-is-terminal-by-construction
@@ -1248,6 +1288,8 @@ framework_version: 3.52.0
 - public-docs-face-is-derived-not-restated --informs--> a-generated-surface-collapses-its-walk
 - public-docs-face-is-derived-not-restated --informs--> premature-publish-manufactures-discipline-eroding-urgency
 - public-docs-face-is-derived-not-restated --references--> vendor-harness-adapter-foundation
+- public-face-links-out-not-hosts-2026-09-22 --extends--> public-docs-face-is-derived-not-restated
+- public-face-links-out-not-hosts-2026-09-22 --informs--> public-docs-face-build
 - read-thing-specification --extends--> thing-specification
 - read-thing-specification --complements--> write-thing-specification
 - read-thing-specification --references--> reasoning-lenses-specification
@@ -1263,6 +1305,13 @@ framework_version: 3.52.0
 - response-depth-control --extends--> interface-specification
 - response-depth-control --informs--> hook-compliance-correlates-with-scope-not-awareness
 - response-depth-control --references--> operative-rules-are-a-small-fraction-of-spec-prose
+- retrospective-cadence-is-a-dated-chase-2026-09-13 --extends--> retrospective-specification
+- retrospective-cadence-is-a-dated-chase-2026-09-13 --implements--> a-dispatch-layer-outside-the-corpus-is-a-second-brain
+- retrospective-cadence-is-a-dated-chase-2026-09-13 --implements--> emitted-content-is-read-instructed-content-is-economised
+- retrospective-cadence-is-a-dated-chase-2026-09-13 --implements--> feels-automatic-is-persistence-of-the-question
+- retrospective-cadence-is-a-dated-chase-2026-09-13 --implements--> closed-loop-operating-state
+- retrospective-cadence-is-a-dated-chase-2026-09-13 --references--> framework-agent-closes-settled-cues-2026-09-13
+- retrospective-cadence-is-a-dated-chase-2026-09-13 --references--> framework-retrospective-2026-09
 - retrospective-specification --extends--> thing-specification
 - retrospective-specification --complements--> session-memory-specification
 - retrospective-specification --complements--> belief-revision-specification
@@ -1393,6 +1442,9 @@ framework_version: 3.52.0
 - scaffold-declares-visibility --references--> scaffold-carries-the-universal-workflow
 - scaffold-declares-visibility --references--> universal-workflow-methodology
 - scaffold-declares-visibility --references--> operating-model-specification
+- scaffold-harness-is-an-explicit-selection-2026-09-15 --implements--> vendor-harness-adapter-foundation
+- scaffold-harness-is-an-explicit-selection-2026-09-15 --references--> installation-is-not-activation
+- scaffold-harness-is-an-explicit-selection-2026-09-15 --references--> a-generated-contract-change-is-an-estate-migration
 - scalability-guide --extends--> thing-specification
 - scalability-guide --informs--> read-thing-specification
 - scalability-guide --informs--> write-thing-specification
@@ -1405,6 +1457,9 @@ framework_version: 3.52.0
 - seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15 --references--> loop-turns-self-heal-2026-09-23
 - seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15 --references--> a-shared-worktree-merges-authorship-at-the-index
 - seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15 --references--> standing-watch-specification
+- seats-are-named-for-the-clone-not-the-agent-2026-10-30 --extends--> seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15
+- seats-are-named-for-the-clone-not-the-agent-2026-10-30 --informs--> the-seat
+- seats-are-named-for-the-clone-not-the-agent-2026-10-30 --references--> standing-watch-specification
 - serve-side-blindness-dissolves-into-composition --implements--> watertight-membrane-sprint-2026-08-30
 - serve-side-blindness-dissolves-into-composition --derived-from--> cross-domain-readiness-is-a-shared-signal-not-a-producer-push
 - serve-side-blindness-dissolves-into-composition --derived-from--> source-behind-mirror-is-still-a-consumer-side-read
@@ -1531,6 +1586,9 @@ framework_version: 3.52.0
 - substrate-review-retrospective-reconciliation-2026-08-20 --documents--> codex-substrate-review-response-2026-08-20
 - substrate-review-retrospective-reconciliation-2026-08-20 --extends--> substrate-review-implementation-evidence-2026-08-20
 - substrate-review-retrospective-reconciliation-2026-08-20 --implements--> change-reconciliation-specification
+- substrate-seats-named-2026-12-01 --extends--> seats-are-named-for-the-clone-not-the-agent-2026-10-30
+- substrate-seats-named-2026-12-01 --references--> the-seat
+- substrate-seats-named-2026-12-01 --references--> ad-hoc-message-loop
 - substrate-totality-residue --derived-from--> independent-substrate-review-2026-08-20-claude
 - substrate-totality-residue --implements--> a-check-run-where-it-cannot-see-mints-a-false-finding
 - substrate-totality-residue --references--> a-wrong-sum-is-indistinguishable-from-a-right-one
@@ -1544,6 +1602,9 @@ framework_version: 3.52.0
 - the-corpus-answers-faster-than-it-is-asked --supports--> feels-automatic-is-persistence-of-the-question
 - the-corpus-answers-faster-than-it-is-asked --derived-from--> framework-retrospective-2026-09
 - the-corpus-answers-faster-than-it-is-asked --challenges--> the-root-is-not-a-representative-domain
+- the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 --informs--> conformance-roadmap
+- the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 --implements--> agentic-workflow-across-tools-needs-a-mechanically-validated-record
+- the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 --informs--> domain-specification-guide
 - the-estates-second-clone-is-an-independent-witness --references--> cowork-remote-phase5-evidence-2026-08-19
 - the-estates-second-clone-is-an-independent-witness --extends--> git-workflow-specification
 - the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08 --informs--> evidence-and-eval-backlog
@@ -1609,6 +1670,14 @@ framework_version: 3.52.0
 - the-reckoning --extends--> session-memory-specification
 - the-reckoning --extends--> retrospective-specification
 - the-reckoning --references--> circulation-is-not-disposition
+- the-reckoning-is-the-digestion-beat-2026-10-05 --extends--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
+- the-reckoning-is-the-digestion-beat-2026-10-05 --references--> circulation-is-not-disposition
+- the-reckoning-is-the-digestion-beat-2026-10-05 --references--> a-stated-dismissal-condition-needs-a-reader
+- the-reckoning-is-the-digestion-beat-2026-10-05 --references--> a-preserved-question-is-not-a-done-walk
+- the-reckoning-is-the-digestion-beat-2026-10-05 --informs--> closed-loop-operating-state
+- the-reckoning-is-the-digestion-beat-2026-10-05 --informs--> session-memory-specification
+- the-reckoning-is-the-digestion-beat-2026-10-05 --informs--> retrospective-specification
+- the-reckoning-is-the-digestion-beat-2026-10-05 --informs--> the-reckoning
 - the-record-answers-the-direction-question-first --supports--> llm-driven-systems-manifesto
 - the-record-answers-the-direction-question-first --references--> the-record-holds-unattended
 - the-record-answers-the-direction-question-first --references--> git-workflow-specification
@@ -1637,6 +1706,10 @@ framework_version: 3.52.0
 - the-root-is-not-a-representative-domain --complements--> a-same-builder-check-is-blind-to-a-self-contradictory-builder
 - the-rough-true-account-is-generative-infrastructure --references--> llm-driven-systems-manifesto
 - the-rough-true-account-is-generative-infrastructure --complements--> belief-revision-specification
+- the-scheduled-run-is-vendor-neutral-2026-12-07 --informs--> closed-loop-operating-state
+- the-scheduled-run-is-vendor-neutral-2026-12-07 --extends--> dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23
+- the-scheduled-run-is-vendor-neutral-2026-12-07 --extends--> dispatch-design-2026-08
+- the-scheduled-run-is-vendor-neutral-2026-12-07 --references--> standing-watch-specification
 - the-seat --references--> the-felt-symptom-names-one-cause-the-record-ranks-them
 - the-seat --implements--> seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15
 - the-seat --references--> a2a-conversations-on-their-own-branch
