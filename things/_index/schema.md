@@ -3,10 +3,10 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-10
-generated: 2026-12-10T12:33:23
-generated_from: HEAD@940bf65
-coverage: 392
+created: 2026-12-11
+generated: 2026-12-11T15:21:40
+generated_from: HEAD@67592da
+coverage: 393
 framework_version: 3.52.0
 ---
 
@@ -14,13 +14,13 @@ framework_version: 3.52.0
 
 | field | things using it |
 |---|---|
-| id | 392 |
-| type | 392 |
-| status | 392 |
-| created | 392 |
+| id | 393 |
+| type | 393 |
+| status | 393 |
+| created | 393 |
 | linked_things | 381 |
-| version | 331 |
-| tags | 301 |
+| version | 332 |
+| tags | 302 |
 | origin | 227 |
 | session | 213 |
 | confidence | 200 |
@@ -48,16 +48,16 @@ framework_version: 3.52.0
 | triggers | 4 |
 | definition | 4 |
 | current_stage | 4 |
+| subject | 3 |
+| raised_at | 3 |
+| raised_by | 3 |
+| verdict | 3 |
+| verdict_reason | 3 |
 | stages | 3 |
 | definition_commit | 3 |
 | resolution | 2 |
 | resolved_by | 2 |
 | parties | 2 |
-| subject | 2 |
-| raised_at | 2 |
-| raised_by | 2 |
-| verdict | 2 |
-| verdict_reason | 2 |
 | pattern_type | 2 |
 | demonstrates | 2 |
 | applies_to | 2 |

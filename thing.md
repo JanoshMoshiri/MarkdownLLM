@@ -2,7 +2,7 @@
 id: thing-specification
 type: specification
 status: evolving
-version: 2.26
+version: 2.27
 created: 2026-05-13
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -26,7 +26,7 @@ linked_things:
 
 **Recommended:** `due_date`, `priority` (low/medium/high/critical), `tags[]`, structural references, `confidence` (high/medium/low; default high), `origin` (stated/inferred/synthesised/external; default stated), `verified` (external things only). The tool's structural-reference registry is the authority for reference shape and behaviour across validation, reverse indexes, reconciliation cues, and egress; its current public fields include `parent`, `linked_things`, `dependencies`, `blocks`, `parties`, `definition`, `subject` (a cue's reasoned-from thing; not counted toward fan-in), trigger `watch`, and `informed_by`. Cross-domain: `source_domain`+`source_id`+`source_commit` (the reference triple pinning a cross-domain import; the commit is a full SHA and all three fields are required or the import is uncheckable) · `exposed` (opt-in membership of the domain's served face; default false; on egress the floor strips structural references *and the flag itself* — exposure marks the producer's face, and a consumer landing the render verbatim must not re-export by copy). Emergent fields: add only when they serve reasoning.
 
-**Status:** the domain declares per-type vocabularies in `_schema.yaml` (enforced by `mdllm validate`); default when undeclared: not-started/in-progress/blocked/paused/completed/cancelled. Reserved types are fixed: specification/guide/manifesto/skill/prompt → draft/evolving/stable/deprecated · insight → active/promoted/dismissed · conflict → open/resolved · retrospective → draft/complete · continuity-brief → live · index → live/stale · decision → made/superseded · workflow-definition → draft/evolving/stable/deprecated · workflow-run → active/paused/completed/abandoned · cue → open/answered. A type may also declare `terminal_statuses` — which of its own statuses mean *settled*; the declaration replaces the universal terminal set for that type, and every forward-work check (orientation, triggers, cascade) reads it through one `is_terminal`. Not declarable on reserved types (the tool owns their settled sets).
+**Status:** the domain declares per-type vocabularies in `_schema.yaml` (enforced by `mdllm validate`); default when undeclared: not-started/in-progress/blocked/paused/completed/cancelled. Reserved types are fixed: specification/guide/manifesto/skill/prompt → draft/evolving/stable/deprecated · insight → active/promoted/dismissed · conflict → open/resolved · retrospective → draft/complete · continuity-brief → live · index → live/stale · decision → made/superseded · workflow-definition → draft/evolving/stable/deprecated · workflow-run → active/paused/completed/abandoned · cue → open/answered. A type may also declare `terminal_statuses` — which of its own statuses mean *settled*; the declaration replaces the universal terminal set for that type, and every forward-work check (orientation, triggers, cascade) reads it through one `is_terminal`. Not declarable on reserved types (the tool owns their settled sets). A domain type may further declare `in_force` — which settled statuses still *govern* (subset of `terminal_statuses`); undeclared, it defaults to the type's terminal statuses outside the universal set. An in-force thing is never archived and keeps what it cites (Archiving → the hold rule).
 
 **Reserved types:** `insight`, `continuity-brief`, `conflict`, `retrospective`, `decision`, `workflow-definition`, `workflow-run`, `cue` (see session-memory.md, belief-revision.md, retrospective.md, provenance.md, workflow-state.md, change-reconciliation.md). Internal: `guide`/`manifesto`. `specification`: framework specs + a domain's scaffold-delivered specification skill, nothing else. Domain-usable with fixed vocabulary: `skill` (read/write/workflow skills)/`prompt` (lifecycle statuses, tool-owned). Generated: `index`. The tool's `RESERVED_STATUSES` is the authority on this set — restated lists have lagged it on three surfaces at once.
 
@@ -134,6 +134,21 @@ These fields must be present in every thing to do:
   `cascade`'s unblock and roll-up passes — routes through one
   `is_terminal(schema, meta)`, so the domain declares its lifecycle once and
   all agree. A type that declares nothing behaves exactly as before.
+- **A domain type may declare which settled statuses are *in force*** — the
+  optional per-type `in_force` list, beside `terminal_statuses` (2026-12-11).
+  "Settled" folds two things together: a record that is finished
+  (`superseded`, `retired`) and one that still governs (`approved-current`,
+  `active`). Orientation rightly treats both as no forward work; the archive
+  must not, because an in-force record leaving the tree is a governing
+  document gone from view. `in_force` names the governing ones and
+  *replaces* the default; values outside the type's `statuses` or its
+  settled set are ignored and reported at Warning. **Undeclared, the default
+  is the type's terminal statuses minus the universal terminal set** — any
+  settled status the domain added that the tool does not already know as
+  closed-out is presumed in force, so the failure mode is over-holding, never
+  loss. Not declarable on reserved types (Warning; which reserved statuses
+  are in force is a later ruling). Read through one `is_in_force`; see
+  Archiving → the hold rule.
 - Updated by the agent as work progresses
 
 **created** (ISO 8601 date)
@@ -476,13 +491,14 @@ Like the full conflict scan, composition is a sweep-class refactor: it reshapes 
 
 Every outflow the framework had built changed a status or a date; none removed a file, so the working tree held every record ever finished — 78% of the corpus by December 2026 (`archive-into-git-evidence-2026-12-10`). Git already holds every version, so the tree need only hold what is live. The operator ruled the rule on 2026-12-10 (`archive-into-git`):
 
-- **What leaves:** a thing in `things/` — never a root specification — that is finished (terminal by its type's vocabulary, the one `is_terminal` every forward-work check reads) and that no live (non-terminal) thing references by any structural field. In-force records that live work cites stay *because* they are cited.
+- **The hold rule.** A finished thing stays in the tree while something holds it: it is **in force** (its status is in its type's declared `in_force`, or — undeclared — a terminal status outside the universal set); a **live thing links to it** (live = non-terminal *or* in force, so a held procedure keeps the form it cites); or it **carries a trigger**. Working material — finished, held by nothing — leaves.
+- **What leaves:** a thing in `things/` — never a root specification — that is finished (terminal by its type's vocabulary, the one `is_terminal` every forward-work check reads), not in force, and that no live thing references by any structural field. In-force records stay *because* they govern; records live work cites stay *because* they are cited.
 - **It is automatic.** The reckoning's close applies it as part of its mechanical band (`session-memory.md` → The Reckoning), the way it applies a promotion; `mdllm archive` lists the candidates and `--apply` performs it by hand. A thing finished in the delta in hand — or whose last live referrer settled there — waits for the next close: the archive pins `HEAD`, which does not yet hold that state.
 - **A link does not bring a record back.** History is read from git (`git show <archived_from>:<path>`). A record returns only when something genuinely relies on it being live, and that is a deliberate `mdllm archive --restore <id>` — the file from its pin, its register row removed — committed as `restore:`.
 
 **The register is the staged half.** The pre-commit floor validates staged bytes and cannot read the commit message, so `archive:` cannot be the flag. Each archive stages one row per thing in `things/_archive.yaml` — `id`, `type`, last `status`, last `path`, `archived_from` (the last commit that held the file, read from `git rev-parse HEAD`, never typed) and the date. One flow-mapping row per line, sorted by id, so two branches archiving different things merge as lines (`merge=union`; a doubled id is an Error). YAML, not markdown, so the scan never reads it as a thing.
 
-**What the floor does with it.** A structural reference to an archived id is Info, not an Error; an id in neither the tree nor the register is still an Error. Every row is checked: absent from the tree now, terminal for its type, `archived_from` resolving (the commit-pin check, a could-not-look Warning in a shallow clone) and the file present at that pin. Triggers, cascade (unblocking), provenance and the reckoning read an archived id as a thing finished at its last status; the watch reports an archived departure from its board without ringing.
+**What the floor does with it.** A structural reference to an archived id is Info, not an Error; an id in neither the tree nor the register is still an Error. Every row is checked: absent from the tree now, terminal for its type (and, under an explicit `in_force` declaration, not in force — a Warning naming `mdllm archive --restore <id>`; the default stays silent so existing registers are not flooded), `archived_from` resolving (the commit-pin check, a could-not-look Warning in a shallow clone) and the file present at that pin. Triggers, cascade (unblocking), provenance and the reckoning read an archived id as a thing finished at its last status; the watch reports an archived departure from its board without ringing.
 
 **What it will not archive**, because removing the file would silence something still read: a reserved operative type (specification, guide, manifesto, skill, prompt, workflow-definition, index, continuity-brief — read by name, not by edge); a thing on the served face (`exposed: true`); a thing that declares `triggers` (a dated obligation on a settled carrier is surfaced, never dropped); a conflict whose parties carry a `contradicts` link (validate requires that conflict in the tree); and a file with changes not yet committed.
 

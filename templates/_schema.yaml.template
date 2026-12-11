@@ -35,6 +35,16 @@ types: {}
 #    # required_fields: [field-a, field-b]           # enforced as Error when missing
 #  another-type:
 #    statuses: [open, figures-ready, submitted]
+#  # A governed record: `terminal_statuses` says which statuses are settled
+#  # (no forward work); `in_force` says which of those still GOVERN, so the
+#  # archive never removes them (thing.md → Archiving, the hold rule).
+#  # Undeclared, in_force defaults to every terminal status outside the
+#  # universal set (completed, cancelled, closed, …) — safe, but it also
+#  # holds `superseded`/`retired`; declare in_force to let those leave.
+#  procedure:
+#    statuses: [draft, approved-current, superseded, retired]
+#    terminal_statuses: [approved-current, superseded, retired]
+#    in_force: [approved-current]
 #  # Ad-hoc agent-to-agent messages (standing-watch.md → The Ticket): one
 #  # overwritable thing per work item (`ticket-<item>`, never per agent
 #  # pair) whose status is the ADDRESSEE. The
