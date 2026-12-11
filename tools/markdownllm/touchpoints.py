@@ -213,6 +213,8 @@ def cmd_candidates(args) -> int:
                 lines.append(f"cue: deleted `{rel}` — inspect whether the removed "
                              "identity had conceptual or literal consumers.")
                 continue
+            if old.id in corpus.archived:
+                continue  # registered archive (staged row): no dependant to route
             if old.meta.get("exposed") is True:
                 lines.append(f"porch: `{old.id}` was exposed — this deletion "
                              "withdraws it from consumers on their next imports-check.")
@@ -226,6 +228,8 @@ def cmd_candidates(args) -> int:
         # remains stable.  These are exactly the states an A/M/D/R cue must not
         # let fall silent.
         if state in {"M", "R"} and old and old.id and (t is None or not t.id):
+            if old.id in corpus.archived:
+                continue  # registered archive: nothing dangles
             if old.meta.get("exposed") is True:
                 lines.append(f"porch: `{old.id}` was exposed — this change withdraws "
                              "it from consumers on their next imports-check.")
