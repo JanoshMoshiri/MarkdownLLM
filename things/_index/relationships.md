@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-11
-generated: 2026-12-11T15:21:43
-generated_from: HEAD@67592da
-coverage: 393
+generated: 2026-12-11T17:38:40
+generated_from: HEAD@9effd6c
+coverage: 394
 framework_version: 3.52.0
 ---
 
@@ -570,6 +570,7 @@ framework_version: 3.52.0
 - cue-peer-loops-2026-12-07 --subject--> peer-loops
 - cue-substrate-native-a2a-2026-12-07 --subject--> substrate-native-a2a
 - cue-thing-specification-2026-12-11 --subject--> thing-specification
+- cue-thing-specification-2026-12-11-decision-in-force --subject--> thing-specification
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality
