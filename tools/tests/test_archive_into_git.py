@@ -428,3 +428,23 @@ def test_a_thing_finished_in_the_delta_in_hand_waits_for_the_next_close(tmp_path
     mech = reckon_report(root, corpus, triggers=False)["bands"]["mechanical"]
     items = [it for it in mech if it.kind == "archive"]
     assert items and set(items[0].fields["archive"]) == {"kept", "live-plan"}
+
+
+def _candidates_out(root: Path, capsys, view: str) -> str:
+    from markdownllm.touchpoints import cmd_candidates
+    capsys.readouterr()
+    assert cmd_candidates(argparse.Namespace(path=str(root), view=view)) == 0
+    return capsys.readouterr().out
+
+
+def test_candidates_stay_silent_for_a_registered_archive(tmp_path, capsys):
+    root = _repo(tmp_path)
+    assert _archive_cli(root, apply=True, id=["done-cue"]) == 0
+    for view in ("index", "worktree"):
+        assert "is deleted" not in _candidates_out(root, capsys, view)
+
+
+def test_candidates_still_cue_a_deletion_with_no_register_row(tmp_path, capsys):
+    root = _repo(tmp_path)
+    _git(root, "rm", "-q", "things/done-cue.md")
+    assert "`done-cue` is deleted" in _candidates_out(root, capsys, "index")
