@@ -103,13 +103,13 @@ tested; Gemini and Kimi are expected to work and not yet tested.
 
 <!-- generated:install -->
 
-The newest release is **3.52.0**, commit `977b10dc03a8`. Fetch exactly
+The newest release is **3.53.0**, commit `3f8e06455cd1`. Fetch exactly
 that commit, check the installer's bytes, then run it:
 
 ```bash
 # macOS / Linux
-RELEASE_COMMIT=977b10dc03a812f5a454e770263553932907d6b9
-INSTALLER_SHA256=cf9ec80117912db8077ae92e10eb718c53f3d49b42485538fdd8b54354eeb7c6
+RELEASE_COMMIT=3f8e06455cd17c14318e6d2fa007a762469f77ad
+INSTALLER_SHA256=911ea6a4ee6d02f567399b7aa21801ac6c55bbb00bfe90e899445e64bb148f28
 git init MarkdownLLM
 git -C MarkdownLLM config core.autocrlf false
 git -C MarkdownLLM remote add origin https://github.com/JanoshMoshiri/MarkdownLLM.git
@@ -123,8 +123,8 @@ printf '%s  install.sh\n' "$INSTALLER_SHA256" | sha256sum -c -
 
 ```powershell
 # Windows (PowerShell 7+)
-$ReleaseCommit = '977b10dc03a812f5a454e770263553932907d6b9'
-$InstallerSha256 = 'ae3444fc655e04ff55a06eb8d412af40904bb6164e55e5d1c3a9913ff156be01'
+$ReleaseCommit = '3f8e06455cd17c14318e6d2fa007a762469f77ad'
+$InstallerSha256 = '4c9d58ece06daaef52dfef941e53c3bd42e6290326ea2903a2044bce53e8386f'
 git init MarkdownLLM
 git -C MarkdownLLM config core.autocrlf false
 git -C MarkdownLLM remote add origin https://github.com/JanoshMoshiri/MarkdownLLM.git
