@@ -840,9 +840,44 @@ def validate_level3(corpus: Corpus) -> list[Finding]:
             f.append(Finding(SEV_WARNING, "_schema.yaml",
                              f"type `{typ}`: terminal_statuses {stray} not in its "
                              f"`statuses` vocabulary — ignored"))
+    # `in_force` coherence (thing.md → Archiving, the hold rule): an in-force
+    # status is a settled status that still governs, so it must be one of the
+    # type's own `statuses` AND of its settled set — a value outside either
+    # can never hold anything, and the read (in_force_statuses_for) ignores
+    # it. Without `terminal_statuses` the type's settled set is the universal
+    # one, so the value is checked against that.
+    for typ, tdef in (schema.get("types") or {}).items():
+        if typ in RESERVED_STATUSES or not isinstance(tdef, dict) \
+                or "in_force" not in tdef:
+            continue
+        if not isinstance(tdef.get("in_force"), list):
+            f.append(Finding(SEV_WARNING, "_schema.yaml",
+                             f"type `{typ}`: in_force must be a list — ignored"))
+            continue
+        declared = {str(s) for s in tdef["in_force"]}
+        vocab = tdef.get("statuses")
+        vocab_set = {str(s) for s in vocab} if isinstance(vocab, list) else None
+        if vocab_set is not None:
+            stray = sorted(declared - vocab_set)
+            if stray:
+                f.append(Finding(SEV_WARNING, "_schema.yaml",
+                                 f"type `{typ}`: in_force {stray} not in its "
+                                 f"`statuses` vocabulary — ignored"))
+            declared &= vocab_set
+        unsettled = sorted(declared - terminal_statuses_for(schema, typ))
+        if unsettled:
+            f.append(Finding(SEV_WARNING, "_schema.yaml",
+                             f"type `{typ}`: in_force {unsettled} not in its "
+                             f"`terminal_statuses` — only a settled status can "
+                             f"be in force; ignored"))
     for typ in (schema.get("types") or {}):
         if typ in RESERVED_STATUSES:
             tdef = (schema.get("types") or {}).get(typ)
+            if isinstance(tdef, dict) and "in_force" in tdef:
+                f.append(Finding(SEV_WARNING, "_schema.yaml",
+                                 f"type `{typ}` is framework-reserved — which of "
+                                 f"its statuses are in force is not a domain "
+                                 f"declaration, and this `in_force` is ignored"))
             if isinstance(tdef, dict) and "terminal_statuses" in tdef:
                 f.append(Finding(SEV_WARNING, "_schema.yaml",
                                  f"type `{typ}` is framework-reserved — its "

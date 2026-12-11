@@ -448,3 +448,109 @@ def test_candidates_still_cue_a_deletion_with_no_register_row(tmp_path, capsys):
     root = _repo(tmp_path)
     _git(root, "rm", "-q", "things/done-cue.md")
     assert "`done-cue` is deleted" in _candidates_out(root, capsys, "index")
+
+
+# ------------------------------------------------- the hold rule: in force
+
+_SOP_TYPES = (
+    "types:\n"
+    "  plan:\n"
+    "    statuses: [not-started, in-progress, blocked, paused, completed, cancelled]\n"
+    "  sop:\n"
+    "    statuses: [draft, approved-current, superseded, retired]\n"
+    "    terminal_statuses: [approved-current, superseded, retired]\n")
+
+
+def _in_force_repo(tmp_path: Path, in_force: str | None = None) -> Path:
+    root = _repo(tmp_path)
+    schema = "schema_version: 1\n" + _SOP_TYPES
+    if in_force is not None:
+        schema += f"    in_force: {in_force}\n"
+    write(root, "_schema.yaml", schema)
+    write(root, "things/sop-current.md", thing_text(
+        "id: sop-current\ntype: sop\nstatus: approved-current\ncreated: 2026-10-01\n"
+        "linked_things:\n  - id: form-a\n    relation: references"))
+    write(root, "things/sop-old.md", thing_text(
+        "id: sop-old\ntype: sop\nstatus: superseded\ncreated: 2026-09-01"))
+    write(root, "things/sop-retired.md", thing_text(
+        "id: sop-retired\ntype: sop\nstatus: retired\ncreated: 2026-09-01"))
+    write(root, "things/form-a.md", thing_text(
+        "id: form-a\ntype: plan\nstatus: completed\ncreated: 2026-10-01"))
+    _commit(root, "sops")
+    return root
+
+
+def test_default_holds_a_terminal_status_outside_the_universal_set(tmp_path):
+    from markdownllm.archive import candidates
+    from markdownllm.model import is_in_force
+    root = _in_force_repo(tmp_path)
+    corpus, _ = scan(root)
+    found, held = candidates(corpus)
+    ids = {c.id for c in found}
+    why = {r.thing_id: r.reason for r in held}
+    # No `in_force` declared: terminal minus the universal set is in force,
+    # so every domain-added settled status holds — over-holding, never loss.
+    for held_id in ("sop-current", "sop-old", "sop-retired"):
+        assert held_id not in ids and "in force" in why[held_id], why
+    assert is_in_force("sop", "approved-current", corpus.schema)
+    assert not is_in_force("sop", "draft", corpus.schema)
+    # A held procedure is a live referrer: the form it cites stays.
+    assert "form-a" not in ids and "sop-current" in why["form-a"]
+    assert "old-note" in ids  # universal-terminal plan, unreferenced: leaves
+
+
+def test_explicit_in_force_holds_only_what_it_lists(tmp_path):
+    from markdownllm.archive import candidates
+    root = _in_force_repo(tmp_path, in_force="[approved-current]")
+    corpus, _ = scan(root)
+    found, held = candidates(corpus)
+    ids = {c.id for c in found}
+    why = {r.thing_id: r.reason for r in held}
+    assert "sop-current" not in ids and "in force" in why["sop-current"]
+    assert {"sop-old", "sop-retired"} <= ids  # finished, not in force: leave
+    assert "form-a" not in ids and "sop-current" in why["form-a"]
+    assert not [m for m in _findings(root, "Warning") if "in_force" in m]
+
+
+def test_in_force_outside_terminal_or_vocabulary_warns(tmp_path):
+    from markdownllm.model import in_force_statuses_for
+    root = _in_force_repo(tmp_path, in_force="[draft, approved-current, ghost]")
+    warnings = [m for m in _findings(root, "Warning") if "in_force" in m]
+    assert any("['ghost']" in m and "statuses" in m for m in warnings), warnings
+    assert any("['draft']" in m and "terminal_statuses" in m for m in warnings), warnings
+    corpus, _ = scan(root)
+    assert in_force_statuses_for(corpus.schema, "sop") == {"approved-current"}
+
+
+def test_register_row_in_force_under_explicit_declaration_warns(tmp_path):
+    root = _in_force_repo(tmp_path, in_force="[approved-current]")
+    _archive_by_hand(root, "sop-current", status="approved-current", typ="sop")
+    warnings = [m for m in _findings(root, "Warning") if "in force" in m]
+    assert any("sop-current" in m and "mdllm archive --restore sop-current" in m
+               for m in warnings), warnings
+
+
+def test_register_row_at_a_default_in_force_status_stays_quiet(tmp_path):
+    root = _in_force_repo(tmp_path)
+    _archive_by_hand(root, "sop-retired", status="retired", typ="sop")
+    assert not [m for m in _findings(root, "Warning")
+                if "in force" in m and "sop-retired" in m]
+
+
+def test_reserved_types_are_unchanged(tmp_path):
+    from markdownllm.archive import candidates
+    from markdownllm.model import in_force_statuses_for, is_in_force
+    for typ in ("decision", "insight", "cue", "specification", "workflow-run"):
+        assert in_force_statuses_for(None, typ) == set()
+    root = _repo(tmp_path)
+    write(root, "_schema.yaml", "schema_version: 1\n" + _SOP_TYPES
+          + "  decision:\n    in_force: [made]\n")
+    write(root, "things/made.md", thing_text(
+        "id: made\ntype: decision\nstatus: made\ncreated: 2026-10-01"))
+    _commit(root, "decision")
+    corpus, _ = scan(root)
+    assert not is_in_force(corpus.by_id()["made"], schema=corpus.schema)
+    found, _ = candidates(corpus)
+    assert {"made", "done-cue", "old-note"} <= {c.id for c in found}
+    assert any("framework-reserved" in m and "in_force" in m
+               for m in _findings(root, "Warning"))

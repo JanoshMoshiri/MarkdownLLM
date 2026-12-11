@@ -14,8 +14,11 @@ The rule, as the operator ruled it on 2026-12-10:
 * only `things/` — never a root specification;
 * only a thing that is finished — terminal by its type's vocabulary
   (`is_terminal` under the domain schema);
-* only a thing no live (non-terminal) thing references by any structural
-  field. In-force records that live work cites stay because they are cited.
+* only a thing that is not in force — a settled status that still governs
+  (`in_force` in `_schema.yaml`, or by default a domain terminal status
+  outside the universal set; `is_in_force`, model.py);
+* only a thing no live thing references by any structural field — live is
+  non-terminal or in force, so a held procedure keeps the form it cites.
 
 A link does not bring a record back. `--restore <id>` is the deliberate
 return: the file from its pin, the row removed, both staged.
@@ -43,8 +46,8 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from . import clock
-from .model import (ARCHIVE_REGISTER, ArchivedThing, Corpus, Thing, is_terminal,
-                    render_archive_register, scan)
+from .model import (ARCHIVE_REGISTER, ArchivedThing, Corpus, Thing, is_in_force,
+                    is_terminal, render_archive_register, scan)
 from .structural_refs import iter_structural_references
 
 # Reserved types whose settled state is in force and read by name — never
@@ -84,10 +87,15 @@ def _git(root: Path, *args: str, stdin: str | None = None) -> subprocess.Complet
 
 
 def live_referrers(corpus: Corpus) -> dict[str, set[str]]:
-    """{target id: ids of non-terminal things referencing it, any field}."""
+    """{target id: ids of live things referencing it, any field}.
+
+    Live means non-terminal OR in force (`is_in_force`): a held procedure
+    keeps the form it cites, because it still governs."""
     out: dict[str, set[str]] = {}
     for t in corpus.things:
-        if not t.id or is_terminal(corpus.schema, t.meta):
+        if not t.id:
+            continue
+        if is_terminal(corpus.schema, t.meta) and not is_in_force(t.meta, schema=corpus.schema):
             continue
         for ref in iter_structural_references(t.meta):
             out.setdefault(ref.target, set()).add(t.id)
@@ -127,6 +135,10 @@ def candidates(corpus: Corpus) -> tuple[list[Candidate], list[Refusal]]:
         typ = str(t.meta.get("type"))
         if typ in OPERATIVE_TYPES:
             continue  # in force by type, not finished: never a candidate
+        if is_in_force(t.meta, schema=corpus.schema):
+            held.append(Refusal(t.id, f"in force (`{t.meta.get('status')}` for "
+                                      f"type `{typ}`)"))
+            continue
         if t.meta.get("exposed") is True:
             held.append(Refusal(t.id, "on the served face (`exposed: true`)"))
             continue

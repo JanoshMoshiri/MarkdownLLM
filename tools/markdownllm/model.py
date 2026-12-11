@@ -141,6 +141,85 @@ def is_terminal(schema: dict | None, meta: dict | None) -> bool:
     return status in terminal_statuses_for(schema, meta.get("type"))
 
 
+def in_force_statuses_for(schema: dict | None, typ: str | None) -> set[str]:
+    """The settled statuses that mean "in force" for one domain type — a
+    record that still governs (a signed SOP at `approved-current`, a policy
+    at `active`), as opposed to one that is merely finished.
+
+    `terminal_statuses_for` deliberately folds both into "settled", which is
+    right for orientation (neither is a loop to close) and wrong for the
+    archive: a finished record leaves the tree, an in-force one must not
+    (thing.md → Archiving, the hold rule). Resolution order:
+
+    0. Framework-reserved types: the empty set. Which reserved statuses are
+       in force is a later ruling; until then the reserved behaviour is
+       unchanged (the archive keeps its operative-type refusal).
+    1. A domain's own declaration, per type, in `_schema.yaml`:
+
+           types:
+             sop:
+               statuses: [draft, approved-current, superseded, retired]
+               terminal_statuses: [approved-current, superseded, retired]
+               in_force: [approved-current]
+
+       A declaration REPLACES the default. Values outside the type's
+       terminal set are ignored here; `validate` reports them.
+    2. The safe default: the type's terminal statuses minus the universal
+       `TERMINAL_STATUSES`. A status a domain added to its settled set that
+       the tool does not already know as closed-out is presumed in force.
+       The failure mode is over-holding only — a finished record kept in the
+       tree, never an in-force one removed. For a type that declares no
+       `terminal_statuses` this is empty, so nothing changes.
+    """
+    typ = str(typ) if typ is not None else ""
+    if typ in RESERVED_TERMINAL:
+        return set()
+    terminal = terminal_statuses_for(schema, typ)
+    if isinstance(schema, dict):
+        types = schema.get("types")
+        if isinstance(types, dict):
+            spec = types.get(typ)
+            if isinstance(spec, dict) and isinstance(spec.get("in_force"), list):
+                return {str(s) for s in spec["in_force"]} & terminal
+    return terminal - TERMINAL_STATUSES
+
+
+def declares_in_force(schema: dict | None, typ: str | None) -> bool:
+    """Does this domain type carry an explicit `in_force` declaration?"""
+    typ = str(typ) if typ is not None else ""
+    if typ in RESERVED_TERMINAL or not isinstance(schema, dict):
+        return False
+    types = schema.get("types")
+    spec = types.get(typ) if isinstance(types, dict) else None
+    return isinstance(spec, dict) and isinstance(spec.get("in_force"), list)
+
+
+def is_in_force(thing_or_type, status: str | None = None,
+                schema: dict | None = None) -> bool:
+    """Is this record in force — settled, and still governing?
+
+    `thing_or_type` is a `Thing`, a frontmatter dict, or a type name. With a
+    thing or dict, `status` defaults to the thing's own; with a type name it
+    must be given. The one place the archive, its register check and any
+    later reader ask the question (see `in_force_statuses_for`).
+    """
+    if isinstance(thing_or_type, dict):
+        meta = thing_or_type
+    elif hasattr(thing_or_type, "meta") and isinstance(getattr(thing_or_type, "meta"), dict):
+        meta = thing_or_type.meta
+    else:
+        meta = None
+    if meta is not None:
+        typ = meta.get("type")
+        if status is None:
+            status = meta.get("status")
+    else:
+        typ = thing_or_type
+    if status is None:
+        return False
+    return str(status) in in_force_statuses_for(schema, typ)
+
+
 def valid_statuses_for(typ: str, schema: dict | None) -> tuple[list[str] | None, bool]:
     """Returns (allowed_statuses, declared). declared=False means default vocabulary.
 
