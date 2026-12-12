@@ -15,19 +15,13 @@ The agent's memory lives in Markdown files you can read and edit. Git keeps
 the history, so you can reconstruct the workspace as it was and trace the
 decisions that shaped it.
 
-## Who it is for, and who it isn't
+## Who it's for
 
 For anyone keeping records an agent will reason from for longer than anyone
 will remember writing them: a regulated quality system, a set of procedures, a
 body of decisions, a personal finance ledger. No expertise is needed at the
 door — what the framework asks of you is the standing to say "this is true in
 my workspace", and the floor supplies the record-keeping discipline.
-
-It is the wrong tool for high-volume transactional data, many concurrent
-writers, sub-second answers, relational queries, or more than about 1,000
-active records in one workspace. For one person, one project and memory that
-only needs to last weeks, a `CLAUDE.md` and a notes folder is cheaper —
-[limitations](docs/limitations.md) says exactly where the line is.
 
 ## What a session looks like
 
