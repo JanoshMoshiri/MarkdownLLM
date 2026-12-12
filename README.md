@@ -6,31 +6,19 @@
 
 ## What it is
 
-Every agent session starts from scratch, so you hand the agent its context
-back — and after hundreds of sessions the hard question stops being *how do I
-retrieve this* and becomes *is any of it still true*. Other systems let a model
-settle that on its own, or re-check a memory when it is next read: Zep
-time-stamps facts and invalidates the old ones, GitHub Copilot re-verifies a
-memory against the branch, Letta's background pass consolidates without asking,
-Karpathy's LLM wiki has a lint step, Hermes keeps a short memory page the agent
-rewrites itself.
+MarkdownLLM is a framework for creating an expert agent for your work. You tell
+your AI agent what you need and set the rules. It builds its own workspace with
+the instructions it follows, the records it keeps, and the workflows it uses
+for recurring tasks.
 
-**MarkdownLLM is the curated context for your model — readable, and curated by you.**
+Ask it to help review contracts and it can set up a review checklist, keep track
+of the clauses you've approved, and draw on those decisions the next time you
+bring it a contract.
 
-- A **workspace** is a folder of plain markdown records in git, each with typed
-  frontmatter the workspace declares for itself.
-- A deterministic checker — the **floor** — runs at every commit and refuses
-  broken structure, broken links and anything the workspace's schema does not
-  allow.
-- A change to something other records rely on raises a recorded question over
-  everything that depends on it. The agent works through it, you rule on what
-  the agent may not settle, and the ruling is committed. The history is the git
-  log, not a retention window.
-
-Nothing a later session relies on changes silently.
-
-Most of the parts are old and borrowed — the [glossary](docs/glossary.md) gives
-each word its plain name and its prior art. What is specific is the assembly.
+The workspace lives in Markdown files you can read and edit, with a history of
+changes in Git. The agent picks up from that record each time you return. When
+you change a rule, it reviews the records that rely on it and asks you to make
+the decisions that need your judgment.
 
 ## Who it is for, and who it isn't
 
