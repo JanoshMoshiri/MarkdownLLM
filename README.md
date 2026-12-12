@@ -6,19 +6,14 @@
 
 ## What it is
 
-MarkdownLLM is a framework for creating an expert agent for your work. You tell
-your AI agent what you need and set the rules. It builds its own workspace with
-the instructions it follows, the records it keeps, and the workflows it uses
-for recurring tasks.
+MarkdownLLM is a cross-vendor, cross-platform framework for creating expert AI
+agents. You define the job, from developing software and keeping accounts to
+assisting with legal work. The agent builds its own workspace and captures
+more expertise as you work together.
 
-Ask it to help review contracts and it can set up a review checklist, keep track
-of the clauses you've approved, and draw on those decisions the next time you
-bring it a contract.
-
-The workspace lives in Markdown files you can read and edit, with a history of
-changes in Git. The agent picks up from that record each time you return. When
-you change a rule, it reviews the records that rely on it and asks you to make
-the decisions that need your judgment.
+The agent's memory lives in Markdown files you can read and edit. Git keeps
+the history, so you can reconstruct the workspace as it was and trace the
+decisions that shaped it.
 
 ## Who it is for, and who it isn't
 
