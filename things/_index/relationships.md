@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-11
-generated: 2026-12-11T20:06:13
-generated_from: HEAD@e9e0223
-coverage: 416
+created: 2026-12-12
+generated: 2026-12-12T21:35:18
+generated_from: HEAD@5233134
+coverage: 417
 framework_version: 3.53.0
 ---
 
@@ -559,6 +559,13 @@ framework_version: 3.53.0
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --references--> eval-cycle
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --informs--> evidence-and-eval-backlog
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --informs--> peer-loops
+- cue-at-creation --extends--> change-reconciliation-specification
+- cue-at-creation --references--> unattended-cue-carrier-2026-09-12
+- cue-at-creation --implements--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
+- cue-at-creation --references--> the-gate-is-git-the-harness-is-convenience-2026-12-02
+- cue-at-creation --references--> archive-into-git
+- cue-at-creation --implements--> consistency-is-maintained-at-change-not-by-sweeping
+- cue-at-creation --references--> change-safety-is-defense-in-depth
 - cue-carrier --references--> an-owed-act-is-not-a-false-fact
 - cue-carrier --implements--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - cue-carrier --references--> the-verdict-is-asked-where-the-change-lands-2026-10-05
