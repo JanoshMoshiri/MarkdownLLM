@@ -797,6 +797,10 @@ def cmd_skills(args) -> int:
                   f"as a seat's own: {rel}")
         for line in plan.conflicts:
             print(f"  not moved: {line}")
+        if not (plan.role_skills or plan.specification or plan.boilerplate
+                or plan.over_limit or plan.allowed_tools or plan.stage_markers
+                or plan.nested or plan.conflicts):
+            print("  nothing — the skills need no semantic work the tool can see")
         if not args.apply:
             print("\n  Dry run — nothing written. Re-run with `--apply`, then "
                   "commit: `refresh: skills become standard Agent Skills`.")
