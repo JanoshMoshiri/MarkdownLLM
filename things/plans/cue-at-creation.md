@@ -483,13 +483,61 @@ walks its own spec changes.
       cues for this commit; each was walked and answered in it.
 
 ### Phase 5 — Landing
-- [ ] Walk once by hand the three changes the sweep found genuinely
+- [x] Walk once by hand the three changes the sweep found genuinely
       unchecked (`operator-seat-and-harness-native-onramp`,
       `run-eval-cycle-0-polar-baseline-2026-10`,
       `scaffold-declares-visibility`). Settle each with a commit, or note
       it in this plan as let go.
-- [ ] Run the replay script and record its numbers here.
-- [ ] Apply the operator's answer to open question 1.
+      *Walked 2026-12-13, all consistent, nothing to revise:*
+      - `operator-seat-and-harness-native-onramp` (5e84b4e, the 2026-12-08
+        rename of the first hour to `docs/quick-setup.md`): its declared
+        dependant `first-hour-guide` was rewritten in the same commit;
+        `response-depth-control` (cancelled) and
+        `feels-automatic-is-persistence-of-the-question` (dismissed) are
+        closed; `evidence-and-eval-backlog` does not restate the guide.
+      - `scaffold-declares-visibility` (same commit, the docs-walk line now
+        names `quick-setup.md`): `public-docs-face-build` names
+        `first-hour.md` only inside a dated account of an earlier build, and
+        `scaffold-carries-the-universal-workflow` is completed and folded
+        into it; both hold as history.
+      - `run-eval-cycle-0-polar-baseline-2026-10` (bc8b98c, the reflection
+        written): its two informing decisions record dated amendments, and
+        `evidence-and-eval-backlog` cites the run at its version 1.2. None
+        states the reflection as owed.
+- [x] Run the replay script and record its numbers here.
+      *`evidence/cue-at-creation-replay.py`, run 2026-12-13 at 5d7c9f4:*
+      354 answered cues (352 archived, 2 live); 352 classifiable (208 by the
+      gate-era pair, the commit that added the cue and its parent; 144 by
+      the `raised_at` pair), 2 not. **Kept 188 of 352 (53%)**: rule 1 158,
+      rule 2 30; dropped 164. Of the 101 `inflection` verdicts, 85 are kept.
+      Every known catch is kept by the expected rule: standing-watch
+      2026-09-26, 2026-10-15 and 2026-12-05 and operator-guide 2026-09-22
+      (rule 1); the 2026-12-07 closures of `coherence-mechanism-build`,
+      `floor-structure-residue`, `session-start-hardening` and `cue-carrier`
+      (rule 2). Of the 2026-12-02 git-gate family, the seven spec cues are
+      kept by rule 1; the eighth, on the decision
+      `the-gate-is-git-the-harness-is-convenience-2026-12-02`, is dropped:
+      that commit (4d8da05) only *added* a dated correction to the decision
+      body, which rule 1 does not owe by design, and its five revised
+      dependants were the author's own propagation in the same commit, where
+      the sibling spec cues were kept. `closed-loop-operating-state`
+      2026-09-24 is dropped, as expected.
+      *Against the expected volume:* the plan expected about 170 of 306
+      (56%). The replay classifies all 352 because it pairs each cue with
+      the commit that added it where the subject changed there, which the
+      investigation's 306 did not; the kept share, 53% against 56%, is
+      within reading distance, so this is not a finding that changes the
+      rules. The 16 dropped `inflection` verdicts are listed in the replay's
+      output; the 2026-12-02 decision above is the only one among them
+      the investigation named as a catch, apart from the expected drop.
+- [x] Apply the operator's answer to open question 1.
+      *Applied in Phase 3 (`GIT_GATE_DEFAULT_ELSEWHERE = "block"`) and
+      Phase 4 (the specs, the toolbox's generated sentence, the
+      `precommit.py` docstring).* Acceptance 5 holds: `git diff 94994f3 --
+      things/_archive.yaml` is empty. `mdllm validate .` has 0 Errors and
+      0 Warnings. Session start at the root lists two open cues
+      (`cue-peer-loops-2026-12-07`, `cue-substrate-native-a2a-2026-12-07`)
+      and no baseline.
 - [ ] Release and CHANGELOG: Janosh's act.
 
 ## 7. Acceptance checks
