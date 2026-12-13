@@ -2,7 +2,7 @@
 id: toolbox
 type: guide
 status: draft
-version: 1.0
+version: 1.1
 created: 2026-12-05
 tags: [toolbox, cli, reference, hooks, adapters, operator]
 linked_things:
@@ -108,7 +108,7 @@ line, or a line for a subcommand that no longer exists, is a coherence Error.
 - **`changelog`** — Framework release prep: drafts the entry from the commit stream since a ref; you set the version and write the one-paragraph summary.
 - **`cloud`** — When Codex Cloud selects one GitHub repository but the task needs a framework and several workspace or code repositories. Configure and check the versioned bootstrap, prepare the host checkout, probe each remote, emit a selected workspace's contract and inspect per-repo state. See [Codex Cloud setup](../adapters/codex-cloud.md).
 - **`coherence`** — After adding or removing a spec, or on suspected drift between a generated surface and its source. Corpus-general (generated artifacts, a workspace's managed blocks, stale `stable` labels, dead vocabulary); the framework-only checks — this page's blocks among them — switch on at a `.markdownllm` root. Runs in the pre-commit hook, so you rarely type it.
-- **`cues`** — When the digest's *Reconciliation cues* line is long and you want the full list, or before a retrospective (it is scan 4's work list); `--raise` when you would rather the floor wrote the open questions than remember to — a tick runs it, and only the verdicts are left for you. `--staged` is the commit gate; you rarely type it — when it refuses an agent's commit, the agent walks the dependants of what it changed, revises what no longer holds, and asks you through the harness's own prompt only for a touchpoint it may not settle. Most walks never reach you.
+- **`cues`** — To see every open cue in full, when the digest's *Reconciliation cues* line is long, or before a retrospective (it is scan 4's work list). `--staged` is the commit gate, and `--staged --raise` writes the cue it asks for; you rarely type it — when it refuses an agent's commit, the agent walks the dependants of what it changed, revises what no longer holds, and asks you through the harness's own prompt only for a touchpoint it may not settle. Most walks never reach you.
 - **`dispatch-payload`** — Only when hand-checking what a scheduled tick will hand a session, or composing the one-line command a host's job entry runs. It refuses to compose a launch with no stop condition. Registering the job stays your act — it is permission-bearing.
 - **`docs`** — Framework maintenance after a CLI, hook or spec change: regenerates the derived blocks in `docs/` — this table, the commit legs and the adapters below, the operator guide's plan statuses, the README's adapter rows, and the map's edge list. You edit the authored lines (these bullets, the map's drawings); the blocks you never touch. `--check` is what the hook runs.
 - **`doctor`** — New machine, new harness, after a refresh, or "is the floor actually on here?" With `--harness`, support, configuration, currency, trust, runtime and real-event execution are reported as independent facts — a runnable command never counts as an executed lifecycle event.
@@ -170,7 +170,7 @@ runs; the git gate below does not govern that earlier refusal (see
 
 **The git gate.** A leg marked *per the git gate* refuses only where the repository's git gate is `block`. A repository declares it in its schema as `options: {git_gate: report|block}`. It is read at HEAD, so no commit changes its own gate: a change takes effect from the commit after the one that records it.
 
-Undeclared, the framework root uses `block` and every other repository uses `block`. A declaration that cannot be read, or names neither mode, uses `block`.
+Undeclared, every repository uses `block` — the framework root and the workspaces alike. A declaration that cannot be read, or names neither mode, uses `block`.
 
 Under `report` the leg still asks its question and prints its answer, then two lines beginning `mdllm (report-only):` name what it would have refused, and the commit goes through.
 

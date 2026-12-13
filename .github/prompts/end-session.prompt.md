@@ -18,7 +18,8 @@ when *you* judge the session worth it, never automatically. Follow
    or hold; conflicts: rule, link or hold; cues: walk or answer by citation;
    fired triggers: act, re-date or disarm; work: start, unblock, pause or hold;
    workflows: write or bind. A hold is `mdllm reckon . --keep <id> --reason "…"`.
-   Raise a cue for any reasoned-from thing you modified that no cue covers. The
+   The commit gate raised a cue for every claim you moved and every thing you
+   closed under live work; walk it or leave it open. The
    close is met when the mechanical band is applied and ten decisions are
    recorded today while a backlog stands, or the band is emptied — no gate
    enforces it in this harness, so run `--close` again before you commit.

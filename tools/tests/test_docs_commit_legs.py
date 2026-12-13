@@ -112,10 +112,10 @@ def test_commit_legs_block_names_every_leg_and_where_it_refuses():
     # The git gate, from git_gate_mode's own module.
     assert f"options: {{{touchpoints.GIT_GATE_OPTION}: report|block}}" in body
     assert touchpoints.REPORT_ONLY_PREFIX in body
-    assert (f"the framework root uses `{touchpoints.GIT_GATE_DEFAULT_AT_FRAMEWORK_ROOT}`"
-            in body)
-    assert (f"every other repository uses `{touchpoints.GIT_GATE_DEFAULT_ELSEWHERE}`"
-            in body)
+    # One default everywhere renders as one sentence, not two equal halves.
+    assert (f"Undeclared, every repository uses "
+            f"`{touchpoints.GIT_GATE_DEFAULT_ELSEWHERE}`" in body)
+    assert "every other repository" not in body
     # Ruled 2026-12-13 (cue-at-creation-2026-12-12): blocking everywhere.
     assert touchpoints.GIT_GATE_DEFAULT_ELSEWHERE == "block"
     # Table-safe: a raw pipe inside a cell would split the row.
@@ -194,9 +194,9 @@ def test_a_missing_or_hand_edited_commit_legs_block_is_an_error(tmp_path, capsys
     # Someone "corrects" the gate by hand inside the block.
     guide = root / db.TOOLBOX
     text = guide.read_text(encoding="utf-8")
-    assert "every other repository uses `block`" in text
-    guide.write_text(text.replace("every other repository uses `block`",
-                                  "every other repository uses `report`"),
+    assert "every repository uses `block`" in text
+    guide.write_text(text.replace("every repository uses `block`",
+                                  "every repository uses `report`"),
                      encoding="utf-8")
     drift = [f for f in db.docs_block_findings(root, None, ROWS)
              if f.severity == SEV_ERROR and f"`{BLOCK}`" in f.message]

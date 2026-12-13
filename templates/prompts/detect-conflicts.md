@@ -2,7 +2,7 @@
 id: detect-conflicts
 type: prompt
 status: stable
-version: 1.2
+version: 1.3
 created: 2026-05-20
 inputs:
   - name: proposed-change
@@ -69,8 +69,8 @@ Triggered when claims gain weight or at periodic reflection:
   `derived-index.md`); without it, fall back to a Level 2 load of all things, which is
   why the full sweep is reserved for retrospective cadence.
 
-  *Where the cue carrier has walked the period* — every definition-surface change
-  has an answered cue and `mdllm cues` lists nothing unraised — the sweep may be
+  *Where the cue carrier has walked the period* — every cue the gate raised is
+  answered and `mdllm cues` lists no cue open — the sweep may be
   scoped to the period's delta (the things created or modified since the last
   retrospective, checked against their neighbours) plus the pairs the composition
   pre-filter produces (scan 5: insights sharing two or more `linked_things` targets).

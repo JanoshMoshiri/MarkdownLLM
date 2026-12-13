@@ -2,7 +2,7 @@
 id: dispatch-loop
 type: prompt
 status: evolving
-version: 1.7
+version: 1.8
 created: 2026-08-27
 dispatch_guards:
   depth_limit: 1
@@ -136,9 +136,8 @@ schedule — the repos do. You make no rulings — the seats do.
    are: options, ambiguity, irreversibles, breakage.
 
    **A cue is seat-shaped, and you raise it yourself.** If a ritual you run
-   modifies a reasoned-from thing — the pre-commit `candidates` leg tells
-   you, and `mdllm cues` will keep telling every session after you — raise
-   the cue in the same commit: a `type: cue` thing from
+   moves a claim in a definition surface, or closes a thing live work still
+   points at — the gate tells you — raise the cue in the same commit: a `type: cue` thing from
    `templates/cue.md.template`, `status: open`, `subject` naming the thing,
    `raised_at` from `git rev-parse HEAD` at the moment you raise it (never
    transcribed — this is the commit your change lands on top of; the commit
@@ -148,10 +147,11 @@ schedule — the repos do. You make no rulings — the seats do.
    on your own initiative, no widening of scope to "just walk it". The
    verdict is the operator's receipt
    (`unattended-cue-carrier-2026-09-12`); anything still open at
-   retrospective cadence is answered there. Where the harness projects the
-   `pre-commit` moment, the gate enforces this: your commit is refused until
-   the cue is on disk, and because the tick marked this launch unattended the
-   refusal tells you to assimilate and file — `mdllm cues . --staged --raise`
+   retrospective cadence is answered there. The gate enforces this — git's
+   `pre-commit` hook, and earlier the harness where it projects that
+   moment: your commit is refused until the cue is on disk, and because the
+   tick marked this launch unattended the refusal tells you to assimilate
+   and file — `mdllm cues . --staged --raise`
    writes the walk list, you write your proposed revisions beneath it and
    apply none of them.
 7. **Never widen yourself.** Depth limit 1: you do not launch sessions, do

@@ -989,6 +989,14 @@ def git_gate_rule_lines() -> list[str]:
     the function it describes and is built from the same constants, so a
     change to the rule and to its description is one edit in one place."""
     report, block = GIT_GATE_MODES
+    if GIT_GATE_DEFAULT_AT_FRAMEWORK_ROOT == GIT_GATE_DEFAULT_ELSEWHERE:
+        undeclared = (f"Undeclared, every repository uses "
+                      f"`{GIT_GATE_DEFAULT_ELSEWHERE}` — the framework root "
+                      f"and the workspaces alike.")
+    else:
+        undeclared = (f"Undeclared, the framework root uses "
+                      f"`{GIT_GATE_DEFAULT_AT_FRAMEWORK_ROOT}` and every other "
+                      f"repository uses `{GIT_GATE_DEFAULT_ELSEWHERE}`.")
     return [
         f"**The git gate.** A leg marked *per the git gate* refuses only where "
         f"the repository's git gate is `{block}`. A repository declares it in "
@@ -996,9 +1004,7 @@ def git_gate_rule_lines() -> list[str]:
         f"It is read at HEAD, so no commit changes its own gate: a change "
         f"takes effect from the commit after the one that records it.",
         "",
-        f"Undeclared, the framework root uses "
-        f"`{GIT_GATE_DEFAULT_AT_FRAMEWORK_ROOT}` and every other repository "
-        f"uses `{GIT_GATE_DEFAULT_ELSEWHERE}`. A declaration that cannot be "
+        f"{undeclared} A declaration that cannot be "
         f"read, or names neither mode, uses `{block}`.",
         "",
         f"Under `{report}` the leg still asks its question and prints its "

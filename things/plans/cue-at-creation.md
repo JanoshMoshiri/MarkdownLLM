@@ -460,14 +460,27 @@ walks its own spec changes.
       `report`.
 
 ### Phase 4 — Specs, kernel, prompts, docs
-- [ ] Apply the table in section 1, then version-bump
+- [x] Apply the table in section 1, then version-bump
       `change-reconciliation.md` (a draft spec: minor) and the others as
       touched.
-- [ ] `mdllm kernel` (orchestration and thing kernel blocks changed),
+- [x] `mdllm kernel` (orchestration and thing kernel blocks changed),
       then `mdllm domain-kernel .` and `mdllm docs .`.
-- [ ] `mdllm coherence` is clean.
-- [ ] Walk the prose residue: `docs/framework-map.md`, and the
+- [x] `mdllm coherence` is clean.
+- [x] Walk the prose residue: `docs/framework-map.md`, and the
       descriptions in the AGENTS.md routing table and spec catalog.
+- [x] *Found at the walk:* the generated git-gate sentence in
+      `docs/toolbox.md` read "the framework root uses `block` and every
+      other repository uses `block`" once the defaults matched; the
+      generator now writes one sentence when they are equal. Four records
+      stated the retired behaviour as current and gained a dated note
+      (insert-only, so the gate owes nothing for them):
+      `unattended-cue-carrier-2026-09-12`,
+      `the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05`,
+      `the-gate-is-git-the-harness-is-convenience-2026-12-02`,
+      `inflection-candidates-are-computable`. The projected copies of the
+      end-session and retrospective commands (`.claude/commands/`,
+      `.github/prompts/`) moved with their templates. The gate raised nine
+      cues for this commit; each was walked and answered in it.
 
 ### Phase 5 — Landing
 - [ ] Walk once by hand the three changes the sweep found genuinely

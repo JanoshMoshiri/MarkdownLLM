@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-13
-generated: 2026-12-13T11:56:51
-generated_from: HEAD@94994f3
-coverage: 418
+generated: 2026-12-13T13:09:12
+generated_from: HEAD@5d7c9f4
+coverage: 427
 framework_version: 3.53.0
 ---
 
@@ -312,6 +312,7 @@ framework_version: 3.53.0
 - calculation-reference --references--> thing-specification
 - calculation-reference --references--> validate-thing-specification
 - calculation-reference --references--> provenance-specification
+- change-reconciliation-specification --references--> cue-at-creation-2026-12-12
 - change-reconciliation-specification --references--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - change-reconciliation-specification --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - change-reconciliation-specification --references--> a-preserved-question-is-not-a-done-walk
@@ -580,10 +581,19 @@ framework_version: 3.53.0
 - cue-carrier --extends--> change-reconciliation-specification
 - cue-carrier --implements--> inflection-candidates-are-computable
 - cue-carrier --implements--> feels-automatic-is-persistence-of-the-question
+- cue-change-reconciliation-specification-2026-12-13 --subject--> change-reconciliation-specification
+- cue-estate-mechanics-guide-2026-12-13 --subject--> estate-mechanics-guide
+- cue-framework-map-2026-12-13 --subject--> framework-map
+- cue-git-workflow-specification-2026-12-13 --subject--> git-workflow-specification
+- cue-orchestration-specification-2026-12-13 --subject--> orchestration-specification
 - cue-peer-loops-2026-12-07 --subject--> peer-loops
+- cue-retrospective-specification-2026-12-13 --subject--> retrospective-specification
+- cue-session-memory-specification-2026-12-13 --subject--> session-memory-specification
 - cue-substrate-native-a2a-2026-12-07 --subject--> substrate-native-a2a
 - cue-thing-specification-2026-12-11 --subject--> thing-specification
 - cue-thing-specification-2026-12-11-decision-in-force --subject--> thing-specification
+- cue-thing-specification-2026-12-13 --subject--> thing-specification
+- cue-toolbox-2026-12-13 --subject--> toolbox
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality

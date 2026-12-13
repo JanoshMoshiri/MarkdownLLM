@@ -2,7 +2,7 @@
 id: session-end-continuity
 type: prompt
 status: evolving
-version: 1.7
+version: 1.8
 created: 2026-05-28
 inputs:
   - name: session-conversation
@@ -25,7 +25,7 @@ outputs:
   - name: the-close
     description: "The reckoning's close (`mdllm reckon . --close --apply`): the mechanical band applied, and the owed items decided — the residue put to the operator in one native prompt, the settled ones by citation, holds written with `--keep`; the commit gate refuses the `session-end:` commit until it is met"
   - name: cue-dispositions
-    description: "Reconciliation cues answered (verdict + reason on the cue thing), raised for this session's own reasoned-from modifications, or left open for the operator — never answered by an unattended session"
+    description: "Reconciliation cues the commit gate raised, answered (verdict + reason on the cue thing) or left open for the operator — never answered by an unattended session"
   - name: updated-open-loops
     description: "Open-loop things created or moved to a terminal status this session"
   - name: publication-debt-report
@@ -152,10 +152,10 @@ kind — the same moves `validate`'s Info findings name:
   `reconcile:` commit) — and where a decision already on the record covers the
   change, answer **by citation**: pin it in `informed_by` and say so, since one
   ruling answers many cues (the framework agent holds standing authority for
-  this; `framework-agent-closes-settled-cues-2026-09-13`); **raise** a cue for any reasoned-from thing this session
-  modified that no cue covers (`templates/cue.md.template`, `raised_by` set, `raised_at`
-  from `git rev-parse`), or **leave it open** — the digest re-lists it next session. An
-  unattended session raises and never answers: the verdict is the operator's receipt.
+  this; `framework-agent-closes-settled-cues-2026-09-13`); or **leave it open** — the
+  digest re-lists it next session. Nothing is left to raise here: the commit gate is the
+  single point a cue is made (`cue-at-creation-2026-12-12`). An unattended session files
+  the cues the gate raised and never answers: the verdict is the operator's receipt.
 
 - **Fired triggers** — act on it, re-date its condition, or disarm it. **Work** —
   start, unblock or pause it, or hold it saying what it waits on. **Workflows** —

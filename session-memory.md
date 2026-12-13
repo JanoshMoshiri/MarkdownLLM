@@ -2,7 +2,7 @@
 id: session-memory-specification
 type: specification
 status: evolving
-version: 1.16
+version: 1.17
 created: 2026-05-27
 linked_things:
   - id: thing-specification
@@ -223,9 +223,9 @@ one queue, never a wall (*The Reckoning* → The Close, below):
   A hold is one move: `mdllm reckon . --keep <id> --reason "…"` writes
   `disposition: keep-active` (insight, conflict), the reason, and the next look —
   one interval out, or `--until YYYY-MM-DD`.
-- **Raise** a cue for any reasoned-from modification this session made that is still
-  unraised (`templates/cue.md.template`); a definition surface's the commit gate
-  raises with you.
+- **File** the cues the commit gate raised this session: walk each, or leave it
+  open with its checklist — the gate is the single point a cue is made
+  (`cue-at-creation-2026-12-12`), so there is nothing left for the close to raise.
 
 The git `commit-msg` hook refuses a `session-end:` commit until the close is
 met (`mdllm cues --message`, since 2026-12-02 — for every hand, with no harness
@@ -234,8 +234,8 @@ the subject off the command line). A close the floor cannot read refuses too:
 the gate fails closed (`the-gate-is-git-the-harness-is-convenience-2026-12-02`).
 The git hook's refusal follows the repository's git gate
 (`options: {git_gate: report|block}`, `orchestration.md` → `pre-commit:gate`):
-the framework root blocks; any other repository, undeclared, prints what it
-would refuse as a marked report-only line and lets the commit through.
+undeclared, every repository blocks; a repository declaring `report` prints
+what it would refuse as a marked report-only line and lets the commit through.
 Met means: the mechanical band applied, and ten decisions recorded
 today while a backlog stands, or the band emptied. `validate`'s disposition Info
 findings name the same items; the close orders them. An unattended session applies

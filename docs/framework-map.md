@@ -2,7 +2,7 @@
 id: framework-map
 type: guide
 status: draft
-version: 2.6
+version: 2.7
 created: 2026-06-11
 tags: [architecture, orientation, visual]
 linked_things:
@@ -43,7 +43,7 @@ full-spec load (`mdllm tokens` measures it — never assert); the extension
 specs each bolt one capability onto the atom; the guides only point inward and
 never define anything. The mdllm floor is not a tenth concept — it is the same
 paper layer made mechanical, each subcommand mechanising a piece of it (mostly
-one per spec; a few carry several — change-reconciliation has four (`coherence`, `touchpoints`, `candidates` — the cue leg that fires on every commit, `cues` — the same question held until an operator answers it), git-workflow three (`estate-sync`, `publish`, `autopush`); View 3 is the census and wins — `coherence` for the mechanised slice of the Walk
+one per spec; a few carry several — change-reconciliation has four (`coherence`, `touchpoints`, `candidates` — the advisory that fires on every commit, `cues` — the gate that makes the cue, and the open cue held until its walk is recorded), git-workflow three (`estate-sync`, `publish`, `autopush`); View 3 is the census and wins — `coherence` for the mechanised slice of the Walk
 and `touchpoints` for the Assimilate beat).
 
 ## View 1 — Elevation: the five bands
@@ -250,7 +250,7 @@ a `(draft)` tag in the drawing above can be checked against it.
 <!-- generated:spec-edges -->
 
 - **`belief-revision.md`** (`specification`, `stable`): complements → `validate.thing.md`, `session-memory.md`, `orchestration.md`, `derived-index.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md` · +1 edge(s) outside the spec layer
-- **`change-reconciliation.md`** (`specification`, `draft`): complements → `belief-revision.md`, `provenance.md`, `derived-index.md`, `validate.thing.md`, `retrospective.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md` · +12 edge(s) outside the spec layer
+- **`change-reconciliation.md`** (`specification`, `draft`): complements → `belief-revision.md`, `provenance.md`, `derived-index.md`, `validate.thing.md`, `retrospective.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md` · +13 edge(s) outside the spec layer
 - **`coordination-claim.md`** (`specification`, `evolving`): complements → `git-workflow.md`, `workflow-state.md`; extends → `thing.md` · +1 edge(s) outside the spec layer
 - **`derived-index.md`** (`specification`, `draft`): complements → `orchestration.md`, `trigger-specification.md`, `belief-revision.md`, `scalability-guide.md`, `git-workflow.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md` · +2 edge(s) outside the spec layer
 - **`docs/calculation-reference.md`** (`guide`, `evolving`): references → `thing.md`, `validate.thing.md`, `provenance.md`
@@ -303,8 +303,8 @@ flowchart LR
         generate an artifact. Enforcing or measuring: validate, triggers,
         index, provenance, eval, tokens, doctor, scaffold, refresh, coherence,
         touchpoints, cascade, imports-check, external-trust, boundary,
-        estate-check, estate-sync, calc, candidates, cues (the cue question
-        read back off the commit stream and held until an operator answers it),
+        estate-check, estate-sync, calc, candidates, cues (the commit gate that
+        makes the cue, and the open cue held until its walk is recorded),
         precommit (the hook's legs composed concurrently against one frozen
         candidate), runtime-probe, watch (the doorbell on the remote ref),
         reckon (every attention item's exit), archive (finished things

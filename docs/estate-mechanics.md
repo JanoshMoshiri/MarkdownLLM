@@ -2,7 +2,7 @@
 id: estate-mechanics-guide
 type: guide
 status: evolving
-version: 1.9
+version: 1.10
 created: 2026-08-04
 linked_things:
   - id: git-workflow-specification
@@ -115,12 +115,13 @@ flowchart TD
 ```
 
 The mental model: the left rail is mechanical, the right rail is the operator's.
-`candidates` makes the cue *question* unavoidable for all four candidate
-classes, and `cues` keeps it unavoidable — a modified reasoned-from thing
-stays in every session-start digest until a `type: cue` thing records its
-walk. Wherever the floor's git hooks are installed and the repository's
-git gate blocks, a commit waits for that walk — elsewhere the
-hook reports the walk owed and the commit lands; the agent marks each dependant and the verdict, and the
+`candidates` asks the cue *question* for an addition, a deletion and a
+rename, and the gate makes it unavoidable at the commit — a claim moved in
+a definition surface, or a thing closed under live work, cannot land without
+its `type: cue` thing, and an open cue stays in every session-start digest
+until its walk is recorded. Wherever the floor's git hooks are installed a
+commit waits for that walk — undeclared, every repository blocks; one that
+declares `report` reports the walk owed and the commit lands; the agent marks each dependant and the verdict, and the
 operator rules only on what the walk cannot settle. A recorded walk that
 found nothing is a result; a change nobody walked was drift. Autopush is transport of
 floor-validated state — bounded, never forcing, and enabled only by literal

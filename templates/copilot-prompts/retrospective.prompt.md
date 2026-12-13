@@ -17,7 +17,7 @@ that casts it.
    findings from `validate`, and the held reasons for 7) and offer the rest as
    the session's first item; "not now" defers it and the trigger stays fired.
    An unattended run performs the whole ritual but writes the retrospective
-   as `status: draft`, raises cues for what it modified, and files every
+   as `status: draft`, files the cues the gate raised, and files every
    ruling to the seat — it never answers a cue and never marks it `complete`
    (`retrospective-cadence-is-a-dated-chase-2026-09-13`).
 1. `detect-conflicts` (scan mode; spec scan 1) — sweep every `linked_things` edge

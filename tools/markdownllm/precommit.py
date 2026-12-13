@@ -11,10 +11,10 @@ Since 2026-12-02 a fifth leg rides with them: the cue gate (`cues --staged
 --view index`) — the git hook, not the harness, is where the cue question is
 asked (`the-gate-is-git-the-harness-is-convenience-2026-12-02`). Whether its
 answer refuses is the repository's git gate (`touchpoints.git_gate_mode`):
-the framework root blocks; every other repository reports what it would
-refuse and lets the commit through unless it declares
-`options: {git_gate: block}` (the rollout ruled 2026-12-02: report-only
-first in the workspaces, tuned from the counts).
+undeclared, every repository blocks (ruled 2026-12-13,
+`cue-at-creation-2026-12-12`; the workspaces reported from 2026-12-02 until
+then); a repository declaring `options: {git_gate: report}` reports what it
+would refuse and lets the commit through.
 
 ``mdllm precommit`` composes the existing legs without reimplementing them:
 each child is the same CLI command with the same arguments and inherits the

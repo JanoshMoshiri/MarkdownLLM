@@ -2,9 +2,12 @@
 id: change-reconciliation-specification
 type: specification
 status: draft
-version: "1.13"
+version: "1.14"
 created: 2026-06-13
 linked_things:
+  - id: cue-at-creation-2026-12-12
+    relation: references
+    notes: "The gate is the single point a cue is made: the session-start sweep retired, the gate's scope narrowed to a claim moved and a thing closed under live work, workspaces block on the git gate"
   - id: the-gate-is-git-the-harness-is-convenience-2026-12-02
     relation: references
     notes: "The gate is git's: the pre-commit hook asks the cue question of the staged candidate and the commit-msg hook asks the close, for every hand; the harness refuses earlier as convenience; every path fails closed"
@@ -88,6 +91,18 @@ unwalked change surfacing late, through sweeps and accidents
 (`a-preserved-question-is-not-a-done-walk`). The operator ruled the reading
 below (`the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05`).
 
+On 2026-12-12 the second half of that history closed (`cue-at-creation-2026-12-12`).
+Until then a session-start **sweep** read the commit stream back to the last
+retrospective and listed every reasoned-from change it could not match to a
+cue. It read that cover only from the working tree, so when 352 answered cues
+were archived into git on 2026-12-10, about 90 changes already walked came
+back as unraised. The operator would not fix a problem rooted in how a cue is
+*created* by adding a mechanism to dispel it: the sweep was retired, the gate
+became the **single point a cue is made**, and the gate's scope was narrowed to
+the two kinds of edit the record of 352 answered cues showed real catches
+from — a claim moved in a definition surface, and a thing closed under live
+work. Workspaces block on the gate from 2026-12-13.
+
 > **The pass is entered on detection.** A definition surface changed; the
 > floor sees it; the agent in the session runs the pass there and then —
 > touchpoints, each dependant judged, revisions in the same commit, derived
@@ -101,11 +116,15 @@ veto. The churn it feared — cascade through the graph, and an agent rewriting
 meaning it does not hold — is real; the alternative to bounded churn turned
 out to be no walk at all.
 
-1. **Scope.** Definition surfaces only — the types that exist to be reasoned
-   from (`specification`, `skill`, `guide`, `manifesto`, `prompt`,
-   `workflow-definition`, `insight`, `decision`). A data thing reasoned from
-   by fan-in — a register, a requirement — does not trigger a walk; it stays
-   with the digest and the retrospective's net.
+1. **Scope.** Two rules, and nothing else (*The Walk, Where The Change
+   Lands*). **A claim moved:** a definition surface — the types that exist to
+   be reasoned from (`specification`, `skill`, `guide`, `manifesto`,
+   `prompt`, `workflow-definition`, `insight`, `decision`) — loses or
+   replaces a body line, or gains one inside a kernel block. **A thing
+   closed:** any thing settles or withdraws while live work still points at
+   it. A data thing reasoned from by fan-in — a register, a requirement — is
+   asked only when it closes under live work; a rewrite of its content while
+   it stays live does not trigger a walk.
 2. **Depth and kind of edit.** One hop: the declared and literal dependants.
    The agent revises on its own only at restatement level — a name, a path, a
    count, a reference, a regenerated block. A revision that would change a
@@ -128,21 +147,22 @@ need it, instead of on permission to look.
 
 The cue *verdict* is the driver's; the cue *question* is not — it is a
 mechanical predicate (`inflection-candidates-are-computable`), and the floor
-asks it at every commit through the pre-commit `candidates` advisory. Until
-2026-09-12 that was the whole mechanism, and it had a hole the record had
-already felt: the question was printed to a terminal and gone. A human who did
-not act on it at that moment had to *remember* it, and an unattended session
-had nobody to print it to. Both nets — the change-time cue and the
-retrospective beneath it — were observed down together in August 2026.
+asks it at every commit. Until 2026-09-12 the asking was the whole mechanism,
+and it had a hole the record had already felt: the question was printed to a
+terminal and gone. A human who did not act on it at that moment had to
+*remember* it, and an unattended session had nobody to print it to. Both
+nets — the change-time cue and the retrospective beneath it — were observed
+down together in August 2026.
 
 The cue now **persists as a thing** (`type: cue`, reserved;
-`templates/cue.md.template`), and the question **waits in the session-start
-digest until a human answers it**:
+`templates/cue.md.template`), made at the commit gate — the single point a
+cue is created (`cue-at-creation-2026-12-12`) — and the question **waits in
+the session-start digest until its walk is recorded**:
 
-- **`subject`** names the reasoned-from thing that was modified — a structural
+- **`subject`** names the thing whose change raised it — a structural
   reference, validated and reverse-indexed, and deliberately *not* counted
-  toward the subject's fan-in, so raising a cue cannot make the next
-  modification more likely to raise another. **`raised_at`** pins the commit
+  as a dependant of its subject, so a cue never lands in its own walk list.
+  **`raised_at`** pins the commit
   that modified it (a local pin the structural-pin check resolves) — or, when
   the cue is raised *in* the modifying commit, the commit that change lands on
   top of, since the modifying commit's own id does not exist yet; the commit
@@ -155,15 +175,15 @@ digest until a human answers it**:
   being asked was drift. The floor checks the receipt's shape — an answered
   cue without a verdict and a reason is an Error — and never supplies the
   mark on any line.
-- **The floor computes what is missing.** `mdllm cues` walks the commit stream
-  since the newest retrospective (thirty days when none exists), keeps
-  modifications of reasoned-from things — the same predicate `candidates`
-  applies, so the two cannot disagree — and subtracts what a cue already
-  covers (a cue covers its subject at and before its `raised_at` commit, and
-  on the day it was created — one ask per subject per day). What remains is
-  **unraised**; open cue things are **unanswered**. The
-  session-start digest emits both, every session, under one heading. Nothing
-  here depends on anyone's memory.
+- **The open cue waits.** `mdllm cues` lists every cue thing still `open`,
+  and the session-start digest names them, every session, under one heading.
+  Nothing here depends on anyone's memory, and nothing is recomputed: the
+  floor no longer reads the commit stream back for changes no cue covers.
+  That sweep (2026-09-12 to 2026-12-12) read its cover from the working tree,
+  so archiving answered cues made walked changes look unraised; a finished
+  cue now needs nothing kept, and archiving it changes nothing the digest
+  says. The commit that changed a subject and added its cue already links
+  the two in git.
 - **`verdict: inflection`** means a dependant was revised or a ruling given,
   in the carrying commit; the cue's body names each touchpoint with its mark.
   **`verdict: not-inflection`** means the dependants hold as written, and the
@@ -172,8 +192,8 @@ digest until a human answers it**:
   covers the change, the cue's `informed_by` pins that decision and the
   `verdict_reason` says so: the human ruled once, the citation propagates it,
   and *one ruling answers many cues*. This is what keeps the digest's line
-  from becoming wallpaper — a backlog of unraised modifications almost always
-  traces to a handful of rulings already made
+  from becoming wallpaper — a backlog of open cues almost always traces to a
+  handful of rulings already made
   (`feels-automatic-is-persistence-of-the-question`). The floor checks the
   pin resolves; it does not judge whether the decision covers the change.
 
@@ -185,18 +205,17 @@ standing authority since 2026-10-05, the same grant
 in the framework root, extended one step earlier and to every domain
 (`settled-reasoning-is-standing-authority`). The **driver** *rules* on the
 residue — a touchpoint the agent may not settle — and may overturn any mark
-by editing the cue, which is why the grant is safe to make. In a harness that
-projects the `pre-commit` moment the agent's commit waits for the walk's
-record (*The Walk, Where The Change Lands*, below); elsewhere the cue is
-raised at the moment `candidates` asks and the walk is the session's own
-discipline. An unattended run — a dispatch tick, a scheduled session — that
-modifies a reasoned-from thing raises the cue with its checklist as part of
-its own commit, writes its proposed revisions beneath it, applies nothing,
-and files it in its digest as a seat-queue item
+by editing the cue, which is why the grant is safe to make. Wherever the
+floor's git hooks are installed the commit waits for the walk's record (*The
+Walk, Where The Change Lands*, below); a harness that projects the
+`pre-commit` moment asks earlier. An unattended run — a dispatch tick, a
+scheduled session — whose commit the gate stops raises the cue with its
+checklist as part of its own commit, writes its proposed revisions beneath
+it, applies nothing, and files it in its digest as a seat-queue item
 (`unattended-cue-carrier-2026-09-12`), with scan 4 as the net beneath
 (`retrospective.md`): whatever is still open at retrospective cadence is
-walked there. A cue missed at change time is a walk done late, never a walk
-lost.
+walked there. A cue left open is a walk done late, never a walk lost. A
+change made around the gate is not listed afterwards (*The Nets*, below).
 
 What this does not change: the ruling on what the walk cannot settle stays
 the driver's, and the retrospective remains the cost of reconciliation
@@ -209,9 +228,10 @@ The carrier made the question persist; it did not make the walk happen. The
 gate does. Since 2026-12-02 it is git's (`the-gate-is-git-the-harness-is-convenience-2026-12-02`): the
 `pre-commit` hook that `mdllm install-hook` writes runs `mdllm cues --staged
 --view index` against the staged candidate and refuses the commit while a
-definition surface changes with no staged cue — for every commit, from any
-hand and any vendor's agent, the operator's own included, with no harness
-settings. The harness is the convenience: where it projects the `pre-commit`
+claim moved or a thing closed (the two rules below) with no staged cue — for
+every commit, from any hand and any vendor's agent, the operator's own
+included, with no harness settings. It is the single point a cue is created
+(`cue-at-creation-2026-12-12`). The harness is the convenience: where it projects the `pre-commit`
 lifecycle moment (`orchestration.md` → the hook table), the same question
 runs before the agent's `git commit` is even attempted, reading the worktree
 because `git add` may not have run yet. Claude Code and Codex both project it
@@ -221,18 +241,41 @@ floor's.
 
 Whether git's leg refuses is the repository's **git gate**, declared in its
 schema beside `session_gate`: `options: {git_gate: report|block}`, read at
-HEAD so no commit loosens its own gate. The framework root blocks. Any other
-repository, undeclared, asks the same question and prints a marked
-`mdllm (report-only):` line naming what it would have refused, then lets the
-commit through — the operator's rollout of 2026-12-02: report-only first in
-the workspaces, the would-be refusals counted, tuned before a workspace
-declares `block`. The harness's earlier refusal is not governed by it.
+HEAD so no commit loosens its own gate. Undeclared, every repository blocks.
+A repository that declares `report` asks the same question and prints a
+marked `mdllm (report-only):` line naming what it would have refused, then
+lets the commit through. The workspaces reported by default from the
+operator's rollout of 2026-12-02 until 2026-12-13, when the two rules below
+had become the tuning that phase waited for and no sweep remained to list a
+miss afterwards: *"Definitely blocking now."* The harness's earlier refusal
+is not governed by the git gate.
 
-- **The gate.** A definition surface changed in the commit in hand with no
+**The two rules.** The gate asks exactly where the record of 352 answered
+cues found real catches, and nowhere else:
+
+1. **A claim moved.** A definition surface loses or replaces a line of its
+   body — compared line by line, blank lines and trailing spaces ignored, so
+   a one-word change or a re-wrapped paragraph counts — or gains a line
+   inside a `<!-- kernel -->` block, which is an operative rule for every
+   session. A pure addition elsewhere (a new section, a dated note, a log
+   entry) does not ask. Frontmatter does not count, except a
+   `workflow-definition`'s, whose stages and transitions are its claims.
+2. **A thing closed.** Any thing but a cue or an index that was live at HEAD
+   and is not live in the commit — completed, cancelled, superseded,
+   dismissed, deprecated — while a live thing still points at it, by a
+   structural reference or by naming its id in its body. A settled state that
+   still governs is live: a decision `made`, a `stable` specification, a
+   `promoted` insight. If the author removed the last live reference in the
+   same commit, nothing is owed: the walk happened. The checklist is exactly
+   those live referrers, and the question is whether each still reads the
+   thing as live.
+
+- **The gate.** A claim moved or a thing closed in the commit in hand with no
   cue on disk for it is a refusal: the commit does not go through, and the
   refusal's text, read in the tool's own channel, is the walk. `cues --staged
   --raise` writes the cue with every declared and literal dependant as a
-  checklist — the Assimilate beat, done by the floor. The agent marks each
+  checklist (for a closure, the live referrers) — the Assimilate beat, done
+  by the floor; the cue says which rule asked. The agent marks each
   line `consistent`, `revised` (restatement level, in this commit, saying
   what) or `ruling`, asks the operator through the native choice prompt only
   for what it may not settle — one question per touchpoint, the alternatives
@@ -247,15 +290,20 @@ declares `block`. The harness's earlier refusal is not governed by it.
   is left alone. *(Found 2026-10-15: a framework session's commit in a nested
   workspace met no gate, because the step read the project repository, which
   was clean.)*
-- **What does not count.** A change confined to managed generated blocks: the
-  generator did that walk (`a-generated-surface-collapses-its-walk`). A change
-  that only records a disposition — status, a hold and its reason, a
-  look-again date, a trigger re-dated, the version beside them — moves no
-  claim (`session-memory.md` → The Reckoning); withdrawing a claim
-  (dismissed, superseded, deprecated, cancelled) still counts. The cue
-  listing reads the same exemption back off the commit stream. A data thing
-  with fan-in: the digest and scan 4. A second edit of the same subject the
-  same day: the agent's judgement, not the gate's.
+- **What does not count.** Additions outside kernel blocks. Frontmatter
+  (bar a workflow-definition's claims). A change confined to managed
+  generated blocks: the generator did that walk
+  (`a-generated-surface-collapses-its-walk`). A change that only records a
+  disposition — a hold and its reason, a look-again date, a trigger
+  re-dated, the version beside them — moves no claim (`session-memory.md` →
+  The Reckoning); a status that closes or withdraws a thing under live work
+  is rule 2's and still counts. A data thing whose content is rewritten
+  while it stays live, however many things point at it. A new thing (it has
+  no dependants yet; the `candidates` advisory asks its questions), and a
+  deletion (`mdllm archive` removes only a finished thing nothing live
+  references; any other referenced deletion is a validate Error). A second
+  edit of the same subject the same day: the agent's judgement, not the
+  gate's.
 - **It fails closed.** A gate that cannot ask its question refuses and names
   the remedy (`mdllm doctor .`): no interpreter that imports `yaml`, git
   failing although there is a HEAD, a candidate that cannot be frozen, a
@@ -274,9 +322,11 @@ declares `block`. The harness's earlier refusal is not governed by it.
   with its mark — and the revisions beside it. What it cannot prove is that
   the agent read what it marked consistent; the retrospective's scan 4
   samples that, and every revision is a visible, reversible commit. A clone
-  whose git hooks are not installed (or a commit made with `--no-verify`)
-  keeps the `candidates` advisory and the digest, and the retrospective
-  remains the net; `doctor` reports a missing or stale hook.
+  whose git hooks are not installed is announced at the moment it matters:
+  session start says so on every run and `doctor` FAILs. What lands there,
+  or through `--no-verify` (which the kernel forbids an agent), or under a
+  declared `report` gate, is not listed afterwards; the retrospective's
+  backward pass is the operator's judgement over it, with no computed list.
 
 ### External Inflections — The Inbound Edge
 
@@ -453,10 +503,11 @@ Detection*), and those changes land un-reconciled. The change-time
 net cannot catch what was never handed to it, so the same backward pass runs
 periodically — bound to the `retrospective` hook (`retrospective.md` →
 Reflexive Scans At Retrospective) — as the net beneath the net. The carrier
-makes that net's contents explicit: every cue still `open`, and every unraised
-modification `mdllm cues` lists since the last retrospective, is this pass's
-work list — answered here, each with its verdict recorded, so the period closes
-with no question outstanding.
+makes that net's computed contents explicit: every cue still `open` is this
+pass's work list — walked here, each with its verdict recorded, so the period
+closes with no question outstanding. A backward look over commits that never
+met the gate stays the retrospective's judgement, with no computed list
+(`cue-at-creation-2026-12-12` retired the sweep that used to compute one).
 
 The two uses differ only in scope and cadence, not in kind: both freeze a
 baseline, reconstruct the delta from history, walk the affected set, and seal.
@@ -473,8 +524,8 @@ The split follows the framework's standard division of labour:
 | The declared affected set is complete | Deterministic floor | `mdllm touchpoints <id>` (live), over the same edges the `relationships` + `provenance` indexes hold (`derived-index.md`, `provenance.md`) |
 | Prose references the indexes miss | Deterministic floor (textual) | `mdllm touchpoints` literal tier + corpus grep for the thing's canonical name |
 | Pinned dependents that are now behind | Deterministic floor | `mdllm provenance` Freshness check (Info) |
-| The cue question waits until it is answered | Deterministic floor | `mdllm cues` — open `type: cue` things plus reasoned-from modifications since the newest retrospective that no cue covers; the same line in every session-start digest (*The Cue Persists*); `mdllm cues --raise` writes the open cue thing for every unraised modification — the raise is mechanical, the verdict never is |
-| The walk runs where the change lands | Deterministic floor (the git `pre-commit` hook) + harness gate as convenience (where an adapter projects `pre-commit`) + **the agent** (the walk) + **the human** (the residue) | `mdllm cues --staged --view index` in the git pre-commit hook: any commit is refused while a staged definition surface has no staged cue, and a gate that cannot ask refuses (fail closed) — where the git gate blocks (the framework root, or `options: {git_gate: block}`); elsewhere the same answer is reported and the commit let through; the harness's pre-tool hook asks the same question earlier, before the commit runs; `--staged --raise` prefills the dependants as a checklist; the refusal names the native choice prompt for what the agent may not settle; an unattended run assimilates and files (*The Walk, Where The Change Lands*) |
+| The cue question waits until it is answered | Deterministic floor | `mdllm cues` — the open `type: cue` things, listed every session in the session-start digest (*The Cue Persists*). No commit-stream walk and no bare `--raise`: the gate is the single point a cue is made |
+| The walk runs where the change lands | Deterministic floor (the git `pre-commit` hook) + harness gate as convenience (where an adapter projects `pre-commit`) + **the agent** (the walk) + **the human** (the residue) | `mdllm cues --staged --view index` in the git pre-commit hook: any commit is refused while a claim moved in a staged definition surface, or a staged thing closed under live work, with no staged cue, and a gate that cannot ask refuses (fail closed) — wherever the git gate blocks (undeclared, every repository); under a declared `report` the same answer is reported and the commit let through; the harness's pre-tool hook asks the same question earlier, before the commit runs; `--staged --raise` prefills the dependants as a checklist; the refusal names the native choice prompt for what the agent may not settle; an unattended run assimilates and files (*The Walk, Where The Change Lands*) |
 | The answer carries a receipt | Floor (shape) + **the human** (verdict), or the framework agent citing the human's decision | `type: cue` — `verdict` from the two-value set and a `verdict_reason`; Error without them; `informed_by` pins the ruling that covers it. The verdict itself is never mechanised |
 | A rule change leaves a supersede mark | Floor (shape) + agent (judgement) | `belief-revision.md` supersede protocol |
 | Does each touch point still hold? | **Agent (semantic)** | `validate.thing.md` Layer 2 — the Walk |
@@ -503,18 +554,24 @@ through to the next and what survives them all is rare and cheap to catch late
    candidates advisory: false facts cannot land. Reaches the declared tier.
 3. **The walk gate, where the commit lands** — `cues --staged` in the git
    pre-commit hook, and earlier behind the harness's pre-tool hook where an
-   adapter projects `pre-commit`: a definition surface cannot change without
-   its walk on record, and the walk reaches the declared and literal tiers
-   with the agent reading the conceptual one. Binds wherever the floor's
-   hooks are installed and the git gate blocks; under `report` it names the
-   walk owed and the commit lands, so net 4 holds it; a commit made with
+   adapter projects `pre-commit`: a claim cannot move in a definition
+   surface, nor a thing close under live work, without its walk on record,
+   and the walk reaches the declared and literal tiers with the agent
+   reading the conceptual one. Binds wherever the floor's hooks are
+   installed — undeclared, every repository blocks; under a declared
+   `report` it names the walk owed and the commit lands; a commit made with
    `--no-verify` is the remote's to catch.
-4. **The cue that waits** — `mdllm cues` and the session-start digest: a
-   modification the gate did not reach (a fan-in subject, a clone with no
-   hooks, a skipped hook, a report-only git gate, an unattended run) stays
-   listed until walked.
-5. **The retrospective's backward pass** — scan 4 answers whatever the period
-   left unraised, from a baseline; the net beneath the net.
+4. **The open cue waits** — `mdllm cues` and the session-start digest: a cue
+   the gate raised stays listed until its walk is recorded, including an
+   unattended run's, filed and left open. Until 2026-12-12 this net also
+   listed changes the gate never reached; that sweep is retired
+   (`cue-at-creation-2026-12-12`). Those misses — a clone with no hooks
+   (announced at every session start), `--no-verify`, a declared `report`
+   gate, a data thing's content rewritten while it stays live — fall to net
+   5's judgement or are accepted.
+5. **The retrospective's backward pass** — scan 4 walks every cue still open,
+   and the operator's backward look covers what never met the gate; the net
+   beneath the net.
 6. **The floor's sixty-day cadence check** — fires only when the retrospective
    itself has not run; the last net, and the quietest.
 
@@ -537,8 +594,9 @@ default.
 
 The floor also asks the **cue question** without answering it
 (`inflection-candidates-are-computable`): the pre-commit hook's index-view
-`mdllm candidates` advisory reads Git's full A/M/D/R candidate set. A modified
-thing that is reasoned-from asks whether its dependents still hold. An addition
+`mdllm candidates` advisory reads Git's full A/M/D/R candidate set. A
+modification's question is the gate's (the two rules above), not the
+advisory's. An addition
 asks whether its identity or claim duplicates/contradicts the corpus and whether
 new exposure is intended. A deletion asks which dependents lose their target
 and whether an exposed truth is being withdrawn. A rename asks whether identity
@@ -546,8 +604,9 @@ and path-sensitive references remain honest. The cue *verdict* remains the
 driver's, and `touchpoints` remains invoked-never-hooked; what the floor
 guarantees is that the truthful question existed at the exact candidate
 boundary. Saying no to a named question is a decision, where not being asked was
-drift. The question now also persists (*The Cue Persists*, above): the boundary
-advisory is the moment it is asked; the carrier is where it waits.
+drift. For a modification the question also persists (*The Cue Persists*,
+above): the gate is the moment it is asked and the cue is made; the open cue
+is where it waits.
 
 ## Relationship To Other Specs
 

@@ -120,6 +120,11 @@ as a veto: the alternative to bounded churn was not no churn but no walk.
    `workflow-definition`, `insight`, `decision`). A data thing reasoned from
    by fan-in — a register, a requirement — does not trigger a walk; it stays
    with the digest and the retrospective's net.
+   *Narrowed 2026-12-12* (`cue-at-creation-2026-12-12`): the gate asks of a
+   definition surface only when a claim moved (a body line lost or replaced,
+   or a line added inside a kernel block), and asks of any thing, a data
+   thing included, when it is closed while live work still points at it.
+   The digest no longer lists fan-in changes.
 2. **Depth and kind of edit.** One hop: the declared and literal dependants
    of the changed thing. The agent revises on its own only at restatement
    level — a name, a path, a count, a reference, a regenerated block. A

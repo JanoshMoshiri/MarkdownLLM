@@ -70,3 +70,9 @@ say so, once, quietly. Never block, never auto-run the pass, never score
 the change. The advisory is the question made unavoidable; the human
 still owns "no, this one isn't consequential" — and saying no to a named
 question is a decision, where not being asked was drift.
+
+*Updated 2026-12-12* (`cue-at-creation-2026-12-12`): the modification
+question moved from `candidates` into the commit gate, which asks of a
+definition surface whose claim moved and of a thing closed while live work
+still points at it; the fan-in threshold is retired. `candidates` still
+asks for an addition, a deletion and a rename.

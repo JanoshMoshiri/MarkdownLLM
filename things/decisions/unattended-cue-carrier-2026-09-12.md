@@ -65,6 +65,10 @@ lost.
   still `open` — *unanswered*. The session-start digest emits both, every
   session, under one heading. This is the loudness the operator asked for:
   the question waits in the digest rather than in anyone's memory.
+  *Retired 2026-12-12* (`cue-at-creation-2026-12-12`): the *unraised* half,
+  the floor reading the commit stream for changes no cue covers, is gone.
+  The commit gate is the single point a cue is made, and the digest lists
+  open cues only. The rest of this ruling stands.
 - **Checks the receipt's shape.** An `answered` cue must carry a verdict from
   the two-value set and a non-empty reason (Error); an `open` cue must not
   carry a verdict (Warning); `subject` must resolve (Error); `raised_at` must

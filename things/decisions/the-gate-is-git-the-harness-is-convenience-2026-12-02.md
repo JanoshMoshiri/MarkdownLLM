@@ -119,6 +119,8 @@ essentially the convenience of it, not the mechanism."*
   is now each repository's git gate, `options: {git_gate: report|block}`,
   read at HEAD: the framework root blocks, any other repository reports
   until it declares `block`.
+  *Ruled again 2026-12-13* (`cue-at-creation-2026-12-12`): undeclared,
+  every repository blocks; a workspace may still declare `report`.
 - Every Claude Code seat's projection moves; the previous one is
   recognised as `legacy-gated-v2` and refreshes with
   `mdllm adapter-install . --harness claude-code --refresh-legacy`. The
