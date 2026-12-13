@@ -2,7 +2,7 @@
 id: skills-as-skills
 type: plan
 status: not-started
-version: 0.1
+version: 0.2
 created: 2026-12-13
 priority: high
 tags: [skills, agent-skills, harness, adapters, discovery, workflow, scaffold, refresh, foundation]
@@ -107,7 +107,7 @@ is listed below as a question, not built.
 | Cowork | `cowork` (run-time bound) | Skills inside an installed plugin bundle | `adapters/cowork.py:206-215` builds `skills/spin-up-domain/SKILL.md`; 500-character description limit at install (`cowork.py:49-55`) |
 | Perplexity | `perplexity` (run-time bound) | Account-level Agent Skill bundle | `adapters/perplexity.py:53-57`, 1024-character description limit |
 | OpenClaw | `openclaw` (run-time bound) | Believed to read `<workspace>/skills/<name>/SKILL.md` natively — **not recorded in this repo; must be checked live** | `adapters/openclaw.py:1-9` (the native plugin resolves the workspace) |
-| VS Code Copilot | none (shortcuts only, `.github/prompts/`) | Unrecorded here — **check before claiming** | `adapters/claude_code.py:476-492` |
+| GitHub Copilot | none (shortcuts only, `.github/prompts/`) | `.github/skills/<name>/SKILL.md` — **in scope by the operator's ruling of 2026-12-13; the folder Copilot reads must be proven live before it is claimed** | `adapters/claude_code.py:476-492` |
 
 GLM is not a registered adapter (`adapters/__init__.py:45-51` registers five);
 nothing is designed for it here.
@@ -501,7 +501,7 @@ description.
   or export showing the skill invoked.
 - **OpenClaw**: on the operator's machine if installed. First confirm whether
   it reads `<workspace>/skills/` natively. The evidence is its session log.
-- **VS Code Copilot**: claim nothing until a test shows which folder it reads.
+- **GitHub Copilot** (in scope, ruled 2026-12-13 — the operator started this work on Copilot): copies go to `.github/skills/<name>/`. Claim nothing until a live test in VS Code Copilot shows it lists and loads a workspace skill from there; `.github` must also be skipped by the corpus walk like `.agents`.
 
 **Also tested in Phase 0, before any build:** a SKILL.md carrying the full
 framework frontmatter (including nested `linked_things`) is listed and loaded
@@ -551,6 +551,7 @@ A green floor does not pass this plan. Only the live transcripts do.
 - [ ] Hand-make one SKILL.md with full framework frontmatter in a scratch
       workspace; record whether Claude Code 2.1.333 lists and loads it.
 - [ ] Same for Codex 0.169.0 at `.agents/skills/`.
+- [ ] Same for GitHub Copilot at `.github/skills/` (the operator runs it in VS Code if it cannot be driven from here).
 - [ ] Run the live test (section 7) with hand-made copies in both harnesses,
       with both controls; commit the transcripts as result records.
 - [ ] Write the failing floor tests: name/folder/id, description limits,
@@ -593,6 +594,14 @@ A green floor does not pass this plan. Only the live transcripts do.
       operator runs the in-product test.
 
 ---
+
+## Rulings (Janosh, 2026-12-13)
+
+- **The design is accepted** — in his words: "I agree with the recommendations … The design's good."
+- **Q1 — the role skills are dissolved:** "Yes, let's dissolve them." Every-time rules move into AGENTS.md; task procedures become small skills; the workflow skill becomes workflow definitions.
+- **Q2 — copies go to every harness:** "let's distribute the new skills setup." And GitHub Copilot is in scope: "We also are forgetting the GitHub Copilot stuff too … Dot GitHub … I started building this on .GitHub Copilot, so can't forget those." Targets: `.claude/skills/`, `.agents/skills/`, `.github/skills/`.
+- **Q4 — the recommendation stands:** the floor checks presence, length and duplicates; the live test judges quality.
+- Q3, Q5 and Q6 remain open below.
 
 ## Open questions for Janosh
 
