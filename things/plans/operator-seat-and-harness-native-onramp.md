@@ -71,7 +71,8 @@ So the flow every phase now serves is four beats:
 1. **The sentence.** The operator opens the harness and says, in their own
    words, the workspace they want.
 2. **The create.** The agent runs the birth (`scaffold`), writes the semantic
-   half (types and statuses, the entry file, the skill bodies) and the first
+   half (types and statuses, the entry file — no skills at birth since
+   `skills-as-skills-2026-12-13`) and the first
    records, committing as it goes; it asks only what it cannot know.
 3. **The look.** The operator looks at what was made — the entry file, the
    schema, the records, the log — and corrects it in words.
@@ -280,7 +281,7 @@ described flow goes further than the tool.
       (types, schema, skills, first things) and the domain guide's Step 3
       describes it; nothing turns *one sentence* into that half the same way
       twice. Candidate: a bound prompt (`templates/prompts/`) — sentence in;
-      schema, entry file, skill bodies and two seed records out; ask only
+      schema, entry file and two seed records out; ask only
       what cannot be inferred — following how `/orient` and `/end-session`
       are bound.
 - [ ] **The newborn's session gate.** A scaffolded workspace is born

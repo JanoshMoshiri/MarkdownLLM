@@ -2,7 +2,7 @@
 id: domain-specification-guide
 type: guide
 status: stable
-version: 3.0
+version: 3.1
 created: 2026-05-13
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -130,9 +130,9 @@ Things follow the structure defined in `thing.md`. Your domain instantiates this
 **How it works in practice:**
 
 1. **Tool launches** → Finds and loads `AGENTS.md` at root
-2. **Agent reads metadata** → Discovers which skills to load and when
-3. **Agent loads relevant skills** → Instructions, read/write prompts, workflow patterns
-4. **User makes request** → Agent interprets it using loaded skills
+2. **Agent reads the contract** → Purpose, persona and *Workspace Rules* hold on every read and write; the generated inventory lists each skill by name and description
+3. **Agent loads a skill when the task matches it** → offered by its description, or named by a workflow stage or a ticket
+4. **User makes request** → Agent interprets it under the Workspace Rules and any skill the task called for
 5. **Agent loads relevant things** → Reads thing files from `things/` directory
 6. **LLM executes** → Using skills to guide reasoning + things to provide context
 7. **Updates made** → Things in `things/` are modified/created; changes committed to git
@@ -603,11 +603,11 @@ If the agent doesn't behave as expected, refine your skills — they're the guid
 This is where the real value emerges. You use the domain. You run workflows. You consume the output. And then you come back with feedback:
 
 - "This workflow needs an extra step before the final gate"
-- "The write skill should capture rationale, not just decisions"
+- "The Workspace Rules should say: capture rationale, not just decisions"
 - "We need a new thing type for tracking remediation actions"
 - "The agent is being too conservative — loosen this constraint"
 
-Update skills. Define new thing types. Adjust workflows. The agent picks up every change next session — no reconfiguration needed. Your domain becomes more precise, more useful, more aligned with how you actually work. Commit everything to git — it's your audit trail and the mechanism that makes state persistent.
+Update AGENTS.md and skills. Define new thing types. Adjust workflows. The agent picks up every change next session — no reconfiguration needed. Your domain becomes more precise, more useful, more aligned with how you actually work. Commit everything to git — it's your audit trail and the mechanism that makes state persistent.
 
 ---
 
@@ -615,25 +615,21 @@ Update skills. Define new thing types. Adjust workflows. The agent picks up ever
 
 ### Minimal Domain (1-2 workflows)
 
-Essential skills, can be concise:
+Essentials, can be concise:
 
-- **[domain]-specification.skill.md** — 500-800 words explaining philosophy, principles, and how it works
-- **[domain]-read.thing.skill.md** — Domain-tailored read guidance  
-- **[domain]-write.thing.skill.md** — Domain-tailored write guidance
-- **[domain]-workflow.skill.md** — Single atomic workflow or process description
-- **AGENTS.md** — Orchestration entry point
+- **AGENTS.md** — the entry point: *Purpose, Persona and Expertise* (a few hundred words on why the workspace exists and how it works) and short *Workspace Rules* for every read and write
+- **One `workflow-definition`** — the single process, as data
+- **Skills** — none needed at first; add `skills/<name>/SKILL.md` when a kind of task keeps coming back
 
 **Example:** Life Manager (simple task tracking), Business Process Analysis (single five-phase analysis).
 
 ### Complex Domain (multiple workflows/processes)
 
-All skills scale to handle complexity:
+The same pieces, scaled:
 
-- **[domain]-specification.skill.md** — More detailed; may define multiple reasoning lenses
-- **[domain]-read.thing.skill.md** — More detailed guidance for navigating complex domains
-- **[domain]-write.thing.skill.md** — More detailed guidance for creating different thing types
-- **[domain]-workflow.skill.md** — Multiple orchestration patterns or reference to workflow things
-- **AGENTS.md** — Sophisticated orchestration with conditional logic
+- **AGENTS.md** — a fuller *Purpose, Persona and Expertise* (may define multiple reasoning lenses) and *Workspace Rules* covering more thing types and boundaries
+- **Several `workflow-definition`s** — one per process, stages naming their skill where one applies
+- **Skills** — one per recurring kind of task, each with a "use when" description
 
 **Example:** Financial System (with transactions, budgets, investments), Large Enterprise Application (with multiple concurrent workflows).
 
@@ -641,7 +637,7 @@ All skills scale to handle complexity:
 
 ## Domain-Specific Reasoning Patterns (Optional)
 
-For domains with constraints, compliance requirements, or specialized reasoning, define **reasoning lenses** in your instructions skill.
+For domains with constraints, compliance requirements, or specialized reasoning, define **reasoning lenses** in AGENTS.md (*Purpose, Persona and Expertise*, or *Workspace Rules* when a lens must hold on every read or write).
 
 ### What Are Reasoning Lenses?
 

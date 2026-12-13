@@ -254,7 +254,7 @@ Deliverables are not things. They don't belong in `things/`. Options:
 - **External systems** — sent directly to email, calendar, file share, or other tools
 - **Ephemeral** — some deliverables are consumed immediately and don't need to persist (a verbal summary, a notification)
 
-This is a domain-level decision. Your AGENTS.md or workflow skill can specify where deliverables are placed.
+This is a domain-level decision. Your AGENTS.md or a `workflow-definition` can specify where deliverables are placed.
 
 ## Output Routes
 

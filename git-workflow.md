@@ -563,7 +563,7 @@ This follows the standard git-flow pattern that development teams already know. 
 
 ### With write.thing.md
 
-The write skill should be aware of commit points. After modifying things, the agent should commit with a structured message. The write workflow becomes: reason → modify → validate → commit.
+The write gate (write.thing.md's *Before writing* — the workspace's *Workspace Rules*) should be aware of commit points. After modifying things, the agent should commit with a structured message. The write workflow becomes: reason → modify → validate → commit.
 
 ### With validate.thing.md
 

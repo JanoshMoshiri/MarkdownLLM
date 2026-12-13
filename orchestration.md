@@ -165,7 +165,7 @@ Some behaviors, however, are fundamental to the framework's integrity regardless
 | **Activation (config)** | Requires a binding declaration | Always active — no configuration needed |
 | **Always runs?** | Only if bound | Always *attempted* — never config-disabled |
 | **Enforced?** | Depends on **anchor**, not this column | Depends on **anchor**, not this column |
-| **Defined by** | Domain AGENTS.md or workflow skill | Framework AGENTS.md |
+| **Defined by** | Domain AGENTS.md (a workspace not yet converted: its workflow skill) | Framework AGENTS.md |
 | **Purpose** | Domain-specific structured reasoning | Framework integrity invariants |
 
 **Hard/soft is the *config* axis — always-on vs opt-in. It says nothing about
@@ -379,7 +379,7 @@ interpretation).
 
 ### Domain-Level Hook Points
 
-Domains define their own hook points for domain-specific lifecycle events. These are declared in the domain's workflow skill.
+Domains define their own hook points for domain-specific lifecycle events. These are declared in the domain's AGENTS.md (in a workspace not yet converted from the role skills, its workflow skill).
 
 ```yaml
 hook_points:
@@ -501,7 +501,7 @@ A binding connects a hook point to one or more prompts. It's the declaration tha
 
 ### Binding Structure
 
-Bindings are declared in a domain's AGENTS.md or workflow skill.
+Bindings are declared in a domain's AGENTS.md (in a workspace not yet converted, also its workflow skill).
 
 ```yaml
 bindings:
@@ -631,7 +631,7 @@ four prompts at session-start and remains the domain's truth.
 
 Everything beyond that set is opt-in and authored: domain hook points,
 additional prompts, `when:` conditions, session-end and retrospective
-bindings. A domain's bindings live in its workflow skill or AGENTS.md. They
+bindings. A domain's bindings live in its AGENTS.md (or a not-yet-converted workspace's workflow skill). They
 can attach to:
 - **Framework hook points** (session-start, post-write, pre-commit, etc.) — these moments exist in every domain
 - **Domain hook points** — custom moments defined by the domain's workflow
@@ -715,7 +715,7 @@ Watch for these — they indicate a prompt is becoming too prescriptive:
 - **The template contains conditional branching logic** ("if X but not Y unless Z"). This is programming in prose. The LLM can reason about conditions — it doesn't need them scripted.
 - **The prompt duplicates logic from another prompt or skill.** If two prompts cover overlapping territory, merge or eliminate one.
 - **The prompt specifies exact output text rather than output structure.** Guide the shape of reasoning, not the words.
-- **Domain-level prompts exceed ~10 for a single domain.** This suggests the domain is encoding procedures rather than reasoning guidance. Consider whether some prompts should be absorbed into the workflow skill's narrative.
+- **Domain-level prompts exceed ~10 for a single domain.** This suggests the domain is encoding procedures rather than reasoning guidance. Consider whether some prompts should be absorbed into a skill (`skills/<name>/SKILL.md`) or a `workflow-definition`.
 
 ### The Litmus Test
 
@@ -753,8 +753,7 @@ framework-root/
 │       └── schema.md.template
 └── domains/
     └── [domain]/
-        ├── skills/
-        │   └── [domain]-workflow.skill.md  ← domain hook points + bindings declared here
+        ├── AGENTS.md                       ← domain hook points + bindings declared here
         └── prompts/                        ← domain-level prompts (copied/adapted from templates or created fresh)
             ├── generate-phase-report.md
             └── format-expert-questions.md

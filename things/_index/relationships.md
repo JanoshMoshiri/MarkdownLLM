@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-13
-generated: 2026-12-13T18:46:08
-generated_from: HEAD@049c177
-coverage: 445
+generated: 2026-12-13T18:58:40
+generated_from: HEAD@ee967d9
+coverage: 447
 framework_version: 3.54.0
 ---
 
@@ -594,6 +594,7 @@ framework_version: 3.54.0
 - cue-framework-map-2026-12-13 --subject--> framework-map
 - cue-git-workflow-specification-2026-12-13 --subject--> git-workflow-specification
 - cue-glossary-2026-12-13 --subject--> glossary
+- cue-interface-specification-2026-12-13 --subject--> interface-specification
 - cue-limitations-guide-2026-12-13 --subject--> limitations-guide
 - cue-llm-driven-systems-manifesto-2026-12-13 --subject--> llm-driven-systems-manifesto
 - cue-orchestration-specification-2026-12-13 --subject--> orchestration-specification
@@ -607,6 +608,7 @@ framework_version: 3.54.0
 - cue-thing-specification-2026-12-11-decision-in-force --subject--> thing-specification
 - cue-thing-specification-2026-12-13 --subject--> thing-specification
 - cue-toolbox-2026-12-13 --subject--> toolbox
+- cue-validate-thing-specification-2026-12-13 --subject--> validate-thing-specification
 - cue-workflow-state-specification-2026-12-13 --subject--> workflow-state-specification
 - cue-write-thing-specification-2026-12-13 --subject--> write-thing-specification
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification

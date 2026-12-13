@@ -318,7 +318,7 @@ The implications:
 
 ## How It Works In Practice
 
-1. **Define your domain** — Create an AGENTS.md at root that orchestrates how the LLM interacts with your domain. Create skills that define your domain's philosophy, read/write patterns, and workflows.
+1. **Define your domain** — Create an AGENTS.md at root that orchestrates how the LLM interacts with your domain — its purpose, its persona, and the rules every read and write keeps. Add skills for recurring tasks and workflow definitions for processes as the work needs them.
 
 2. **Define your atomic unit** — Reference thing.md to understand how things are structured. Create domain-specific thing types with appropriate metadata.
 
@@ -430,7 +430,7 @@ If you want to build a system using this pattern:
 
 2. **Create your AGENTS.md.** This is where you design how the agent should behave within your domain — what skills it loads, what reasoning patterns it follows, what constraints it operates within. Configure or verify the harness route that delivers it; automatic discovery is a measured capability, not a universal assumption.
 
-3. **Create your skills.** Specification (philosophy), read (how to analyse), write (how to modify), workflow (process patterns). These are the agent's expertise for your domain — the guidance that makes it reason consistently and well.
+3. **Add skills when the work needs them.** A workspace starts with none: its philosophy and every-time rules live in AGENTS.md, a skill (`skills/<name>/SKILL.md`) holds the steps for one kind of task, and a workflow definition holds a process. Together these are the agent's expertise for your domain — the guidance that makes it reason consistently and well.
 
 4. **Create a few things.** Your actual data. Show the system what you mean by concrete instances with frontmatter and narrative.
 

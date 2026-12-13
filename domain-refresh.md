@@ -161,7 +161,8 @@ the attended act. (`the-record-holds-unattended` Phase 1; shipped 2026-10-27.)
        is declaration, not rebuild: never rename stages to match the atom's
        vocabulary, and never add a `linked_things` edge to a framework spec
        id (a cross-corpus target is a validation Error — the anchor is the
-       definition's existing edge to the domain's own workflow skill).
+       definition's existing edges inside the domain — in a workspace not yet
+       converted, typically to its own workflow skill).
 ```
 
 ### Refreshing The Estate: Per Domain, Embodied
