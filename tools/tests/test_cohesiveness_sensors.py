@@ -243,9 +243,10 @@ created: {recent}
 def _fake_framework(tmp_path):
     fw = tmp_path / "fw"
     write(fw, ".markdownllm", "framework: MarkdownLLM\nversion: 9.9.9\n")
-    write(fw, "templates/domain-read.thing.skill.md.template", """\
+    write(fw, "templates/skill/SKILL.md.template", """\
 ---
-id: [domain]-read-thing-skill
+name: [skill-name]
+description: [One job, then when to use it]
 type: skill
 status: draft
 created: [ISO-date]

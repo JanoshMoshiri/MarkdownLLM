@@ -58,11 +58,11 @@ The framework is self-describing — its own specifications are things within th
 - **Keep it simple** — The whole point is elegant constraint and clarity. Don't over-complicate things.
 - **Every record is a thing** — Records (specs, guides, records under `things/`) carry YAML frontmatter with at minimum: id, type, status, created (see `thing.md`; `version` is convention for specs, not a core field). Tooling, configuration and front-door files such as this one and the README are not things.
 - **Follow git-workflow.md** — Use structured commit messages (`create:`, `update:`, `framework:`, etc.)
-- **Follow the pattern** — New domains should follow the three-layer structure (AGENTS.md, skills/, things/).
+- **Follow the pattern** — New domains should follow the three-layer structure (AGENTS.md, skills/, things/); a new workspace starts with no skills, and each one that arrives is a `skills/<name>/SKILL.md` folder.
 - **Be respectful** — We're building something together. Assume good intent.
 - **Validate before submitting** — `mdllm validate .` must pass; it checks frontmatter, references, and schema conformance mechanically.
 - **Version numbers are per-file, not global** — A file at `version: 1.0` alongside one at `version: 2.1` is intentional, not inconsistency. Version tracks that file's own change history; `status` (`draft`/`evolving`/`stable`) tracks maturity. Newer specs start at 1.0 when introduced regardless of the overall framework version.
-- **Naming conventions are frozen** — The patterns `-specification`, `.thing.`, `.skill.md` stabilised at v2.x and are not subject to further change. Renames are breaking changes to all domains using the framework.
+- **Naming conventions change only by ruling** — The `.skill.md` layout and its four role skills (`-specification`, `-read.thing`, `-write.thing`, `-workflow`), frozen at v2.x, were superseded on 2026-12-13 by the operator's ruling `things/decisions/skills-as-skills-2026-12-13.md`: a workspace skill is now a standard Agent Skill, `skills/<name>/SKILL.md`, whose `name` equals its folder and `id`. That was a deliberate breaking change, released with a note and migrated through `mdllm skills migrate` and `mdllm refresh`. Any further rename is breaking in the same way and needs the same: a recorded ruling, a release note, and a migration path.
 
 ## What We're Looking For
 

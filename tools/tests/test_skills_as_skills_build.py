@@ -170,3 +170,50 @@ class TestRecordOfUse:
         _git_commit(tmp_path, "docs\n\nThe skill: log-a-bug was discussed")
         commits, _ = sk.skills_used_record(tmp_path)
         assert not commits
+
+
+# ------------------------------------------------- scaffold and template
+
+
+FW_ROOT = Path(mdllm.__file__).resolve().parents[1]
+
+
+class TestScaffold:
+    def test_a_new_workspace_starts_with_no_skills_and_the_rules_in_agents(
+            self, tmp_path, capsys):
+        _git_repo(tmp_path)
+        target = tmp_path / "skills-birth"
+        assert mdllm.cmd_scaffold(_ns(path=str(target), harness="all")) == 0
+        out = capsys.readouterr().out
+        assert not (target / "skills").exists()
+        assert not list(target.rglob("*.skill.md"))
+        agents = (target / "AGENTS.md").read_text(encoding="utf-8")
+        for heading in ("## Purpose, Persona and Expertise",
+                        "## Workspace Rules", "## Skills"):
+            assert heading in agents
+        assert "Skills Directory" not in agents
+        assert "skills/<name>/SKILL.md" in out
+
+    def test_the_role_skill_templates_are_retired(self):
+        assert not list((FW_ROOT / "templates").glob("domain-*.skill.md.template"))
+        assert (FW_ROOT / "templates/skill/SKILL.md.template").is_file()
+
+    def test_a_skill_born_from_the_template_and_synced_is_clean(self, tmp_path):
+        """Scaffold, add one skill from the shipped template, sync: the floor
+        is silent — the workspace shape the live re-run uses."""
+        _git_repo(tmp_path)
+        target = tmp_path / "one-skill"
+        assert mdllm.cmd_scaffold(_ns(path=str(target), harness="claude")) == 0
+        text = (FW_ROOT / "templates/skill/SKILL.md.template").read_text(
+            encoding="utf-8")
+        text = (text.replace("[skill-name]", "log-a-bug")
+                    .replace("[ISO-date]", "2026-12-13"))
+        write(target, "skills/log-a-bug/SKILL.md", text)
+        sk.sync_skills(target)
+        corpus, findings = mdllm.scan(target)
+        for t in corpus.things:
+            findings.extend(mdllm.validate_level1(t, corpus.schema))
+        findings.extend(mdllm.validate_level2(corpus))
+        findings.extend(mdllm.validate_level3(corpus))
+        assert [f for f in findings if f.severity == "Error"] == []
+        assert any(t.id == "log-a-bug" for t in corpus.things)

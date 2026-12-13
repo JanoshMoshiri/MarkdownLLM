@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-13
-generated: 2026-12-13T17:11:05
-generated_from: HEAD@5a256ce
-coverage: 431
+generated: 2026-12-13T17:45:39
+generated_from: HEAD@748fd84
+coverage: 438
 framework_version: 3.54.0
 ---
 
@@ -584,11 +584,17 @@ framework_version: 3.54.0
 - cue-carrier --implements--> inflection-candidates-are-computable
 - cue-carrier --implements--> feels-automatic-is-persistence-of-the-question
 - cue-change-reconciliation-specification-2026-12-13 --subject--> change-reconciliation-specification
+- cue-domain-refresh-specification-2026-12-13 --subject--> domain-refresh-specification
+- cue-domain-specification-guide-2026-12-13 --subject--> domain-specification-guide
 - cue-estate-mechanics-guide-2026-12-13 --subject--> estate-mechanics-guide
+- cue-framework-discovery-specification-2026-12-13 --subject--> framework-discovery-specification
 - cue-framework-map-2026-12-13 --subject--> framework-map
 - cue-git-workflow-specification-2026-12-13 --subject--> git-workflow-specification
+- cue-glossary-2026-12-13 --subject--> glossary
+- cue-llm-driven-systems-manifesto-2026-12-13 --subject--> llm-driven-systems-manifesto
 - cue-orchestration-specification-2026-12-13 --subject--> orchestration-specification
 - cue-peer-loops-2026-12-07 --subject--> peer-loops
+- cue-read-thing-specification-2026-12-13 --subject--> read-thing-specification
 - cue-retrospective-specification-2026-12-13 --subject--> retrospective-specification
 - cue-session-memory-specification-2026-12-13 --subject--> session-memory-specification
 - cue-substrate-native-a2a-2026-12-07 --subject--> substrate-native-a2a
@@ -596,6 +602,7 @@ framework_version: 3.54.0
 - cue-thing-specification-2026-12-11-decision-in-force --subject--> thing-specification
 - cue-thing-specification-2026-12-13 --subject--> thing-specification
 - cue-toolbox-2026-12-13 --subject--> toolbox
+- cue-write-thing-specification-2026-12-13 --subject--> write-thing-specification
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality

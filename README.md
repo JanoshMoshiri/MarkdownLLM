@@ -68,7 +68,7 @@ MarkdownLLM/                 the framework: specifications, the mdllm tool, the 
 └── domains/                 the folder name is fixed; each workspace inside is yours
     └── your-workspace/      its own git repository, ignored by the framework's
         ├── AGENTS.md        the agent's entry contract
-        ├── skills/          how to read, write and run this workspace
+        ├── skills/          standard Agent Skills, one job each (none at birth)
         └── things/          the records
 ```
 

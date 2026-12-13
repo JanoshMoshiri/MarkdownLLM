@@ -2,7 +2,7 @@
 id: domain-refresh-specification
 type: specification
 status: evolving
-version: 1.7
+version: 1.8
 created: 2026-05-19
 linked_things:
   - id: a-domain-local-ruling-is-invisible-from-the-centre
@@ -267,11 +267,11 @@ framework_version_seen: 3.4.0   # copy the version field from {framework_root}/.
 
 When `framework_version_seen` is lower than the `.markdownllm` version, a refresh is indicated. The hard hook surfaces this automatically and triggers validation. If this field is absent from a domain's frontmatter, treat the domain as fully stale — run a full refresh and add the field afterward.
 
-This specification is foundational — it defines the *what* and *why* of domain refresh. Domain agents operationalise it through their workflow skill.
+This specification is foundational — it defines the *what* and *why* of domain refresh. Domain agents operationalise it where the domain keeps its processes.
 
-### Integration Point: Domain Workflow Skill
+### Integration Point: The Domain's Refresh Procedure
 
-The domain's `[domain]-workflow.skill.md` should include a **Refresh** workflow that implements this specification. The workflow skill template should add:
+A domain keeps a **Refresh** procedure that implements this specification: a `workflow-definition` (or, in a workspace not yet converted from the older layout, its `[domain]-workflow.skill.md`). Its shape:
 
 ```markdown
 ## Refresh Workflow

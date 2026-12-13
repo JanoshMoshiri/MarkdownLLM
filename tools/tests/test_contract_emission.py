@@ -173,31 +173,45 @@ def test_derived_list_cannot_be_short(mutable, capsys):
     with no other change — the list is derived, so it cannot drift."""
     (mutable / "prompts" / "zz-added-ritual.md").write_text(
         "# added after scaffold\n", encoding="utf-8")
-    (mutable / "skills" / "zz-added.skill.md").write_text(
-        "# added after scaffold\n", encoding="utf-8")
+    (mutable / "skills" / "zz-added").mkdir(parents=True)
+    (mutable / "skills" / "zz-added" / "SKILL.md").write_text(
+        "---\nname: zz-added\ndescription: Added after scaffold. Use when "
+        "testing.\n---\n\n# added after scaffold\n", encoding="utf-8")
 
     assert mdllm.cmd_session_start(
         _ns(path=str(mutable), contract=True)) == 0
     out = capsys.readouterr().out
     assert "- `prompts/zz-added-ritual.md`" in out
-    assert "- `skills/zz-added.skill.md`" in out
+    assert ("- `skills/zz-added/SKILL.md` — Added after scaffold. Use when "
+            "testing.") in out
     # And every scaffold-delivered file is still there beside them.
     for existing in sorted(p.name for p in (mutable / "prompts").glob("*.md")):
         assert f"- `prompts/{existing}`" in out
 
 
-def test_derived_list_shares_the_tier_routing_source(pristine):
+def test_derived_list_shares_the_tier_routing_source(pristine, tmp_path):
     """The emission's list and the generated tier-routing block route the
     same files — one source, so a handoff derived from either cannot be
     short against the other."""
-    from markdownllm.domain_kernel import routed_prompts, routed_skills
+    from markdownllm.domain_kernel import (
+        build_domain_kernel_blocks, routed_prompts, routed_skills,
+        standard_skills)
     agents = (pristine / "AGENTS.md").read_text(encoding="utf-8")
     for skill in routed_skills(pristine):
         assert f"`skills/{skill}`" in agents
     for prompt in routed_prompts(pristine):
         assert f"`prompts/{prompt}`" in agents
-    assert routed_skills(pristine), "scaffold delivers skills"
+    # A workspace is born with no skills (ruling 2026-12-13); the block says
+    # so, and a skill added later is routed by the same source.
+    assert not routed_skills(pristine) and not standard_skills(pristine)
+    assert "none yet" in agents
     assert routed_prompts(pristine), "scaffold delivers prompts"
+    (tmp_path / "skills" / "log-a-bug").mkdir(parents=True)
+    (tmp_path / "skills" / "log-a-bug" / "SKILL.md").write_text(
+        "---\nname: log-a-bug\ndescription: Log a bug.\n---\n\n# Log\n",
+        encoding="utf-8")
+    block = build_domain_kernel_blocks(tmp_path, {})["tier-routing"]
+    assert "- `log-a-bug` — Log a bug." in block
 
 
 # ------------------------------------------------------------------ bounds

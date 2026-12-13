@@ -2,7 +2,7 @@
 id: domain-specification-guide
 type: guide
 status: stable
-version: 2.13
+version: 3.0
 created: 2026-05-13
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -77,15 +77,13 @@ must emit the contract before work begins. Do not turn portability by design
 into an automatic-discovery claim for every product.
 
 ### Layer 2: Skills (Reusable Capabilities)
-**Skills** are atomic, reusable capabilities that teach the LLM how to work within your domain. Every skill file has:
-- **YAML frontmatter** — Metadata (name, description, type, version, applies_to patterns)
-- **Markdown body** — Detailed narrative guidance
+**Skills** are small, standard Agent Skills — the same unit Claude Code, Codex and GitHub Copilot already find and load by themselves. Each is a folder, `skills/<name>/SKILL.md`, holding the procedure for **one kind of task**:
+- **YAML frontmatter** — `name` (lowercase-hyphen, equal to the folder) and a `description` that says *when* to use it, because the description is all a harness sees before it chooses. The framework fields (`id`, `type: skill`, `status`, `version`, `linked_things`) are optional enrichment; a skill brought in unchanged from another vendor works as it is.
+- **Markdown body** — the steps, and the files, fields or commands they touch. The folder may also carry `references/`, `scripts/` and `assets/`.
 
-**Skill types in your domain:**
-- **Specification Skill** (`[domain]-specification.skill.md`) — Philosophy, principles, and domain paradigm
-- **Read Thing Skill** (`[domain]-read.thing.skill.md`) — How to read and analyze things
-- **Write Thing Skill** (`[domain]-write.thing.skill.md`) — How to create and update things
-- **Workflow Skill** (`[domain]-workflow.skill.md`) — Process orchestration and execution patterns
+`mdllm skills sync` copies each skill folder to every harness's own skill folder (`.claude/skills/`, `.agents/skills/`, `.github/skills/`); the floor refuses a commit while a copy is stale.
+
+**A new workspace starts with no skills** (operator ruling `skills-as-skills-2026-12-13`); they come when the work needs them. What a skill is *not* for: a rule that must hold on every read or write. That is contract, and it lives in AGENTS.md's *Workspace Rules*, which every session loads — a rule kept in a file loaded on choice gates nothing. The workspace's purpose, persona and what its expert agent is for live in AGENTS.md too (*Purpose, Persona and Expertise*). Processes live in `workflow-definition` things, whose stages may name their skill (`stages[].skill`). A workspace born before 2026-12-13 with the four role skills (`[domain]-specification`, `-read.thing`, `-write.thing`, `-workflow`) converts through `mdllm skills migrate` and its own agent's dissolution of the four (`domain-refresh.md`).
 
 > **Note:** The foundational specification `thing.md` lives in the framework root, not in your domain. Your domain discovers it automatically via the `framework_root` mechanism (see framework-discovery.md).
 
@@ -106,17 +104,16 @@ Things follow the structure defined in `thing.md`. Your domain instantiates this
 ┌─────────────────────────────────────────────────────────────┐
 │ AGENTS.md (Root)                                             │
 │ ├─ Discovered automatically by tool/harness                  │
-│ ├─ Orchestrates skills loading                               │
-│ ├─ Defines behavioral rules                                  │
+│ ├─ Purpose, persona, Workspace Rules (every read and write)  │
+│ ├─ Generated skill inventory (name — description)            │
 │ └─ Sets the vision and protocol for this session              │
 └─────────────────────────────────────────────────────────────┘
                             ↓
 ┌─────────────────────────────────────────────────────────────┐
-│ SKILLS/ (Reusable Capabilities)                              │
-│ ├─ [domain]-specification.skill.md (Philosophy & Principles)  │
-│ ├─ [domain]-read.thing.skill.md (Read Guidance)             │
-│ ├─ [domain]-write.thing.skill.md (Write Guidance)           │
-│ └─ [domain]-workflow.skill.md (Process Patterns)             │
+│ SKILLS/ (Standard Agent Skills, one job each)                │
+│ ├─ log-a-bug/SKILL.md (e.g. — name + "use when" description) │
+│ ├─ record-a-decision/SKILL.md                                │
+│ └─ ... (none at birth; added when the work needs one)        │
 │     ↑ Foundational specs (thing.md, etc.) resolved via       │
 │       framework_root — not copied into your domain           │
 └─────────────────────────────────────────────────────────────┘
@@ -157,11 +154,10 @@ Every domain requires these essential components in this structure:
 ```
 my-domain/                        ← Root of your domain (its own git repo)
 ├── AGENTS.md                     ← Discovered at startup (orchestration)
-├── skills/
-│   ├── [domain]-specification.skill.md   ← Philosophy, principles, reasoning
-│   ├── [domain]-read.thing.skill.md      ← How to read and analyze things
-│   ├── [domain]-write.thing.skill.md     ← How to create and update things
-│   └── [domain]-workflow.skill.md        ← Process orchestration and flow
+├── skills/                       ← none at birth; one folder per skill
+│   └── log-a-bug/SKILL.md        ← e.g. — one job, a "when to use" description
+├── .claude/skills/, .agents/skills/, .github/skills/
+│                                 ← generated copies (`mdllm skills sync`)
 ├── things/
 │   ├── _schema.yaml              ← Normative schema: thing types, status vocabularies,
 │   │                                required fields, relation vocabulary (read by mdllm)
@@ -225,8 +221,8 @@ MarkdownLLM/                        ← Framework git repo (cloned from GitHub)
    flow: fetch the named full release commit, verify the installer hash, and
    run it from that detached checkout. A moving branch is development state,
    not installation authority.
-2. **Scaffold the mechanical shell:** `mdllm scaffold domains/my-domain --harness <selection> --autopush false` — this performs the entire birth sequence deterministically: instantiated templates (AGENTS.md with `framework_root` and `framework_version_seen` filled in, `things/_schema.yaml`, the four skill files), `git init`, the framework-side `.gitignore` isolation *committed before any domain commit*, the pre-commit hook, the explicit publication choice, the selected adapter projection where one exists, and the domain's first commit. Choose `claude`, `codex`, `cowork`, `all`, or `none`; omitted, `scaffold` asks at a keyboard and refuses with the list otherwise — there is no default. Publication defaults to false; pass `--autopush true` only when automatic sends are the deliberate standing instruction. It satisfies the `pre-domain-scaffold:isolate` hard hook by construction.
-3. **Tell the agent to fill the semantic half** — describe what you want; the agent declares your thing types and vocabularies in `_schema.yaml`, writes the skill bodies, completes AGENTS.md, and creates seed things
+2. **Scaffold the mechanical shell:** `mdllm scaffold domains/my-domain --harness <selection> --autopush false` — this performs the entire birth sequence deterministically: instantiated templates (AGENTS.md with `framework_root` and `framework_version_seen` filled in, `things/_schema.yaml`, the reasoning prompts — and no skills), `git init`, the framework-side `.gitignore` isolation *committed before any domain commit*, the pre-commit hook, the explicit publication choice, the selected adapter projection where one exists, and the domain's first commit. Choose `claude`, `codex`, `cowork`, `all`, or `none`; omitted, `scaffold` asks at a keyboard and refuses with the list otherwise — there is no default. Publication defaults to false; pass `--autopush true` only when automatic sends are the deliberate standing instruction. It satisfies the `pre-domain-scaffold:isolate` hard hook by construction.
+3. **Tell the agent to fill the semantic half** — describe what you want; the agent declares your thing types and vocabularies in `_schema.yaml`, completes AGENTS.md (purpose, persona, *Workspace Rules*), creates seed things, and writes a first skill only when a task needs one
 
 ### Why This Model
 
@@ -251,7 +247,7 @@ See [domain-refresh.md](domain-refresh.md) for the full deployment architecture 
 Your `AGENTS.md` is where you design how the agent behaves within your domain. This is not a template to fill in mechanically — it's a design document where you make deliberate decisions about:
 
 - **What this domain is** — The vision, the problem space, what it accomplishes
-- **How the agent should reason** — What skills to load, what principles to follow, what lenses to apply
+- **How the agent should reason** — Its purpose and persona, the *Workspace Rules* every read and write keeps, what lenses to apply
 - **What workflows to orchestrate** — The processes your domain follows, in what order, with what checkpoints
 - **What constraints apply** — Behavioral rules, validation requirements, when to ask for human input
 - **How to handle conflicts** — When reasoning lenses disagree, when tradeoffs arise, what gets surfaced to you
@@ -301,6 +297,13 @@ git:
 ## Hooks
 <!-- generated:hooks --> … <!-- /generated:hooks -->
 
+## Purpose, Persona and Expertise
+[Why the workspace exists; who the agent is here; what the expert agent is
+for — the specification, authored]
+
+## Workspace Rules
+[What must hold on every read and write here — authored, short]
+
 ## Framework Principles Applied to This Domain
 [How the core principles apply here — authored]
 
@@ -308,6 +311,9 @@ git:
 [What the types mean and why — authored narrative; the list itself is
 generated from things/_schema.yaml, the authority]
 <!-- generated:types --> … <!-- /generated:types -->
+
+## Skills
+[None at birth; the shape and the record of use — see the template]
 
 ## Triggers (Domain-Specific)
 [Declarative attention conditions — authored]
@@ -331,156 +337,59 @@ ending" is not an observable, agent-caused event. Full spec:
 
 ## Creating Skills
 
-Skills are the reusable building blocks of your domain. Each skill is a `.skill.md` file with YAML frontmatter and markdown narrative.
+A workspace is born with **no skills** (operator ruling
+`skills-as-skills-2026-12-13`). Add one when a kind of task keeps coming back
+and needs the same steps each time — not before. Three questions sort what
+you want to write down:
 
-### Specification Skill (`[domain]-specification.skill.md`)
+| If it… | It goes in | Why |
+|---|---|---|
+| must hold on **every** read or write (what `verified` means here, the audience boundary, when to ask first) | AGENTS.md → *Workspace Rules* | Loaded every session; a rule kept in a file loaded on choice gates nothing (`a-prerequisite-declared-only-inside-its-target-cannot-gate-it`) |
+| says why the workspace exists, who the agent is here, what good work looks like | AGENTS.md → *Purpose, Persona and Expertise* | The specification, where it is always read |
+| is the procedure for **one kind of task** | a skill, `skills/<name>/SKILL.md` | A harness offers it by its description exactly when that task arrives |
+| is a multi-step process with stages and hand-offs | a `workflow-definition` thing | Processes are data; a stage may name its skill (`stages[].skill`) |
 
-The philosophy and operational charter for your domain.
+**The shape** — copy `templates/skill/SKILL.md.template`:
 
-**Frontmatter:**
 ```yaml
 ---
-id: [domain]-specification
-name: [Domain] Specification
-type: specification
-status: draft
-version: 1.0
-created: [ISO-date]
-linked_things:
-  - id: [domain]-read-thing-skill
-    relation: informs
-  - id: [domain]-write-thing-skill
-    relation: informs
-description: Philosophy, principles, and reasoning patterns for [domain]
-applies_to: "[domain]/**/*.md"
+name: log-a-bug                 # lowercase-hyphen, ≤64 chars, == the folder name
+description: >-                 # ≤1024 chars; the only thing a harness sees before it chooses
+  Log a defect found in the software as a bug record with reproduction
+  steps, severity and the evidence. Use when a test, a user report or a
+  failed check shows the system doing something it should not. Not for
+  feature requests.
+id: log-a-bug                   # optional; == name
+type: skill                     # optional; implied by the location
+status: draft                   # optional
+created: 2026-12-13             # optional
 ---
 ```
 
-**Content sections:**
+**A good description** names one job, the words a person or task would use
+for it, and where it stops (the boundary with its nearest neighbour). The
+floor checks only that a description is present, within the limit, and not a
+copy of another skill's; whether it is *good* is shown by use — a harness that
+does not pick the skill when it should is the signal to sharpen it.
 
-#### Philosophy
-Why does this domain exist? What problem are you solving? Explain the paradigm shift. What traditional approaches fail? How does this framework improve on them?
+**Then:** `mdllm skills sync` copies the folder to `.claude/skills/`,
+`.agents/skills/` and `.github/skills/`; commit the source and the copies
+together. AGENTS.md's *Loading — Tiers* block lists every skill by name and
+description, generated. A skill imported unchanged from another vendor
+(`name` and `description` only) is valid as it is.
 
-#### Core Principles
-List 4-7 core principles that guide how things work. Be specific enough to inform decisions, universal enough to apply across use cases.
+**Record what guided a change:** `skills_used: [log-a-bug]` on the thing you
+wrote, or a `Skill: log-a-bug` line in a commit that changes no thing.
+`mdllm skills used` reads both back; this is the record workflow emergence
+reads.
 
-**Examples:**
-- "Atomic Units: Everything is a thing. No special cases."
-- "Minimal Core, Emergent Detail: Start simple; let the schema grow with your needs."
-- "LLM-Centric: Structure optimized for LLM reasoning, not manual editing."
-
-#### Reasoning Patterns
-If your domain uses specialized reasoning (lenses, frameworks, decision trees), document them here. Show examples.
-
-#### How It Works
-Describe the user interaction loop. How does a user interact with the LLM? What happens? How does data flow?
-
-#### What This System Is / What It Is Not
-Set clear boundaries. What is this system NOT trying to do? Integration points? This prevents feature creep.
-
-### Read Thing Skill (`[domain]-read.thing.skill.md`)
-
-Guidance for how LLMs should traverse, understand, and reason about things within your domain.
-
-**Frontmatter:**
-```yaml
----
-id: [domain]-read-thing-skill
-name: [Domain] Read Thing Skill
-type: skill
-mode: read
-status: draft
-version: 1.0
-created: [ISO-date]
-linked_things:
-  - id: [domain]-specification
-    relation: implements
-description: How to read, analyze, and reason about [domain] things
-applies_to: "[domain]/**/*.md"
----
-```
-
-**Content sections:**
-
-- How to load and traverse things
-- What thing types exist in this domain
-- Reasoning patterns specific to your domain
-- Examples of typical read-mode queries
-- How to apply domain-specific analysis
-
-**Base this on:** Generic `read.thing.md`, but tailored to your domain's instructions and workflow.
-
-### Write Thing Skill (`[domain]-write.thing.skill.md`)
-
-Guidance for how LLMs should create, update, and manage things within your domain.
-
-**Frontmatter:**
-```yaml
----
-id: [domain]-write-thing-skill
-name: [Domain] Write Thing Skill
-type: skill
-mode: write
-status: draft
-version: 1.0
-created: [ISO-date]
-linked_things:
-  - id: [domain]-specification
-    relation: implements
-  - id: [domain]-read-thing-skill
-    relation: complements
-description: How to create, update, and manage [domain] things
-applies_to: "[domain]/**/*.md"
----
-```
-
-**Content sections:**
-
-- How to create new things with appropriate metadata
-- How to update existing things based on user requests
-- How to apply domain-specific reasoning (reasoning lenses)
-- Decision-making patterns and when to ask for clarification
-- Examples of typical write-mode tasks
-- Dependencies, impacts, and consequence thinking
-
-**Base this on:** Generic `write.thing.md`, but tailored to your domain's instructions and workflow.
-
-### Workflow Skill (`[domain]-workflow.skill.md`)
-
-Process orchestration and execution patterns for your domain.
-
-**Frontmatter:**
-```yaml
----
-id: [domain]-workflow-skill
-name: [Domain] Workflow
-type: skill
-mode: workflow
-status: draft
-version: 1.0
-created: [ISO-date]
-linked_things:
-  - id: [domain]-specification
-    relation: implements
-  - id: [domain]-read-thing-skill
-    relation: orchestrates
-  - id: [domain]-write-thing-skill
-    relation: orchestrates
-description: Processes and orchestration patterns for [domain]
-applies_to: "[domain]/**/*.md"
----
-```
-
-**Content sections:**
-
-- Major phases or steps in your domain's process
-- What happens at each phase
-- Roles (if applicable) and checkpoints
-- Handoff points and conditions for transition
-- How complex domains orchestrate multiple workflows
-
-For simple domains: one workflow describing the main process.
-For complex domains: multiple workflow descriptions or reference to workflow things in `things/`.
+**A workspace born before 2026-12-13** has four role skills in the older
+`skills/<file>.skill.md` layout. `mdllm skills migrate <path>` moves them into
+folders with their history (dry run first, then `--apply`) and reports the
+semantic half for the workspace's own agent: fold the specification into
+AGENTS.md, lift every-time rules from the read and write skills into
+*Workspace Rules*, turn task procedures into small skills and the workflow
+skill into workflow definitions (`domain-refresh.md`).
 
 ---
 
@@ -663,11 +572,7 @@ You don't need to answer these perfectly upfront. Start with what you know. The 
 Open the **framework root** (`MarkdownLLM/`) as your workspace. The framework agent receives the framework's `AGENTS.md` through the configured entry route, knows the specifications, and knows how to scaffold domains. Describe what you want and select the target harness if you want lifecycle hardening — the agent runs `mdllm scaffold domains/my-domain --harness <selection> --autopush false` for the mechanical shell (templates, `git init`, `.gitignore` isolation, explicit publication choice, pre-commit hook, selected adapter projection, first commit — the whole birth sequence, deterministically) and then fills the semantic half inside `domains/my-domain/`:
 
 - `AGENTS.md` at domain root — with `framework_root: ../..` pointing to the framework
-- `skills/` directory with the four baseline skills:
-  - `[domain]-specification.skill.md`
-  - `[domain]-read.thing.skill.md`
-  - `[domain]-write.thing.skill.md`
-  - `[domain]-workflow.skill.md`
+- no skills yet — the first `skills/<name>/SKILL.md` arrives when a task needs one
 - `things/` directory with initial examples and knowledge sub-folders (`insights/`, `conflicts/`, `retrospectives/`)
 
 > `thing.md` is a framework foundational spec — your domain discovers it automatically via `framework_root`. Do not copy it into your domain.
@@ -813,13 +718,13 @@ Two knowledge primitives also matter at scaffold time:
 - [ ] **Plan** — Answer: What problem? What atomic units? What workflows?
 - [ ] **Acquire framework** — Fetch the README-named immutable release commit and verify the installer hash; do not treat a moving branch as install authority
 - [ ] **Scaffold domain** — `mdllm scaffold domains/my-domain --harness <selection> --autopush false` (use true only for an explicit standing publication instruction). Never hand-create the directory or its git repo — birth is mechanical (this checklist once said "create the folder and initialise a git repo", contradicting Step 1 above; hand-rolled births drop steps)
-- [ ] **Fill the semantic half** — Tell the framework agent to complete AGENTS.md's authored sections, declare types in `_schema.yaml`, and write the skill bodies
+- [ ] **Fill the semantic half** — Tell the framework agent to complete AGENTS.md's authored sections (purpose, persona, *Workspace Rules*) and declare types in `_schema.yaml`; skills come later, when a task needs one
 - [ ] **Open domain workspace** — Open the domain folder as its own workspace — the domain agent takes over from here
 - [ ] **Nothing to set up for session memory** — forward state is the thing graph (surfaced by the `mdllm session-start` orient view) and the backward record is the commit stream; `continuity.md` and `WORKLOG.md` are retired (v3.17)
 - [ ] **Understand thing.md** — The atomic unit specification (including triggers) — do NOT copy it into your domain
 - [ ] **Declare the schema** — Copy `templates/_schema.yaml.template` to `things/_schema.yaml`: types, status vocabularies, relations (enforced by `mdllm validate`)
 - [ ] **Install the hook** — `mdllm install-hook <domain-path>` so structural errors cannot be committed
-- [ ] **Add semantic validation rules** — Judgement-level rules in your specification skill (the agent's layer, per `validate.thing.md` v2.0; the mechanical layer is the tool's)
+- [ ] **Add semantic validation rules** — Judgement-level rules in AGENTS.md's *Workspace Rules* (the agent's layer, per `validate.thing.md` v2.0; the mechanical layer is the tool's)
 - [ ] **Define commit conventions** — Follow `git-workflow.md` patterns for structured commit messages
 - [ ] **Enable tooling** — Configure the chosen entry route; inspect any project-bound lifecycle adapter with doctor plus `adapter-install --dry-run`
 - [ ] **Test** — Verify the domain agent receives AGENTS.md before work, and label the result automatic, pointer-mediated, or manual exactly as observed
@@ -856,7 +761,7 @@ This is the fractal nature of the framework: the same structure at every scale, 
 5. **Everything is a thing:** Your domain's specs, skills, and data all share the same structure (YAML frontmatter + markdown body). The framework itself follows this pattern — it is self-describing.
 6. **Git is the state machine:** Commits are where state becomes real. Commit at meaningful boundaries. Structured messages make git log a domain narrative. See `git-workflow.md`.
 7. **Interface is existing routes:** Use VS Code, CLI, mobile, voice — whatever connects you to an LLM. Don't build a new interface. See `interface.md`.
-8. **Validation is built in:** `validate.thing.md` checks structural integrity, referential consistency, and semantic coherence. Domain-specific rules live in your specification skill.
+8. **Validation is built in:** `validate.thing.md` checks structural integrity, referential consistency, and semantic coherence. Domain-specific rules live in AGENTS.md's *Workspace Rules*.
 9. **Vendor agnostic by contract, evidence-specific in operation:** The files and floor are portable; each discovery and lifecycle claim names the harness that proved it
 10. **Transparent:** Everything versioned in git; all logic explicit and readable; two audit layers (git log — `mdllm worklog` views it; git diff)
 11. **Knowledge compounds:** Session insights, contradictions, and retrospectives accumulate as first-class `type: insight`, `type: conflict`, and `type: retrospective` things. The domain learns across sessions, not just within them.

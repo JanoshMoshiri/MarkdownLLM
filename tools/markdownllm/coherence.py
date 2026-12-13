@@ -183,7 +183,7 @@ def _template_residue_findings(root: Path, corpus,
         return []
     out: list[Finding] = []
     skill_tokens = _placeholder_tokens(
-        _view_glob(templates, "domain-*.skill.md.template", view), view)
+        _view_glob(templates, "skill/SKILL.md.template", view), view)
     if skill_tokens:
         for t in corpus.things:
             if str(t.meta.get("type")) != "skill":

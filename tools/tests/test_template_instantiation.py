@@ -212,10 +212,6 @@ relations: [informs, supports, challenges, contradicts, references]
         p for p in expected_sources
         if p.name not in {
             "AGENTS.md.template",
-            "domain-read.thing.skill.md.template",
-            "domain-specification.skill.md.template",
-            "domain-workflow.skill.md.template",
-            "domain-write.thing.skill.md.template",
         }
     }
     assert {source for source, _ in renderings.values()} == expected_sources

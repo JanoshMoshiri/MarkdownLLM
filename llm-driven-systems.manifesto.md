@@ -2,7 +2,7 @@
 id: llm-driven-systems-manifesto
 type: manifesto
 status: evolving
-version: 2.11
+version: 2.12
 created: 2026-05-13
 linked_things:
   - id: scalability-guide
@@ -115,7 +115,7 @@ These ideas are not new. What's new is applying them to a world where the "logic
 A core philosophy of this framework is: **do not invent what already exists.** Build upon it.
 
 - **AGENTS.md** — This file convention is an existing standard, adopted across GitHub Copilot, OpenAI Codex, Cursor, Windsurf, Gemini CLI, and stewarded by the Agentic AI Foundation under the Linux Foundation. We didn't create it. We use it.
-- **.skill.md** — The skill file convention is an emerging convention for packaging reusable LLM capabilities — not yet a standard with a steward like AGENTS.md, but a pattern converging across agent tooling. We didn't create it. We use it.
+- **SKILL.md** — The Agent Skills convention (agentskills.io) packages a reusable LLM capability as a folder whose `SKILL.md` carries a name and a description of when to use it; Claude Code, Codex and GitHub Copilot discover and load it by themselves. We didn't create it. We use it — a workspace skill is a standard Agent Skill with the framework's fields as optional extra frontmatter.
 - **YAML frontmatter** — A convention used across static site generators, documentation tools, and content management systems for decades. We didn't create it. We use it.
 - **Markdown** — The universal plain-text format. Readable by humans, parseable by machines, diffable by git. We didn't create it. We use it.
 - **Git** — Decades of proven version control. Branching, merging, history, collaboration, rollback. We didn't create it. We use it.
@@ -277,7 +277,7 @@ This is a subtle but important inversion. Humans can read it (because markdown i
 
 ### 5. Vendor Agnostic
 
-Use standard conventions (AGENTS.md, .skill.md, YAML frontmatter). Don't lock yourself to one LLM vendor or framework.
+Use standard conventions (AGENTS.md, SKILL.md, YAML frontmatter). Don't lock yourself to one LLM vendor or framework.
 
 Any capable file-aware LLM is a portability target for these definitions. Actual discovery, lifecycle execution, and adherence remain harness- and build-specific claims.
 

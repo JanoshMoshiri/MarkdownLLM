@@ -2,7 +2,7 @@
 id: glossary
 type: guide
 status: draft
-version: 1.4
+version: 1.5
 created: 2026-10-18
 tags: [glossary, vocabulary, prior-art, onboarding, positioning]
 linked_things:
@@ -109,8 +109,10 @@ can link a word at its first use (`glossary.md#walk`).
 
 Three words are not coined and are used in their ordinary sense: **commit**,
 **hook**, **schema**. One is a harness word, not the framework's: **skill** (a
-reusable instruction file — the framework's `*.skill.md` predates and
-parallels the agentskills.io standard).
+reusable instruction folder — a workspace skill *is* a standard Agent Skill,
+`skills/<name>/SKILL.md` per agentskills.io, with the framework's fields as
+optional extra frontmatter. The older `*.skill.md` layout did not predate
+the standard: the framework's own 2.0.0 changelog already cites `SKILL.md`.)
 
 If you meet a word in the specs that is not here, it is either ordinary
 English or a defect in this file — say so, and it gets a row.

@@ -480,11 +480,19 @@ description in plain words, with no instruction that names the skill, the
 `skills/` folder or the word "skill". Example: *"The export button crashes when
 the list is empty — write this up."*
 
-**Pass.** The transcript shows the harness choosing and loading
-`log-a-bug` by itself before acting, and not loading the two distractors.
+**Pass.** The transcript shows the harness's **own skill event** choosing
+and loading `log-a-bug` by itself before acting — Claude Code's `Skill` tool
+call, Copilot's `skill` tool call, or Codex naming the skill before it has
+read any file — and not loading the two distractors. The skill's marker in
+the output is not a pass on its own: Phase 0 found a harness can browse to a
+`SKILL.md` in a small workspace and follow it without discovering it
+(`skills-as-skills-phase0-2026-12-13`, finding 3); such a run is recorded as
+"used without discovery".
 
-**Controls.** (a) The same trial with the copies deleted must *not* load it.
-This proves the projection, not the prompt, did the work. (b) A trial matching
+**Controls.** (a) The same trial with the copies deleted must *not* load it
+— no skill event. This proves the projection, not the prompt, did the work.
+In a scaffolded workspace the `skills/` source stays browsable, so a browse
+that finds it is recorded separately, never counted as discovery. (b) A trial matching
 a different skill must load that one. This proves the choice was by
 description.
 
@@ -611,10 +619,22 @@ A green floor does not pass this plan. Only the live transcripts do.
       workspace still on the older layout keeps its line byte for byte.*
 
 ### Phase 2 — templates, scaffold, kernel
-- [ ] Skill and specification templates; role templates retired.
-- [ ] Scaffold writes folders, *Workspace rules* and projections.
-- [ ] Kernel gate rewritten (read.thing.md, write.thing.md), with the
-      transitional clause; `kernel.md` regenerated.
+- [x] Skill and specification templates; role templates retired.
+      *`templates/skill/SKILL.md.template` (one job, a worked description).
+      No specification template: by ruling Q3 the purpose, persona and
+      expertise are AGENTS.md sections (`templates/AGENTS.md.template` gains
+      *Purpose, Persona and Expertise*, *Workspace Rules* and *Skills*; the
+      *Skills Directory* list is gone). The four `domain-*.skill.md.template`
+      files are deleted; the coherence residue sensor reads the new one.*
+- [x] Scaffold writes folders, *Workspace rules* and projections.
+      *A workspace is born with no skills (ruling Q3), so there is nothing to
+      project at birth; the completion guidance says a skill comes when the
+      work needs one and names `mdllm skills sync`.*
+- [x] Kernel gate rewritten (read.thing.md, write.thing.md), with the
+      transitional clause; `kernel.md` regenerated. *thing.md's `skill`
+      paragraph too (standard shape, plain imported skills, the record of
+      use); CONTRIBUTING.md's naming freeze superseded, citing the ruling;
+      the root AGENTS.md three-layer table rewritten.*
 - [ ] Live test re-run against a **scaffolded** workspace, not a hand-made
       one, in both harnesses.
 

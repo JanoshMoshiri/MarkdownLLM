@@ -51,6 +51,28 @@ git:
 
 [1-2 sentences: the vision and primary capability of this domain]
 
+## Purpose, Persona and Expertise
+
+[Why this workspace exists and what problem it solves. Who the agent is here
+— the persona it takes on. What the expert agent is for: its job, what good
+work looks like, and what it is not for. This is the workspace's
+specification, and it lives here, in the file every session loads.]
+
+## Workspace Rules
+
+Rules that must hold on **every** read and **every** write in this
+workspace. They live here, not in a skill, because a rule kept in a file an
+agent loads only on choice gates nothing. Keep this short: a procedure for
+one kind of task belongs in a skill.
+
+- **Reading:** [what the records here can be trusted for — what `verified`
+  means, which records mirror another system and which are native; the
+  lenses every answer applies]
+- **Writing:** [the boundary every write passes (who may read what is
+  written); when to ask before changing something and when to proceed; the
+  commit rules beyond the framework's]
+- **Never:** [what the agent does not do here]
+
 <!-- generated:standing-truth -->
 _(managed by `mdllm domain-kernel` — do not hand-edit)_
 <!-- /generated:standing-truth -->
@@ -93,14 +115,17 @@ _(managed by `mdllm domain-kernel` — do not hand-edit)_
 _(managed by `mdllm domain-kernel` — do not hand-edit)_
 <!-- /generated:workflows -->
 
-## Skills Directory
+## Skills
 
-[Authored descriptions; the tier table above lists the skill files mechanically]
-
-- **[domain]-specification.skill.md** — Philosophy, principles, reasoning patterns
-- **[domain]-read.thing.skill.md** — How to read, analyse, and reason about things
-- **[domain]-write.thing.skill.md** — How to create and update things
-- **[domain]-workflow.skill.md** — Process orchestration and execution patterns
+A workspace starts with no skills; each comes when the work needs one. A
+skill is a standard Agent Skill — `skills/<name>/SKILL.md`, one job, with a
+`description` that says *when* to use it, because the description is all a
+harness sees before it chooses. `mdllm skills sync` copies each to every
+harness's own skill folder, and the floor refuses a stale copy. A skill
+brought in from elsewhere works as it is. The inventory in *Loading — Tiers*
+above is generated from the skills themselves. Record what guided a change:
+`skills_used: [name]` on the thing, or a `Skill: <name>` line in a commit
+that changes no thing.
 
 ## Triggers (Domain-Specific)
 

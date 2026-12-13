@@ -1,0 +1,29 @@
+---
+name: [skill-name]
+description: >-
+  [One job, in the words a person or a task would use for it, then when to
+  use it and where it stops. For example: "Log a defect found in the
+  software as a bug record with reproduction steps, severity and the
+  evidence. Use when a test, a user report or a failed check shows the
+  system doing something it should not. Not for feature requests."]
+id: [skill-name]
+type: skill
+status: draft
+version: 0.1
+created: [ISO-date]
+---
+
+# [Skill title]
+
+[What this skill is for, in one or two sentences.]
+
+## Steps
+
+1. [The first thing to do, concretely.]
+2. [The next — name the files, fields or commands involved.]
+3. Record the skill: `skills_used: [[skill-name]]` on the thing you changed,
+   or a `Skill: [skill-name]` line in a commit that changes no thing.
+
+## Done when
+
+- [What is true when the job is finished.]

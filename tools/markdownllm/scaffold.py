@@ -740,7 +740,7 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
     isolation (added and committed BEFORE the domain's first commit, per the
     hard hook's ordering), the pre-commit hook, and the first commit.
     What remains semantic — thing types and vocabularies in _schema.yaml,
-    skill content, AGENTS.md sections, the first real things — stays with
+    AGENTS.md sections, the first skills and real things — stays with
     the agent and the human, where it belongs."""
     # Late-bound through the leaf so one binding serves every
     # consumer (and every test double) — no second copy to drift.
@@ -893,7 +893,6 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
     broken: list[str] = []
 
     (target / "things").mkdir(parents=True, exist_ok=True)
-    (target / "skills").mkdir(exist_ok=True)
     written: list[str] = []
     birth_paths: list[str] = []
     (target / "AGENTS.md").write_text(
@@ -921,13 +920,11 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
         encoding="utf-8", newline="\n")
     written.append("things/_schema.yaml")
     birth_paths.append("things/_schema.yaml")
-    for t in sorted(templates.glob("domain-*.skill.md.template")):
-        out_name = t.name.replace("domain-", f"{name}-", 1)
-        out_name = out_name[:-len(".template")]
-        (target / "skills" / out_name).write_text(
-            instantiate(t.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
-        written.append(f"skills/{out_name}")
-        birth_paths.append(f"skills/{out_name}")
+    # No skills at birth (operator ruling 2026-12-13, skills-as-skills): the
+    # workspace's purpose, persona and every-time rules are written into
+    # AGENTS.md, and each skill arrives when the work needs one, as a
+    # standard `skills/<name>/SKILL.md` folder that `mdllm skills sync`
+    # copies to every harness. The four role-skill templates are retired.
 
     # Deliberate-ritual shortcut projections (inert until the operator invokes
     # them). WHERE each file belongs is the adapter's knowledge; the placeholder
@@ -963,7 +960,7 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
             written.append(f"prompts/{src.name}")
             birth_paths.append(f"prompts/{src.name}")
 
-    # Fill the domain-kernel managed blocks now that skills AND prompts exist,
+    # Fill the domain-kernel managed blocks now that prompts exist,
     # so the entry file is born in sync — the tier-routing block routes both
     # from the filesystem, and filling it before prompts/ landed would make
     # the birth commit drift against its own fresh build (the pre-commit
@@ -1078,9 +1075,12 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
     for b in broken:
         print(f"  FAIL  {b}")
     print("\nStill yours (and your agent's) — the semantic half:")
-    print("  - AGENTS.md: name, description, principles, thing types")
+    print("  - AGENTS.md: name, description, purpose and persona, the "
+          "Workspace rules, thing types")
     print("  - things/_schema.yaml: declare your types and status vocabularies")
-    print("  - skills/: fill the four skill bodies with the domain's reasoning")
+    print("  - skills/: none yet — add one when the work needs it, as "
+          "skills/<name>/SKILL.md with a description that says when to use "
+          "it, then `mdllm skills sync`")
     print("  - things/: create the first real things")
     print("  - a remote, if the domain should have one")
     print("  - run `mdllm session-start .` before your next commit: this domain "

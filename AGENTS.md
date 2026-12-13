@@ -35,7 +35,7 @@ Every domain in this framework — including the framework itself — follows th
 
 ```
 Layer 1: AGENTS.md        ← Entry contract; delivered by the harness route; orchestrates everything
-Layer 2: skills/*.md      ← Reusable capabilities loaded by the agent at startup
+Layer 2: skills/<name>/SKILL.md ← Standard Agent Skills, one job each, chosen by description
 Layer 3: things/*.md      ← Data instances — the actual content the domain manages
                               ↓
                           Git — accepted state, event stream, and inspectable history
@@ -43,11 +43,9 @@ Layer 3: things/*.md      ← Data instances — the actual content the domain m
 
 | Layer | File Pattern | Purpose |
 |---|---|---|
-| **Agent** | `AGENTS.md` | Startup instructions, skill inventory, commit conventions, business context |
-| **Skills** | `*-specification.skill.md` | Philosophy, principles, reasoning patterns for the domain |
-| | `*-read.thing.skill.md` | How to analyse things without modifying them |
-| | `*-write.thing.skill.md` | How to create, update, and validate things |
-| | `*-workflow.skill.md` | End-to-end process orchestration |
+| **Agent** | `AGENTS.md` | Startup instructions, the workspace's purpose and persona, its *Workspace rules* (what holds on every read and write), the generated skill inventory, commit conventions |
+| **Skills** | `skills/<name>/SKILL.md` | A standard Agent Skill: one kind of task, a `description` that says when to use it, copied to every harness's own skill folder by `mdllm skills sync`. A workspace starts with none (ruling `skills-as-skills-2026-12-13`; the older four role skills convert through `mdllm skills migrate`) |
+| **Workflows** | `type: workflow-definition` things | End-to-end processes as data; a stage may name its skill (`stages[].skill`) |
 | **Things** | `things/**/*.md` | Data instances — every item the domain tracks |
 
 ## Standard Thing Structure

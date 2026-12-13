@@ -2,7 +2,7 @@
 id: framework-discovery-specification
 type: specification
 status: stable
-version: 2.2
+version: 2.3
 created: 2026-05-19
 linked_things:
   - id: domain-specification-guide
@@ -114,7 +114,7 @@ When a domain agent loads, its startup sequence becomes:
    the fetch (`mdllm estate-sync .`; bounded, ff-only, degrades offline)
 5. Version check (`session-start:version-check` hard hook): compare the sentinel's `version` against `framework_version_seen` in the domain frontmatter
 6. Load `{framework_root}/kernel.md` — the generated operative kernel. Do **not** eagerly load the full foundational specs; load a full spec only when the kernel doesn't settle an ambiguity (see the tier tables in AGENTS.md and `templates/AGENTS.md.template`)
-7. Load domain skills per the tier-routing block (the specification and write skills are required reading before any write — kernel, `write.thing`)
+7. Hold AGENTS.md's *Workspace Rules* on every read and write; load a domain skill when a task matches it — the harness offers it by its description, the tier-routing block lists it by name and description, a workflow stage or a ticket names it. A workspace that still has role skills keeps the older gate: its specification and write skills before any write (kernel, `read.thing` / `write.thing`)
 8. Read the orient view (`mdllm session-start` emits the open loops), then domain things from `./things/` as the session requires
 9. Evaluate triggers and run the session-start prompts
 
