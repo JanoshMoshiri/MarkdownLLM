@@ -1,4 +1,4 @@
-"""The git gate's mode — report-only in the workspaces, blocking at the root.
+"""The git gate's mode — blocking everywhere by default, report-only by declaration.
 
 Conformance Phase 1 item 2 (`bce490b`) added two legs to git's hooks: the cue
 question in `pre-commit` (`cues --staged --view index`, through `mdllm
@@ -11,8 +11,15 @@ Every workspace hook runs the framework root's LIVE tool
 (`MDLLM_ROUTE="../../tools/mdllm.py"`), so the legs reached every workspace
 the moment they landed, blocking. The mode is therefore decided in the tool,
 per repository: `options: {git_gate: report|block}` in the schema, read at
-HEAD; undeclared, the framework root (the `.markdownllm` sentinel) blocks and
-every other repository reports.
+HEAD; undeclared, the framework root (the `.markdownllm` sentinel) blocked and
+every other repository reported.
+
+The operator ruled again on 2026-12-13 (`cue-at-creation-2026-12-12`,
+answering the cue-at-creation plan's open question 1): *"Definitely blocking
+now."* With the session-start sweep retired nothing lists a report-only miss
+afterwards, so an undeclared repository blocks everywhere; a workspace may
+still declare `options: {git_gate: report}`, and these tests pin that mode
+through a workspace that declares it.
 
 The cases here commit for real, through the hooks `mdllm install-hook`
 writes, in scratch repositories with no harness settings. Where a real
@@ -150,6 +157,11 @@ def blocking_workspace(tmp_path: Path) -> Path:
     return _workspace(tmp_path, "block")
 
 
+@pytest.fixture
+def reporting_workspace(tmp_path: Path) -> Path:
+    return _workspace(tmp_path, "report")
+
+
 def _restate_the_surface(root: Path) -> None:
     write(root, SURFACE_REL,
           _surface("Every handoff names its next seat and its deadline."))
@@ -165,10 +177,16 @@ def _touch_the_note(root: Path) -> None:
 
 class TestTheModeIsDeclaredPerRepository:
 
-    def test_an_undeclared_workspace_reports(self, workspace):
+    def test_an_undeclared_workspace_blocks(self, workspace):
+        # Ruled 2026-12-13: blocking is the default in every repository.
         mode, why = git_gate_mode(workspace)
-        assert mode == "report", why
+        assert mode == "block", why
         assert "undeclared" in why
+
+    def test_a_declared_report_reports(self, reporting_workspace):
+        mode, why = git_gate_mode(reporting_workspace)
+        assert mode == "report", why
+        assert "declared" in why
 
     def test_a_declared_block_blocks(self, blocking_workspace):
         mode, why = git_gate_mode(blocking_workspace)
@@ -214,7 +232,19 @@ class TestTheModeIsDeclaredPerRepository:
 
 class TestThePreCommitCueLeg:
 
-    def test_a_workspace_lets_the_change_through_and_says_so(self, workspace):
+    def test_an_undeclared_workspace_refuses(self, workspace):
+        _restate_the_surface(workspace)
+        before = _head(workspace)
+        result = _commit(workspace, "update: the rule restated")
+        out = _out(result)
+        assert result.returncode != 0, out
+        assert _head(workspace) == before
+        assert "a definition surface changes with no cue on record" in out
+        assert REPORT_ONLY_PREFIX not in out
+
+    def test_a_workspace_declaring_report_lets_the_change_through_and_says_so(
+            self, reporting_workspace):
+        workspace = reporting_workspace
         _restate_the_surface(workspace)
         before = _head(workspace)
         result = _commit(workspace, "update: the rule restated")
@@ -240,7 +270,8 @@ class TestThePreCommitCueLeg:
         assert "commit blocked" in out
         assert REPORT_ONLY_PREFIX not in out
 
-    def test_report_only_leaves_the_other_legs_blocking(self, workspace):
+    def test_report_only_leaves_the_other_legs_blocking(self, reporting_workspace):
+        workspace = reporting_workspace
         # The legs that blocked before item 2 still block in a workspace.
         write(workspace, "things/broken.md",
               thing_text("type: note\nstatus: active\ncreated: 2026-12-01"))
@@ -294,7 +325,8 @@ class TestTheCoordinatorAtAFrameworkRoot:
         assert REPORT_ONLY_PREFIX not in out
 
     def test_a_workspace_reports_through_the_same_coordinator(
-            self, workspace, monkeypatch, capsys):
+            self, reporting_workspace, monkeypatch, capsys):
+        workspace = reporting_workspace
         _restate_the_surface(workspace)
         self._only_the_cue_leg(monkeypatch)
         rc = precommit.cmd_precommit(Namespace(path=str(workspace)))
@@ -303,7 +335,8 @@ class TestTheCoordinatorAtAFrameworkRoot:
         assert f"{REPORT_ONLY_PREFIX} this commit would have been refused" in out
 
     def test_a_leg_that_cannot_ask_reports_loudly_in_a_workspace(
-            self, workspace, monkeypatch, capsys):
+            self, reporting_workspace, monkeypatch, capsys):
+        workspace = reporting_workspace
         # Fail-closed in report mode means: say so loudly, let it through.
         monkeypatch.setattr(precommit, "_run_leg",
                             lambda name, suffix, root, env, entry:
@@ -332,7 +365,8 @@ class TestTheCoordinatorAtAFrameworkRoot:
 class TestTheCommitMsgCloseLeg:
 
     def test_a_workspace_lets_a_session_end_commit_through_and_says_so(
-            self, workspace):
+            self, reporting_workspace):
+        workspace = reporting_workspace
         _touch_the_note(workspace)
         before = _head(workspace)
         result = _commit(workspace, "session-end: 2026-12-02, scratch session")

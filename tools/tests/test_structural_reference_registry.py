@@ -15,7 +15,7 @@ from markdownllm.structural_refs import (  # noqa: E402
     commit_pin_field_names, egress_private_fields, iter_commit_pins,
     iter_structural_references, structural_field_names,
 )
-from markdownllm.touchpoints import _inbound_counts  # noqa: E402
+from markdownllm.touchpoints import _inbound_ids  # noqa: E402
 from markdownllm.validation import validate_level2  # noqa: E402
 
 
@@ -67,7 +67,7 @@ def test_every_registered_field_feeds_extraction_validation_indexes_and_cues():
         # The registry says whether a field counts toward its target's fan-in;
         # `subject` (a cue's) deliberately does not, or raising a cue would
         # make the next modification more likely to raise another.
-        assert _inbound_counts(corpus)["target"] == (1 if spec.cue_relevant else 0), spec.field
+        assert len(_inbound_ids(corpus).get("target", [])) == (1 if spec.cue_relevant else 0), spec.field
         body, _ = build_index_body(corpus, spec.index_signal)
         assert "target" in body and "source" in body, spec.field
 

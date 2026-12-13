@@ -1,12 +1,15 @@
-"""The cue carrier (unattended-cue-carrier-2026-09-12; change-reconciliation.md
-→ The Cue Persists).
+"""The cue carrier, made at the gate (cue-at-creation; change-reconciliation.md
+→ The Cue Persists, The Walk Where The Change Lands).
 
-`candidates` asks the cue question at the commit boundary; `cues` reads the
-same question back off the commit stream and holds it until its walk is recorded
-on a `type: cue` thing. These tests pin the two halves (unanswered open
-cues; unraised modifications), the coverage rule (a cue covers its subject at
-and before its `raised_at` commit), the receipt's shape (answered ⇒ verdict +
-reason), and the session-start line.
+The commit gate is the single point a cue is created
+(`cue-at-creation-2026-12-12`): `cues --staged` owes a walk when a
+definition surface loses or replaces a body line (or adds one inside a
+kernel block) — rule 1, a claim moved — or when any thing closes or
+withdraws while live work still points at it — rule 2, a thing closed.
+`cues` and the session-start digest list only the open cues the gate raised;
+the commit-stream sweep is retired. These tests pin the two rules, the
+listing, the receipt's shape (answered ⇒ verdict + reason), and the
+session-start line.
 
 Run: python -m pytest tools/tests/test_cues.py -q
 """
@@ -75,102 +78,10 @@ def _cue(subject: str, sha: str, status: str = "open", verdict: str | None = Non
     return thing_text(fm, "# Cue\n\nbody\n")
 
 
-def _run_cues(root: Path, capsys, since: str | None = None):
+def _run_cues(root: Path, capsys, **kw):
     from markdownllm.touchpoints import cmd_cues
-    rc = cmd_cues(argparse.Namespace(path=str(root), since=since))
+    rc = cmd_cues(argparse.Namespace(path=str(root), **kw))
     return rc, capsys.readouterr().out
-
-
-# ------------------------------------------------------------ the two halves
-
-def test_unraised_modification_of_reasoned_from_thing_is_listed(tmp_path, capsys):
-    root = _seed(tmp_path)
-    sha = _modify(root, "things/spine.md", "revise spine")
-    rc, out = _run_cues(root, capsys)
-    assert rc == 0
-    assert "Unraised (1)" in out and "`spine`" in out and "3 inbound" in out
-    assert sha[:7] in out
-    assert "Unanswered" not in out
-
-
-def test_leaf_modification_raises_nothing(tmp_path, capsys):
-    root = _seed(tmp_path)
-    _modify(root, "things/leaf0.md", "tweak leaf")
-    rc, out = _run_cues(root, capsys)
-    assert rc == 0 and "- none" in out
-
-
-def test_raised_cue_covers_the_change_and_is_listed_as_unanswered(tmp_path, capsys):
-    root = _seed(tmp_path)
-    sha = _modify(root, "things/spine.md", "revise spine")
-    write(root, "things/cue-spine.md", _cue("spine", sha))
-    _sync_git(root, "add", "-A")
-    _sync_git(root, "commit", "-q", "-m", "raise cue")
-    rc, out = _run_cues(root, capsys)
-    assert rc == 0
-    assert "Unanswered (1)" in out and "`cue-spine` on `spine`" in out and "by test" in out
-    assert "Unraised" not in out  # the cue covers the modification it was raised for
-
-
-def test_answered_cue_is_quiet_until_the_subject_moves_again(tmp_path, capsys):
-    root = _seed(tmp_path)
-    sha = _modify(root, "things/spine.md", "revise spine")
-    write(root, "things/cue-spine.md",
-          _cue("spine", sha, status="answered", verdict="not-inflection",
-               reason="wording only; dependants hold"))
-    _sync_git(root, "add", "-A")
-    _sync_git(root, "commit", "-q", "-m", "answer cue")
-    rc, out = _run_cues(root, capsys)
-    assert rc == 0 and "- none" in out
-
-    # A later modification is a new question: the old answer does not cover it.
-    _modify(root, "things/spine.md", "revise spine again")
-    rc, out = _run_cues(root, capsys)
-    assert "Unraised (1)" in out and "`spine`" in out and "1 commit(s)" in out
-
-
-def test_cue_raised_in_the_same_commit_as_the_change_covers_it(tmp_path, capsys):
-    # The dispatch rule: raise the cue IN the modifying commit. That commit's
-    # sha does not exist yet, so the cue pins the parent — and the commit that
-    # adds the cue file is covered by construction.
-    root = _seed(tmp_path)
-    parent = _head(root)
-    p = root / "things" / "spine.md"
-    p.write_text(p.read_text(encoding="utf-8") + "\nrevised\n", encoding="utf-8")
-    write(root, "things/cue-spine.md", _cue("spine", parent))
-    _sync_git(root, "add", "-A")
-    _sync_git(root, "commit", "-q", "-m", "revise spine and raise its cue together")
-    rc, out = _run_cues(root, capsys)
-    assert rc == 0
-    assert "Unanswered (1)" in out and "Unraised" not in out
-
-
-def test_since_override_narrows_the_walk(tmp_path, capsys):
-    import datetime as dt
-    root = _seed(tmp_path)
-    _modify(root, "things/spine.md", "revise spine")
-    # Tomorrow, not a far-future year: git's approxidate overflows on the
-    # latter and silently returns the whole history.
-    tomorrow = (dt.date.today() + dt.timedelta(days=1)).isoformat()
-    rc, out = _run_cues(root, capsys, since=tomorrow)
-    assert rc == 0 and "- none" in out and "(--since)" in out
-
-
-def test_a_baseline_of_today_still_sees_todays_modifications(tmp_path, capsys):
-    # git reads a bare `--since=YYYY-MM-DD` as that date at the current time of
-    # day; the walk must pass explicit midnight or the retrospective's own day
-    # goes dark the moment the baseline moves to it.
-    import datetime as dt
-    root = _seed(tmp_path)
-    _modify(root, "things/spine.md", "revise spine today")
-    rc, out = _run_cues(root, capsys, since=dt.date.today().isoformat())
-    assert rc == 0 and "Unraised (1)" in out and "`spine`" in out
-
-
-def test_since_must_be_a_date(tmp_path, capsys):
-    root = _seed(tmp_path)
-    rc, out = _run_cues(root, capsys, since="yesterday")
-    assert rc == 2 and "YYYY-MM-DD" in out
 
 
 def test_candidates_asks_nothing_of_a_new_cue_thing(tmp_path, capsys):
@@ -186,8 +97,70 @@ def test_candidates_asks_nothing_of_a_new_cue_thing(tmp_path, capsys):
     assert rc == 0 and "cue-spine" not in out
 
 
-# --------------------------------------------------------- the receipt's shape
+def test_candidates_no_longer_asks_the_modification_question(tmp_path, capsys):
+    # The M line ("reasoned-from — inflection?") moved into the gate; the
+    # advisory keeps the A / D / R questions only.
+    from markdownllm.touchpoints import cmd_candidates
+    root = _seed_surface(tmp_path)
+    _touch(root, "things/surface.md", "a claim rewritten")
+    _sync_git(root, "add", "-A")
+    rc = cmd_candidates(argparse.Namespace(path=str(root)))
+    out = capsys.readouterr().out
+    assert rc == 0 and "reasoned-from" not in out and "inflection?" not in out
 
+
+# ------------------------------------------------------------ the listing
+# `mdllm cues .` lists the open cues and nothing else: no commit-stream walk,
+# no baseline, no "Unraised" half, no `--since`, no bare `--raise`.
+
+def test_the_listing_names_open_cues_only(tmp_path, capsys):
+    root = _seed(tmp_path)
+    sha = _modify(root, "things/spine.md", "revise spine")
+    write(root, "things/cue-spine.md", _cue("spine", sha))
+    write(root, "things/cue-leaf0.md",
+          _cue("leaf0", sha, status="answered", verdict="not-inflection",
+               reason="held").replace("id: cue-spine", "id: cue-leaf0"))
+    _sync_git(root, "add", "-A")
+    _sync_git(root, "commit", "-q", "-m", "one open cue, one answered")
+    _modify(root, "things/spine.md", "a later, uncovered change")
+    rc, out = _run_cues(root, capsys)
+    assert rc == 0
+    assert "Open (1)" in out and "`cue-spine` on `spine`" in out and "by test" in out
+    assert "cue-leaf0" not in out
+    assert "Unraised" not in out and "baseline" not in out
+
+
+def test_the_listing_says_none_when_no_cue_is_open(tmp_path, capsys):
+    root = _seed(tmp_path)
+    _modify(root, "things/spine.md", "revise spine")
+    rc, out = _run_cues(root, capsys)
+    assert rc == 0 and "- none" in out and "Unraised" not in out
+
+
+def test_the_listing_has_no_since_and_no_bare_raise(tmp_path, capsys):
+    from markdownllm.cli import build_cli
+    with pytest.raises(SystemExit):
+        build_cli().parse_args(["cues", ".", "--since", "2026-01-01"])
+    root = _seed(tmp_path)
+    _modify(root, "things/spine.md", "revise spine")
+    rc, out = _run_cues(root, capsys, raise_=True)
+    assert rc == 2 and "--staged" in out
+    assert not (root / "things" / "cues").exists()
+
+
+def test_open_cues_reads_the_open_cue_rows(tmp_path):
+    from markdownllm.model import scan
+    from markdownllm.touchpoints import open_cues
+    write(tmp_path, "things/spine.md", thing_text(
+        "id: spine\ntype: note\nstatus: active\ncreated: 2026-08-01"))
+    write(tmp_path, "things/cue-spine.md", _cue("spine", "0" * 40))
+    corpus, _ = scan(tmp_path)
+    rows = open_cues(corpus)
+    assert [r["id"] for r in rows] == ["cue-spine"]
+    assert rows[0]["subject"] == "spine" and rows[0]["raised_by"] == "test"
+
+
+# --------------------------------------------------------- the receipt's shape
 def test_answered_cue_needs_verdict_and_reason(tmp_path):
     write(tmp_path, "things/spine.md", thing_text(
         "id: spine\ntype: note\nstatus: active\ncreated: 2026-08-01"))
@@ -234,37 +207,37 @@ def test_cue_status_vocabulary_is_reserved(tmp_path):
     assert any("status `pending` not in" in e and "`cue`" in e for e in errs)
 
 
-def test_cue_does_not_count_toward_its_subjects_fan_in(tmp_path):
+def test_cue_is_not_counted_as_a_dependant_of_its_subject(tmp_path):
     # A cue's `subject` edge is reverse-indexed but not cue-relevant: raising
-    # one must not make the next modification more likely to raise another.
-    from markdownllm.touchpoints import _inbound_counts
+    # one must not make its subject look depended on.
+    from markdownllm.touchpoints import _inbound_ids
     from markdownllm.model import scan
     write(tmp_path, "things/spine.md", thing_text(
         "id: spine\ntype: note\nstatus: active\ncreated: 2026-08-01"))
     write(tmp_path, "things/cue-spine.md", _cue("spine", "0" * 40))
     corpus, _ = scan(tmp_path)
-    assert _inbound_counts(corpus).get("spine", 0) == 0
+    assert _inbound_ids(corpus).get("spine", []) == []
 
 
 # ------------------------------------------------------------ the loud half
 
-def test_session_start_names_open_and_unraised_cues(tmp_path, capsys):
+def test_session_start_names_open_cues_only(tmp_path, capsys):
     from markdownllm.session import cmd_session_start
     root = _seed(tmp_path)
     sha = _modify(root, "things/spine.md", "revise spine")
-    write(root, "things/leaf0.md",  # a second reasoned-from thing, by type
+    write(root, "things/leaf0.md",  # a reasoned-from thing, by type
           "---\nid: leaf0\ntype: skill\nstatus: draft\ncreated: 2026-08-01\n"
           "linked_things:\n  - id: spine\n    relation: references\n---\n# L\n")
     write(root, "things/cue-spine.md", _cue("spine", sha))
     _sync_git(root, "add", "-A")
     _sync_git(root, "commit", "-q", "-m", "raise cue; leaf0 becomes a skill")
-    _modify(root, "things/leaf0.md", "revise the skill")
+    _modify(root, "things/leaf0.md", "revise the skill")  # around the gate
     cmd_session_start(argparse.Namespace(path=str(root)))
     out = capsys.readouterr().out
-    assert "Reconciliation cues (2)" in out
-    assert "1 raised and unanswered, 1 modified-and-unraised" in out
+    assert "Reconciliation cues (1 open)" in out
     assert "`cue-spine` — open on `spine`" in out
-    assert "`leaf0` — modified 2× since" in out and "definition surface" in out
+    assert "modified-and-unraised" not in out and "`leaf0` — modified" not in out
+    assert " since 20" not in out.split("Reconciliation cues")[1].split("\n")[0]
     # An open cue is a question, not a loop: it must not also appear there.
     assert "`cue-spine` (cue, open)" not in out
 
@@ -278,82 +251,43 @@ def test_session_start_is_quiet_when_every_cue_is_answered(tmp_path, capsys):
                reason="wording only"))
     _sync_git(root, "add", "-A")
     _sync_git(root, "commit", "-q", "-m", "answer cue")
+    _modify(root, "things/spine.md", "revise spine again")  # nothing lists it
     cmd_session_start(argparse.Namespace(path=str(root)))
     out = capsys.readouterr().out
     assert "Reconciliation cues" not in out
 
 
-# ------------------------------------------------------------ the mechanical raise
-
-def _run_raise(root: Path, capsys):
-    from markdownllm.touchpoints import cmd_cues
-    rc = cmd_cues(argparse.Namespace(path=str(root), since=None, raise_=True))
-    return rc, capsys.readouterr().out
-
-
-def test_raise_writes_an_open_cue_that_covers_the_change(tmp_path, capsys):
-    """`mdllm cues --raise`: the raise is mechanical, the verdict is not. The
-    written cue pins the modifying commit, carries no verdict, and the next
-    read lists it as unanswered rather than the change as unraised."""
-    import datetime as dt
+def test_archiving_answered_cues_leaves_the_cue_line_unchanged(tmp_path, capsys):
+    # Acceptance 2: the digest's cue line is byte-identical before and after
+    # every answered cue leaves the tree into git.
+    from markdownllm.session import _cue_lines
+    from markdownllm.model import scan
+    from markdownllm.archive import cmd_archive
     root = _seed(tmp_path)
     sha = _modify(root, "things/spine.md", "revise spine")
-    rc, out = _run_raise(root, capsys)
-    assert rc == 0 and "Raised (1)" in out
-    path = root / "things" / "cues" / f"cue-spine-{FIXED_TODAY}.md"
-    assert path.exists() and path.as_posix().endswith(out.split("- things/")[-1].split("\n")[0])
-    text = path.read_text(encoding="utf-8")
-    assert "status: open" in text and "subject: spine" in text
-    assert f"raised_at: {sha}" in text
-    assert "raised_by: \"floor — mdllm cues --raise\"" in text
-    assert "verdict:\n" in text and "verdict: inflection" not in text
-    assert "3 inbound edge(s)" in text and sha[:7] in text
-
-    rc, out = _run_cues(root, capsys)
-    assert "Unanswered (1)" in out and "cue-spine-" in out
-    assert "Unraised" not in out
-
-
-def test_raise_leaves_a_cue_the_validator_accepts(tmp_path, capsys):
-    root = _seed(tmp_path)
-    _modify(root, "things/spine.md", "revise spine")
-    _run_raise(root, capsys)
-    errs = [m for m in messages(all_findings(root), "Error") if "cue" in m]
-    assert errs == [], errs
-
-
-def test_raise_never_overwrites_a_cue_already_on_disk_today(tmp_path, capsys):
-    import datetime as dt
-    root = _seed(tmp_path)
-    sha = _modify(root, "things/spine.md", "revise spine")
-    cues = root / "things" / "cues"
-    cues.mkdir()
-    hand = cues / f"cue-spine-{FIXED_TODAY}.md"
-    hand.write_text(_cue("spine", sha, created=FIXED_TODAY),
-                    encoding="utf-8")
-    before = hand.read_text(encoding="utf-8")
-    rc, out = _run_raise(root, capsys)
-    assert rc == 0
-    assert hand.read_text(encoding="utf-8") == before
-    # The hand-raised cue already covers the change, so there is nothing
-    # unraised to write: the raise respects a cover, whoever made it.
-    assert "nothing to raise" in out
-
-
-def test_raise_with_nothing_unraised_says_so(tmp_path, capsys):
-    root = _seed(tmp_path)
-    _modify(root, "things/leaf0.md", "tweak leaf")
-    rc, out = _run_raise(root, capsys)
-    assert rc == 0 and "nothing to raise" in out
-    assert not (root / "things" / "cues").exists()
+    write(root, "things/cues/cue-spine.md", _cue("spine", sha))
+    write(root, "things/cues/cue-leaf0.md",
+          _cue("leaf0", sha, status="answered", verdict="not-inflection",
+               reason="held").replace("id: cue-spine", "id: cue-leaf0"))
+    _sync_git(root, "add", "-A")
+    _sync_git(root, "commit", "-q", "-m", "one open cue, one answered")
+    before = _cue_lines(root, scan(root)[0])
+    assert before and "cue-spine" in before[1]
+    cmd_archive(argparse.Namespace(path=str(root), apply=True, restore=None,
+                                   json=False))
+    capsys.readouterr()
+    corpus, _ = scan(root)
+    assert "cue-leaf0" in corpus.archived
+    assert _cue_lines(root, corpus) == before
 
 
 # ------------------------------------------------------------------ the gate
-# `cues --staged` — the ask, where the change lands
-# (the-verdict-is-asked-where-the-change-lands-2026-10-05): the question for
-# the commit in hand, exit 1 while a definition surface changes with no cue on
-# disk; `--staged --raise` writes the cue pinned to HEAD; one ask per subject
-# per day; an unattended run is told to raise and file, never answer.
+# `cues --staged` — the ask, where the change lands, and the only place a cue
+# is made (cue-at-creation-2026-12-12): exit 1 while a claim moved in a
+# definition surface (rule 1) or a thing closed under live work (rule 2) with
+# no cue on record; `--staged --raise` writes the cue pinned to HEAD; one ask
+# per subject per day; an unattended run is told to raise and file, never
+# answer.
 
 def _seed_surface(tmp_path: Path) -> Path:
     """A definition surface (`insight`) with two dependants, committed once."""
@@ -361,7 +295,8 @@ def _seed_surface(tmp_path: Path) -> Path:
     (root / "things").mkdir(parents=True)
     _sync_git(root, "init", "-q")
     write(root, "things/surface.md",
-          "---\nid: surface\ntype: insight\nstatus: active\ncreated: 2026-08-01\n---\n# I\n")
+          "---\nid: surface\ntype: insight\nstatus: active\ncreated: 2026-08-01\n---\n"
+          "# I\n\nClaim: the seed holds.\n")
     for i in range(2):
         write(root, f"things/leaf{i}.md",
               "---\nid: leaf%d\ntype: note\nstatus: active\ncreated: 2026-08-01\n"
@@ -372,14 +307,22 @@ def _seed_surface(tmp_path: Path) -> Path:
 
 
 def _touch(root: Path, rel: str, msg: str) -> None:
-    """Modify without committing — the state a PreToolUse gate sees."""
+    """Modify without committing — the state a PreToolUse gate sees. A
+    `Claim:` line is rewritten (a claim moved, rule 1); a file without one
+    gains a line."""
+    import re
     p = root / rel
-    p.write_text(p.read_text(encoding="utf-8") + f"\n{msg}\n", encoding="utf-8")
+    text = p.read_text(encoding="utf-8")
+    if re.search(r"^Claim: .*$", text, re.M):
+        text = re.sub(r"^Claim: .*$", f"Claim: {msg}", text, count=1, flags=re.M)
+    else:
+        text += f"\n{msg}\n"
+    p.write_text(text, encoding="utf-8")
 
 
 def _run_staged(root: Path, capsys, raise_: bool = False):
     from markdownllm.touchpoints import cmd_cues
-    rc = cmd_cues(argparse.Namespace(path=str(root), since=None, raise_=raise_,
+    rc = cmd_cues(argparse.Namespace(path=str(root), raise_=raise_,
                                      staged=True))
     return rc, capsys.readouterr().out
 
@@ -396,13 +339,18 @@ def test_staged_owes_the_question_for_a_changed_definition_surface(tmp_path, cap
     assert "cues . --staged --raise" in out
 
 
-def test_staged_is_not_asked_for_a_fan_in_data_thing(tmp_path, capsys):
-    # The gate's scope is the definition surfaces; a data thing reasoned from
-    # by fan-in stays with `cues` and the retrospective's net.
-    root = _seed(tmp_path)  # spine: type note, three inbound edges
+def test_a_fan_in_data_thing_is_asked_only_when_it_closes_under_live_work(tmp_path, capsys):
+    # The fan-in path is gone: a data thing with three inbound edges whose
+    # content changes is not asked; the same thing closing while live work
+    # still points at it is (rule 2).
+    root = _seed(tmp_path)  # spine: type note, three live inbound edges
     _touch(root, "things/spine.md", "revise spine")
     rc, out = _run_staged(root, capsys)
     assert rc == 0 and "- none" in out
+    _dispose(root, "things/spine.md", "status: active", "status: completed")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 1 and "`spine`" in out and "closed under live work" in out
+    assert "`leaf0`" in out
 
 
 def test_staged_is_quiet_when_nothing_reasoned_from_changed(tmp_path, capsys):
@@ -431,14 +379,14 @@ def test_staged_raise_writes_the_cue_pinned_to_head_and_opens_the_gate(tmp_path,
     _sync_git(root, "add", "-A")
     _sync_git(root, "commit", "-q", "-m", "revise surface, cue rides along")
     rc, out = _run_cues(root, capsys)
-    assert "Unanswered (1)" in out and "Unraised" not in out
+    assert "Open (1)" in out and "Unraised" not in out
 
 
 def test_staged_raise_leaves_a_cue_the_validator_accepts(tmp_path):
     root = _seed_surface(tmp_path)
     _touch(root, "things/surface.md", "revise")
     from markdownllm.touchpoints import cmd_cues
-    assert cmd_cues(argparse.Namespace(path=str(root), since=None, raise_=True,
+    assert cmd_cues(argparse.Namespace(path=str(root), raise_=True,
                                        staged=True)) == 0
     assert messages(all_findings(root), "Error") == []
 
@@ -465,7 +413,7 @@ def test_a_cue_created_today_covers_the_days_later_edits(tmp_path, capsys, monke
     _sync_git(root, "add", "-A")
     _sync_git(root, "commit", "-q", "-m", "second edit")
     rc, out = _run_cues(root, capsys)
-    assert "- none" in out
+    assert "- none" in out  # the answered cue is not listed; nothing else is
 
 
 def test_staged_unattended_is_told_to_raise_and_file_never_answer(tmp_path, capsys, monkeypatch):
@@ -558,19 +506,6 @@ def test_withdrawing_a_claim_is_still_walked(tmp_path, capsys):
     assert rc == 1 and "`surface`" in out
 
 
-def test_the_listing_skips_a_disposition_only_modification(tmp_path, capsys):
-    root = _seed(tmp_path)  # spine: reasoned-from by fan-in
-    _dispose(root, "things/spine.md", "status: active",
-             "status: active\nsettles_when: 2026-12-01\ntriggers:\n"
-             "  - type: time\n    condition: \"2026-11-01 reached\"\n    action: surface")
-    _sync_git(root, "add", "-A")
-    _sync_git(root, "commit", "-q", "-m", "re-dated")
-    rc, out = _run_cues(root, capsys, since="2026-01-01")
-    assert rc == 0 and "spine" not in out
-    _modify(root, "things/spine.md", "a claim moved")
-    rc, out = _run_cues(root, capsys, since="2026-01-01")
-    assert "`spine`" in out and "modified in 1 commit(s)" in out
-
 
 def _seed_close(tmp_path: Path) -> Path:
     """A surface and a plan with every box ticked: the mechanical band pends."""
@@ -622,3 +557,259 @@ def test_an_unattended_session_end_is_held_to_the_mechanical_band(tmp_path, caps
     _dispose(root, "things/done.md", "status: in-progress", "status: completed")
     rc, out = _run_staged(root, capsys)
     assert rc == 0
+
+
+# ------------------------------------------------- rule 1: a claim moved
+# A definition surface owes a walk when a body line is lost or replaced, or a
+# line is added inside a `<!-- kernel -->` span. A pure addition elsewhere, a
+# frontmatter-only change (bar a workflow-definition's stages), a generated
+# block and a disposition do not ask (cue-at-creation, section 2).
+
+RULEBOOK = (
+    "---\nid: rulebook\ntype: specification\nstatus: draft\nversion: 0.1\n"
+    "created: 2026-08-01\n---\n\n# Rulebook\n\n"
+    "Every handoff names its next seat.\n"
+    "A second rule stands here,\nwrapped over two lines.\n\n"
+    "<!-- kernel -->\n- Kernel rule one.\n<!-- /kernel -->\n\n"
+    "## Log\n\n- 2026-08-01 created.\n")
+
+
+def _seed_rulebook(tmp_path: Path) -> Path:
+    root = tmp_path / "dom"
+    (root / "things").mkdir(parents=True)
+    _sync_git(root, "init", "-q")
+    write(root, "things/rulebook.md", RULEBOOK)
+    write(root, "things/reader.md",
+          "---\nid: reader\ntype: note\nstatus: active\ncreated: 2026-08-01\n"
+          "linked_things:\n  - id: rulebook\n    relation: references\n---\n# R\n")
+    _sync_git(root, "add", "-A")
+    _sync_git(root, "commit", "-q", "-m", "seed")
+    return root
+
+
+def _edit(root: Path, rel: str, old: str, new: str) -> None:
+    p = root / rel
+    text = p.read_text(encoding="utf-8")
+    assert old in text, old
+    p.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def test_rule1_a_replaced_body_line_is_owed(tmp_path, capsys):
+    root = _seed_rulebook(tmp_path)
+    _edit(root, "things/rulebook.md", "Every handoff names its next seat.",
+          "Every handoff names its next seat and its deadline.")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 1 and "`rulebook`" in out and "a line lost or replaced" in out
+    assert "`reader`" in out
+
+
+def test_rule1_a_deleted_body_line_is_owed(tmp_path, capsys):
+    root = _seed_rulebook(tmp_path)
+    _edit(root, "things/rulebook.md", "Every handoff names its next seat.\n", "")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 1 and "`rulebook`" in out
+
+
+def test_rule1_a_pure_addition_outside_a_kernel_block_is_not_owed(tmp_path, capsys):
+    root = _seed_rulebook(tmp_path)
+    _edit(root, "things/rulebook.md", "- 2026-08-01 created.\n",
+          "- 2026-08-01 created.\n- 2026-08-02 a dated note.\n\n## New section\n\nMore.\n")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 0 and "- none" in out
+
+
+def test_rule1_an_addition_inside_a_kernel_block_is_owed(tmp_path, capsys):
+    root = _seed_rulebook(tmp_path)
+    _edit(root, "things/rulebook.md", "- Kernel rule one.\n",
+          "- Kernel rule one.\n- Kernel rule two.\n")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 1 and "`rulebook`" in out
+
+
+def test_rule1_a_one_word_replacement_is_owed(tmp_path, capsys):
+    root = _seed_rulebook(tmp_path)
+    _edit(root, "things/rulebook.md", "names its next seat", "names its first seat")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 1 and "`rulebook`" in out
+
+
+def test_rule1_a_rewrapped_paragraph_is_owed(tmp_path, capsys):
+    root = _seed_rulebook(tmp_path)
+    _edit(root, "things/rulebook.md", "A second rule stands here,\nwrapped over two lines.",
+          "A second rule stands here, wrapped over two lines.")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 1 and "`rulebook`" in out
+
+
+def test_rule1_blank_lines_and_trailing_spaces_do_not_ask(tmp_path, capsys):
+    root = _seed_rulebook(tmp_path)
+    _edit(root, "things/rulebook.md", "Every handoff names its next seat.\n",
+          "Every handoff names its next seat.   \n\n\n")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 0 and "- none" in out
+
+
+def test_rule1_a_frontmatter_only_change_to_an_insight_is_not_owed(tmp_path, capsys):
+    root = _seed_surface(tmp_path)
+    _edit(root, "things/surface.md", "status: active\n",
+          "status: active\nverified: true\nlinked_things:\n  - id: leaf0\n"
+          "    relation: references\n    notes: a link note\n")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 0 and "- none" in out
+
+
+def _seed_workflow(tmp_path: Path) -> Path:
+    root = tmp_path / "dom"
+    (root / "things").mkdir(parents=True)
+    _sync_git(root, "init", "-q")
+    write(root, "things/flow.md",
+          "---\nid: flow\ntype: workflow-definition\nstatus: draft\nversion: 0.1\n"
+          "created: 2026-08-01\nstages:\n  - id: intake\n  - id: review\n"
+          "  - id: release\ntransitions:\n  - from: intake\n    to: review\n"
+          "  - from: review\n    to: release\n---\n# Flow\n\nThe body.\n")
+    _sync_git(root, "add", "-A")
+    _sync_git(root, "commit", "-q", "-m", "seed")
+    return root
+
+
+def test_rule1_a_workflow_definition_stage_removed_from_frontmatter_is_owed(tmp_path, capsys):
+    root = _seed_workflow(tmp_path)
+    _edit(root, "things/flow.md", "  - id: release\n", "")
+    _edit(root, "things/flow.md", "  - from: review\n    to: release\n", "")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 1 and "`flow`" in out
+
+
+def test_rule1_a_workflow_definition_status_change_is_not_rule_1s(tmp_path, capsys):
+    root = _seed_workflow(tmp_path)
+    _edit(root, "things/flow.md", "status: draft\nversion: 0.1", "status: evolving\nversion: 0.2")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 0 and "- none" in out
+
+
+# ---------------------------------------------- rule 2: a thing closed
+# Any type but cue and index owes a walk when it was live at HEAD and is not
+# live in the candidate while a live thing in the candidate still points at
+# it — by a structural reference or by naming it in its body.
+
+def _plan(pid: str, status: str = "in-progress", refs: tuple[str, ...] = (),
+          body: str = "") -> str:
+    fm = f"id: {pid}\ntype: plan\nstatus: {status}\ncreated: 2026-08-01"
+    if refs:
+        fm += "\nlinked_things:" + "".join(
+            f"\n  - id: {r}\n    relation: references" for r in refs)
+    return thing_text(fm, f"# {pid}\n\n{body or 'Body.'}\n")
+
+
+def _seed_plans(tmp_path: Path, referrer: str) -> Path:
+    root = tmp_path / "dom"
+    (root / "things").mkdir(parents=True)
+    _sync_git(root, "init", "-q")
+    write(root, "things/target.md", _plan("target"))
+    write(root, "things/referrer.md", referrer)
+    _sync_git(root, "add", "-A")
+    _sync_git(root, "commit", "-q", "-m", "seed")
+    return root
+
+
+def _close_target(root: Path, to: str = "completed") -> None:
+    _edit(root, "things/target.md", "status: in-progress", f"status: {to}")
+
+
+def test_rule2_a_plan_completed_under_a_live_referencing_plan_is_owed(tmp_path, capsys):
+    root = _seed_plans(tmp_path, _plan("referrer", refs=("target",)))
+    _close_target(root)
+    rc, out = _run_staged(root, capsys)
+    assert rc == 1 and "`target`" in out and "closed under live work" in out
+    assert "`referrer`" in out
+    rc, out = _run_staged(root, capsys, raise_=True)
+    assert rc == 0
+    text = (root / "things" / "cues" / f"cue-target-{FIXED_TODAY}.md").read_text(encoding="utf-8")
+    walk = text.split("## The Walk")[1].split("Mark each")[0]
+    assert "- [ ] `referrer`" in walk
+    assert "closed under live work" in text and "still read it as live" in text
+
+
+def test_rule2_a_body_only_referrer_still_owes(tmp_path, capsys):
+    root = _seed_plans(tmp_path, _plan("referrer", body="Waits on target first."))
+    _close_target(root)
+    rc, out = _run_staged(root, capsys)
+    assert rc == 1 and "`target`" in out and "`referrer`" in out
+
+
+def test_rule2_no_live_referrer_owes_nothing(tmp_path, capsys):
+    root = _seed_plans(tmp_path, _plan("referrer", body="Unrelated."))
+    _close_target(root)
+    rc, out = _run_staged(root, capsys)
+    assert rc == 0 and "- none" in out
+
+
+def test_rule2_the_link_removed_in_the_same_commit_owes_nothing(tmp_path, capsys):
+    root = _seed_plans(tmp_path, _plan("referrer", refs=("target",)))
+    _close_target(root)
+    write(root, "things/referrer.md", _plan("referrer", body="Its link walked away."))
+    rc, out = _run_staged(root, capsys)
+    assert rc == 0 and "- none" in out
+
+
+def test_rule2_a_referrer_closing_in_the_same_commit_is_not_live(tmp_path, capsys):
+    root = _seed_plans(tmp_path, _plan("referrer", refs=("target",)))
+    _close_target(root)
+    _edit(root, "things/referrer.md", "status: in-progress", "status: completed")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 0 and "- none" in out
+
+
+def test_rule2_a_decision_superseded_under_a_live_citer_is_owed(tmp_path, capsys):
+    root = tmp_path / "dom"
+    (root / "things").mkdir(parents=True)
+    _sync_git(root, "init", "-q")
+    write(root, "things/ruling.md", thing_text(
+        "id: ruling\ntype: decision\nstatus: made\ncreated: 2026-08-01",
+        "# Ruling\n\nDo it this way.\n"))
+    write(root, "things/citer.md", _plan("citer", refs=("ruling",)))
+    _sync_git(root, "add", "-A")
+    _sync_git(root, "commit", "-q", "-m", "seed")
+    _edit(root, "things/ruling.md", "status: made", "status: superseded")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 1 and "`ruling`" in out and "`citer`" in out
+
+
+def test_rule2_an_insight_dismissed_under_a_live_referrer_is_owed(tmp_path, capsys):
+    root = _seed_surface(tmp_path)
+    _dispose(root, "things/surface.md", "status: active", "status: dismissed")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 1 and "`surface`" in out and "closed under live work" in out
+
+
+def test_rule2_a_thing_referenced_only_by_finished_things_is_not_owed(tmp_path, capsys):
+    root = _seed_plans(tmp_path, _plan("referrer", status="completed", refs=("target",)))
+    _close_target(root)
+    rc, out = _run_staged(root, capsys)
+    assert rc == 0 and "- none" in out
+
+
+def test_rule2_unattended_still_owes_and_is_told_to_raise_and_file(tmp_path, capsys, monkeypatch):
+    root = _seed_plans(tmp_path, _plan("referrer", refs=("target",)))
+    _close_target(root)
+    monkeypatch.setenv("MDLLM_UNATTENDED", "1")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 1 and "`target`" in out
+    assert "Unattended run" in out and "apply nothing" in out
+    assert "Walk it now" not in out
+
+
+def test_an_unattended_rewrite_of_a_fan_in_plan_owes_nothing(tmp_path, capsys, monkeypatch):
+    # Acceptance 4: the daily self-cue shape — an intake plan many things
+    # point at, its body rewritten by an unattended run, still live.
+    root = _seed(tmp_path)
+    p = root / "things" / "spine.md"
+    p.write_text(p.read_text(encoding="utf-8").replace("type: note", "type: plan")
+                 .replace("status: active", "status: in-progress")
+                 + "\nToday's intake: three rows.\n", encoding="utf-8")
+    _sync_git(root, "add", "-A")
+    _sync_git(root, "commit", "-q", "-m", "an intake plan")
+    _edit(root, "things/spine.md", "Today's intake: three rows.", "Today's intake: five rows.")
+    monkeypatch.setenv("MDLLM_UNATTENDED", "1")
+    rc, out = _run_staged(root, capsys)
+    assert rc == 0 and "- none" in out

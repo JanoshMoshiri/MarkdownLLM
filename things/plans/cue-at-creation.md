@@ -376,42 +376,47 @@ walks its own spec changes.
       walk.
 
 ### Phase 1 — Tests (red)
-- [ ] Rule 1:
-  - [ ] A body line replaced in a `specification` is owed.
-  - [ ] A body line deleted is owed.
-  - [ ] A pure addition outside a kernel block is not owed.
-  - [ ] An addition inside a `<!-- kernel -->` span is owed.
-  - [ ] A one-word replacement is owed.
-  - [ ] A re-wrapped paragraph is owed.
-  - [ ] A frontmatter-only change to an `insight` (link note,
+- [x] Rule 1:
+  - [x] A body line replaced in a `specification` is owed.
+  - [x] A body line deleted is owed.
+  - [x] A pure addition outside a kernel block is not owed.
+  - [x] An addition inside a `<!-- kernel -->` span is owed.
+  - [x] A one-word replacement is owed.
+  - [x] A re-wrapped paragraph is owed.
+  - [x] A frontmatter-only change to an `insight` (link note,
         `verified`) is not owed.
-  - [ ] A `workflow-definition` stage removed from frontmatter is owed.
-  - [ ] Keep `:504` generated-block-only and `:541` disposition-only.
-- [ ] Rule 2:
-  - [ ] A `plan` moving `in-progress → completed` while a live plan
+  - [x] A `workflow-definition` stage removed from frontmatter is owed.
+  - [x] Keep `:504` generated-block-only and `:541` disposition-only.
+- [x] Rule 2:
+  - [x] A `plan` moving `in-progress → completed` while a live plan
         `references` it is owed, and the checklist names that plan.
-  - [ ] The same with the live referrer naming it only in its body is
+  - [x] The same with the live referrer naming it only in its body is
         owed.
-  - [ ] The same with no live referrer is not owed.
-  - [ ] The same with the referrer's link removed in the same commit is
+  - [x] The same with no live referrer is not owed.
+  - [x] The same with the referrer's link removed in the same commit is
         not owed.
-  - [ ] A `decision` `made → superseded` under a live citer is owed.
-  - [ ] An `insight` `active → dismissed` under a live referrer is owed.
-  - [ ] A thing referenced only by finished things is not owed.
-- [ ] `:399` becomes "a fan-in data thing whose content changes is not
+  - [x] A `decision` `made → superseded` under a live citer is owed.
+  - [x] An `insight` `active → dismissed` under a live referrer is owed.
+  - [x] A thing referenced only by finished things is not owed.
+- [x] `:399` becomes "a fan-in data thing whose content changes is not
       asked; the same thing closing under live work is".
-- [ ] Unattended (`MDLLM_UNATTENDED=1`): rule 2 still owes, and the text
+- [x] Unattended (`MDLLM_UNATTENDED=1`): rule 2 still owes, and the text
       says raise and file (`:471` pattern).
-- [ ] Session start lists only open cues. The digest has no
+- [x] Session start lists only open cues. The digest has no
       "modified-and-unraised", and `mdllm cues .` has no "Unraised"
       section, no `--since` and no bare `--raise` (argparse rejects it).
-- [ ] Delete the sweep tests listed in section 1.
-- [ ] Replay check (an acceptance script under `evidence/`, not a unit
+- [x] Delete the sweep tests listed in section 1.
+- [x] Replay check (an acceptance script under `evidence/`, not a unit
       test). For every answered cue at the root, live plus the 352
       archived and read with `git show <archived_from>:<path>`, take the
       commit that added the cue file and its parent. Apply rules 1 and 2
       to the cue's subject across that pair, and report kept, dropped,
-      and the named catches.
+      and the named catches. *Landed as `evidence/cue-at-creation-replay.py`;
+      it imports the gate's rule functions, so it runs from Phase 2 on.*
+- [x] *Added at build (the 2026-12-13 ruling):* the git-gate suites pin
+      `block` as the undeclared default in a workspace, and `report` only
+      where a workspace declares it (`test_git_gate_report_only.py`,
+      `test_docs_commit_legs.py`).
 
 ### Phase 2 — The gate's two rules
 - [ ] `_claim_moved` replaces `_authored_change` in `staged_report`.

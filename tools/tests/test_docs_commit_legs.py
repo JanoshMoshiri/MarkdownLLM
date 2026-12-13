@@ -116,6 +116,8 @@ def test_commit_legs_block_names_every_leg_and_where_it_refuses():
             in body)
     assert (f"every other repository uses `{touchpoints.GIT_GATE_DEFAULT_ELSEWHERE}`"
             in body)
+    # Ruled 2026-12-13 (cue-at-creation-2026-12-12): blocking everywhere.
+    assert touchpoints.GIT_GATE_DEFAULT_ELSEWHERE == "block"
     # Table-safe: a raw pipe inside a cell would split the row.
     for line in body.splitlines():
         if line.startswith("| `"):
@@ -140,9 +142,9 @@ def test_the_gate_defaults_are_one_source_for_the_mode_and_the_block(
     bare = tmp_path / "workspace"
     bare.mkdir()
     assert touchpoints.git_gate_mode(bare)[0] == touchpoints.GIT_GATE_DEFAULT_ELSEWHERE
-    monkeypatch.setattr(touchpoints, "GIT_GATE_DEFAULT_ELSEWHERE", "block")
-    assert touchpoints.git_gate_mode(bare)[0] == "block"
-    assert "every other repository uses `block`" in db._db_commit_legs(
+    monkeypatch.setattr(touchpoints, "GIT_GATE_DEFAULT_ELSEWHERE", "report")
+    assert touchpoints.git_gate_mode(bare)[0] == "report"
+    assert "every other repository uses `report`" in db._db_commit_legs(
         FW_ROOT, None, None)
 
 
