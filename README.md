@@ -219,7 +219,9 @@ it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
   aside as the claim to prove on 2026-11-08
   ([the ruling](things/decisions/the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08.md)).
 - **Not yet shown:** use by anyone outside the author's own workspaces, and
-  coherence held over months measured against a plain notes folder.
+  coherence held over months measured against a plain notes folder. That
+  comparison was withdrawn from the eval programme on 2026-11-08, so nothing
+  is scheduled to show it.
 
 ## Read next
 
