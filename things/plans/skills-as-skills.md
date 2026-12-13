@@ -635,8 +635,13 @@ A green floor does not pass this plan. Only the live transcripts do.
       paragraph too (standard shape, plain imported skills, the record of
       use); CONTRIBUTING.md's naming freeze superseded, citing the ruling;
       the root AGENTS.md three-layer table rewritten.*
-- [ ] Live test re-run against a **scaffolded** workspace, not a hand-made
+- [x] Live test re-run against a **scaffolded** workspace, not a hand-made
       one, in both harnesses.
+      *Passed in Claude Code and Codex on a scaffolded workspace with one
+      added skill and on a migrated one (evidence file → Phase 4 re-run).
+      The removed-copies control no longer isolates discovery: the generated
+      AGENTS.md inventory and the `skills/` source carry the skill to the
+      agent anyway — by design, and recorded as such.*
 
 ### Phase 3 — workflows
 - [x] `stages[].skill` in workflow-state.md, with the floor check.
@@ -653,8 +658,11 @@ A green floor does not pass this plan. Only the live transcripts do.
       skill renders exactly as before (no drift in any existing workspace).*
 - [x] Record of use read back: `mdllm skills used [--since]` reads
       `Skill:` commit lines and `skills_used` (built in Phase 1, `skills.py`).
-- [ ] Live test: a run at a stage, a fresh session, "continue the run";
+- [x] Live test: a run at a stage, a fresh session, "continue the run";
       pass = the stage's skill is loaded.
+      *Passed in both harnesses: Claude Code's `Skill` event for
+      `log-a-bug`; Codex "I'll use the `log-a-bug` skill named in the
+      workflow" (evidence file → Phase 4 re-run).*
 
 ### Phase 4 — migration
 - [x] `mdllm skills migrate` with `--dry-run`; refresh reports it.

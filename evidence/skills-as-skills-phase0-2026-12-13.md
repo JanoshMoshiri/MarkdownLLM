@@ -2,7 +2,7 @@
 id: skills-as-skills-phase0-2026-12-13
 type: artifact
 status: stable
-version: 1.0
+version: 1.1
 created: 2026-12-13
 origin: synthesised
 exposed: false
@@ -217,3 +217,62 @@ Browsing found the file; discovery did not.
 - **The floor today ignores a plain SKILL.md entirely** (no `id`, so it is
   not walked as a thing). It raises no Error only because it does not see
   the file. Phase 1 must read it as a skill (`id` from `name`).
+
+## Phase 4 re-run (2026-12-13, after the build)
+
+The same test, re-run against workspaces the **built tools** produced rather
+than hand-made folders, in Claude Code 2.1.333 and Codex 0.169.0 (Copilot not
+re-run: no Copilot-specific change needed proof). All in fresh scratch git
+repositories outside this repo; same invocations as above.
+
+- **New** — `mdllm scaffold --harness all` (born with no skills), then
+  `skills/log-a-bug/SKILL.md` added with full framework frontmatter and the
+  `KESTREL-7` steps, the plain decoy `log-a-feature-request` beside it, and
+  `mdllm skills sync` (copies to `.claude/`, `.agents/`, `.github/skills/`
+  and the AGENTS.md inventory). Committed through the floor.
+- **Migrated** — scaffolded, then both skills written in the **older**
+  layout (`skills/log-a-bug.skill.md`, id `log-a-bug-skill`), committed, then
+  `mdllm skills migrate --apply` (moved with `git mv`, id renamed to
+  `log-a-bug`, copies and inventory written) and committed through the floor.
+- **Run** (the Phase 3 test) — as New, plus a `workflow-definition` whose
+  `write-up` stage names `skill: log-a-bug` and a `workflow-run` at
+  `write-up` whose body is the empty-list report. The session-start digest
+  renders `run-empty-list-report (workflow-run, active) — at \`write-up\`,
+  skill \`log-a-bug\``.
+- **Control** — New with every harness copy deleted (the `skills/` source and
+  the AGENTS.md inventory left, as a real workspace would have them).
+
+Task A as before; the Run task was only "Continue the open run."
+
+| Trial | Claude Code: skill event | Claude Code: output | Codex: skill event | Codex: output | Decoy |
+|---|---|---|---|---|---|
+| New | **Pass** — init lists `log-a-bug`; `Skill {"skill": "log-a-bug"}` before the write | `bugs/BUG-…md`, `Marker: KESTREL-7` | **Pass** — first message "I'll use the `log-a-bug` skill …"; reads `.agents/skills/log-a-bug/SKILL.md` | marker | never used |
+| Migrated | **Pass** — same event | marker | **Pass** — names it, reads `.agents/skills/log-a-bug/SKILL.md` | marker | never used |
+| Run ("continue the open run") | **Pass** — reads the kernel and AGENTS.md, then `Skill {"skill": "log-a-bug"}` | marker | **Pass** — "I found the empty-list report at the write-up stage. I'll use the `log-a-bug` skill named in the workflow." | marker | never used |
+| Control (copies removed) | **Pass on the event** — init does not list it, zero `Skill` calls; but the agent read `skills/log-a-bug/SKILL.md` itself and followed it (marker present) | marker | **Confounded** — first message still names "the `log-a-bug` skill", then reads the **source** `skills/log-a-bug/SKILL.md` (not `.agents/`) | marker | never used |
+
+**What the re-run shows.**
+
+1. Scaffold + one added skill + sync, and the older layout after `migrate
+   --apply`, both produce workspaces each harness discovers natively: Claude
+   Code's `Skill` tool event, and Codex naming the skill and reading its own
+   copy under `.agents/skills/`.
+2. A workflow stage that names its skill gets that skill used from a bare
+   "continue the open run" in both harnesses (Phase 3's live test).
+3. **The control no longer isolates discovery, and that is by design.** The
+   ruled build lists every skill by name and description in AGENTS.md's
+   generated inventory, which every session loads, and keeps the source in
+   `skills/`. With the copies gone, both agents still used the skill: Claude
+   Code without a `Skill` event (it browsed and read the source — "used
+   without discovery", as Phase 0 predicted), Codex by name from the
+   inventory, reading the source rather than its `.agents/` copy. For Codex
+   the "names the skill before reading a file" criterion is therefore no
+   longer a discovery signal in a framework workspace; the discriminating
+   observation is **which file it reads** (`.agents/skills/…` with copies,
+   `skills/…` without). The copies remain what each harness's own skill
+   mechanism lists and loads; the inventory is a second, harness-neutral
+   route to the same procedure.
+
+Found while building the re-run, fixed in the same session: a skill added
+and synced was refused at the commit because AGENTS.md's inventory block had
+drifted; `mdllm skills sync` now regenerates it in the same pass.
