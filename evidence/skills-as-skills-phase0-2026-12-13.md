@@ -237,8 +237,7 @@ repositories outside this repo; same invocations as above.
 - **Run** (the Phase 3 test) — as New, plus a `workflow-definition` whose
   `write-up` stage names `skill: log-a-bug` and a `workflow-run` at
   `write-up` whose body is the empty-list report. The session-start digest
-  renders `run-empty-list-report (workflow-run, active) — at \`write-up\`,
-  skill \`log-a-bug\``.
+  renders the run as "at `write-up`, skill `log-a-bug`".
 - **Control** — New with every harness copy deleted (the `skills/` source and
   the AGENTS.md inventory left, as a real workspace would have them).
 
