@@ -678,28 +678,165 @@ def _walkable(text: str) -> str:
     return without_disposition(_without_generated(text.replace("\r\n", "\n")))
 
 
-def _authored_change(root: Path, rel: str,
-                     view: RepositoryView | None = None) -> bool:
-    """Did the walkable part of `rel` change against HEAD? True when HEAD
-    cannot say (a new path, no HEAD) — the gate then asks rather than assumes.
-    With an index view the candidate is the staged blob (the git hook's
-    question), else the worktree file (the harness's question)."""
+# The gate's two rules (cue-at-creation; `cue-at-creation-2026-12-12`). The
+# gate is the single point a cue is made, so it asks exactly where the record
+# of 352 answered cues found real catches, and nowhere else:
+#   rule 1, a claim moved — a definition surface loses or replaces a body
+#     line, or gains one inside a `<!-- kernel -->` span (an operative rule
+#     for every session). A pure addition elsewhere does not ask; nor does
+#     frontmatter, except a workflow-definition's, whose stages and
+#     transitions are its claims. Generated blocks collapse first.
+#   rule 2, a thing closed — any thing but a cue or an index that was live at
+#     HEAD and is not live in the candidate while a live thing still points
+#     at it, by a structural reference or by naming it in its body.
+
+_BODY_RULE = "a line lost or replaced"
+_CLOSE_RULE = "closed under live work"
+
+
+def _split(text: str) -> tuple[str, str]:
+    """(frontmatter text, body) of a Markdown thing; ('', text) without one."""
+    m = re.match(r"^---[ \t]*\n(.*?)\n---[ \t]*\n?(.*)$", text, re.S)
+    return (m.group(1), m.group(2)) if m else ("", text)
+
+
+def _lose_or_replace(before: list[str], after: list[str],
+                     inserted_counts=None) -> bool:
+    """Does `after` lose or replace any line of `before`? An insertion counts
+    only where `inserted_counts(j)` says the inserted line `j` does."""
+    import difflib
+    sm = difflib.SequenceMatcher(None, before, after, autojunk=False)
+    for tag, _i1, _i2, j1, j2 in sm.get_opcodes():
+        if tag in ("delete", "replace"):
+            return True
+        if tag == "insert" and inserted_counts is not None \
+                and any(inserted_counts(j) for j in range(j1, j2)):
+            return True
+    return False
+
+
+def _body_lines(body: str) -> tuple[list[str], list[bool]]:
+    """Non-blank body lines, right-stripped, each flagged when it falls
+    inside a `<!-- kernel -->` … `<!-- /kernel -->` span."""
+    from .kernel_gen import KERNEL_RE
+    spans = [(m.start(), m.end()) for m in KERNEL_RE.finditer(body)]
+    lines: list[str] = []
+    flags: list[bool] = []
+    pos = 0
+    for raw in body.split("\n"):
+        start = pos
+        pos += len(raw) + 1
+        if not raw.strip():
+            continue
+        lines.append(raw.rstrip())
+        flags.append(any(a <= start < b for a, b in spans))
+    return lines, flags
+
+
+def claim_moved(before: str, after: str, typ: str) -> bool:
+    """Rule 1 on two texts of one definition surface: did a claim move?"""
+    b = _without_generated(before.replace("\r\n", "\n"))
+    a = _without_generated(after.replace("\r\n", "\n"))
+    b_fm, b_body = _split(b)
+    a_fm, a_body = _split(a)
+    b_lines, _ = _body_lines(b_body)
+    a_lines, a_kernel = _body_lines(a_body)
+    if _lose_or_replace(b_lines, a_lines, lambda j: a_kernel[j]):
+        return True
+    if typ == "workflow-definition":
+        from .reckon import without_disposition
+
+        def claims(fm: str) -> list[str]:
+            kept = _split(without_disposition(f"---\n{fm}\n---\n"))[0]
+            return [ln.rstrip() for ln in kept.split("\n")
+                    if ln.strip() and not re.match(r"^status\s*:", ln)]
+        return _lose_or_replace(claims(b_fm), claims(a_fm))
+    return False
+
+
+def _sides(root: Path, before_rel: str, rel: str,
+           view: RepositoryView | None = None) -> tuple[str | None, str | None]:
+    """(HEAD text of `before_rel`, candidate text of `rel`); None for a side
+    that cannot be read. With an index view the candidate is the staged blob
+    (the git hook's question), else the worktree file (the harness's)."""
+    before = after = None
     try:
-        r = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=root,
+        r = subprocess.run(["git", "show", f"HEAD:{before_rel}"], cwd=root,
                            capture_output=True, timeout=20)
+        if r.returncode == 0:
+            before = r.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
     except Exception:
-        return True
-    if r.returncode != 0:
-        return True
-    before = r.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+        pass
     try:
         if view is not None and view.immutable:
             after = view.read_text(rel).replace("\r\n", "\n")
         else:
-            after = (root / rel).read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+            after = (root / rel).read_text(encoding="utf-8", errors="replace"
+                                           ).replace("\r\n", "\n")
     except (OSError, RepositoryViewError):
+        pass
+    return before, after
+
+
+def is_live(schema: dict | None, meta: dict | None) -> bool:
+    """Is this thing live work for rule 2 — still read as standing by what
+    points at it? Not terminal, or in force (`archive.live_referrers`'
+    definition), or the settled state of an operative type (a `stable`
+    specification still governs: `archive.OPERATIVE_TYPES`), or a promoted
+    insight (its claim carries on in `promoted_to`). A withdrawing status
+    (`reckon.WITHDRAWING`) is never live."""
+    from .archive import OPERATIVE_TYPES
+    from .model import is_in_force, is_terminal
+    from .reckon import WITHDRAWING
+    if not isinstance(meta, dict) or not meta:
+        return False
+    status = str(meta.get("status", ""))
+    if status in WITHDRAWING:
+        return False
+    if not is_terminal(schema, meta) or is_in_force(meta, schema=schema):
         return True
-    return _walkable(before) != _walkable(after)
+    typ = str(meta.get("type"))
+    return typ in OPERATIVE_TYPES or (typ == "insight" and status == "promoted")
+
+
+def closed_under_live_work(corpus, thing, prior_meta: dict | None,
+                           prior_schema: dict | None = None) -> list[tuple[str, str]]:
+    """Rule 2: when `thing` was live at HEAD (`prior_meta`) and is not live
+    in `corpus` (the candidate), the live things in the candidate that still
+    point at it — a structural reference or its id named in the body. Empty
+    when it did not close, or when nothing live points at it any more (the
+    walk already happened)."""
+    target = thing.id
+    if not target or str(thing.meta.get("type")) in {"cue", "index"}:
+        return []
+    schema = corpus.schema
+    if not is_live(prior_schema if prior_schema is not None else schema, prior_meta) \
+            or is_live(schema, thing.meta):
+        return []
+    named = re.compile(r"(?<![\w-])" + re.escape(target) + r"(?![\w-])")
+    declared: list[tuple[str, str]] = []
+    literal: list[tuple[str, str]] = []
+    for t in corpus.things:
+        src = t.id
+        if not src or src == target or str(t.meta.get("type")) in {"cue", "index"}:
+            continue
+        if not is_live(schema, t.meta):
+            continue  # finished, or closing in the same commit
+        hows: list[str] = []
+        for ref in iter_structural_references(t.meta):
+            if ref.target != target:
+                continue
+            if ref.field == "linked_things":
+                hows.append(f"linked_things `{ref.relation}`")
+            elif ref.field == "informed_by":
+                hows.append("informed_by pin")
+            else:
+                hows.append(f"via `{ref.field}`")
+        if hows:
+            declared.append((src, "; ".join(dict.fromkeys(hows))))
+        elif named.search(t.body or ""):
+            literal.append((src, "names it in the body"))
+    return sorted(declared) + sorted(literal)
 
 
 def _dependants(corpus, target: str) -> list[tuple[str, str]]:
@@ -806,8 +943,10 @@ def _inbound_ids(corpus) -> dict[str, list[str]]:
 
 def staged_report(root: Path, corpus, today: dt.date | None = None,
                   view: RepositoryView | None = None) -> dict:
-    """The gate's question: definition surfaces changed in the commit in
-    hand that no cue covers. With an index view (the git pre-commit hook)
+    """The gate's question: the things in the commit in hand that owe a walk
+    by rule 1 (a claim moved in a definition surface) or rule 2 (a thing
+    closed under live work) and that no cue covers. With an index view (the
+    git pre-commit hook)
     the commit in hand is the staged candidate and a cue covers only when it
     is staged too; without one (the harness, before `git add`) it is the
     worktree and a cue on disk covers. Raises `GateCannotLook` when git
@@ -818,7 +957,8 @@ def staged_report(root: Path, corpus, today: dt.date | None = None,
         return {"walk_ok": False, "owed": [], "head": "",
                 "unattended": bool(os.environ.get(UNATTENDED_ENV))}
     index_mode = view is not None and view.immutable
-    changed = {rel for state, _, rel in delta if state.startswith("M")}
+    changed = {rel: (old or rel) for state, old, rel in delta
+               if state.startswith(("M", "R"))}
     in_delta = ({rel for _, _, rel in delta}
                 | {old for _, old, _ in delta if old}
                 | (set() if index_mode else _untracked(root)))
@@ -847,24 +987,49 @@ def staged_report(root: Path, corpus, today: dt.date | None = None,
         cues_by_subject.setdefault(str(subj), []).append(
             {"created": created, "path": rel})
     inbound: dict[str, list[str]] | None = None
+    prior_schema: dict | None = None
+    prior_schema_read = False
     owed: list[dict] = []
     for rel in sorted(changed):
         t = by_path.get((root / rel).resolve())
         if t is None:
             continue
         typ = str(t.meta.get("type"))
-        if typ == "cue" or typ not in DEFINITION_SURFACE_TYPES:
+        if typ in {"cue", "index"}:
             continue
         if any(c["created"] == today or (c["path"] and c["path"] in in_delta)
                for c in cues_by_subject.get(t.id, [])):
             continue
-        if not _authored_change(root, rel, view):
-            continue  # a regenerated block, or a disposition recorded: no claim moved
+        before, after = _sides(root, changed[rel], rel, view)
+        rules: list[str] = []
+        if typ in DEFINITION_SURFACE_TYPES and (
+                before is None or after is None or claim_moved(before, after, typ)):
+            rules.append(_BODY_RULE)  # HEAD cannot say: the gate asks, never assumes
+        prior_meta = None
+        if before is not None:
+            from .model import parse_frontmatter
+            prior_meta = parse_frontmatter(before)[0]
+        referrers: list[tuple[str, str]] = []
+        if prior_meta is not None:
+            if not prior_schema_read:
+                prior_schema_read = True
+                try:
+                    prior_schema = load_schema(root, RepositoryView.commit(root, "HEAD"))
+                except Exception:
+                    prior_schema = corpus.schema
+            referrers = closed_under_live_work(corpus, t, prior_meta, prior_schema)
+            if referrers:
+                rules.append(_CLOSE_RULE)
+        if not rules:
+            continue  # an addition, a regenerated block, a disposition: no claim moved
         if inbound is None:
             inbound = _inbound_ids(corpus)
-        owed.append({"subject": t.id, "type": typ, "path": rel,
+        owed.append({"subject": t.id, "type": typ, "path": rel, "rules": rules,
+                     "prior_status": str((prior_meta or {}).get("status", "")),
+                     "status": str(t.meta.get("status", "")),
                      "dependants": sorted(inbound.get(t.id, [])),
-                     "walk": _dependants(corpus, t.id)})
+                     "walk": (_dependants(corpus, t.id) if _BODY_RULE in rules
+                              else referrers)})
     try:
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root,
                               capture_output=True, text=True, timeout=20
@@ -873,6 +1038,17 @@ def staged_report(root: Path, corpus, today: dt.date | None = None,
         head = ""
     return {"walk_ok": True, "owed": owed, "head": head,
             "unattended": bool(os.environ.get(UNATTENDED_ENV))}
+
+
+def _why(o: dict) -> str:
+    """Which rule asked, in words the walker reads for."""
+    parts = []
+    if _BODY_RULE in o.get("rules", [_BODY_RULE]):
+        parts.append(f"definition surface (`{o['type']}`), {_BODY_RULE}")
+    if _CLOSE_RULE in o.get("rules", []):
+        parts.append(f"`{o['type']}` {_CLOSE_RULE} (`{o.get('prior_status')}` → "
+                     f"`{o.get('status')}`): does each still read it as live?")
+    return "; ".join(parts)
 
 
 def staged_text(rep: dict) -> list[str]:
@@ -885,8 +1061,8 @@ def staged_text(rep: dict) -> list[str]:
     head = ("## The walk — the commit in hand changes what the domain "
             "reasons from")
     if not rep["owed"]:
-        return [head, "- none — every definition surface changed in the commit "
-                      "in hand carries its cue"]
+        return [head, "- none — no claim moved and nothing closed under live "
+                      "work without its cue"]
     lines = [head]
     for o in rep["owed"]:
         deps = ([src for src, _ in o["walk"]] if o.get("walk") is not None
@@ -894,7 +1070,7 @@ def staged_text(rep: dict) -> list[str]:
         shown = ", ".join(f"`{d}`" for d in deps[:GATE_DEPENDANTS_SHOWN])
         if len(deps) > GATE_DEPENDANTS_SHOWN:
             shown += f", +{len(deps) - GATE_DEPENDANTS_SHOWN} more"
-        lines.append(f"- `{o['subject']}` — definition surface (`{o['type']}`); "
+        lines.append(f"- `{o['subject']}` — {_why(o)}; "
                      f"{len(deps)} dependant(s)"
                      + (f": {shown}" if deps else "")
                      + f" (`mdllm touchpoints {o['subject']}`)")
@@ -947,10 +1123,9 @@ tags: [cue, raised-mechanically, commit-boundary]
 # Cue: `{subject}` was modified — inflection?
 
 ## The Change
-Raised by the floor at the commit boundary on {today}: `{subject}` is a
-definition surface (`{typ}`) and changes in the commit this cue rides in,
-on top of `{sha7}`. {dependants} `git show` on the carrying commit shows what
-moved. The raise and the walk list below are mechanical; the judgement on
+Raised by the floor at the commit boundary on {today}: `{subject}` — {why} —
+in the commit this cue rides in, on top of `{sha7}`. {dependants} `git show`
+on the carrying commit shows what moved. The raise and the walk list below are mechanical; the judgement on
 each line is the agent's, within the four bounds; the ruling on what the
 agent may not settle is the operator's
 (`the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05`).
@@ -997,7 +1172,7 @@ def raise_staged_cues(root: Path, rep: dict) -> list[Path]:
             walk = "- (no declared or literal dependant found — the conceptual residue is still yours to read)"
         path.write_text(CUE_STAGED_BODY.format(
             cue_id=cue_id, today=today, subject=o["subject"], sha=sha,
-            sha7=sha[:7], typ=o["type"], dependants=dependants, walk=walk),
+            sha7=sha[:7], why=_why(o), dependants=dependants, walk=walk),
             encoding="utf-8", newline="\n")
         written.append(path)
     return written

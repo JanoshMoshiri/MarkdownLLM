@@ -89,7 +89,7 @@ def test_git_hooks_are_read_from_the_code_not_restated():
     # What a blocked author reads is what the table says it refuses on.
     by = {(leg.hook, leg.command): leg for h in hooks for leg in h.legs}
     assert by[("pre-commit", "cues")].when == (
-        "a definition surface changes with no cue on record")
+        "a claim moved or a thing closed with no cue on record")
     assert by[("commit-msg", "cues")].when == (
         "a session-end: commit with the reckoning's close unmet")
     assert by[("pre-commit", "candidates")].when == ""

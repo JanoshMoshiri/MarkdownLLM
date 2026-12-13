@@ -419,15 +419,31 @@ walks its own spec changes.
       `test_docs_commit_legs.py`).
 
 ### Phase 2 — The gate's two rules
-- [ ] `_claim_moved` replaces `_authored_change` in `staged_report`.
-- [ ] Rule 2 in `staged_report`: one HEAD scan when needed,
+- [x] `_claim_moved` replaces `_authored_change` in `staged_report`.
+- [x] Rule 2 in `staged_report`: one HEAD scan when needed,
       `live_referrers` plus the live literal tier, and the closing-status
       test.
-- [ ] `staged_text` and `CUE_STAGED_BODY` name which rule asked ("a line
+- [x] `staged_text` and `CUE_STAGED_BODY` name which rule asked ("a line
       lost or replaced" / "closed under live work"), so the walker knows
       what to read for.
-- [ ] Phase 1's gate tests pass, and the existing `--staged` /
+- [x] Phase 1's gate tests pass, and the existing `--staged` /
       `--message` / report-only suites stay green.
+- [x] *Settled at build:* the plan's liveness (`not is_terminal or
+      is_in_force`) would have made a `stable` specification and a
+      `promoted` insight count as closed, so rule 2 would have asked of
+      every spec reaching `stable` and every promotion the reckoning makes —
+      and `test_cues.py`'s disposition test (`:541`, kept by this plan)
+      promotes an insight under live referrers and must owe nothing.
+      `is_live` therefore also counts the settled state of an operative type
+      (`archive.OPERATIVE_TYPES`: in force by type) and a `promoted` insight
+      (its claim carries on in `promoted_to`) as live. A withdrawing status
+      is never live. The body-name tier of rule 2 matches the id as a whole
+      word, so `cue-carrier` is not found inside
+      `unattended-cue-carrier-2026-09-12`.
+- [x] *Settled at build:* the `pre-commit` leg's refusal line says "a
+      claim moved or a thing closed with no cue on record" (was "a
+      definition surface changes …"); the generated commit-legs block in
+      `docs/toolbox.md` follows.
 
 ### Phase 3 — Retire the sweep
 - [ ] Remove the code in section 1. Add `open_cues`. Move the window

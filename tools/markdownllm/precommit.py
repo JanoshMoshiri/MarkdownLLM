@@ -69,7 +69,7 @@ _LEGS: tuple[tuple[str, tuple[str, ...], bool, str], ...] = (
     # print a marked line and let the commit through. The harness's
     # PreToolUse gate asks the same question earlier, as convenience.
     ("cues", ("--staged", "--view", "index"), True,
-     "mdllm: a definition surface changes with no cue on record — commit "
+     "mdllm: a claim moved or a thing closed with no cue on record — commit "
      "blocked. Walk it: `mdllm cues . --staged --raise`, judge each line, "
      "stage the cue with the change, and commit again; the floor is not "
      "bypassed."),
@@ -80,7 +80,7 @@ _LEGS: tuple[tuple[str, tuple[str, ...], bool, str], ...] = (
 # declared git gate governs — every other blocking leg blocked before item 2
 # and blocks regardless. Name → (what it would have refused, its remedy).
 _GATE_GOVERNED: dict[str, tuple[str, str]] = {
-    "cues": ("a definition surface changes with no cue on record",
+    "cues": ("a claim moved or a thing closed with no cue on record",
              "Walk it with `mdllm cues . --staged --raise`."),
 }
 _CANNOT_ASK = ("the cue question could not be asked (exit {code})",

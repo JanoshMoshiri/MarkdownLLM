@@ -239,7 +239,7 @@ class TestThePreCommitCueLeg:
         out = _out(result)
         assert result.returncode != 0, out
         assert _head(workspace) == before
-        assert "a definition surface changes with no cue on record" in out
+        assert "a claim moved or a thing closed with no cue on record" in out
         assert REPORT_ONLY_PREFIX not in out
 
     def test_a_workspace_declaring_report_lets_the_change_through_and_says_so(
@@ -266,7 +266,7 @@ class TestThePreCommitCueLeg:
         out = _out(result)
         assert result.returncode != 0, out
         assert _head(blocking_workspace) == before
-        assert "a definition surface changes with no cue on record" in out
+        assert "a claim moved or a thing closed with no cue on record" in out
         assert "commit blocked" in out
         assert REPORT_ONLY_PREFIX not in out
 
@@ -320,7 +320,7 @@ class TestTheCoordinatorAtAFrameworkRoot:
         rc = precommit.cmd_precommit(Namespace(path=str(root)))
         out = capsys.readouterr().out
         assert rc == 1, out
-        assert "a definition surface changes with no cue on record" in out
+        assert "a claim moved or a thing closed with no cue on record" in out
         assert "commit blocked" in out
         assert REPORT_ONLY_PREFIX not in out
 
