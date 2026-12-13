@@ -1,8 +1,8 @@
 ---
 id: cue-at-creation
 type: plan
-status: not-started
-version: 0.1
+status: in-progress
+version: 0.2
 created: 2026-12-12
 priority: high
 tags: [change-reconciliation, cue, commit-gate, session-start, floor, simplification]
@@ -25,6 +25,9 @@ linked_things:
   - id: consistency-is-maintained-at-change-not-by-sweeping
     relation: implements
     notes: "Taken literally: the change-time gate is the mechanism, and the backward listing goes."
+  - id: cue-at-creation-2026-12-12
+    relation: references
+    notes: "The operator's rulings this plan builds: the sweep retired, the gate the single point a cue is made, no archive fields, no pointer (2026-12-12); workspaces block on the gate (2026-12-13, open question 1)."
   - id: change-safety-is-defense-in-depth
     relation: references
     notes: "The Nets list loses its fourth net (the computed listing). This plan says which misses fall through and to where."
@@ -366,7 +369,7 @@ Tests first. Each phase is its own commit (or commits), and the gate
 walks its own spec changes.
 
 ### Phase 0 — Record the ruling
-- [ ] Write the decision `cue-at-creation-2026-12-12` (`type: decision`,
+- [x] Write the decision `cue-at-creation-2026-12-12` (`type: decision`,
       `status: made`) with Janosh's words above. It `references`
       `unattended-cue-carrier-2026-09-12` (the listing half retired, the
       rest standing) and `informs` this plan. Committing it is its own
@@ -477,6 +480,11 @@ walks its own spec changes.
 6. **The gate still fails closed** in every case the existing suites pin.
 
 ## 8. Open questions for the operator
+
+**Ruled 2026-12-13 (question 1):** *"Definitely blocking now. I think it's
+the only way that makes sense."* The undeclared git gate is `block` in every
+repository; a workspace may still declare `options: {git_gate: report}`.
+Recorded in `cue-at-creation-2026-12-12` and applied in Phase 3.
 
 1. **Should workspaces block on the gate once this lands?** Today every
    workspace only *reports* a missing walk and lets the commit through.

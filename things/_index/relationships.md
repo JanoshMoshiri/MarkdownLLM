@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-12
-generated: 2026-12-12T21:35:18
-generated_from: HEAD@5233134
-coverage: 417
+created: 2026-12-13
+generated: 2026-12-13T11:56:51
+generated_from: HEAD@94994f3
+coverage: 418
 framework_version: 3.53.0
 ---
 
@@ -565,7 +565,12 @@ framework_version: 3.53.0
 - cue-at-creation --references--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - cue-at-creation --references--> archive-into-git
 - cue-at-creation --implements--> consistency-is-maintained-at-change-not-by-sweeping
+- cue-at-creation --references--> cue-at-creation-2026-12-12
 - cue-at-creation --references--> change-safety-is-defense-in-depth
+- cue-at-creation-2026-12-12 --informs--> cue-at-creation
+- cue-at-creation-2026-12-12 --references--> unattended-cue-carrier-2026-09-12
+- cue-at-creation-2026-12-12 --references--> the-gate-is-git-the-harness-is-convenience-2026-12-02
+- cue-at-creation-2026-12-12 --informs--> change-reconciliation-specification
 - cue-carrier --references--> an-owed-act-is-not-a-false-fact
 - cue-carrier --implements--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - cue-carrier --references--> the-verdict-is-asked-where-the-change-lands-2026-10-05
