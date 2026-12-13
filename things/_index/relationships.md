@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-13
-generated: 2026-12-13T14:50:19
-generated_from: HEAD@ce1d948
-coverage: 427
+generated: 2026-12-13T15:04:30
+generated_from: HEAD@3cc258b
+coverage: 428
 framework_version: 3.54.0
 ---
 
@@ -188,6 +188,8 @@ framework_version: 3.54.0
 - a-transcribed-identifier-is-unverifiable-by-reading --supports--> a-wrong-sum-is-indistinguishable-from-a-right-one
 - a-true-primitive-is-discovered-not-authored --supports--> divergence-is-an-unrouted-decision
 - a-true-primitive-is-discovered-not-authored --references--> llm-driven-systems-manifesto
+- a-trusted-foundation-step-hides-its-gap-under-what-is-built-on-it --extends--> work-set-on-trust-has-nothing-to-check-against
+- a-trusted-foundation-step-hides-its-gap-under-what-is-built-on-it --supports--> consequence-is-recoverable-only-in-retrospect
 - a-uniform-answer-is-a-dead-judgment --complements--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
 - a-value-cannot-recover-its-own-spelling --informs--> thing-specification
 - a-value-cannot-recover-its-own-spelling --informs--> provenance-specification
