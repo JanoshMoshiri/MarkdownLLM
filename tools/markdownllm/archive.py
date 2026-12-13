@@ -289,6 +289,35 @@ def restore(root: Path, corpus: Corpus, thing_id: str) -> ArchivedThing:
     return row
 
 
+ARCHIVE_WINDOW_DAYS = 30  # the baseline for a domain that has never written a retrospective
+
+
+def archive_baseline(corpus: Corpus):
+    """(date, why) the session-start digest's archived line counts from: the
+    newest retrospective's period end, else a fixed window. It was the cue
+    sweep's baseline until that sweep was retired (cue-at-creation); the
+    archived line is its only reader now, with no change in behaviour."""
+    import datetime as dt
+    from .model import ISO_RE
+    newest = None
+    for t in corpus.things:
+        if str(t.meta.get("type")) != "retrospective":
+            continue
+        for fld in ("period_end", "created"):
+            v = t.meta.get(fld)
+            if isinstance(v, dt.datetime):
+                v = v.date()
+            elif isinstance(v, str) and ISO_RE.match(v):
+                v = dt.date.fromisoformat(v[:10])
+            if isinstance(v, dt.date):
+                newest = max(newest, v) if newest else v
+                break
+    if newest is not None:
+        return newest, "the newest retrospective"
+    return (clock.today() - dt.timedelta(days=ARCHIVE_WINDOW_DAYS),
+            f"{ARCHIVE_WINDOW_DAYS} days — no retrospective yet")
+
+
 def archived_since(corpus: Corpus, since) -> list[ArchivedThing]:
     """Register rows applied on or after ``since`` (a date), newest first —
     the session-start digest's archived line reads this."""

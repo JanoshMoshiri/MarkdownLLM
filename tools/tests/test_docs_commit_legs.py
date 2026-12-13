@@ -194,9 +194,9 @@ def test_a_missing_or_hand_edited_commit_legs_block_is_an_error(tmp_path, capsys
     # Someone "corrects" the gate by hand inside the block.
     guide = root / db.TOOLBOX
     text = guide.read_text(encoding="utf-8")
-    assert "every other repository uses `report`" in text
-    guide.write_text(text.replace("every other repository uses `report`",
-                                  "every other repository uses `block`"),
+    assert "every other repository uses `block`" in text
+    guide.write_text(text.replace("every other repository uses `block`",
+                                  "every other repository uses `report`"),
                      encoding="utf-8")
     drift = [f for f in db.docs_block_findings(root, None, ROWS)
              if f.severity == SEV_ERROR and f"`{BLOCK}`" in f.message]

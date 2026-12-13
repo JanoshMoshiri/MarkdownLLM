@@ -18,7 +18,7 @@ Every input is derived, none is copied in by hand:
 
 * today        -- ``markdownllm.clock.today()`` (``MDLLM_TODAY`` pins it)
 * triggers     -- the floor's own ``triggers.evaluate_results`` per repository
-* cue owed     -- the floor's own ``touchpoints.cues_report`` per repository
+* open cues    -- the floor's own ``touchpoints.open_cues`` per repository
 * runs         -- explicit ``workflow-run`` things and carrier-bound things
                   (the floor's ``workflows.carrier_types`` / ``stage_of``)
 * records      -- ``markdownllm.model.scan`` per repository
@@ -59,7 +59,7 @@ except ImportError:  # pragma: no cover - environment guard
 
 from markdownllm.clock import today as floor_today  # noqa: E402
 from markdownllm.model import is_terminal, scan  # noqa: E402
-from markdownllm.touchpoints import cues_report  # noqa: E402
+from markdownllm.touchpoints import open_cues  # noqa: E402
 from markdownllm.triggers import TriggerOutcome, evaluate_results  # noqa: E402
 from markdownllm.workflows import carrier_types, stage_of  # noqa: E402
 
@@ -216,13 +216,14 @@ def trigger_dates(repo: Path, today: dt.date, metas: dict[str, dict] | None = No
     return fired, upcoming, {k: " · ".join(v) for k, v in why.items()}
 
 
-def cue_owed(repo: Path, corpus) -> tuple[set[str], int]:
-    """Subjects changed with no cue raised, and the count of open cues."""
+def open_cue_count(corpus) -> int:
+    """How many cues the commit gate raised that wait for their walk. The
+    "cue owed" card marker went with the sweep that computed it
+    (cue-at-creation-2026-12-12): the gate is the single point a cue is made."""
     try:
-        rep = cues_report(repo, corpus)
+        return len(open_cues(corpus))
     except Exception:
-        return set(), 0
-    return {u["subject"] for u in rep["unraised"]}, len(rep["open"])
+        return 0
 
 
 def phase_counts(body: str) -> str:
@@ -271,7 +272,7 @@ def read_repo(repo: Path, label: str, today: dt.date) -> dict:
     corpus, _ = scan(repo)
     fired, upcoming, why = trigger_dates(
         repo, today, {str(th.meta.get("id")): th.meta for th in corpus.things})
-    owed, open_cues = cue_owed(repo, corpus)
+    opened = open_cue_count(corpus)
     # Carrier binding (workflow-state.md): every thing of a definition's
     # carrier type is a run of it, and its status (through `map`) is its stage.
     bound: dict[str, dict] = {}
@@ -318,13 +319,13 @@ def read_repo(repo: Path, label: str, today: dt.date) -> dict:
             "ti": str(title)[:150], "age": age, "bage": bage, "path": rel,
             "fired": fired.get(i, ""), "soon": upcoming.get(i, ""),
             "why": why.get(i, "")[:400],
-            "cue": i in owed, "local": is_local, "ph": phase_counts(th.body),
+            "local": is_local, "ph": phase_counts(th.body),
             "stage": html.escape(stage_label(t, s, meta, bound)),
             "ready": meta.get("agent_ready") is True,
             "repo": "",
         })
     return {"label": label, "pub": pub, "cards": cards, "fired": fired,
-            "upcoming": upcoming, "owed": len(owed), "open_cues": open_cues}
+            "upcoming": upcoming, "open_cues": opened}
 
 
 def health_tile(light: str, key: str, text: str, attr: str = "") -> str:
@@ -338,16 +339,15 @@ def _agg_tiles(repos: list[dict], cards: list[dict]) -> dict[str, tuple[str, str
     tile key -> (light, text)."""
     nf = sum(len(r["fired"]) for r in repos)
     nu = sum(len(r["upcoming"]) for r in repos)
-    owed = sum(r["owed"] for r in repos)
     opened = sum(r["open_cues"] for r in repos)
     runs = sum(1 for c in cards if c["stage"] and c["c"] != "done")
     return {
         "triggers": ("--high" if nf else "--ok",
                      f"{nf} record(s) with a fired trigger; {nu} more within "
                      f"30 days (<code>mdllm triggers .</code>)."),
-        "cues": ("--high" if owed or opened else "--ok",
-                 f"{owed} record(s) changed with no cue raised; {opened} raised "
-                 f"and unanswered (<code>mdllm cues .</code>)."),
+        "cues": ("--high" if opened else "--ok",
+                 f"{opened} raised at the commit gate and unanswered "
+                 f"(<code>mdllm cues .</code>)."),
         "runs": ("--ok", f"{runs} active run(s), each shown at its current stage."),
     }
 
@@ -409,8 +409,7 @@ def build(roots: list[Path], title: str, today: dt.date) -> tuple[str, list[dict
     up = (" Upcoming within 7 days: " + ", ".join(
         f"<code>{html.escape(i)}</code> ({d})" for d, i in soon) + "."
           if soon else "")
-    foot = ('Click a card to see its id and file path. "Cue owed" means the '
-            'record changed with no reconciliation cue raised. "Agent-ready" '
+    foot = ('Click a card to see its id and file path. "Agent-ready" '
             'is read from the owning record and never stored here.' + up)
     data = json.dumps(cards, ensure_ascii=False).replace("</", "<\\/")
     hdata = json.dumps(health, ensure_ascii=False).replace("</", "<\\/")

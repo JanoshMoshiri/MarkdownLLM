@@ -51,8 +51,9 @@ REFERENCE_FIELDS: tuple[ReferenceField, ...] = (
     # A cue's subject: the reasoned-from thing whose modification raised the
     # question (change-reconciliation.md → The Cue Persists). Validated and
     # reverse-indexed like any structural pointer, but NOT cue-relevant — a
-    # cue must not count toward its own subject's fan-in, or raising one
-    # would make the next modification more likely to raise another. Plain
+    # cue is not counted as a dependant of its own subject (the gate's walk
+    # list and `touchpoints` skip it), or raising one would put the question
+    # in its own answer's checklist. Plain
     # name by the registry's own precedent (`parties`, `definition`); unused
     # as free text anywhere in the estate on 2026-09-12.
     ReferenceField("subject", ReferenceShape.ID_SCALAR, "zero-or-one",

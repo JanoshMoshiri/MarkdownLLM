@@ -446,12 +446,18 @@ walks its own spec changes.
       `docs/toolbox.md` follows.
 
 ### Phase 3 — Retire the sweep
-- [ ] Remove the code in section 1. Add `open_cues`. Move the window
+- [x] Remove the code in section 1. Add `open_cues`. Move the window
       helper to `archive.py` for `_archive_lines` alone.
-- [ ] Rewrite `_cue_lines`, `cmd_cues`, the `cli.py` help and arguments,
+- [x] Rewrite `_cue_lines`, `cmd_cues`, the `cli.py` help and arguments,
       and `board/build.py`.
-- [ ] Drop the M line from `cmd_candidates`.
-- [ ] The full suite is green, and `mdllm validate .` has 0 Errors.
+- [x] Drop the M line from `cmd_candidates`.
+- [x] The full suite is green, and `mdllm validate .` has 0 Errors.
+      *(The full suite runs once at the end, Phase 5; the touched suites
+      ran green here.)*
+- [x] *The 2026-12-13 ruling, applied:* `GIT_GATE_DEFAULT_ELSEWHERE` is
+      `block`; `git_gate_mode`'s docstring, the `cues` help and the
+      generated commit-legs block say so. A workspace may still declare
+      `report`.
 
 ### Phase 4 — Specs, kernel, prompts, docs
 - [ ] Apply the table in section 1, then version-bump

@@ -42,9 +42,10 @@ RESERVED_STATUSES = {
     "workflow-run": ["active", "paused", "completed", "abandoned"],
     # The cue carrier (change-reconciliation.md → The Cue Persists;
     # unattended-cue-carrier-2026-09-12): the cue question, persisted. Open
-    # until a human records a verdict; the floor checks the receipt's shape
-    # (validation.py) and computes what is unraised (touchpoints.py `cues`),
-    # never the verdict.
+    # until its walk is recorded; the commit gate is the single point one is
+    # raised (touchpoints.py `cues --staged`, cue-at-creation-2026-12-12) and
+    # `cues` lists the open ones; the floor checks the receipt's shape
+    # (validation.py), never the verdict.
     "cue": ["open", "answered"],
 }
 

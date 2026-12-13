@@ -737,41 +737,45 @@ def build_cli() -> argparse.ArgumentParser:
     ap_.set_defaults(fn=cmd_autopush)
 
     cd = sub.add_parser("candidates", help="pre-commit advisory: for staged "
-                        "MODIFIED things, surface the cue question (reasoned-from: "
-                        "definition surface or fan-in) and the serve-side notice "
+                        "MODIFIED things whose frontmatter appears, disappears or "
+                        "changes identity, surface the cue question (a modification's "
+                        "question is the gate's: `cues --staged`) and the serve-side notice "
                         "(exposed => this change publishes); never blocks, exit 0 always")
     cd.add_argument("path", nargs="?", default=".")
     cd.add_argument("--view", choices=("worktree", "index"), default="worktree",
                     help="source of thing metadata; the pre-commit hook uses index")
     cd.set_defaults(fn=cmd_candidates)
 
-    cu = sub.add_parser("cues", help="the cue question, persisted: open `type: cue` "
-                        "things awaiting a human verdict, plus reasoned-from things "
-                        "modified since the last retrospective that no cue covers; "
+    cu = sub.add_parser("cues", help="the cue question, persisted: the open `type: cue` "
+                        "things the commit gate raised, each awaiting its walk; "
                         "session-start emits the same line every session — reports; "
-                        "--raise writes the open cue, never the verdict; exit 0 always. "
-                        "--staged reads the commit in hand instead: definition "
-                        "surfaces changed with no walk on record; exit 1 while one "
+                        "exit 0. --staged reads the commit in hand instead — the "
+                        "single point a cue is made: a definition surface that "
+                        "loses or replaces a body line (or gains one inside a "
+                        "kernel block), or any thing closed while live work still "
+                        "points at it, with no walk on record; exit 1 while one "
                         "is owed — the git pre-commit hook refuses the commit on "
                         "that (--view index), and the harness's gate refuses it "
                         "earlier and tells the agent to walk the dependants now, "
                         "asking the operator only for what it may not settle; "
                         "--message asks the close of a session-end: commit "
                         "(the git commit-msg hook). The git hooks' refusal "
-                        "follows the repository's git gate: the framework root "
-                        "blocks, any other repository reports and lets the "
-                        "commit through unless its schema declares "
-                        "`options: {git_gate: block}`")
+                        "follows the repository's git gate: undeclared, every "
+                        "repository blocks; a schema declaring "
+                        "`options: {git_gate: report}` reports and lets the "
+                        "commit through")
     cu.add_argument("path", nargs="?", default=".")
     cu.add_argument("--raise", dest="raise_", action="store_true",
-                    help="write an open `type: cue` thing for every unraised "
-                         "modification — the raise is mechanical, the verdict is "
-                         "not; then rebuild indexes and commit them together")
+                    help="with --staged only: write the open `type: cue` thing "
+                         "for each subject the gate owes — the raise is "
+                         "mechanical, the verdict is not")
     cu.add_argument("--staged", action="store_true",
-                    help="the commit in hand: definition surfaces changed against "
-                         "HEAD (staged or not) with no cue on disk created today or "
-                         "in the delta; a change confined to generated blocks does "
-                         "not count; exit 1 while one is owed; with --raise writes "
+                    help="the commit in hand against HEAD (staged or not): a "
+                         "claim moved in a definition surface, or a thing closed "
+                         "under live work, with no cue on disk created today or in "
+                         "the delta; additions outside kernel blocks, frontmatter, "
+                         "generated blocks and dispositions do not count; exit 1 "
+                         "while one is owed; with --raise writes "
                          "the cue for each, pinned to HEAD, with its declared and "
                          "literal dependants as a walk checklist, and exits 0 — the "
                          "judgement on each line is the agent's, the ruling on what "
@@ -786,11 +790,8 @@ def build_cli() -> argparse.ArgumentParser:
                          "subject is `session-end:`, ask the reckoning's close "
                          "and exit 1 while it is unmet; any other subject exits "
                          "0. Fails closed: exit 2 when it cannot ask. Under "
-                         "`git_gate: report` (the default outside the framework "
-                         "root) a refusal is printed as a marked report-only "
-                         "line and exits 0")
-    cu.add_argument("--since", help="baseline date (YYYY-MM-DD); default: the newest "
-                    "retrospective's period end, else 30 days")
+                         "a declared `git_gate: report` a refusal is printed as "
+                         "a marked report-only line and exits 0")
     cu.set_defaults(fn=cmd_cues)
 
     rk = sub.add_parser("reckon", help="the reckoning: every attention item's "

@@ -119,7 +119,6 @@ function card(c){
   if(c.ready) bits.push(`<span class="tag ok">agent-ready</span>`);
   if(c.fired) bits.push(`<span class="tag warn">review fired ${fmt(c.fired)}</span>`);
   if(c.soon) bits.push(`<span class="tag">trigger ${fmt(c.soon)}</span>`);
-  if(c.cue) bits.push(`<span class="tag">cue owed</span>`);
   if(c.ph) bits.push(`<span class="tag">${c.ph.includes("P") ? "items " : "phases "}${c.ph}</span>`);
   if(c.local) bits.push(`<span class="tag warn">committed locally, not yet published</span>`);
   if(c.bage!=null) bits.push(`<span class="tag ${c.bage>40?"warn":""}" title="Days since the record's body last changed; commits that touched only its frontmatter are not counted.">body unchanged ${c.bage}d</span>`);

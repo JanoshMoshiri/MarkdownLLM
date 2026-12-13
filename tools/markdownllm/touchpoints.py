@@ -5,12 +5,13 @@ pins, plus the literal-reference grep tier. Human-invoked, never hooked.
 
 `candidates` is the companion the deep dive of 2026-08-04 added
 (`inflection-candidates-are-computable`): the cue VERDICT stays human and
-`touchpoints` stays invoked-never-hooked — but the cue QUESTION (does anything
-reason from what was just modified?) is a mechanical predicate, and the
-pre-commit hook asks it in one advisory line. Modified things qualify by
-definition-surface/fan-in; additions, deletions, and renames receive their own
-truthful duplicate/contradiction/removal/path questions. Never blocks, never
-scores, never runs the pass.
+`touchpoints` stays invoked-never-hooked — but the cue QUESTION is a
+mechanical predicate. Additions, deletions, and renames receive their own
+truthful duplicate/contradiction/removal/path questions in one advisory line
+each; never blocks, never scores, never runs the pass. A modification's
+question is the gate's (`cues --staged`): a claim moved in a definition
+surface, or a thing closed under live work — the single point a cue is made
+(cue-at-creation-2026-12-12).
 """
 
 from __future__ import annotations
@@ -19,13 +20,12 @@ import datetime as dt
 import os
 import re
 import subprocess
-from collections import Counter
 from pathlib import Path
 
 from . import clock
 from .model import ISO_RE, load_schema, scan
 from .repository_view import RepositoryView, RepositoryViewError
-from .structural_refs import iter_structural_references, scalar_lexeme
+from .structural_refs import iter_structural_references
 
 
 def cmd_touchpoints(args) -> int:
@@ -103,8 +103,9 @@ def cmd_touchpoints(args) -> int:
     return 0
 
 
-# Types whose entire function is to be reasoned from — modification is a cue
-# candidate regardless of fan-in. Data things qualify by fan-in instead.
+# Types whose entire function is to be reasoned from — the gate's rule 1 asks
+# of them when a claim moves. Data things are asked only when they close under
+# live work (rule 2); the fan-in path retired with the sweep (cue-at-creation).
 # `insight` and `decision` joined at v3.26.1: both meet this set's own
 # criterion (an insight exists only to be reasoned from; a decision is
 # reasoned-from the moment anything cites it), and the operator felt the
@@ -112,19 +113,6 @@ def cmd_touchpoints(args) -> int:
 DEFINITION_SURFACE_TYPES = {"specification", "skill", "guide", "manifesto",
                             "prompt", "workflow-definition", "insight",
                             "decision"}
-FAN_IN_THRESHOLD = 3  # inbound edges at which an ordinary thing is "reasoned-from"
-
-
-def _inbound_counts(corpus) -> Counter:
-    """Inbound edge count per target id: linked_things + structural pointers +
-    provenance pins — the same edge set touchpoints walks, counted."""
-    counts: Counter = Counter()
-    for t in corpus.things:
-        for ref in iter_structural_references(t.meta, cue_only=True):
-            counts[ref.target] += 1
-    return counts
-
-
 def _parse_name_status_z(raw: bytes) -> list[tuple[str, str | None, str]]:
     """Parse ``git diff --name-status -z`` without a line/text boundary.
 
@@ -169,9 +157,10 @@ def cmd_candidates(args) -> int:
     """Advisory, exit 0 always: classify every staged Markdown state.
 
     Additions ask about duplicate ownership/latent contradiction; deletions
-    ask where their dependants go; renames ask about path and identity;
-    modifications qualify by definition-surface or fan-in.  Exposure is named
-    independently because add/change/delete all alter the served face.
+    ask where their dependants go; renames ask about path and identity.
+    A modification's question is the gate's (`cues --staged`, rule 1 and
+    rule 2), not this advisory's.  Exposure is named independently because
+    add/change/delete all alter the served face.
     """
     root = Path(args.path).resolve()
     try:
@@ -201,7 +190,6 @@ def cmd_candidates(args) -> int:
             prior_by_path = {t.path.resolve(): t for t in prior.things}
         except RepositoryViewError:
             pass  # unborn/no HEAD: there can be no committed deletion
-    inbound = None  # computed lazily — most commits touch no reasoned-from thing
     lines: list[str] = []
     for state, old_rel, rel in changes:
         t = by_path.get((root / rel).resolve())
@@ -286,20 +274,6 @@ def cmd_candidates(args) -> int:
                 verb = "change begins publishing"
             lines.append(f"porch: `{t.id}` is exposed — this {verb}; "
                          f"consumers' pins go stale on their next imports-check.")
-        if state in {"A", "R"} or semantic_addition or identity_change:
-            continue  # these states already received truthful cue questions
-        typ = t.meta.get("type")
-        if typ in DEFINITION_SURFACE_TYPES:
-            reason = f"definition surface (`{typ}`)"
-        else:
-            if inbound is None:
-                inbound = _inbound_counts(corpus)
-            n = inbound.get(t.id, 0)
-            if n < FAN_IN_THRESHOLD:
-                continue
-            reason = f"{n} inbound edge(s)"
-        lines.append(f"cue: `{t.id}` is reasoned-from ({reason}) — inflection? "
-                     f"`mdllm touchpoints {t.id}`")
     if lines:
         print("-- change-reconciliation advisories (never blocking) --")
         for ln in lines:
@@ -309,131 +283,22 @@ def cmd_candidates(args) -> int:
 
 # ------------------------------------------------------------------- cues
 # The cue carrier (unattended-cue-carrier-2026-09-12; change-reconciliation.md
-# → The Cue Persists). `candidates` asks the cue question at the commit
-# boundary and the answer goes to stdout — at 3am, to nobody. This reads the
-# same question back off the commit stream so it waits in every session-start
-# digest until a human answers it with a `type: cue` thing. Two halves, one
-# heading:
-#   unanswered — cue things still `open`;
-#   unraised   — reasoned-from things (the predicate `candidates` uses:
-#                definition-surface type or fan-in) modified since the
-#                baseline that no cue thing covers.
-# A cue covers its subject's modifications at and before its `raised_at`
-# commit — by position in the walk; by `created` date when the pin lies
-# outside the window. The floor computes and reports. It never raises a cue
-# and never answers one.
-
-CUE_WINDOW_DAYS = 30  # the baseline for a domain that has never written a retrospective
+# → The Cue Persists), made at the gate (cue-at-creation-2026-12-12). The gate
+# below is the single point a cue is created; what persists is the open cue
+# itself, listed by `mdllm cues` and every session-start digest until its walk
+# is recorded. The floor no longer reads the commit stream back for changes no
+# cue covers: that sweep read cover from the tree, lost it when answered cues
+# were archived, and was retired by the operator's ruling of 2026-12-12.
 
 
-def cue_baseline(corpus) -> tuple[dt.date, str]:
-    """The digest's baseline, public: the cue walk and the archived line
-    (session-start) count from the same day."""
-    return _cue_baseline(corpus)
-
-
-def _cue_baseline(corpus) -> tuple[dt.date, str]:
-    """The date the walk starts from: the newest retrospective's period end
-    (scan 4 answered everything before it), else a fixed window."""
-    newest: dt.date | None = None
-    for t in corpus.things:
-        if str(t.meta.get("type")) != "retrospective":
-            continue
-        for fld in ("period_end", "created"):
-            v = t.meta.get(fld)
-            if isinstance(v, dt.datetime):
-                v = v.date()
-            elif isinstance(v, str) and ISO_RE.match(v):
-                v = dt.date.fromisoformat(v[:10])
-            if isinstance(v, dt.date):
-                newest = max(newest, v) if newest else v
-                break
-    if newest is not None:
-        return newest, "the newest retrospective"
-    return (clock.today() - dt.timedelta(days=CUE_WINDOW_DAYS),
-            f"{CUE_WINDOW_DAYS} days — no retrospective yet")
-
-
-def _modifications_since(root: Path, since: dt.date):
-    """One git walk: ``[(sha, date, [paths modified])]`` newest-first.
-
-    Modifications only — an addition is new on a clean slate (no dependants
-    yet), and a deletion needs no carrier either. Until archive-into-git the
-    reason was that a deletion's dependants dangle into a validate Error; a
-    registered archive no longer does, so the reason is now the rule that
-    admits it: `mdllm archive` removes only a finished thing no live thing
-    references, so it has no live dependant to walk (a finished referrer
-    reads it as Info), and the session-start digest names every archive
-    since the baseline — loud by its own line, not by a cue. A deletion with
-    no register row still dangles into an Error wherever it is referenced.
-    Returns None when git cannot be read, so the caller can say so rather
-    than report an empty set as clean.
-    """
-    try:
-        # Explicit midnight: git reads a bare `--since=YYYY-MM-DD` as that date
-        # at the CURRENT time of day, so on the retrospective's own day the
-        # walk silently skipped every commit that followed it (found 2026-09-13,
-        # the day the baseline moved to today).
-        r = subprocess.run(
-            ["git", "log", "--format=%x1e%H%x00%cs", "--name-status", "-M",
-             f"--since={since.isoformat()}T00:00:00", "--", "."],
-            cwd=root, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=60)
-    except Exception:
-        return None
-    if r.returncode != 0 or r.stdout is None:
-        return None
-    walk: list[tuple[str, dt.date, list[str], list[str]]] = []
-    for record in r.stdout.split("\x1e"):
-        header, _, body = record.partition("\n")
-        if "\x00" not in header:
-            continue
-        sha, _, day = header.strip().partition("\x00")
-        try:
-            when = dt.date.fromisoformat(day.strip())
-        except ValueError:
-            continue
-        modified: list[str] = []
-        added: list[str] = []
-        for line in body.splitlines():
-            if "\t" not in line:
-                continue
-            state, _, rest = line.partition("\t")
-            if state.startswith("M"):
-                modified.append(rest)
-            elif state.startswith("A"):
-                added.append(rest)  # a cue's birth commit — see _covers
-        walk.append((sha.strip().lower(), when, modified, added))
-    return walk
-
-
-def _reasoned_from_reason(t, inbound: Counter) -> str | None:
-    """Why a thing is reasoned-from, or None — the same predicate `candidates`
-    applies at the boundary, so the two surfaces cannot disagree."""
-    typ = str(t.meta.get("type"))
-    if typ in DEFINITION_SURFACE_TYPES:
-        return f"definition surface (`{typ}`)"
-    n = inbound.get(t.id, 0)
-    if n >= FAN_IN_THRESHOLD:
-        return f"{n} inbound edge(s)"
-    return None
-
-
-def cues_report(root: Path, corpus, since: dt.date | None = None) -> dict:
-    """The two halves the digest and `mdllm cues` both print, computed once."""
-    if since is not None:
-        baseline, why = since, "--since"
-    else:
-        baseline, why = _cue_baseline(corpus)
-    walk = _modifications_since(root, baseline)
-
-    open_cues: list[dict] = []
-    by_subject: dict[str, list[dict]] = {}
+def open_cues(corpus) -> list[dict]:
+    """The cue things still `open`, sorted by id: the whole listing."""
+    out: list[dict] = []
     for t in corpus.things:
         if str(t.meta.get("type")) != "cue" or not t.id:
             continue
-        subj = t.meta.get("subject")
-        pin = t.meta.get("raised_at")
+        if str(t.meta.get("status")) != "open":
+            continue
         created = t.meta.get("created")
         if isinstance(created, dt.datetime):
             created = created.date()
@@ -441,197 +306,11 @@ def cues_report(root: Path, corpus, since: dt.date | None = None) -> dict:
             created = dt.date.fromisoformat(created[:10])
         elif not isinstance(created, dt.date):
             created = None
-        try:
-            rel_path = t.path.resolve().relative_to(root).as_posix()
-        except ValueError:
-            rel_path = ""
-        entry = {
-            "id": t.id,
-            "subject": str(subj) if subj else "",
-            "status": str(t.meta.get("status")),
-            "raised_at": (scalar_lexeme(pin).lower()
-                          if isinstance(pin, (str, int)) and not isinstance(pin, bool)
-                          else ""),
-            "created": created,
-            "raised_by": str(t.meta.get("raised_by") or ""),
-            "path": rel_path,
-        }
-        if entry["status"] == "open":
-            open_cues.append(entry)
-        if entry["subject"]:
-            by_subject.setdefault(entry["subject"], []).append(entry)
-
-    unraised: list[dict] = []
-    if walk:
-        order = {sha: i for i, (sha, _, _, _) in enumerate(walk)}
-        # A cue raised IN the same commit as the change it is for cannot pin
-        # that commit (it does not exist yet); it pins the parent, and the
-        # commit that added the cue file is covered by construction.
-        birth: dict[str, int] = {}
-        for i, (_, _, _, added) in enumerate(walk):
-            for rel in added:
-                birth.setdefault(rel, i)
-        for cues in by_subject.values():
-            for c in cues:
-                pin = c["raised_at"]
-                c["pos"] = (next((order[s] for s in order if s.startswith(pin)), None)
-                            if pin else None)
-                c["birth"] = birth.get(c["path"])
-        by_path = {t.path.resolve(): t for t in corpus.things if t.id}
-        inbound: Counter | None = None
-        mods: list[tuple[str, dt.date, str, object, str]] = []
-        for i, (sha, day, paths, _) in enumerate(walk):
-            for rel in paths:
-                t = by_path.get((root / rel).resolve())
-                if t is None or str(t.meta.get("type")) == "cue":
-                    continue
-                if inbound is None:
-                    inbound = _inbound_counts(corpus)
-                reason = _reasoned_from_reason(t, inbound)
-                if reason is None:
-                    continue
-                if any(_covers(c, i, day) for c in by_subject.get(t.id, [])):
-                    continue
-                mods.append((sha, day, rel, t, reason))
-        # The gate's exemption, read back off the stream: a modification that
-        # only recorded a disposition, or only regenerated a block, moved no
-        # claim and is not owed a cue. One batched read of both sides of
-        # every candidate, never one spawn per thing.
-        sides = _blob_pairs(root, [(sha, rel) for sha, _, rel, _, _ in mods]) if mods else []
-        touched: dict[str, dict] = {}
-        for (sha, day, rel, t, reason), pair in zip(mods, sides or [None] * len(mods)):
-            if pair and pair[0] is not None and pair[1] is not None \
-                    and _walkable(pair[0]) == _walkable(pair[1]):
-                continue
-            rec = touched.get(t.id)
-            if rec is None:
-                rec = touched[t.id] = {"subject": t.id, "reason": reason,
-                                       "commits": 0, "latest": day,
-                                       "latest_sha": sha, "earliest": day}
-            rec["commits"] += 1
-            rec["earliest"] = min(rec["earliest"], day)
-        unraised = sorted(touched.values(),
-                          key=lambda r: (-r["commits"], r["subject"]))
-    return {"baseline": baseline, "baseline_why": why,
-            "walk_ok": walk is not None,
-            "open": sorted(open_cues, key=lambda e: e["id"]),
-            "unraised": unraised}
-
-
-def _blob_pairs(root: Path, pairs: list[tuple[str, str]]):
-    """[(text before, text after)] for each (commit, path), read in one
-    `git cat-file --batch`; a side git cannot give is None, and None for the
-    whole list when git cannot be read — the caller then keeps every
-    candidate, never hides one."""
-    reqs: list[str] = []
-    for sha, rel in pairs:
-        reqs += [f"{sha}^:{rel}", f"{sha}:{rel}"]
-    try:
-        r = subprocess.run(["git", "cat-file", "--batch"], cwd=root,
-                           input=("\n".join(reqs) + "\n").encode("utf-8"),
-                           capture_output=True, timeout=60)
-    except Exception:
-        return None
-    if r.returncode != 0:
-        return None
-    out, pos, texts = r.stdout, 0, []
-    for _ in reqs:
-        nl = out.find(b"\n", pos)
-        if nl == -1:
-            return None
-        parts = out[pos:nl].split()
-        pos = nl + 1
-        if len(parts) == 3 and parts[2].isdigit():
-            size = int(parts[2])
-            texts.append(out[pos:pos + size].decode("utf-8", "replace")
-                         if parts[1] == b"blob" else None)
-            pos += size + 1
-        else:
-            texts.append(None)  # missing, ambiguous
-    return [(texts[2 * k], texts[2 * k + 1]) for k in range(len(pairs))]
-
-
-def _covers(cue: dict, position: int, day: dt.date) -> bool:
-    """Does this cue cover a modification at `position` (newest-first) on `day`?
-    In the commit that added the cue itself (a same-commit raise); on the day
-    the cue was created (one ask per subject per day —
-    `the-verdict-is-asked-where-the-change-lands-2026-10-05`); else at or
-    before its `raised_at` commit when that commit is in the walk; else at or
-    before the cue's own `created` date."""
-    if cue.get("birth") is not None and position == cue["birth"]:
-        return True
-    created = cue.get("created")
-    if created is not None and day == created:
-        return True  # one ask per subject per day: the day's later edits are covered
-    pos = cue.get("pos")
-    if pos is not None:
-        return position >= pos
-    return created is not None and day <= created
-
-
-CUE_RAISED_BODY = """---
-id: {cue_id}
-type: cue
-status: open
-version: 1.0
-created: {today}
-subject: {subject}
-raised_at: {sha}
-raised_by: "floor — mdllm cues --raise"
-verdict:
-verdict_reason:
-tags: [cue, raised-mechanically]
----
-
-# Cue: `{subject}` was modified — inflection?
-
-## The Change
-Raised by the floor on {today}: `{subject}` is reasoned-from ({reason}) and
-was modified in {commits} commit(s) since the baseline {baseline} — latest
-{latest} (`{sha7}`) — with no cue covering the change. `mdllm touchpoints
-{subject}` lists what depends on it; `git log -p {sha7}` shows what moved.
-The raise is mechanical (`inflection-candidates-are-computable`); the
-verdict never is (`unattended-cue-carrier-2026-09-12`).
-
-## The Question
-Does this change alter the logical path — a rule, a workflow, a thing the
-domain reasons from — or only how an existing path is expressed?
-(`change-reconciliation.md` → The Driver Names The Inflection.)
-
-## The Answer
-Open. Two verdicts, for a human or for the framework agent citing the ruling
-that already covers it (`framework-agent-closes-settled-cues-2026-09-13`);
-set `verdict`, `verdict_reason` and `status: answered` in one commit:
-
-1. `not-inflection` — the dependants still hold as written; say why.
-2. `inflection` — run the four beats (cue → assimilate → walk → seal) and
-   name the touch points walked and the commit that sealed them.
-"""
-
-
-def raise_cues(root: Path, rep: dict) -> list[Path]:
-    """Write one open `type: cue` thing per unraised subject — the mechanical
-    half of the carrier (`inflection-candidates-are-computable`). The verdict
-    is left empty: a raise is a question, and only a human, or the framework
-    agent citing a ruling, answers it. Never overwrites — a cue already on
-    disk today for that subject is kept, whoever raised it."""
-    today = clock.today().isoformat()
-    cues_dir = root / "things" / "cues"
-    written: list[Path] = []
-    for r in rep["unraised"]:
-        cue_id = f"cue-{r['subject']}-{today}"
-        path = cues_dir / f"{cue_id}.md"
-        if path.exists():
-            continue
-        cues_dir.mkdir(parents=True, exist_ok=True)
-        sha = str(r["latest_sha"])
-        path.write_text(CUE_RAISED_BODY.format(
-            cue_id=cue_id, today=today, subject=r["subject"], sha=sha,
-            sha7=sha[:7], reason=r["reason"], commits=r["commits"],
-            baseline=rep["baseline"], latest=r["latest"]),
-            encoding="utf-8", newline="\n")
-        written.append(path)
-    return written
+        subj = t.meta.get("subject")
+        out.append({"id": t.id, "subject": str(subj) if subj else "",
+                    "created": created,
+                    "raised_by": str(t.meta.get("raised_by") or "")})
+    return sorted(out, key=lambda e: e["id"])
 
 
 # ------------------------------------------------------------- the gate
@@ -646,9 +325,9 @@ def raise_cues(root: Path, rep: dict) -> list[Path]:
 # choice prompt, only for what it may not settle. `--staged --raise` writes
 # the cue with the subject's declared and literal dependants as a checklist —
 # the Assimilate beat done by the floor, the Walk left to the agent, the
-# residue to the human. The four bounds, in code: scope is the definition
-# surfaces only (DEFINITION_SURFACE_TYPES — data things reasoned from by
-# fan-in stay with `cues` and the retrospective's net); depth is one hop (the
+# residue to the human. The four bounds, in code: scope is the gate's two
+# rules (a claim moved in a definition surface; any thing closed under live
+# work — `claim_moved`, `closed_under_live_work`); depth is one hop (the
 # checklist); rate is one walk per subject per day (a cue created today, or
 # in the delta, covers); attendance is the caller's (MDLLM_UNATTENDED: raise
 # the checklist, apply nothing). A change confined to generated blocks is not
@@ -930,8 +609,9 @@ def _untracked(root: Path) -> set[str]:
 
 
 def _inbound_ids(corpus) -> dict[str, list[str]]:
-    """Who depends on whom, by id — the same edge set `_inbound_counts`
-    counts, kept as names so the ask can say which dependants wait."""
+    """Who depends on whom, by id: linked_things, structural pointers and
+    provenance pins (`cue_only` edges), kept as names so the ask can say
+    which dependants wait."""
     out: dict[str, list[str]] = {}
     for t in corpus.things:
         if not t.id:
@@ -1258,7 +938,7 @@ REPORT_ONLY_PREFIX = "mdllm (report-only):"
 # here is the whole edit — the docs follow on the next `mdllm docs`, and the
 # drift gate refuses a commit that forgets it (public-docs-face-build D1).
 GIT_GATE_DEFAULT_AT_FRAMEWORK_ROOT = "block"
-GIT_GATE_DEFAULT_ELSEWHERE = "report"
+GIT_GATE_DEFAULT_ELSEWHERE = "block"   # ruled 2026-12-13 (cue-at-creation-2026-12-12)
 
 
 def git_gate_mode(root: Path) -> tuple[str, str]:
@@ -1268,11 +948,13 @@ def git_gate_mode(root: Path) -> tuple[str, str]:
     `options: {git_gate: report|block}`. Read from HEAD, not from the
     candidate: the gate a commit faces is the one already on record, so no
     commit loosens its own gate, and a flip takes effect from the commit
-    after the one that records it. Undeclared, the framework root (the
-    `.markdownllm` sentinel — the one definition every consumer uses) blocks
-    and every other repository reports: the operator's ruling of 2026-12-02,
-    report-only first in the workspaces, tuned from the counts, the framework
-    root keeps blocking. A declaration that cannot be read, or that names
+    after the one that records it. Undeclared, every repository blocks: the
+    framework root (the `.markdownllm` sentinel) since 2026-12-02, every
+    other repository since the operator's ruling of 2026-12-13
+    (`cue-at-creation-2026-12-12`: "Definitely blocking now"), which ended
+    the report-only rollout once the gate's two rules were its tuning and
+    no sweep remained to list a miss afterwards. A workspace may still
+    declare `report`. A declaration that cannot be read, or that names
     neither mode, blocks: the gate fails closed on its own setting too."""
     root = Path(root).resolve()
     if (root / ".markdownllm").is_file():
@@ -1408,15 +1090,21 @@ def _message_gate(root: Path, code: int, would: str, remedy: str) -> int:
 
 
 def cmd_cues(args) -> int:
-    """Advisory, exit 0 always: the cue question, read back off the commit
-    stream and held until answered. Reports; with `--raise` writes the open
-    cue for each unraised modification — never the verdict. The one
-    exception is `--staged`, the gate's question for the commit in hand,
-    which exits 1 while a definition surface changes with no cue on disk."""
+    """Advisory, exit 0: the open cues, each held until its walk is recorded.
+    The exceptions are `--staged`, the gate's question for the commit in
+    hand, which exits 1 while a claim moved or a thing closed with no cue on
+    record (and writes the cue with `--raise`), and `--message`, the close of
+    a `session-end:` commit. A bare `--raise` is refused (exit 2): the gate
+    is the single point a cue is made (`cue-at-creation-2026-12-12`)."""
     root = Path(args.path).resolve()
     message = getattr(args, "message", None)
     if message:
         return _cmd_cues_message(root, Path(message))
+    if getattr(args, "raise_", False) and not getattr(args, "staged", False):
+        print("mdllm: cues --raise works with --staged only — the gate is the "
+              "single point a cue is made (`cue-at-creation-2026-12-12`); run "
+              "`mdllm cues . --staged --raise` on the commit in hand.")
+        return 2
     view = None
     if getattr(args, "staged", False) and getattr(args, "view", "worktree") == "index":
         try:
@@ -1431,52 +1119,17 @@ def cmd_cues(args) -> int:
         return 2
     if getattr(args, "staged", False):
         return _cmd_cues_staged(args, root, corpus, view)
-    since = None
-    raw = getattr(args, "since", None)
-    if raw:
-        try:
-            since = dt.date.fromisoformat(str(raw))
-        except ValueError:
-            print("mdllm: --since must be a date, YYYY-MM-DD")
-            return 2
-    rep = cues_report(root, corpus, since)
+    rows = open_cues(corpus)
     print(f"## Reconciliation cues — {root}")
-    print(f"baseline: {rep['baseline']} ({rep['baseline_why']})")
-    if not rep["walk_ok"]:
-        print("- (no git history readable here — the unraised half cannot be "
-              "computed; only open cue things are listed)")
-    if rep["open"]:
-        print(f"- **Unanswered ({len(rep['open'])}):** open cue things — a walk "
-              f"is owed on each (the agent walks and marks the `verdict` + "
-              f"`verdict_reason`, `status: answered`; the operator rules on "
-              f"the residue):")
-        for c in rep["open"]:
-            who = f" by {c['raised_by']}" if c["raised_by"] else ""
-            print(f"    - `{c['id']}` on `{c['subject']}` — raised "
-                  f"{c['created'] or '?'}{who}")
-    if rep["unraised"]:
-        print(f"- **Unraised ({len(rep['unraised'])}):** reasoned-from things "
-              f"modified since the baseline with no cue covering the change — "
-              f"raise one (`templates/cue.md.template`) and answer it, or it "
-              f"is answered at the retrospective:")
-        for r in rep["unraised"]:
-            print(f"    - `{r['subject']}` — {r['reason']}; modified in "
-                  f"{r['commits']} commit(s), latest {r['latest']} "
-                  f"({r['latest_sha'][:7]}); `mdllm touchpoints {r['subject']}`")
-    if not rep["open"] and not rep["unraised"]:
-        print("- none — every reasoned-from modification since the baseline is "
-              "covered, and no cue is open.")
-    if getattr(args, "raise_", False):
-        if rep["unraised"]:
-            written = raise_cues(root, rep)
-            print(f"- **Raised ({len(written)}):** open cue thing(s) written — the "
-                  f"verdict is still owed on each; rebuild the indexes "
-                  f"(`mdllm index . rebuild`) and commit them together:")
-            for p in written:
-                print(f"    - {p.relative_to(root).as_posix()}")
-            if len(written) < len(rep["unraised"]):
-                print("    - (a cue already on disk today for a subject was kept, "
-                      "not overwritten)")
-        else:
-            print("- nothing to raise")
+    if not rows:
+        print("- none — no cue is open.")
+        return 0
+    print(f"- **Open ({len(rows)}):** cue things the commit gate raised — a "
+          f"walk is owed on each (the agent walks and marks the `verdict` + "
+          f"`verdict_reason`, `status: answered`; the operator rules on the "
+          f"residue):")
+    for c in rows:
+        who = f" by {c['raised_by']}" if c["raised_by"] else ""
+        print(f"    - `{c['id']}` on `{c['subject']}` — raised "
+              f"{c['created'] or '?'}{who}")
     return 0

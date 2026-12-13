@@ -239,44 +239,31 @@ def _orient_forward(domain: Path, corpus=None) -> list[str]:
 
 def _cue_lines(domain: Path, corpus) -> list[str]:
     """The cue carrier's loud half (unattended-cue-carrier-2026-09-12): every
-    session, until its walk is recorded, the digest names each open cue and each
-    reasoned-from modification no cue covers. The question waits here rather
-    than in anyone's memory — the countermeasure
+    session, until its walk is recorded, the digest names each open cue. The
+    gate is the single point a cue is made (`cue-at-creation-2026-12-12`), so
+    the question waits here as the cue itself, not in anyone's memory and not
+    recomputed from the commit stream — the countermeasure
     `partial-coverage-quiets-the-uncovered-steps` names (make the seam loud),
     applied to the one beat of change-reconciliation the floor cannot do.
     Quiet when healthy; advisory — session start never fails on it."""
     if corpus is None:
         return []
     try:
-        from .touchpoints import cues_report
-        rep = cues_report(domain, corpus)
+        from .touchpoints import open_cues
+        rows = open_cues(corpus)
     except Exception:
         return []
-    open_, unraised = rep["open"], rep["unraised"]
-    total = len(open_) + len(unraised)
-    if not total:
+    if not rows:
         return []
-    lines = [f"- **Reconciliation cues ({total}):** {len(open_)} raised and "
-             f"unanswered, {len(unraised)} modified-and-unraised since "
-             f"{rep['baseline']} — each waits here until its walk is "
-             f"recorded (`mdllm cues .`; the agent walks and marks the "
-             f"`verdict`, the operator rules on the residue):"]
-    shown = 0
-    for c in open_:
-        if shown >= 8:
-            break
+    lines = [f"- **Reconciliation cues ({len(rows)} open):** each waits here "
+             f"until its walk is recorded (`mdllm cues .`; the agent walks and "
+             f"marks the `verdict`, the operator rules on the residue):"]
+    for c in rows[:8]:
         who = f" by {c['raised_by']}" if c["raised_by"] else ""
         lines.append(f"    - `{c['id']}` — open on `{c['subject']}`, raised "
                      f"{c['created'] or '?'}{who}")
-        shown += 1
-    for r in unraised:
-        if shown >= 8:
-            break
-        lines.append(f"    - `{r['subject']}` — modified {r['commits']}× since "
-                     f"{r['earliest']}, no cue ({r['reason']})")
-        shown += 1
-    if total > shown:
-        lines.append(f"    - …and {total - shown} more (`mdllm cues .` lists all).")
+    if len(rows) > 8:
+        lines.append(f"    - …and {len(rows) - 8} more (`mdllm cues .` lists all).")
     return lines
 
 
@@ -287,9 +274,8 @@ def _archive_lines(corpus) -> list[str]:
     if corpus is None or not corpus.archived:
         return []
     try:
-        from .archive import archived_since
-        from .touchpoints import cue_baseline
-        since, why = cue_baseline(corpus)
+        from .archive import archive_baseline, archived_since
+        since, why = archive_baseline(corpus)
         rows = archived_since(corpus, since)
     except Exception:
         return []
