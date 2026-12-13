@@ -376,7 +376,7 @@ class SkillProjectionPort(Protocol):
 
     A workspace skill's source is `skills/<name>/SKILL.md`; the harness reads
     a copy of the whole folder under each destination this port names (for
-    example `.claude/skills`). The adapter owns only WHERE; the neutral
+    example a harness's own skill folder). The adapter owns only WHERE; the neutral
     service (`markdownllm.skills`) copies every skill folder byte for byte,
     and the floor refuses a copy that differs from its source. Copies go to
     every registered destination, not only the selected harness's (operator
