@@ -1,8 +1,8 @@
 ---
 id: skills-as-skills
 type: plan
-status: not-started
-version: 0.4
+status: in-progress
+version: 0.5
 created: 2026-12-13
 priority: high
 tags: [skills, agent-skills, harness, adapters, discovery, workflow, scaffold, refresh, foundation]
@@ -52,6 +52,12 @@ linked_things:
   - id: work-set-on-trust-has-nothing-to-check-against
     relation: references
     notes: "The live behaviour test is the thing to check against."
+  - id: skills-as-skills-2026-12-13
+    relation: implements
+    notes: "The operator's 2026-12-13 rulings, recorded as a decision (Phase 0)."
+  - id: skills-as-skills-phase0-2026-12-13
+    relation: references
+    notes: "Phase 0's live evidence: Claude Code, Codex and the Copilot CLI each found and loaded a workspace skill by description, with both controls; extra frontmatter tolerated."
 ---
 
 # Skills As Skills
@@ -548,15 +554,40 @@ A green floor does not pass this plan. Only the live transcripts do.
 ## 9. Phased build
 
 ### Phase 0 — prove the target before building (tests first)
-- [ ] Hand-make one SKILL.md with full framework frontmatter in a scratch
+- [x] Hand-make one SKILL.md with full framework frontmatter in a scratch
       workspace; record whether Claude Code 2.1.333 lists and loads it.
-- [ ] Same for Codex 0.169.0 at `.agents/skills/`.
-- [ ] Same for GitHub Copilot at `.github/skills/` (the operator runs it in VS Code if it cannot be driven from here).
-- [ ] Run the live test (section 7) with hand-made copies in both harnesses,
+      *Lists and loads it, no warning.*
+- [x] Same for Codex 0.169.0 at `.agents/skills/`. *Loads it, no warning.*
+- [x] Same for GitHub Copilot at `.github/skills/` (the operator runs it in VS Code if it cannot be driven from here).
+      *Driven from here through the Copilot CLI 1.0.51: lists and loads it,
+      no warning. VS Code Copilot is still unproven.*
+- [x] Run the live test (section 7) with hand-made copies in both harnesses,
       with both controls; commit the transcripts as result records.
-- [ ] Write the failing floor tests: name/folder/id, description limits,
+      *Run in all three; all pass; `evidence/skills-as-skills-phase0-2026-12-13.md`.*
+- [x] Write the failing floor tests: name/folder/id, description limits,
       copy currency, `.agents` exclusion, `stages[].skill` resolution.
-- [ ] Record the operator's 2026-12-13 ruling as a `decision`.
+      *`tools/tests/test_skills_as_skills_phase1.py`, `xfail(strict=True)`,
+      also covering `.github` exclusion, the plain third-party skill and
+      `skills_used`.*
+- [x] Record the operator's 2026-12-13 ruling as a `decision`.
+      *`things/decisions/skills-as-skills-2026-12-13.md`.*
+
+**What Phase 0 found that the later phases must take in**
+(`skills-as-skills-phase0-2026-12-13`):
+
+- Top-level framework keys, nested `linked_things` included, are tolerated
+  by all three harnesses. Section 2's `metadata:` fallback is not needed;
+  copies stay byte-identical.
+- The Copilot CLI reads `.github/skills/`, `.claude/skills/` and
+  `.agents/skills/`, deduplicating by name (`.github` wins). Claude Code reads
+  only `.claude/skills/`, Codex only `.agents/skills/`. The `.github` copy
+  stays by ruling until VS Code Copilot is tested.
+- A harness that does not list a skill can still browse to a `SKILL.md` in a
+  small workspace and follow it. The acceptance check is the harness's own
+  skill event, and Phase 2's removed-copies control must account for the
+  `skills/` source being browsable.
+- Today the floor does not walk a plain `SKILL.md` at all (no `id`, so not a
+  thing). Phase 1 must read it as a skill, `id` from `name`.
 
 ### Phase 1 — the shape and the floor
 - [ ] `SkillProjectionPort`; Claude Code and Codex declare destinations.

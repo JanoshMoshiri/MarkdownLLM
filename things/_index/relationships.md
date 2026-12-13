@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-13
-generated: 2026-12-13T17:10:16
-generated_from: HEAD@2accc54
+generated: 2026-12-13T17:11:05
+generated_from: HEAD@5a256ce
 coverage: 431
 framework_version: 3.54.0
 ---
@@ -1539,6 +1539,8 @@ framework_version: 3.54.0
 - skills-as-skills --references--> workflows-emerge-from-use
 - skills-as-skills --references--> agents-cannot-self-install-permission-bearing-hooks
 - skills-as-skills --references--> work-set-on-trust-has-nothing-to-check-against
+- skills-as-skills --implements--> skills-as-skills-2026-12-13
+- skills-as-skills --references--> skills-as-skills-phase0-2026-12-13
 - skills-as-skills-2026-12-13 --informs--> skills-as-skills
 - skills-as-skills-2026-12-13 --implements--> a-trusted-foundation-step-hides-its-gap-under-what-is-built-on-it
 - skills-as-skills-phase0-2026-12-13 --validates--> skills-as-skills
