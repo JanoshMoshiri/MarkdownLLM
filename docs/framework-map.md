@@ -274,7 +274,7 @@ a `(draft)` tag in the drawing above can be checked against it.
 - **`read.thing.md`** (`specification`, `stable`): complements → `write.thing.md`; extends → `thing.md`; references → `reasoning-lenses.md`
 - **`reasoning-lenses.md`** (`specification`, `stable`): no edges to other specs
 - **`retrospective.md`** (`specification`, `stable`): complements → `session-memory.md`, `belief-revision.md`, `git-workflow.md`, `derived-index.md`, `change-reconciliation.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md`
-- **`scalability-guide.md`** (`guide`, `evolving`): complements → `thing-lifecycle.md`, `derived-index.md`; extends → `thing.md`; informs → `read.thing.md`, `write.thing.md`; references → `example-things.md`
+- **`scalability-guide.md`** (`guide`, `evolving`): complements → `thing-lifecycle.md`, `derived-index.md`; extends → `thing.md`; informs → `read.thing.md`, `write.thing.md`; references → `example-things.md` · +1 edge(s) outside the spec layer
 - **`session-memory.md`** (`specification`, `evolving`): complements → `orchestration.md`, `write.thing.md`, `git-workflow.md`, `belief-revision.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md`
 - **`standing-watch.md`** (`specification`, `draft`): complements → `workflow-state.md`, `trigger-specification.md`, `orchestration.md`, `git-workflow.md`, `coordination-claim.md`, `session-memory.md`; extends → `thing.md` · +13 edge(s) outside the spec layer
 - **`thing-lifecycle.md`** (`specification`, `deprecated`): complements → `scalability-guide.md`, `git-workflow.md`; extends → `thing.md`; implements → `llm-driven-systems.manifesto.md`; informs → `read.thing.md`, `write.thing.md`
