@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-13
-generated: 2026-12-13T17:45:39
-generated_from: HEAD@748fd84
-coverage: 438
+generated: 2026-12-13T17:55:25
+generated_from: HEAD@7636be6
+coverage: 439
 framework_version: 3.54.0
 ---
 
@@ -602,6 +602,7 @@ framework_version: 3.54.0
 - cue-thing-specification-2026-12-11-decision-in-force --subject--> thing-specification
 - cue-thing-specification-2026-12-13 --subject--> thing-specification
 - cue-toolbox-2026-12-13 --subject--> toolbox
+- cue-workflow-state-specification-2026-12-13 --subject--> workflow-state-specification
 - cue-write-thing-specification-2026-12-13 --subject--> write-thing-specification
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk

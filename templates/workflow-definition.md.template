@@ -10,6 +10,8 @@ created: [ISO-date]
 stages:
   - id: [first-stage]
     to: [[second-stage]]
+    # skill: [skill-name]   # optional — the workspace skill whose steps this
+    #                       # stage follows (skills/<name>/SKILL.md); must resolve
   - id: [second-stage]
     to: [[third-stage], [first-stage]]   # may loop back
   - id: [third-stage]

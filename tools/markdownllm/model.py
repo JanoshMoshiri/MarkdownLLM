@@ -527,6 +527,20 @@ SKILLS_DIR = "skills"
 SKILL_FILE = "SKILL.md"
 
 
+def stage_skills(stage: object) -> list[str] | None:
+    """A stage's `skill:` as a list of names; None when the shape is wrong.
+
+    One name or a list of names, modelled on `stages[].actor`."""
+    if not isinstance(stage, dict) or "skill" not in stage:
+        return []
+    declared = stage.get("skill")
+    if isinstance(declared, str):
+        return [declared.strip()] if declared.strip() else []
+    if isinstance(declared, list) and all(isinstance(s, str) for s in declared):
+        return [s.strip() for s in declared if s.strip()]
+    return None
+
+
 def is_skill_source(relative: PurePosixPath | Path) -> bool:
     """`skills/<name>/SKILL.md`, corpus-relative: a standard Agent Skill's
     source (skills-as-skills plan). The harness copies live elsewhere."""

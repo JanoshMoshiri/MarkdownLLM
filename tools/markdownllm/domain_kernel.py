@@ -392,8 +392,17 @@ def _dk_workflows(domain: Path, meta: dict,
         types = carrier_types(fm)
         if not types:
             continue
-        stages = [s.get("id") for s in fm.get("stages") or []
-                  if isinstance(s, dict) and isinstance(s.get("id"), str)]
+        from .model import stage_skills
+        stages = []
+        for s in fm.get("stages") or []:
+            if not (isinstance(s, dict) and isinstance(s.get("id"), str)):
+                continue
+            # A stage that names its skill (stages[].skill) says so here, so
+            # following the workflow loads the right procedure; a stage
+            # without one renders exactly as before.
+            names = stage_skills(s) or []
+            stages.append(s["id"] + (f" (skill {', '.join(f'`{n}`' for n in names)})"
+                                     if names else ""))
         kind = "inferred from use" if str(fm.get("origin")) == "inferred" else "authored"
         rows.append(f"- {', '.join(f'`{t}`' for t in types)} → `{fm['id']}` "
                     f"({kind}) — {' → '.join(stages)} · `{rel}`")

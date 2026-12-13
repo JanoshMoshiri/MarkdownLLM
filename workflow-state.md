@@ -2,7 +2,7 @@
 id: workflow-state-specification
 type: specification
 status: evolving
-version: 0.9
+version: 0.10
 created: 2026-06-15
 linked_things:
   - id: thing-specification
@@ -31,7 +31,7 @@ linked_things:
 
 ## What This Specifies
 
-The framework models **knowledge state** richly — insights, conflicts, decisions, provenance, orientation, belief revision. It barely modelled **workflow state**. Workflows existed only as *definitions* (prose in a `*-workflow.skill.md`); there was no representation of a workflow *run* — the state of a multi-stage, multi-session process *instance* as it advances. Run-state had to be reconstructed by hand each session.
+The framework models **knowledge state** richly — insights, conflicts, decisions, provenance, orientation, belief revision. It barely modelled **workflow state**. Workflows existed only as *definitions* (prose in a `*-workflow.skill.md`, the role-skill layout of the time); there was no representation of a workflow *run* — the state of a multi-stage, multi-session process *instance* as it advances. Run-state had to be reconstructed by hand each session.
 
 This spec adds run-state as two framework-reserved types:
 
@@ -141,6 +141,43 @@ executed by an agent and authorised by a human, and collapsing the two would
 let a declaration read as permission. `actor` says who acts; it never says
 who may accept the result. The standing boundary is unchanged — an
 irreversible act stays with the human, and no frontmatter field relocates it.
+
+### `stages[].skill` — the procedure a stage wants, by name
+
+A stage may name the workspace skill whose steps it follows (operator ruling
+`skills-as-skills-2026-12-13`, Q2):
+
+```yaml
+stages:
+  - id: triage
+    to: [fix, closed]
+    skill: triage-a-bug          # one name
+  - id: fix
+    to: [review]
+    skill: [write-a-fix, log-a-bug]   # or a list, as with actor
+```
+
+**What it is.** A pointer from a step of a process to the small, standard
+Agent Skill (`skills/<name>/SKILL.md`, `thing.md` → skill) that holds that
+step's procedure. The definition keeps the *process* — stages, edges, gates;
+the skill keeps the *how* of one step. Neither restates the other.
+
+**What the floor checks.** The shape (a name or a list of names, as `actor`)
+and that every name **resolves** to a skill of the workspace — an unresolved
+name is an Error, because a stage that points at nothing is a step nobody
+can follow. Optional and silent when unused: a definition with no `skill:`
+is untouched.
+
+**What it does.** The session-start digest names the current stage's skill
+beside each open run (for example "— at `triage`, skill `triage-a-bug`"), so the
+session that resumes the run loads the right procedure without being told
+twice; a harness also offers the skill by its own description when the task
+matches. A skill used while doing a stage's work is recorded as any other
+use is — `skills_used` on the thing written, or a `Skill:` line in the commit
+(`write.thing.md`) — and `mdllm skills used` reads it back.
+
+**What it is not.** Not gate authority and not an actor: it names *how*, never
+*who* or *who may accept*.
 
 ## `workflow-run` — The Live Instance
 
@@ -357,6 +394,15 @@ agent's to keep current. Two lines hold for both:
   the inferred workflow keeps the stage and the skip shows as a departure.
 - **An inferred workflow never replaces an authored one.** One type, one
   binding: the floor refuses the second.
+
+**Skills are what emergence reads next.** The commit stream shows how
+things moved; the record of skill use (`skills_used`, `Skill:` lines — read
+by `mdllm skills used`) shows which procedure moved them. A step that keeps
+being done with the same skill is the evidence for writing that skill into
+the stage (`stages[].skill`) when the workflow is written or revised; a skill
+nothing uses is a candidate to let go. Emergence itself does not yet read
+this record mechanically — the record is kept first, so that there is
+something to read when it does.
 
 Built by `workflows-emerge-from-use`; the phases record what is live.
 

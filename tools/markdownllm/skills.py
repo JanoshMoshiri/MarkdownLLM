@@ -41,7 +41,7 @@ from pathlib import Path, PurePosixPath
 
 from .model import (
     ID_RE, SEV_ERROR, SEV_WARNING, SKILL_FILE, SKILLS_DIR,
-    Corpus, Finding, Thing, is_skill_file, parse_frontmatter,
+    Corpus, Finding, Thing, is_skill_file, parse_frontmatter, stage_skills,
 )
 
 NAME_MAX = 64
@@ -87,17 +87,39 @@ def _one_line(text: object) -> str:
     return " ".join(str(text or "").split())
 
 
-def stage_skills(stage: object) -> list[str] | None:
-    """A stage's `skill:` as a list of names; None when the shape is wrong.
+def run_stage_skills(corpus: Corpus, run: Thing) -> tuple[str, list[str]] | None:
+    """For a run — a `workflow-run`, or a thing of a type a definition binds
+    as its carrier (`workflow-state.md` → Carrier Binding) — its current stage
+    and the skill(s) that stage names, or None when there is nothing to say.
 
-    One name or a list of names, modelled on `stages[].actor`."""
-    if not isinstance(stage, dict) or "skill" not in stage:
-        return []
-    declared = stage.get("skill")
-    if isinstance(declared, str):
-        return [declared.strip()] if declared.strip() else []
-    if isinstance(declared, list) and all(isinstance(s, str) for s in declared):
-        return [s.strip() for s in declared if s.strip()]
+    The digest uses it to say which skill the next step wants, so the
+    session that resumes the run loads it without being told twice."""
+    typ = str(run.meta.get("type"))
+    definitions = [t for t in corpus.things
+                   if str(t.meta.get("type")) == "workflow-definition"]
+    defn, stage_id = None, None
+    if typ == "workflow-run":
+        defn_id = run.meta.get("definition")
+        stage_id = run.meta.get("current_stage")
+        defn = next((t for t in definitions if t.id == defn_id), None)
+    else:
+        for d in definitions:
+            carrier = d.meta.get("carrier")
+            if not isinstance(carrier, dict):
+                continue
+            bound = carrier.get("type")
+            bound = [bound] if isinstance(bound, str) else (bound or [])
+            if typ in [str(b) for b in bound]:
+                status = str(run.meta.get("status"))
+                mapping = carrier.get("map") if isinstance(carrier.get("map"), dict) else {}
+                defn, stage_id = d, mapping.get(status, status)
+                break
+    if defn is None or stage_id is None:
+        return None
+    for stage in defn.meta.get("stages") or []:
+        if isinstance(stage, dict) and str(stage.get("id")) == str(stage_id):
+            names = stage_skills(stage) or []
+            return (str(stage_id), names) if names else None
     return None
 
 

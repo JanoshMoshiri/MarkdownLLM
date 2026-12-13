@@ -222,8 +222,19 @@ def _orient_forward(domain: Path, corpus=None) -> list[str]:
                      % (len(conflicts), ", ".join(f"`{c}`" for c in sorted(conflicts))))
     if loops:
         lines.append(f"- **Open loops ({len(loops)}):** forward work still in flight —")
+        from .skills import run_stage_skills
+        by_id = {t.id: t for t in corpus.things}
         for tid, typ, status in sorted(loops)[:15]:
-            lines.append(f"    - `{tid}` ({typ}, {status})")
+            note = ""
+            if tid in by_id:
+                # The stage names its skill (stages[].skill): say so, so the
+                # session resuming the run loads it (skills-as-skills Phase 3).
+                hit = run_stage_skills(corpus, by_id[tid])
+                if hit:
+                    stage, names = hit
+                    note = (f" — at `{stage}`, skill "
+                            + ", ".join(f"`{n}`" for n in names))
+            lines.append(f"    - `{tid}` ({typ}, {status}){note}")
         if len(loops) > 15:
             lines.append(f"    - …and {len(loops) - 15} more (`mdllm validate` lists all).")
     if watched:

@@ -217,3 +217,68 @@ class TestScaffold:
         findings.extend(mdllm.validate_level3(corpus))
         assert [f for f in findings if f.severity == "Error"] == []
         assert any(t.id == "log-a-bug" for t in corpus.things)
+
+
+# ------------------------------------------------------- Phase 3: stages
+
+
+def _definition(root: Path, stages: list, carrier: dict | None = None) -> None:
+    meta = {"id": "bug-loop", "type": "workflow-definition", "status": "draft",
+            "created": "2026-12-13", "stages": stages}
+    if carrier:
+        meta["carrier"] = carrier
+    write(root, "things/workflows/bug-loop.md",
+          thing_text(yaml.safe_dump(meta, sort_keys=False), body="# Bug loop\n"))
+
+
+STAGES = [{"id": "triage", "to": ["fix"], "skill": "log-a-bug"},
+          {"id": "fix", "to": ["done"]},
+          {"id": "done", "to": []}]
+
+
+class TestStageSkill:
+    def test_the_digest_names_the_current_stages_skill_for_a_run(self, tmp_path):
+        from markdownllm.session import _orient_forward
+        _skill(tmp_path)
+        _definition(tmp_path, STAGES)
+        write(tmp_path, "things/runs/run-1.md", thing_text(
+            "id: run-1\ntype: workflow-run\nstatus: active\ncreated: 2026-12-13\n"
+            "definition: bug-loop\ncurrent_stage: triage"))
+        lines = "\n".join(_orient_forward(tmp_path))
+        assert "`run-1` (workflow-run, active) — at `triage`, skill `log-a-bug`" in lines
+
+    def test_a_stage_without_a_skill_adds_nothing(self, tmp_path):
+        from markdownllm.session import _orient_forward
+        _definition(tmp_path, STAGES)
+        write(tmp_path, "things/runs/run-2.md", thing_text(
+            "id: run-2\ntype: workflow-run\nstatus: active\ncreated: 2026-12-13\n"
+            "definition: bug-loop\ncurrent_stage: fix"))
+        lines = _orient_forward(tmp_path)
+        assert "    - `run-2` (workflow-run, active)" in lines
+
+    def test_a_carrier_bound_thing_is_named_through_the_map(self, tmp_path):
+        from markdownllm.session import _orient_forward
+        _skill(tmp_path)
+        write(tmp_path, "things/_schema.yaml", yaml.safe_dump({"types": {
+            "bug": {"statuses": ["new", "fixing", "closed"],
+                    "terminal": ["closed"]}}}))
+        _definition(tmp_path, STAGES,
+                    carrier={"type": "bug", "map": {"new": "triage", "fixing": "fix",
+                                                    "closed": "done"}})
+        write(tmp_path, "things/bugs/bug-1.md", thing_text(
+            "id: bug-1\ntype: bug\nstatus: new\ncreated: 2026-12-13"))
+        lines = "\n".join(_orient_forward(tmp_path))
+        assert "`bug-1` (bug, new) — at `triage`, skill `log-a-bug`" in lines
+
+    def test_the_workflows_block_names_a_stages_skill(self, tmp_path):
+        from markdownllm.domain_kernel import _dk_workflows
+        _definition(tmp_path, STAGES, carrier={"type": "bug"})
+        block = _dk_workflows(tmp_path, {})
+        assert "triage (skill `log-a-bug`) → fix → done" in block
+
+    def test_an_unresolved_stage_skill_is_an_error(self, tmp_path):
+        _definition(tmp_path, STAGES)
+        corpus, _ = mdllm.scan(tmp_path)
+        findings = mdllm.validate_level2(corpus)
+        assert any(f.severity == "Error" and "log-a-bug" in f.message
+                   for f in findings)

@@ -639,8 +639,20 @@ A green floor does not pass this plan. Only the live transcripts do.
       one, in both harnesses.
 
 ### Phase 3 — workflows
-- [ ] `stages[].skill` in workflow-state.md, with the floor check.
-- [ ] Digest line names the current stage's skill.
+- [x] `stages[].skill` in workflow-state.md, with the floor check.
+      *workflow-state.md 0.10: one name or a list, as `actor`; an unresolved
+      name is an Error (built with Phase 1's floor, `skills.py`); not gate
+      authority, not an actor. An emergence note: the record of use is what
+      emergence reads next, kept first so there is something to read. The
+      workflow-definition template carries the optional line.*
+- [x] Digest line names the current stage's skill.
+      *Each open run in the digest reads "— at `stage`, skill `name`" — a
+      `workflow-run` through its `current_stage`, and a carrier-bound thing
+      through its status and the carrier map. The generated "Workflows in
+      force" block names a stage's skill beside the stage. A stage with no
+      skill renders exactly as before (no drift in any existing workspace).*
+- [x] Record of use read back: `mdllm skills used [--since]` reads
+      `Skill:` commit lines and `skills_used` (built in Phase 1, `skills.py`).
 - [ ] Live test: a run at a stage, a fresh session, "continue the run";
       pass = the stage's skill is loaded.
 
