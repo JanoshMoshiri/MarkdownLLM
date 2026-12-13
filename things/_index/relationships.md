@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-13
-generated: 2026-12-13T15:04:30
-generated_from: HEAD@3cc258b
-coverage: 428
+generated: 2026-12-13T15:13:07
+generated_from: HEAD@5bb2696
+coverage: 429
 framework_version: 3.54.0
 ---
 
@@ -1524,6 +1524,21 @@ framework_version: 3.54.0
 - shared-domain-failures-are-a-framework-signal-without-a-path --references--> divergence-is-an-unrouted-decision
 - shared-domain-failures-are-a-framework-signal-without-a-path --complements--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
 - shared-domain-failures-are-a-framework-signal-without-a-path --references--> framework-upward-signal
+- skills-as-skills --derived-from--> a-trusted-foundation-step-hides-its-gap-under-what-is-built-on-it
+- skills-as-skills --references--> vendor-harness-adapter-foundation
+- skills-as-skills --extends--> thing-specification
+- skills-as-skills --extends--> workflow-state-specification
+- skills-as-skills --extends--> domain-refresh-specification
+- skills-as-skills --extends--> read-thing-specification
+- skills-as-skills --extends--> write-thing-specification
+- skills-as-skills --extends--> domain-specification-guide
+- skills-as-skills --references--> glossary
+- skills-as-skills --informs--> a-prerequisite-declared-only-inside-its-target-cannot-gate-it
+- skills-as-skills --informs--> the-operating-layer-has-no-quality-loop
+- skills-as-skills --informs--> emitted-content-is-read-instructed-content-is-economised
+- skills-as-skills --references--> workflows-emerge-from-use
+- skills-as-skills --references--> agents-cannot-self-install-permission-bearing-hooks
+- skills-as-skills --references--> work-set-on-trust-has-nothing-to-check-against
 - some-changes-are-verifiable-only-by-publishing --extends--> portability-claims-need-execution-tests
 - some-changes-are-verifiable-only-by-publishing --derived-from--> run-floor-sprint-2-2026-08
 - some-changes-are-verifiable-only-by-publishing --informs--> floor-structure-residue

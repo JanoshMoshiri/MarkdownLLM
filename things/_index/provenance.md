@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-13
-generated: 2026-12-13T15:04:30
-generated_from: HEAD@3cc258b
-coverage: 153
+generated: 2026-12-13T15:13:07
+generated_from: HEAD@5bb2696
+coverage: 154
 framework_version: 3.54.0
 ---
 
@@ -32,6 +32,9 @@ framework_version: 3.54.0
 
 ## a-true-primitive-is-discovered-not-authored
 - between-sessions-surface-is-real-2026-09-21 (pinned @e0bc244da5572bfe6fef02cf32d0b962222f89e8)
+
+## a-trusted-foundation-step-hides-its-gap-under-what-is-built-on-it
+- skills-as-skills (derived-from)
 
 ## a-well-kept-record-reads-as-a-governed-world
 - estate-retrospective-synthesis-2026-08 (derived-from)
