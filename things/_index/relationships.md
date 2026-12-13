@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-11
-generated: 2026-12-11T20:06:13
-generated_from: HEAD@e9e0223
-coverage: 416
+created: 2026-12-13
+generated: 2026-12-13T17:49:45
+generated_from: HEAD@5233134
+coverage: 417
 framework_version: 3.53.0
 ---
 
@@ -1451,6 +1451,9 @@ framework_version: 3.53.0
 - scalability-guide --complements--> thing-lifecycle-specification
 - scalability-guide --complements--> derived-index-specification
 - scalability-guide --references--> example-things-specification
+- scale-measurement-2026-12-13 --informs--> scalability-guide
+- scale-measurement-2026-12-13 --informs--> limitations-guide
+- scale-measurement-2026-12-13 --references--> archive-into-git-evidence-2026-12-10
 - seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15 --extends--> a2a-conversations-run-on-their-own-branch-2026-10-09
 - seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15 --superseded-by--> a2a-conversations-run-on-their-own-branch-2026-10-09
 - seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15 --extends--> ticket-is-the-ad-hoc-carrier-2026-09-30
