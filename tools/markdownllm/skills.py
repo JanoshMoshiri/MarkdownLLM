@@ -751,6 +751,10 @@ def cmd_skills(args) -> int:
             print(f"skills sync: current ({n} skill(s), "
                   f"{len(skill_copy_dirs())} harness folder(s), shortcuts)")
             return 0
+        # The inventory is part of the same step: AGENTS.md's tier-routing
+        # block lists every skill by name and description, so a skill added
+        # without it would be refused at the commit for a drifted block.
+        _regenerate_inventory(root)
         print(f"skills sync: {n} skill(s) → "
               + ", ".join(f"{d}/" for d in skill_copy_dirs())
               + (" — commit the copies" if report.changed else " — already current"))

@@ -375,3 +375,23 @@ class TestMigrate:
         assert "skills not yet in standard shape: 2 to move" in out
         assert "1 role skill(s) to dissolve" in out
         assert f"mdllm skills migrate {ws}" in out
+
+
+class TestSyncInventory:
+    def test_the_sync_command_regenerates_the_inventory(self, tmp_path, capsys):
+        """Add a skill, run `skills sync`, and the entry file already names it
+        — no separate `domain-kernel` step, no drift refusal at the commit."""
+        from markdownllm.domain_kernel import (build_domain_kernel_blocks,
+                                               domain_kernel_status)
+        from markdownllm.model import parse_frontmatter
+        _git_repo(tmp_path)
+        target = tmp_path / "inv"
+        assert mdllm.cmd_scaffold(_ns(path=str(target), harness="claude")) == 0
+        _skill(target)
+        assert sk.cmd_skills(_ns(path=str(target), skills_action="sync",
+                                 check=False)) == 0
+        text = (target / "AGENTS.md").read_text(encoding="utf-8")
+        assert "- `log-a-bug` — Log a defect" in text
+        meta, _, _ = parse_frontmatter(text)
+        _, drifted = domain_kernel_status(text, build_domain_kernel_blocks(target, meta))
+        assert not drifted
