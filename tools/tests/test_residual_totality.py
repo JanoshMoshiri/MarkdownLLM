@@ -272,13 +272,14 @@ def test_candidates_use_nul_framed_name_status_in_real_git_repo(
     )
     _git(root, "add", "definition.md")
     _git(root, "commit", "-q", "-m", "seed")
-    target.write_text(target.read_text(encoding="utf-8") + "changed\n",
-                      encoding="utf-8")
-    _git(root, "add", "definition.md")
+    # A rename: since cue-at-creation-2026-12-12 `candidates` asks only
+    # A / D / R (the modification question is the gate's), so the real-repo
+    # NUL framing is exercised on the two-path record.
+    _git(root, "mv", "definition.md", "def inition.md")
 
     from markdownllm.touchpoints import cmd_candidates
     assert cmd_candidates(Namespace(path=str(root), view="index")) == 0
-    assert "cue: `definition`" in capsys.readouterr().out
+    assert "moved `definition.md` -> `def inition.md`" in capsys.readouterr().out
 
 
 def test_dependency_guidance_is_exactly_pinned():

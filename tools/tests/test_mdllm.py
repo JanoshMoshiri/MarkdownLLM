@@ -2975,14 +2975,17 @@ def _run_candidates(root, capsys):
     return rc, capsys.readouterr().out
 
 
-def test_candidates_modified_reasoned_from_thing_advises(tmp_path, capsys):
+def test_candidates_modified_fan_in_thing_is_silent(tmp_path, capsys):
+    # cue-at-creation-2026-12-12: the modification question moved into the
+    # commit gate (a claim moved, or a thing closed under live work) and the
+    # fan-in threshold is retired; `candidates` asks A / D / R only.
     root = _seed_candidates_repo(tmp_path)
     p = root / "things" / "spine.md"
     p.write_text(p.read_text(encoding="utf-8") + "\nrevised\n", encoding="utf-8")
     _sync_git(root, "add", "-A")
     rc, out = _run_candidates(root, capsys)
     assert rc == 0
-    assert "cue: `spine`" in out and "3 inbound" in out and "touchpoints spine" in out
+    assert "cue: `spine`" not in out and "inbound" not in out
 
 
 def test_candidates_added_thing_asks_duplicate_and_contradiction_question(tmp_path, capsys):
@@ -3035,7 +3038,8 @@ def test_candidates_modified_exposed_thing_says_it_publishes(tmp_path, capsys):
     assert "porch: `porch-thing` is exposed" in out and "publishes" in out
 
 
-def test_candidates_definition_surface_advises_regardless_of_fanin(tmp_path, capsys):
+def test_candidates_modified_definition_surface_is_left_to_the_gate(tmp_path, capsys):
+    # cue-at-creation-2026-12-12: the gate asks this, not the advisory.
     root = _seed_candidates_repo(tmp_path)
     skill = root / "things" / "askill.md"
     skill.write_text(
@@ -3047,13 +3051,13 @@ def test_candidates_definition_surface_advises_regardless_of_fanin(tmp_path, cap
     _sync_git(root, "add", "-A")
     rc, out = _run_candidates(root, capsys)
     assert rc == 0
-    assert "cue: `a-skill`" in out and "definition surface" in out
+    assert "cue: `a-skill`" not in out
 
 
-def test_candidates_modified_insight_advises_with_zero_fanin(tmp_path, capsys):
-    # v3.26.1 membership fix: an insight exists only to be reasoned from, so a
-    # modified insight cues with NO fan-in requirement (the felt gap: porch-bound
-    # insights edited with no cue). Same contract for `decision`.
+def test_candidates_modified_insight_is_left_to_the_gate(tmp_path, capsys):
+    # v3.26.1 made a modified insight or decision cue with no fan-in; since
+    # cue-at-creation-2026-12-12 the commit gate asks it (rule 1), so the
+    # advisory stays silent on a modification.
     root = _seed_candidates_repo(tmp_path)
     for tid, typ in (("a-lesson", "insight"), ("a-ruling", "decision")):
         f = root / "things" / f"{tid}.md"
@@ -3068,8 +3072,7 @@ def test_candidates_modified_insight_advises_with_zero_fanin(tmp_path, capsys):
     _sync_git(root, "add", "-A")
     rc, out = _run_candidates(root, capsys)
     assert rc == 0
-    assert "cue: `a-lesson`" in out and "definition surface" in out
-    assert "cue: `a-ruling`" in out
+    assert "cue: `a-lesson`" not in out and "cue: `a-ruling`" not in out
 
 
 def test_install_hook_writes_post_commit_leg(tmp_path):
