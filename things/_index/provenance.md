@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-13
-generated: 2026-12-13T17:11:07
-generated_from: HEAD@5a256ce
-coverage: 155
+generated: 2026-12-13T18:46:08
+generated_from: HEAD@049c177
+coverage: 156
 framework_version: 3.54.0
 ---
 
@@ -521,6 +521,9 @@ framework_version: 3.54.0
 
 ## scalability-guide
 - review-substrate-examination-2026-10-24-claude (pinned @68a1d30493c1b8c83a0196bfa7c20720c01849a1)
+
+## scale-measurement-2026-12-13
+- scalability-guide (derived-from)
 
 ## session-end-is-the-least-current-read-of-the-session
 - estate-retrospective-synthesis-2026-08 (derived-from)

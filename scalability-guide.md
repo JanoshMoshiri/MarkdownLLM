@@ -2,7 +2,7 @@
 id: scalability-guide
 type: guide
 status: evolving
-version: 1.5
+version: 1.6
 created: 2026-05-17
 linked_things:
   - id: thing-specification
@@ -17,6 +17,9 @@ linked_things:
     relation: complements
   - id: example-things-specification
     relation: references
+  - id: scale-measurement-2026-12-13
+    relation: derived-from
+    notes: "The measured curves this guide's numbers now come from (2026-12-13). Until then the guide's 200–300 / 1,000 figures were illustrative prose from its first commit, relabelled 'measured' in October."
 ---
 
 # Scalability Guide
@@ -25,23 +28,30 @@ When you start with this framework, everything is simple: you have a few things,
 
 This guide explores the philosophy and practice of scaling this framework to handle complex systems without losing the elegance that makes it powerful.
 
-## The Problem: What Breaks at Scale
+## The Problem: What Grows With Scale
 
-### Scenario: You Have 50 Things
+Nothing breaks at a particular size. Measured on 2026-12-13
+(`evidence/scale-measurement-2026-12-13.md`), the tool ran every command
+against live workspaces of up to 994 things and synthetic ones from 250 to
+10,000. What grows is not one cost but three, and they arrive in this order:
 
-The agent loads all 50 thing files. Reads metadata and narratives. Responds to "What should I focus on?" in a couple seconds. All good.
-
-### Scenario: You Have 200 Things
-
-The agent loads all 200 files. Takes longer. Starts using more tokens. For "What should I focus on?" it takes 10-20 seconds. Productivity tools are getting expensive.
-
-### Scenario: You Have 500 Things
-
-Loading everything feels slow. Each query costs real money. You're asking the agent broad questions like "prioritize my work" and it's loading the full narrative of all 500 things. You feel the friction.
-
-### Scenario: You Have 1000+ Things
-
-This breaks. It's expensive, slow, and inefficient. The agent needs to search or index rather than load everything holistically.
+1. **What a person has to rule on.** Stalled work, conflicts, reconciliation
+   cues, fired triggers and records past their exit wait for a ruling, and the
+   reckoning closes at most ten a day. A workspace of 329 things that had not
+   been tended held about 400 such items; one of 994 that had been tended held
+   far fewer. This queue depends on how a workspace is run more than on its
+   size, and it is the limit real workspaces met first.
+2. **What the agent can hold.** Reading every record's frontmatter (Level 1)
+   measured 280–385 tokens a record, so it fills a 200k-token context at
+   about 600 things and a 1M-token context at about 3,000. The session-start
+   digest grows too: about 6k tokens at 1,000 things, about 31k at 10,000.
+3. **How long the machine takes.** Felt mainly at the commit. On a heavily
+   loaded laptop, a commit's checks took about a minute at 1,000 things and
+   several minutes at 2,500. Most of that growth comes from one check that
+   spawns git per verified import, which is a code fix rather than a design
+   limit; without it, validation took about 15 s at 1,000 and about 100 s at
+   10,000 on the same machine. The absolute seconds are inflated by the load;
+   the ratios are the reliable part.
 
 **The root problem:** Treating all information as equally important, all the time.
 
@@ -57,7 +67,7 @@ This gives you three actionable rules:
 2. **Let the agent choose the level** — The read/write specs already define tiered loading (Level 1: metadata, Level 2: relationships, Level 3: full context). The agent picks the appropriate level based on what you're asking.
 3. **Compress completed work** — Things that are done don't need to occupy the same space as things that are active. Summarise them. The detail is still in git history if you ever need it.
 
-These three rules carry a workspace through the range this guide has measured — comfortable to 200–300 things, workable beyond with tiered loading — without changing the data structure, the file format, or the framework architecture. Near 1,000 active things, read the last section before going further.
+These three rules carry a workspace as it grows without changing the data structure, the file format, or the framework architecture. The sizes in this guide are signals, not thresholds: watch the ruling queue and the agent's context first (above), and read the cost section before reading everything at once stops fitting.
 
 ## Three Approaches to Scaling
 
@@ -90,7 +100,7 @@ Or: "What's my situation with project X?" → Load project X and its linked thin
 - User has to manually specify context
 - For complex queries ("Show me everything blocking my critical path"), context is ambiguous
 
-**When to use:** Starting point. Works up to 200-300 things in a single domain.
+**When to use:** Starting point, and enough for as long as the slice a question needs fits comfortably in the agent's context.
 
 ### Approach 2: Incremental Summarization (Medium Scale)
 
@@ -144,7 +154,7 @@ created: 2026-05-17
 - Need to decide when to summarize
 - Adds another layer of files to manage
 
-**When to use:** When you have 200-500 things and notice patterns of "completed" or "archived" things that clutter current queries.
+**When to use:** When finished work starts to clutter current queries — at whatever size that happens.
 
 > **Note on `type: summary` vs archiving:** Summary things are an informal, manually-maintained mechanism — you decide when to write one and what it covers. Archiving is the formal outflow: a finished thing that nothing live references leaves the tree into git, automatically at the reckoning's close (`thing.md` → Archiving). It replaced `thing-lifecycle.md`'s stub design (deprecated 2026-12-10). Use summary things to condense what is still live; archiving removes what is finished.
 
@@ -200,7 +210,7 @@ Agent:
 - As you use the system at scale, this becomes natural
 
 **Pros:**
-- The most scalable of the three approaches (not measured beyond the largest live workspace, about 555 things)
+- The most scalable of the three approaches. The tool has run against live workspaces up to 994 things and synthetic ones to 10,000; the loading pattern itself has not been compared across sizes
 - Elegant: same files, different loading patterns
 - Evolves naturally from Approach 1
 
@@ -209,7 +219,7 @@ Agent:
 - Needs data discipline (your metadata has to be consistent)
 - Overkill for small systems
 
-**When to use:** When you have 500+ things across multiple domains or complex dependencies; or when you're building this as a long-term personal infrastructure.
+**When to use:** When reading every record's frontmatter would take a large share of the agent's context (at measured frontmatter sizes, about 600 things fills a 200k-token context), across multiple domains or complex dependencies, or when you're building this as long-term personal infrastructure.
 
 ## Scaling Reflexive Behaviour: Derived Indexes
 
@@ -249,9 +259,9 @@ rather than on demand.
 
 You'll know it's time to scale when:
 
-1. **Slowness** — Queries that used to be instant take 15-30 seconds
-2. **Cost** — Each broad query is noticeably expensive
-3. **Frustration** — You're asking the agent to load things you don't actually need
+1. **The queue** — The session-start digest lists more waiting rulings than you close; at ten a day through the reckoning, the backlog stops shrinking
+2. **Context** — Broad questions make the agent read more than it can hold, or the digest itself grows long
+3. **Slowness** — Commits or session starts take long enough that you notice
 4. **Patterns** — You start wanting summaries or snapshots for historical reference
 5. **Complexity** — You have multiple domains and queries often ask across them
 
@@ -261,13 +271,13 @@ These aren't hard thresholds—they're signals that your system has grown and op
 
 Tiered loading reduces cost — it does not eliminate it. Here's what to expect at realistic scale:
 
-**Metadata-only loading (Level 1):** A thing's YAML frontmatter costs **~100–200 tokens** (measured 2026-06-12, tiktoken o200k_base, across the framework corpus and two live domains — per-domain averages ranged 96–204; richer frontmatter such as decision records with pinned inputs sits at the high end). At 200 things, Level 1 alone is roughly 20,000–40,000 tokens — a substantial share of working context before any reasoning begins. At 500 things, 50,000–100,000. At 1,000 things, metadata-only loading alone exceeds most models' useful working context. These figures are measured, not estimated — re-measure on your own corpus rather than trusting them, and expect derived indexes (`derived-index.md`) to become attractive well before the upper end.
+**Metadata-only loading (Level 1):** A thing's YAML frontmatter measured **280–385 tokens** on 2026-12-13 across four live workspaces (`evidence/scale-measurement-2026-12-13.md`); on 2026-06-12 it measured ~100–200 (tiktoken o200k_base, per-domain averages 96–204). Frontmatter grew as records gained links, provenance and dispositions. At the 2026-12-13 sizes, Level 1 alone is roughly 56,000–77,000 tokens at 200 things and fills a 200k-token context at about 600. Re-measure on your own corpus rather than trusting either figure, and expect derived indexes (`derived-index.md`) to become attractive well before that point.
 
 **Session cost:** A typical session that scans metadata, loads relationships for a subset, then deep-dives into 3-5 things might consume 25,000-50,000 tokens at 200-thing scale. At current pricing, this is pennies to tens of pennies per session — but it compounds across daily use.
 
 **The framework's design choice:** This framework deliberately avoids indexing, search, or database layers. The LLM reasons directly over the data. This preserves transparency (no hidden state), portability (no infrastructure), and coherence (the agent sees what it reasons about). The trade-off is that cost scales linearly with domain size, even with tiering. Indexing would make cost sub-linear but would break the principle that the agent's context *is* the data.
 
-**What this means for domain authors:** If your domain will grow beyond 200-300 active things, plan for tiered loading from the start (Approach 1 is sufficient). If it will grow beyond 1,000 active things, consider whether this framework's philosophy — full LLM reasoning over unindexed data — is the right fit, or whether the domain needs infrastructure this framework intentionally does not provide.
+**What this means for domain authors:** Size alone is not the question. Plan for tiered loading (Approach 1 is sufficient) once reading everything no longer fits the agent's context comfortably. Watch the ruling queue sooner than the record count: a workspace whose waiting rulings outgrow ten a day needs tending — archiving finished work, narrowing triggers — before it needs anything structural. If a domain's questions are queries in the database sense (joins, aggregates over many records, sub-second answers), it needs infrastructure this framework intentionally does not provide, at any size.
 
 ## Recommendation: Start Simple, Evolve Naturally
 
@@ -299,4 +309,4 @@ This keeps the framework simple while still enabling complex systems.
 - How do I know which level to load for my query? See `read.thing.md` and `write.thing.md` for guidance.
 - Can I use summaries with my existing domain? Yes. Create a thing with `type: summary` and it works.
 - Should I architect for Approach 3 from day one? No. Start with Approach 1, migrate as needed.
-- What if I want to stay small forever? Great. Approach 1 works indefinitely for systems under 100-200 things.
+- What if I want to stay small forever? Great. Approach 1 works indefinitely while everything fits in the agent's context.

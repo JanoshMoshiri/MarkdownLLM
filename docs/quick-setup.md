@@ -113,5 +113,5 @@ one.
   like day to day, and what stays yours.
 - **[Glossary](glossary.md)** — the plain meaning of every word the framework
   coined.
-- **[Limitations](limitations.md)** — when a notes folder would serve you
-  better.
+- **[Limitations](limitations.md)** — what it is not built for, and how it
+  differs from a notes folder.

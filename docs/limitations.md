@@ -2,22 +2,31 @@
 id: limitations-guide
 type: guide
 status: draft
-version: 1.4
+version: 2.0
 created: 2026-10-18
-tags: [limitations, positioning, when-not-to-use, prior-art, memory-systems]
+tags: [limitations, positioning, design-boundaries, prior-art, memory-systems]
 linked_things:
   - id: review-critical-comparison-2026-10-17-claude
     relation: derived-from
-    notes: "Every competitor fact and every weakness here is that review's finding, cited to its sources; this file is the answer four earlier reviews asked for and the corpus never made."
+    notes: "The survey of other memory systems began as this review's finding, cited to its sources. Since 2.0 the page no longer carries its 'when not to use' list, which was a reviewer's example list never measured."
+  - id: review-memory-systems-reread-2026-11-09-workspace-1
+    relation: references
+    notes: "The 2026-11-09 reread; the survey rows it moved are corrected in place and dated to it."
+  - id: scale-measurement-2026-12-13
+    relation: references
+    notes: "The Measured section's source: live workspaces to 994 things, synthetic to 10,000; the ruling queue bites first."
+  - id: review-substrate-critical-2026-12-09-claude
+    relation: references
+    notes: "Source of the cue-precision count (243 of 341) and of the withdrawal of the notes-folder comparison."
   - id: scalability-guide
     relation: references
-    notes: "The measured range: comfortable to 200–300 records in one workspace; the guide's own limit near 1,000."
+    notes: "How a workspace grows, and what to watch as it does; its numbers come from the 2026-12-13 measurement."
   - id: evidence-and-eval-backlog
     relation: references
-    notes: "The two measurements that would turn the central claim from a hypothesis into a result."
+    notes: "The measurements that would answer what this page lists as not yet known."
   - id: operator-guide
     relation: complements
-    notes: "The operator guide says what the tooling carries for you; this file says when not to pick up the tooling at all."
+    notes: "The operator guide says what the tooling carries for you; this file says what it is not built for."
   - id: glossary
     relation: complements
     notes: "The vocabulary this file avoids is translated there."
@@ -26,154 +35,143 @@ linked_things:
     notes: "The why-not-a-notes-folder answer is this spec's walk and gate, told for a newcomer. Declared 2026-12-03 (public-docs-face-build D1) so a change to the gate's rule walks this page: 4d8da05 changed where the gate refuses and its walk never reached it."
   - id: orchestration-specification
     relation: references
-    notes: "The hard hooks behind 'a refused commit'. Declared with the edge above, for the same reason."
+    notes: "The hard hooks behind the commit checks. Declared with the edge above, for the same reason."
 ---
 
-# Limitations — when not to use this, and why not just a notes folder
+# Limitations — what it is not built for, and why not just a notes folder
 
-This file exists because four commissioned reviews between June and October
-2026 asked the same question and the repository never answered it in one
-place: *why not just `CLAUDE.md` plus a notes folder?* The honest answer has
-two halves. For most people, most of the time, the notes folder is right. What
-follows is the smaller set of situations where it is not, the list of
-situations where this framework is the wrong tool, and what the other systems
-in this field actually do about the one question this framework is built
-around.
+This page says what the framework is not built for, what has been measured
+about its limits, how it differs from a plain notes folder and from the other
+memory systems, and what is still unknown. The first section lists only facts
+about the design. Anything that depends on measurement is in the section
+labelled **Measured**, with its source.
 
-## When not to use this
+**What the checks cover.** The checker (`mdllm`) reads only the workspace's
+own memory files: the records, their frontmatter, their links and the
+questions raised about them, in the workspace's own git repository. It never
+reads or blocks the code, documents or other work you produce with the agent.
+Those live in their own repositories and keep their own conventions.
 
-- **High-volume transactional data.** Every record is a file and every
-  change is a commit. Thousands of writes an hour belong in a database.
-- **Many concurrent writers.** Coordination is by publication to a git
-  remote and by advisory claims with a lease — read and respected, never a
-  lock. Two agents taking turns works; twenty people editing at once does not.
-- **Sub-second latency.** There is no search index by design: a broad
-  question is answered by scanning frontmatter (the derived indexes cache a
-  few signals, not content). At roughly 560 records,
-  `mdllm validate` takes about 27 seconds on one machine. If you need an
-  answer before the next keystroke, this is not the layer that gives it.
-- **Genuinely relational queries.** "Every record linked to X whose status
-  changed in the last month, grouped by owner" is a query. Git and YAML can
-  hold the data; they cannot serve the join.
-- **Corpora past the measured range.** The framework's own guide says one
-  workspace is comfortable to 200–300 records and that near 1,000 the
-  approach — full model reasoning over unindexed files — should be
-  reconsidered. The largest live workspace is about 555 records. Anything
-  that says "10 to 10,000" elsewhere in this repository was the claim before
-  the measurement; the guide is the measured document.
-- **Interfaces without a filesystem.** A chat window that cannot read and
-  write files cannot run this at all.
-- **Anyone who wants contradictions settled automatically.** The framework
-  routes "is this still true" to an operator on purpose: forty years of
-  belief-revision theory say the general case cannot be automated, and the
-  model-only resolvers in the field are retreating from it. If you want a
-  system that quietly decides, pick one that does.
-- **Teams who will not accept a refused commit.** The floor refuses a
-  commit that breaks the workspace's structure, and where the workspace's gate
-  is set to block, one that changes what other records rely on until a
-  recorded question names every dependant
-  ([what runs at every commit](toolbox.md#what-runs-at-every-commit)).
-  That protects the record and repels the newcomer in the same motion. The one
-  non-author operator onboarded so far lost ninety minutes to the vocabulary
-  (hence the [glossary](glossary.md)). Expect that cost.
+## What it is not built for, by design
+
+Each line below describes how the framework is built. None of them is a
+prediction about how it performs.
+
+- **Joins and relational queries.** "Every record linked to X whose status
+  changed last month, grouped by owner" is a database query. Records are
+  markdown files with YAML frontmatter. The derived indexes cache a few
+  signals to steer attention. Nothing here joins, aggregates or runs a query
+  language.
+- **Sub-second answers from the checks.** The checks run when you commit, not
+  when you read. Reading a record is reading a file. Validating the workspace
+  is a commit-time step that takes seconds and grows with the workspace. It
+  is not something you put on a request path.
+- **No filesystem, no git.** The agent reads and writes files, and git holds
+  the history. A chat window or a bare API call that cannot touch files cannot
+  run the framework. `mdllm mcp-serve` can serve a workspace's exposed records
+  read-only over MCP, but it cannot write to them or run the checks.
+- **High-volume transactional data.** Every record is a file and every change
+  is a commit. Streams of writes, such as events, orders or telemetry, belong
+  in a database. A record here can describe or link to that data.
+- **Several writers on one record at the same moment.** People and agents
+  share a workspace the way they share any git repository. Each works in their
+  own clone and publishes to a shared remote, and they take turns. An advisory
+  claim (`held_by`, with an optional lease) marks who is working on a record.
+  It is respected, not enforced as a lock. Two writers editing the same file at
+  the same moment is the case git does not resolve for you, here or anywhere
+  else.
+- **Contradictions settled without a person.** When a record others rely on
+  changes, the agent walks the records that depend on it and settles what it
+  can. What it may not settle goes to a person, and the question stays open
+  until that person rules on it. If you want a system that decides quietly in
+  the background, several of the systems surveyed below do that.
+
+## Measured
+
+- **Size.** Read-only measurement on 2026-12-13
+  ([evidence](../evidence/scale-measurement-2026-12-13.md)). Every command ran
+  on real workspaces of up to 994 records and on synthetic workspaces of 250
+  to 10,000. Nothing broke. The limit real workspaces hit first was how much a
+  person can rule on, not the number of records. The reckoning closes at most
+  ten rulings a day. One untended workspace of 329 records held about 400
+  waiting items, while a tended one of 994 held far fewer. Next comes what the
+  agent can hold: reading every record's frontmatter filled a 200k-token
+  context at about 600 records. Commit time grows mostly because of one check
+  that the code can fix. The timings were taken on a heavily loaded machine,
+  so the ratios between sizes are reliable and the absolute seconds are high.
+  How to work as a workspace grows: [scalability guide](../scalability-guide.md).
+- **The reconciliation question's precision.** Of 341 answered cues counted on
+  2026-12-09, 243 (71%) were ruled "not an inflection"
+  ([review](../reviews/REVIEW-substrate-critical-2026-12-09-claude.md)). Most
+  of the questions the commit check raises turn out to need no change. That is
+  the price of the check until its trigger is narrowed.
 
 ## Why not `CLAUDE.md` plus a notes folder
 
-For one person, one project, and memory that only needs to last a few weeks:
-use the notes folder. It is cheaper, it is what the harness vendors ship, and
-nothing here will beat it on speed.
+A notes folder costs less. Nothing checks a commit, and nothing asks a
+question when a note changes. This framework adds one specific thing on top.
 
-The folder fails in one specific way, and it fails silently. Suppose a
-workspace holds a rule others reason from — a VAT threshold, an escalation
-route in a procedure, a definition of "done" for a stage — and seven other
+Suppose a workspace holds a rule that other records reason from, such as a
+VAT threshold, an escalation route or a definition of "done", and seven other
 notes were written against it. The rule changes. In a notes folder nothing
-knows that the seven exist. The agent reads whichever note it opens, and the
-harness documentation is candid about what happens when notes disagree: it
-"may pick one arbitrarily". With the floor installed, the rule is a
-*definition surface*: the commit that changes it asks a question naming the
-seven dependants, and where the workspace's gate is set to block it waits
-until that question is on record
-([what runs at every commit](toolbox.md#what-runs-at-every-commit));
-the agent reads each one and marks
-it as still holding, revised, or needing an operator's ruling; the question
-persists, re-listed at every session start, until it is answered;
-the operator rules on the one the agent may not settle; and the ruling is
-committed. That is the whole difference. It costs a file per question and a
-slower commit, and it is only worth paying when the record will be reasoned
-from for longer than anyone will remember writing it.
+knows the seven exist. The agent reads whichever note it opens. When notes
+disagree, the harness documentation says the model "may pick one
+arbitrarily". With the floor installed, the rule is a *definition surface*.
+The commit that changes it raises a question naming the seven dependants. The
+agent reads each one and marks it as still holding, revised, or needing a
+ruling. The commit waits until that question is on record, and an open
+question is listed again at every session start until it is answered. Every
+repository blocks by default; a workspace can choose to have the gate only
+report and let the commit through
+([what runs at every commit](toolbox.md#what-runs-at-every-commit)). The cost
+is a file per question and a slower commit.
 
-## What the others do about "is it still true"
+**Not compared.** No measurement has compared this framework with a notes
+folder. That comparison was withdrawn from the evaluation programme on
+2026-11-08, and nothing schedules it
+([review](../reviews/REVIEW-substrate-critical-2026-12-09-claude.md)).
 
-The field does not leave the question open; it answers it in ways this
-framework deliberately does not. Facts as read on 2026-10-17 and 2026-10-18,
-with sources in the [critical comparison](../reviews/REVIEW-critical-comparison-2026-10-17-claude.md):
+## What other memory systems do about "is it still true"
 
-- **Mem0** mechanised the question in 2025 as a model choosing add, update,
-  delete or no-op against similar memories — and in April 2026 retreated to
-  single-pass, add-only extraction, "nothing is overwritten", with staleness
-  "left to application-layer decisions".
-- **Zep / Graphiti** keeps every fact bi-temporal: when it was true in the
-  world and when the system knew it. New information invalidates old facts
-  rather than deleting them. The decision is the model's; no operator step.
-- **Letta** rebuilt memory in 2026 as git-backed markdown with background
-  "dreaming" passes that consolidate and update memory and, in its own words,
-  do not ask for approval.
-- **Claude Code** treats `CLAUDE.md` and its auto-memory as advisory context;
-  when files contradict, the model "may pick one arbitrarily", and
-  `/doctor prompt-audit` proposes fixes without recording the question.
-- **GitHub Copilot Memory** stores each repository fact with a code citation
-  and re-verifies the citation against the current branch before use; memories
-  expire after 28 days idle.
-- **Karpathy's LLM wiki** has a lint step the user invokes that reports
-  "contradictions between pages, stale claims that newer sources have
-  superseded", and forgets the report.
-- **Hermes Agent** keeps a 2,200-character memory page the agent rewrites
-  itself and skills it patches as it uses them; nothing validates or versions
-  a write, and the one independent benchmark names replacing outdated state
-  as its weakest step.
+A dated survey, corrected in place: each row states the system as last read,
+and the read date is on the row. All rows come from model-authored web reads
+in the [critical comparison](../reviews/REVIEW-critical-comparison-2026-10-17-claude.md)
+(2026-10-17/18) and the [reread](../reviews/REVIEW-memory-systems-reread-2026-11-09-workspace-1.md)
+(2026-11-09). None has been checked since its date, and vendors move fast.
 
-*Reread 2026-11-08* (`reviews/REVIEW-memory-systems-reread-2026-11-09-workspace-1.md`):
-three of those facts moved. Mem0's Platform now runs a background "Dream"
-pass whose Supersede step retires facts into labelled history, while its own
-evaluation page still calls knowledge update "the hardest category for an
-additive, ADD-only architecture." Copilot Memory's expiry reads 90 days by
-default (7–180 configurable) on the current concept page, and a "Dreaming"
-pass in public preview edits memories and proposes pull requests to
-instruction files, without undo. Hermes gained a write-approval gate
-(default off) and then made its instruction files, skills and memory stores
-always require approval. Codex, absent from the first reading, now has a
-background two-phase memory with usage decay. The general movement is that
-four vendors run a model over the memory while nobody is watching, and the
-operator gates appearing are at *write* time, on security grounds, off by
-default — none at the moment a definition others depend on changes.
+| System | What it does | Read |
+|---|---|---|
+| **Mem0** | Platform runs a background "Dream" pass whose Supersede step retires facts into labelled history. Its own evaluation page still calls knowledge update "the hardest category" for its add-only architecture. | 2026-11-09 |
+| **Zep / Graphiti** | Keeps every fact bi-temporal: when it was true in the world and when the system knew it. New information invalidates old facts instead of deleting them. The model decides, with no operator step. | 2026-10-17 |
+| **Letta** | Git-backed markdown memory with background "dreaming" passes that consolidate and update it, without asking for approval. | 2026-10-17 |
+| **Claude Code** | `CLAUDE.md` and auto-memory are advisory context. When files contradict, the model "may pick one arbitrarily". Auto-memory files carry a `modified` stamp, and `/doctor prompt-audit` proposes edits without recording the question. | 2026-11-09 |
+| **GitHub Copilot Memory** | Stores each repository fact with a code citation and re-verifies it before use. Memories expire after 90 days by default (7–180 configurable). A "Dreaming" preview edits memories and proposes pull requests to instruction files, without undo. | 2026-11-09 |
+| **Codex** | Background two-phase memory (extraction, then consolidation) with "supporting evidence" per memory and usage-driven decay; off by default. | 2026-11-09 |
+| **Karpathy's LLM wiki** | A lint step the user invokes reports contradictions and stale claims, then forgets the report. | 2026-10-17 |
+| **Hermes Agent** | A small memory page the agent rewrites itself, and skills it patches as it uses them. A write-approval setting was added, and protected files (instruction files, skills, memory stores) now always require approval, on security grounds. | 2026-11-09 |
 
-What this framework does, and no surveyed system does, is refuse to let a
-model settle that question silently: the walk, the persisted cue, the pinned
-decision, the operator's residue. What it does not do, and several of them do:
-retrieve at scale, model when a fact was true as distinct from when it was
-recorded, run without a filesystem, or consolidate in the background without
-asking.
+As of those dates, several of these systems run a model over the memory while
+nobody is watching. The human gates that have appeared sit at *write* time and
+exist for security reasons. None sits at the moment a record that others
+depend on changes. That is where this framework puts its gate. The agent walks
+the dependants, the open question persists until someone answers it, and
+decisions are pinned to the commits they were read from. In return the
+framework does not retrieve at scale, does not model when a fact was true as
+distinct from when it was recorded, does not run without a filesystem, and
+does not consolidate in the background without asking.
 
 ## What is not yet known
 
-- **Which parts of the structure do the work.** Since 2026-11-08 this is the
-  question the eval programme asks: with model, facts and the knowledge layer
-  held constant, does removing the computed session-start digest, or the
-  status on every record, or the change gate, cost anything measurable? No
-  cycle has run. The older question — whether a smaller model with this
-  structure matches a larger one without it — rested on one evaluation whose
-  reasoning core saturated and is set aside as a corollary, not re-proved.
-- **Whether the coherence claim holds over time.** The longitudinal
-  measurement — seeded definition changes and contradictions across many
-  sessions, this framework against a plain notes folder, detection rate and
-  false positives — is designed and not yet run.
+- **Which parts of the structure do the work.** Since 2026-11-08 the
+  evaluation programme has asked one question. With the model, the facts and
+  the knowledge layer held constant, does removing the session-start digest,
+  the status on every record, or the change gate cost anything measurable? A
+  baseline exists. No removal cycle has run yet.
 - **Whether anyone else can run it.** All evidence of the mechanisms in use
   comes from one author's workspaces. No independent operator has scaffolded a
-  workspace from the public repository alone and reached a validated commit on
-  record.
-- **Whether the reconciliation cue pays for itself.** Of the first 173 cues,
-  78% were ruled "not an inflection". That is the mechanism's precision until
-  its trigger is narrowed.
+  workspace from the public repository alone and reached a validated commit
+  on record.
 
-If any of these matter to your decision, wait for the measurement or run it
-yourself — the fixtures are in `evals/`.
+If either matters to your decision, wait for the measurement or run it
+yourself. The fixtures are in `evals/`. The words this page avoids are
+translated in the [glossary](glossary.md).

@@ -1,9 +1,12 @@
 # Codex Cloud workspace adapter
 
-> **Status: paused** (2026-10-20). The framework half shipped in 3.49.0; adopting
-> it in a primary repository and the live cloud acceptance run are the operator's
-> and wait for the next cloud task (`codex-cloud-workspace`,
-> `codex-cloud-conversational-launcher`).
+> **Status (2026-12-13):** a saved Codex Cloud environment pinned to 3.52.0
+> mounts the workspace and the framework side by side (the sibling layout,
+> `05750ec`), and `cloud start` works when the agent runs it. Startup does not
+> yet run on its own: an ordinary task answered before it. Contract receipt on
+> an ordinary task, hooks, private Git and publication are still unverified
+> (`evidence/codex-cloud-live-task-2026-12-13.md`, relayed from the Codex
+> seat). Plans: `codex-cloud-workspace`, `codex-cloud-conversational-launcher`.
 
 Codex selects one GitHub repository as its primary checkout. The cloud adapter
 surrounds that checkout with a pinned public MarkdownLLM framework and assembles

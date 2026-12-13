@@ -161,19 +161,31 @@ These are the adapters the tool registers, read from its registry. Registration 
 
 ### What each adapter has been shown to do
 
-- **`claude-code`** — Claude Code. Verified: entry file, lifecycle hooks,
-  adapter-free floor; `/orient` accepted on 2.1.283.
+- **`claude-code`** — Claude Code CLI and desktop. Verified: entry file,
+  lifecycle hooks, adapter-free floor; `/orient` accepted on 2.1.283.
   [Root dispatch](evidence/claude-phase6-no-adapter-and-root-2026-08-16.md) ·
   [no-adapter probe](evidence/claude-no-adapter-entry-probe-2026-08-17.md) ·
-  [session start](things/plans/session-start-hardening.md)
+  [session start](things/plans/session-start-hardening.md).
+  Claude Code on the web: one first-hand session on the framework root; the
+  entry file and the session-start hook worked with no setup, and the shallow,
+  hookless cloud clone it found is now repaired at session start. The
+  disclosure-boundary file stays local, so that check does not run there
+  ([first session](evidence/claude-code-cloud-first-session-2026-09-24.md)).
 - **`codex`** — Codex CLI: verified on 0.147.0, Windows 11
   ([live dispatch](evidence/codex-cli-live-dispatch-2026-08-14.md) ·
   [acceptance](evidence/codex-phase6-post-6r-acceptance-2026-08-16.md)).
   Codex desktop: verified on the named builds, framework and nested
   workspaces ([operator acceptance](evidence/codex-gate-7-0b-qms-operator-acceptance-2026-08-18.md)).
-  Codex Cloud: framework half shipped; live acceptance paused
-  ([adapter](adapters/codex-cloud.md)).
-- **`cowork`** — Cowork. Adapter registered; live verification open.
+  Codex Cloud, through `mdllm cloud`: a saved environment pinned to 3.52.0
+  mounts the workspace and the framework side by side, and `cloud start`
+  works when the agent runs it. Startup does not yet run on its own: an
+  ordinary task answered before it
+  ([live task, relayed](evidence/codex-cloud-live-task-2026-12-13.md) ·
+  [adapter](adapters/codex-cloud.md)).
+- **`cowork`** — Cowork. One run in a remote cloud sandbox, graded partial:
+  the skill started, the floor blocked bad commits and publication was
+  guarded, but the contract arrived cut short and its receipt was not proven.
+  The local transport has not been run; the work is paused.
   [Remote evidence](evidence/cowork-remote-phase5-evidence-2026-08-19.md)
 - **`openclaw`** — OpenClaw. Adapter built and accepted locally; package not
   yet published. [Integration](integrations/openclaw/README.md)
@@ -207,7 +219,9 @@ it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
   aside as the claim to prove on 2026-11-08
   ([the ruling](things/decisions/the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08.md)).
 - **Not yet shown:** use by anyone outside the author's own workspaces, and
-  coherence held over months measured against a plain notes folder.
+  coherence held over months measured against a plain notes folder. That
+  comparison was withdrawn from the eval programme on 2026-11-08, so nothing
+  is scheduled to show it.
 
 ## Read next
 
@@ -215,7 +229,7 @@ it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
 |---|---|
 | [20-minute setup](docs/quick-setup.md) | install, one sentence, your first workspace and a workflow |
 | [Glossary](docs/glossary.md) | every coined word, its plain name, its prior art |
-| [Limitations](docs/limitations.md) | when not to use this, and what the other memory systems do |
+| [Limitations](docs/limitations.md) | what it is not built for, what has been measured, and what the other memory systems do |
 | [Operator guide](docs/operator-guide.md) | the steady state: what the tooling carries for you, and what is still yours |
 | [Toolbox](docs/toolbox.md) | every subcommand, what runs at every commit, the harness adapters |
 | [Several workspaces](docs/estate-mechanics.md) | sync, publication and change across repositories |
@@ -225,8 +239,8 @@ it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
 
 ## FAQ
 
-**Why not just a `CLAUDE.md` and a notes folder?** Often you should —
-[limitations](docs/limitations.md) says when. The folder fails one specific way:
+**Why not just a `CLAUDE.md` and a notes folder?** A notes folder costs less;
+[limitations](docs/limitations.md) says what this adds. The folder fails one specific way:
 when a rule changes, nothing knows which notes relied on it, and the agent reads
 whichever it opens. Here the commit that changes the rule asks which notes
 relied on it, and where the workspace's gate is set to block it waits until a

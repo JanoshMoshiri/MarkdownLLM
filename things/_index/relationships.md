@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-13
-generated: 2026-12-13T18:08:44
-generated_from: HEAD@1933e20
-coverage: 440
+generated: 2026-12-13T18:46:08
+generated_from: HEAD@049c177
+coverage: 445
 framework_version: 3.54.0
 ---
 
@@ -422,6 +422,7 @@ framework_version: 3.54.0
 - codex-cloud-conversational-launcher --references--> git-workflow-specification
 - codex-cloud-git-boundary-2026-09-27 --informs--> codex-cloud-workspace
 - codex-cloud-git-boundary-2026-09-27 --informs--> interface-specification
+- codex-cloud-live-task-2026-12-13 --extends--> codex-cloud-git-boundary-2026-09-27
 - codex-cloud-workspace --references--> cowork-adapter
 - codex-cloud-workspace --implements--> framework-discovery-specification
 - codex-cloud-workspace --implements--> git-workflow-specification
@@ -588,15 +589,18 @@ framework_version: 3.54.0
 - cue-domain-refresh-specification-2026-12-13 --subject--> domain-refresh-specification
 - cue-domain-specification-guide-2026-12-13 --subject--> domain-specification-guide
 - cue-estate-mechanics-guide-2026-12-13 --subject--> estate-mechanics-guide
+- cue-first-hour-guide-2026-12-13 --subject--> first-hour-guide
 - cue-framework-discovery-specification-2026-12-13 --subject--> framework-discovery-specification
 - cue-framework-map-2026-12-13 --subject--> framework-map
 - cue-git-workflow-specification-2026-12-13 --subject--> git-workflow-specification
 - cue-glossary-2026-12-13 --subject--> glossary
+- cue-limitations-guide-2026-12-13 --subject--> limitations-guide
 - cue-llm-driven-systems-manifesto-2026-12-13 --subject--> llm-driven-systems-manifesto
 - cue-orchestration-specification-2026-12-13 --subject--> orchestration-specification
 - cue-peer-loops-2026-12-07 --subject--> peer-loops
 - cue-read-thing-specification-2026-12-13 --subject--> read-thing-specification
 - cue-retrospective-specification-2026-12-13 --subject--> retrospective-specification
+- cue-scalability-guide-2026-12-13 --subject--> scalability-guide
 - cue-session-memory-specification-2026-12-13 --subject--> session-memory-specification
 - cue-substrate-native-a2a-2026-12-07 --subject--> substrate-native-a2a
 - cue-thing-specification-2026-12-11 --subject--> thing-specification
@@ -1061,6 +1065,9 @@ framework_version: 3.54.0
 - lifecycle-output-truncation-2026-08-14 --documents--> vendor-harness-adapter-foundation
 - lifecycle-output-truncation-2026-08-14 --derived-from--> claude-gate-5r5-acceptance-2026-08-13
 - limitations-guide --derived-from--> review-critical-comparison-2026-10-17-claude
+- limitations-guide --references--> review-memory-systems-reread-2026-11-09-workspace-1
+- limitations-guide --references--> scale-measurement-2026-12-13
+- limitations-guide --references--> review-substrate-critical-2026-12-09-claude
 - limitations-guide --references--> scalability-guide
 - limitations-guide --references--> evidence-and-eval-backlog
 - limitations-guide --complements--> operator-guide
@@ -1484,6 +1491,10 @@ framework_version: 3.54.0
 - scalability-guide --complements--> thing-lifecycle-specification
 - scalability-guide --complements--> derived-index-specification
 - scalability-guide --references--> example-things-specification
+- scalability-guide --derived-from--> scale-measurement-2026-12-13
+- scale-measurement-2026-12-13 --informs--> scalability-guide
+- scale-measurement-2026-12-13 --informs--> limitations-guide
+- scale-measurement-2026-12-13 --references--> archive-into-git-evidence-2026-12-10
 - seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15 --extends--> a2a-conversations-run-on-their-own-branch-2026-10-09
 - seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15 --superseded-by--> a2a-conversations-run-on-their-own-branch-2026-10-09
 - seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15 --extends--> ticket-is-the-ad-hoc-carrier-2026-09-30
