@@ -215,7 +215,7 @@ it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
 |---|---|
 | [20-minute setup](docs/quick-setup.md) | install, one sentence, your first workspace and a workflow |
 | [Glossary](docs/glossary.md) | every coined word, its plain name, its prior art |
-| [Limitations](docs/limitations.md) | when not to use this, and what the other memory systems do |
+| [Limitations](docs/limitations.md) | what it is not built for, what has been measured, and what the other memory systems do |
 | [Operator guide](docs/operator-guide.md) | the steady state: what the tooling carries for you, and what is still yours |
 | [Toolbox](docs/toolbox.md) | every subcommand, what runs at every commit, the harness adapters |
 | [Several workspaces](docs/estate-mechanics.md) | sync, publication and change across repositories |
@@ -225,8 +225,8 @@ it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
 
 ## FAQ
 
-**Why not just a `CLAUDE.md` and a notes folder?** Often you should —
-[limitations](docs/limitations.md) says when. The folder fails one specific way:
+**Why not just a `CLAUDE.md` and a notes folder?** A notes folder costs less;
+[limitations](docs/limitations.md) says what this adds. The folder fails one specific way:
 when a rule changes, nothing knows which notes relied on it, and the agent reads
 whichever it opens. Here the commit that changes the rule asks which notes
 relied on it, and where the workspace's gate is set to block it waits until a

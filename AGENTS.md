@@ -142,7 +142,7 @@ into a second file always eventually does.
 | How publication, reconciliation and cadence interact — the three radii, diagrammed | `docs/estate-mechanics.md` |
 | Meeting a coined word; mapping the vocabulary to its standard name and prior art | `docs/glossary.md` |
 | Writing or checking a derived figure — the `computed:` grammar, `mdllm calc` | `docs/calculation-reference.md` |
-| Whether this is the right tool at all; "why not `CLAUDE.md` plus a notes folder"; what other memory systems do about staleness | `docs/limitations.md` |
+| What the framework is not built for; what has been measured about its limits; "why not `CLAUDE.md` plus a notes folder"; what other memory systems do about staleness | `docs/limitations.md` |
 
 **Session cost:** the kernel's introduction cut Tier 0 to roughly a fifth of the pre-kernel Tier 0+1 load (the dated measurements live in CHANGELOG 3.2.0). Full-spec loads are per-file and on-demand. Measure with `python tools/mdllm.py tokens`; do not assert costs in prose.
 
@@ -219,7 +219,7 @@ The framework defines itself through these interconnected specifications:
 - **docs/framework-map.md** — Visual architecture map (Mermaid): the five-band elevation, the spec-layer dependency graph, and the mdllm subcommand → spec mapping. Derived from frontmatter links, `mdllm --help`, and the tier table; the frontmatter wins on disagreement. (`type: guide`, `status: draft`)
 - **docs/glossary.md** — Human-facing: every coined word (thing, floor, walk, cue, reckoning, seat, estate, porch …) with its plain name, its nearest prior art, and the spec that defines it. The translation table the first non-author operator needed and did not have. (`type: guide`, `status: draft`)
 - **docs/calculation-reference.md** — Human-facing reference: the grammar of `computed:` — targets, expressions, the functions and operators `mdllm calc` evaluates, and strict mode. Reference material, never loaded at session start; the rule itself lives in thing.md, validate.thing.md and provenance.md. Given frontmatter on 2026-12-05 so the floor, the map and this catalog can see it. (`type: guide`, `status: evolving`)
-- **docs/limitations.md** — Human-facing: when not to use this framework, the honest answer to "why not `CLAUDE.md` plus a notes folder", what Mem0, Zep, Letta, Claude Code, Copilot, Karpathy's wiki and Hermes each do about "is it still true", and what is not yet measured. (`type: guide`, `status: draft`)
+- **docs/limitations.md** — Human-facing: what the framework is not built for, by design (facts about the design, never predictions); a labelled *Measured* section (scale, cue precision) citing its evidence; the honest answer to "why not `CLAUDE.md` plus a notes folder"; a dated survey, corrected in place, of what Mem0, Zep, Letta, Claude Code, Copilot, Codex, Karpathy's wiki and Hermes each do about "is it still true"; and what is not yet known. States that the checker covers the workspace's own memory files only. (`type: guide`, `status: draft`)
 
 ### Deprecated
 - **thing-lifecycle.md** — Rolling window, disposition to stubs, rehydration from git history, manifest index — the design once foreseen for the 200–300 thing ceiling. Superseded 2026-12-10 by archive-into-git (`thing.md` → Archiving): a finished thing nothing live references leaves the tree into git, no stubs; kept as the record of what was considered. Outside the TIERS loading map and the `.markdownllm` catalog. (`type: specification`, `status: deprecated`)

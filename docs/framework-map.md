@@ -257,7 +257,7 @@ a `(draft)` tag in the drawing above can be checked against it.
 - **`docs/estate-mechanics.md`** (`guide`, `evolving`): documents → `git-workflow.md`, `change-reconciliation.md`, `retrospective.md` · +2 edge(s) outside the spec layer
 - **`docs/framework-map.md`** (`guide`, `draft`): complements → `operator-guide.md`; documents → `llm-driven-systems.manifesto.md`, `thing.md`, `validate.thing.md`, `orchestration.md`, `git-workflow.md`, `derived-index.md` · +1 edge(s) outside the spec layer
 - **`docs/glossary.md`** (`guide`, `draft`): complements → `operator-guide.md`, `quick-setup.md`; references → `change-reconciliation.md`, `orchestration.md` · +3 edge(s) outside the spec layer
-- **`docs/limitations.md`** (`guide`, `draft`): complements → `operator-guide.md`, `glossary.md`; references → `scalability-guide.md`, `change-reconciliation.md`, `orchestration.md` · +2 edge(s) outside the spec layer
+- **`docs/limitations.md`** (`guide`, `draft`): complements → `operator-guide.md`, `glossary.md`; references → `scalability-guide.md`, `change-reconciliation.md`, `orchestration.md` · +5 edge(s) outside the spec layer
 - **`docs/operator-guide.md`** (`guide`, `draft`): complements → `domain-specification-guide.md`, `toolbox.md`; references → `validate.thing.md`, `provenance.md`, `domain-refresh.md`, `orchestration.md`, `git-workflow.md` · +5 edge(s) outside the spec layer
 - **`docs/quick-setup.md`** (`guide`, `evolving`): complements → `operator-guide.md`; references → `domain-specification-guide.md`, `framework-map.md`, `framework-discovery.md` · +6 edge(s) outside the spec layer
 - **`docs/toolbox.md`** (`guide`, `draft`): complements → `operator-guide.md`; references → `orchestration.md`, `change-reconciliation.md`, `git-workflow.md`

@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-13
-generated: 2026-12-13T17:53:38
-generated_from: HEAD@2446f33
-coverage: 418
+generated: 2026-12-13T17:57:15
+generated_from: HEAD@296243c
+coverage: 420
 framework_version: 3.53.0
 ---
 
@@ -568,6 +568,8 @@ framework_version: 3.53.0
 - cue-carrier --extends--> change-reconciliation-specification
 - cue-carrier --implements--> inflection-candidates-are-computable
 - cue-carrier --implements--> feels-automatic-is-persistence-of-the-question
+- cue-first-hour-guide-2026-12-13 --subject--> first-hour-guide
+- cue-limitations-guide-2026-12-13 --subject--> limitations-guide
 - cue-peer-loops-2026-12-07 --subject--> peer-loops
 - cue-scalability-guide-2026-12-13 --subject--> scalability-guide
 - cue-substrate-native-a2a-2026-12-07 --subject--> substrate-native-a2a
@@ -1029,6 +1031,9 @@ framework_version: 3.53.0
 - lifecycle-output-truncation-2026-08-14 --documents--> vendor-harness-adapter-foundation
 - lifecycle-output-truncation-2026-08-14 --derived-from--> claude-gate-5r5-acceptance-2026-08-13
 - limitations-guide --derived-from--> review-critical-comparison-2026-10-17-claude
+- limitations-guide --references--> review-memory-systems-reread-2026-11-09-workspace-1
+- limitations-guide --references--> scale-measurement-2026-12-13
+- limitations-guide --references--> review-substrate-critical-2026-12-09-claude
 - limitations-guide --references--> scalability-guide
 - limitations-guide --references--> evidence-and-eval-backlog
 - limitations-guide --complements--> operator-guide
