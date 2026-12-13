@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-13
-generated: 2026-12-13T16:50:10
-generated_from: HEAD@c948e0e
-coverage: 429
+generated: 2026-12-13T17:09:41
+generated_from: HEAD@554fd3e
+coverage: 430
 framework_version: 3.54.0
 ---
 
@@ -1539,6 +1539,8 @@ framework_version: 3.54.0
 - skills-as-skills --references--> workflows-emerge-from-use
 - skills-as-skills --references--> agents-cannot-self-install-permission-bearing-hooks
 - skills-as-skills --references--> work-set-on-trust-has-nothing-to-check-against
+- skills-as-skills-2026-12-13 --informs--> skills-as-skills
+- skills-as-skills-2026-12-13 --implements--> a-trusted-foundation-step-hides-its-gap-under-what-is-built-on-it
 - some-changes-are-verifiable-only-by-publishing --extends--> portability-claims-need-execution-tests
 - some-changes-are-verifiable-only-by-publishing --derived-from--> run-floor-sprint-2-2026-08
 - some-changes-are-verifiable-only-by-publishing --informs--> floor-structure-residue

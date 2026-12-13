@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-13
-generated: 2026-12-13T16:50:10
-generated_from: HEAD@c948e0e
-coverage: 154
+generated: 2026-12-13T17:09:42
+generated_from: HEAD@554fd3e
+coverage: 155
 framework_version: 3.54.0
 ---
 
@@ -35,6 +35,7 @@ framework_version: 3.54.0
 
 ## a-trusted-foundation-step-hides-its-gap-under-what-is-built-on-it
 - skills-as-skills (derived-from)
+- skills-as-skills-2026-12-13 (pinned @5bb26962fe468fbe19eb5e0a5b479c8a89f9d1ab)
 
 ## a-well-kept-record-reads-as-a-governed-world
 - estate-retrospective-synthesis-2026-08 (derived-from)
@@ -530,6 +531,9 @@ framework_version: 3.54.0
 ## settled-reasoning-is-standing-authority
 - framework-agent-closes-settled-cues-2026-09-13 (pinned @c3b357cc1b66f0467f603df01bf5d6578bb9b991)
 - gates-census-ratified-2026-08-28 (pinned @c3b357cc1b66f0467f603df01bf5d6578bb9b991)
+
+## skills-as-skills
+- skills-as-skills-2026-12-13 (pinned @106fbd5c72c2b0fe6b4b921cc6209c3be60c965a)
 
 ## source-behind-mirror-is-still-a-consumer-side-read
 - serve-side-blindness-dissolves-into-composition (derived-from)
