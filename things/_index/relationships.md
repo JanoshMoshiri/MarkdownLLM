@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-13
-generated: 2026-12-13T17:57:15
-generated_from: HEAD@296243c
-coverage: 420
+generated: 2026-12-13T17:59:33
+generated_from: HEAD@1435bfc
+coverage: 421
 framework_version: 3.53.0
 ---
 
@@ -419,6 +419,7 @@ framework_version: 3.53.0
 - codex-cloud-conversational-launcher --references--> git-workflow-specification
 - codex-cloud-git-boundary-2026-09-27 --informs--> codex-cloud-workspace
 - codex-cloud-git-boundary-2026-09-27 --informs--> interface-specification
+- codex-cloud-live-task-2026-12-13 --extends--> codex-cloud-git-boundary-2026-09-27
 - codex-cloud-workspace --references--> cowork-adapter
 - codex-cloud-workspace --implements--> framework-discovery-specification
 - codex-cloud-workspace --implements--> git-workflow-specification

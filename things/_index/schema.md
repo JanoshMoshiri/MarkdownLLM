@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-13
-generated: 2026-12-13T17:57:15
-generated_from: HEAD@296243c
-coverage: 420
+generated: 2026-12-13T17:59:33
+generated_from: HEAD@1435bfc
+coverage: 421
 framework_version: 3.53.0
 ---
 
@@ -14,14 +14,14 @@ framework_version: 3.53.0
 
 | field | things using it |
 |---|---|
-| id | 420 |
-| type | 420 |
-| status | 420 |
-| created | 420 |
-| linked_things | 404 |
-| version | 356 |
-| tags | 326 |
-| origin | 241 |
+| id | 421 |
+| type | 421 |
+| status | 421 |
+| created | 421 |
+| linked_things | 405 |
+| version | 357 |
+| tags | 327 |
+| origin | 242 |
 | session | 226 |
 | confidence | 217 |
 | source | 151 |

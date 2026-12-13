@@ -161,19 +161,31 @@ These are the adapters the tool registers, read from its registry. Registration 
 
 ### What each adapter has been shown to do
 
-- **`claude-code`** — Claude Code. Verified: entry file, lifecycle hooks,
-  adapter-free floor; `/orient` accepted on 2.1.283.
+- **`claude-code`** — Claude Code CLI and desktop. Verified: entry file,
+  lifecycle hooks, adapter-free floor; `/orient` accepted on 2.1.283.
   [Root dispatch](evidence/claude-phase6-no-adapter-and-root-2026-08-16.md) ·
   [no-adapter probe](evidence/claude-no-adapter-entry-probe-2026-08-17.md) ·
-  [session start](things/plans/session-start-hardening.md)
+  [session start](things/plans/session-start-hardening.md).
+  Claude Code on the web: one first-hand session on the framework root; the
+  entry file and the session-start hook worked with no setup, and the shallow,
+  hookless cloud clone it found is now repaired at session start. The
+  disclosure-boundary file stays local, so that check does not run there
+  ([first session](evidence/claude-code-cloud-first-session-2026-09-24.md)).
 - **`codex`** — Codex CLI: verified on 0.147.0, Windows 11
   ([live dispatch](evidence/codex-cli-live-dispatch-2026-08-14.md) ·
   [acceptance](evidence/codex-phase6-post-6r-acceptance-2026-08-16.md)).
   Codex desktop: verified on the named builds, framework and nested
   workspaces ([operator acceptance](evidence/codex-gate-7-0b-qms-operator-acceptance-2026-08-18.md)).
-  Codex Cloud: framework half shipped; live acceptance paused
-  ([adapter](adapters/codex-cloud.md)).
-- **`cowork`** — Cowork. Adapter registered; live verification open.
+  Codex Cloud, through `mdllm cloud`: a saved environment pinned to 3.52.0
+  mounts the workspace and the framework side by side, and `cloud start`
+  works when the agent runs it. Startup does not yet run on its own: an
+  ordinary task answered before it
+  ([live task, relayed](evidence/codex-cloud-live-task-2026-12-13.md) ·
+  [adapter](adapters/codex-cloud.md)).
+- **`cowork`** — Cowork. One run in a remote cloud sandbox, graded partial:
+  the skill started, the floor blocked bad commits and publication was
+  guarded, but the contract arrived cut short and its receipt was not proven.
+  The local transport has not been run; the work is paused.
   [Remote evidence](evidence/cowork-remote-phase5-evidence-2026-08-19.md)
 - **`openclaw`** — OpenClaw. Adapter built and accepted locally; package not
   yet published. [Integration](integrations/openclaw/README.md)
