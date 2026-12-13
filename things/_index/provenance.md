@@ -4,10 +4,10 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-13
-generated: 2026-12-13T13:16:14
-generated_from: HEAD@4a5a344
+generated: 2026-12-13T14:50:20
+generated_from: HEAD@ce1d948
 coverage: 153
-framework_version: 3.53.0
+framework_version: 3.54.0
 ---
 
 # Provenance Index (reverse) — framework

@@ -4,10 +4,10 @@ type: index
 status: live
 index_of: kernel
 created: 2026-12-13
-generated: 2026-12-13T12:57:27
-generated_from: HEAD@5d7c9f4
+generated: 2026-12-13T14:50:17
+generated_from: HEAD@ce1d948
 coverage: 6
-framework_version: 3.53.0
+framework_version: 3.54.0
 ---
 
 # Framework Operative Kernel
