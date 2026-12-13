@@ -2,7 +2,7 @@
 id: skills-as-skills
 type: plan
 status: in-progress
-version: 0.5
+version: 0.6
 created: 2026-12-13
 priority: high
 tags: [skills, agent-skills, harness, adapters, discovery, workflow, scaffold, refresh, foundation]
@@ -590,12 +590,25 @@ A green floor does not pass this plan. Only the live transcripts do.
   thing). Phase 1 must read it as a skill, `id` from `name`.
 
 ### Phase 1 — the shape and the floor
-- [ ] `SkillProjectionPort`; Claude Code and Codex declare destinations.
-- [ ] `mdllm skills sync`, covering command shortcuts in the same pass.
-- [ ] Validation: the SKILL.md id rule (`validation.py:65`), the name and
+- [x] `SkillProjectionPort`; Claude Code and Codex declare destinations.
+      *Claude Code's adapter names `.claude/skills` and `.github/skills` (it
+      already owns the Copilot `.github/prompts` projection); Codex names
+      `.agents/skills`. Copies go to the union, whatever harness was chosen.*
+- [x] `mdllm skills sync`, covering command shortcuts in the same pass.
+      *`sync --check` exits 1 on drift. A copy whose source is gone is
+      removed only when it matches a committed state of that source (git is
+      the manifest); a hand-made skill in a harness folder is left and named.*
+- [x] Validation: the SKILL.md id rule (`validation.py:65`), the name and
       description checks, copy currency, the `allowed-tools` warning.
-- [ ] `.agents` added to `DEFAULT_EXCLUDES`.
-- [ ] Generated AGENTS.md inventory as name and description.
+      *Plus the plain third-party skill (`id` from `name`, `type` from the
+      location, only `name` and `description` required), `stages[].skill`
+      (Error) and `skills_used` (Warning: a skill from outside the workspace
+      is not a broken record) resolution. Copy currency is an Error unless
+      the workspace declares `git_gate: report`. All 22 Phase 0 xfails pass.*
+- [x] `.agents` added to `DEFAULT_EXCLUDES`. *And `.github`.*
+- [x] Generated AGENTS.md inventory as name and description.
+      *In the tier-routing block and the emitted contract's reading list; a
+      workspace still on the older layout keeps its line byte for byte.*
 
 ### Phase 2 — templates, scaffold, kernel
 - [ ] Skill and specification templates; role templates retired.

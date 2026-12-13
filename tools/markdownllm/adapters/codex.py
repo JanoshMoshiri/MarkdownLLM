@@ -113,6 +113,11 @@ class CodexAdapter:
     def cloud_settings(self, config):
         return cloud_settings(config)
 
+    def skill_destinations(self) -> tuple[str, ...]:
+        """Codex lists project skills from `.agents/skills/` only (Phase 0
+        evidence, `skills-as-skills-phase0-2026-12-13`, codex-cli 0.169.0)."""
+        return (".agents/skills",)
+
     def capabilities(self) -> AdapterCapabilities:
         return AdapterCapabilities(
             harness=self.name,

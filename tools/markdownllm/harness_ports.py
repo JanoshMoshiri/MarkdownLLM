@@ -371,6 +371,23 @@ class ShortcutPort(Protocol):
 
 
 @runtime_checkable
+class SkillProjectionPort(Protocol):
+    """Where a harness discovers project skills (skills-as-skills plan).
+
+    A workspace skill's source is `skills/<name>/SKILL.md`; the harness reads
+    a copy of the whole folder under each destination this port names (for
+    example `.claude/skills`). The adapter owns only WHERE; the neutral
+    service (`markdownllm.skills`) copies every skill folder byte for byte,
+    and the floor refuses a copy that differs from its source. Copies go to
+    every registered destination, not only the selected harness's (operator
+    ruling 2026-12-13, `skills-as-skills-2026-12-13`): they are inert text,
+    and a workspace opened in a second harness then works without a
+    reinstall."""
+
+    def skill_destinations(self) -> tuple[str, ...]: ...
+
+
+@runtime_checkable
 class ScaffoldNoticePort(Protocol):
     """One adapter-owned line for scaffold's completion output. Display data
     only — never consulted for any decision."""

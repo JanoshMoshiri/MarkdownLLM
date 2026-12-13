@@ -70,7 +70,7 @@ flowchart TD
         why, thing.md with the core operative specs, and the extension and guide
         specs. Below that, workspace memory in the things directory holds insights,
         decisions, conflicts, retrospectives and plans. Below that, the
-        deterministic floor is tools/mdllm.py, providing the mdllm CLI with 46
+        deterministic floor is tools/mdllm.py, providing the mdllm CLI with 47
         mechanical subcommands and a git pre-commit hook that, when current and
         runnable, blocks commits with mechanical Errors. At the base, git is
         the accepted-state machine, event stream and inspectable audit aid.
@@ -96,7 +96,7 @@ flowchart TD
         RETROS["retros & plans"]
     end
     subgraph floor ["deterministic floor — tools/mdllm.py"]
-        MDLLM["mdllm CLI<br/>46 mechanical subcommands"]
+        MDLLM["mdllm CLI<br/>47 mechanical subcommands"]
         HOOK["git pre-commit hook<br/>blocks mechanical Errors when active"]
     end
     GIT["git — accepted-state machine,<br/>event stream, inspectable history"]
@@ -297,7 +297,7 @@ edges enforce or measure a spec; dashed edges generate an artifact.
 flowchart LR
     accTitle: View 3 - each mdllm subcommand mapped to the one spec it mechanises
     accDescr {
-        A left column of 46 mdllm subcommands, each with a single edge to the
+        A left column of 47 mdllm subcommands, each with a single edge to the
         spec surface it serves in the right column. The tool is a mapping, not
         a monolith. Solid edges enforce or measure a spec, and dashed edges
         generate an artifact. Enforcing or measuring: validate, triggers,
@@ -317,7 +317,9 @@ flowchart LR
         cloud (a host-owned checkout and its input route),
         vault-map (a map folder beside the workspaces for markdown-vault tools,
         written outside every repository), board (a seat's work board,
-        regenerated from its records and written outside the worktree) and
+        regenerated from its records and written outside the worktree),
+        skills (a byte copy of each workspace skill in every harness's own
+        skill folder, beside the refreshed ritual shortcuts) and
         dispatch-payload, which composes a scheduler tick's launch text from
         the standing dispatch prompt and writes nothing. The division of
         labour is the point - the floor owns mechanical validation, structural,
@@ -371,6 +373,7 @@ flowchart LR
         C44["ticket"]
         C45["board"]
         C46["archive"]
+        C47["skills"]
     end
     subgraph target ["what it serves"]
         T1["validate.thing.md"]
@@ -415,6 +418,7 @@ flowchart LR
         T40["standing-watch.md<br/>The Ticket — actors are seats"]
         T41["interface.md<br/>optional inspection — a view beside the record, never a route"]
         T42["thing.md<br/>Archiving — a finished record leaves the tree, git holds it"]
+        T43["thing.md<br/>skill — a standard Agent Skill each harness finds by itself"]
     end
 
     C1 -->|"enforces (levels 1–3)"| T1
@@ -464,6 +468,7 @@ flowchart LR
     C46 -->|"archives finished things nothing live references, and restores one, for"| T42
     C39 -.->|"prepares a host-owned checkout under"| T30
     C39 -.->|"assembles the input route defined by"| T31
+    C47 -.->|"copies each skill folder to every harness's own skill folder, and refreshes the ritual shortcuts, for"| T43
 ```
 
 Notes on this view:

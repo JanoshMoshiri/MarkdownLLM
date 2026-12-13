@@ -148,9 +148,65 @@ def routed_skills(domain: Path, view: RepositoryView | None = None) -> list[str]
     return _routed_names(domain, "skills", ".skill.md", view)
 
 
+def standard_skills(domain: Path, view: RepositoryView | None = None
+                    ) -> list[tuple[str, str]]:
+    """(name, description) for every `skills/<name>/SKILL.md` — the skill
+    inventory as a harness shows it, by name and description (skills-as-
+    skills plan, section 3). The folder names the skill; a description that
+    cannot be read is shown as missing, never guessed."""
+    rows: list[tuple[str, str]] = []
+    if view is None:
+        base = domain / "skills"
+        files = (sorted(base.glob("*/SKILL.md")) if base.is_dir() else [])
+        texts = [(p.parent.name, p.read_text(encoding="utf-8", errors="replace"))
+                 for p in files]
+    else:
+        relative = domain.resolve().relative_to(view.root)
+        prefix = "" if relative == Path(".") else relative.as_posix().rstrip("/") + "/"
+        wanted = f"{prefix}skills/"
+        texts = []
+        for p in view.list_paths(suffix="SKILL.md"):
+            rest = p.as_posix()[len(wanted):] if p.as_posix().startswith(wanted) else ""
+            if rest.count("/") == 1:
+                texts.append((rest.split("/")[0], view.read_text(p)))
+    for folder, text in sorted(texts):
+        meta, _, err = parse_frontmatter(text)
+        desc = (meta or {}).get("description") if not err else None
+        rows.append((folder, " ".join(str(desc).split()) if desc else
+                     "_(no description — the floor reports it)_"))
+    return rows
+
+
 def routed_prompts(domain: Path, view: RepositoryView | None = None) -> list[str]:
     """The prompt filenames the tier-routing block routes; same rule."""
     return _routed_names(domain, "prompts", ".md", view)
+
+
+def _skills_routing(legacy: list[str], standard: list[tuple[str, str]]) -> str:
+    """The skill lines of the tier-routing block. A workspace still in the
+    older layout keeps its line byte for byte until it migrates (`mdllm
+    skills migrate`); standard skills are listed by name and description,
+    the menu a harness shows by itself (skills-as-skills plan)."""
+    out = ""
+    if legacy:
+        out += ("**Domain skills — the specification and write skills are "
+                "required reading before any write (kernel, `write.thing` — "
+                "not discretionary); load the read and workflow skills per "
+                "session intent:** "
+                + " · ".join(f"`skills/{s}`" for s in legacy) + "\n\n")
+    if standard:
+        out += ("**Workspace skills — standard Agent Skills "
+                "(`skills/<name>/SKILL.md`, copied to each harness's own "
+                "folder by `mdllm skills sync`). Load the one a task matches "
+                "by its description, or the one a workflow stage names, "
+                "before acting:**\n"
+                + "\n".join(f"- `{n}` — {d}" for n, d in standard) + "\n\n")
+    if not legacy and not standard:
+        out += ("**Workspace skills:** _(none yet — a skill comes when the "
+                "work needs one: `skills/<name>/SKILL.md` with a `name` and a "
+                "`description` that says when to use it, then `mdllm skills "
+                "sync`)_\n\n")
+    return out
 
 
 def _dk_tier_routing(domain: Path, meta: dict,
@@ -167,8 +223,7 @@ def _dk_tier_routing(domain: Path, meta: dict,
     # ran without their instructions).
     prompts = routed_prompts(domain, view)
     t1_specs = " · ".join(f"`{{framework_root}}/{n}`" for n in t1)
-    skills_line = (" · ".join(f"`skills/{s}`" for s in skills)
-                   if skills else "_(none yet)_")
+    standard = standard_skills(domain, view)
     prompts_line = (" · ".join(f"`prompts/{p}`" for p in prompts)
                     if prompts else
                     "_(none on disk — `mdllm scaffold` delivers them; a domain "
@@ -178,10 +233,7 @@ def _dk_tier_routing(domain: Path, meta: dict,
         "**Tier 0 — always:** `AGENTS.md` (this file) · `{framework_root}/kernel.md`\n\n"
         "**Tier 1 — load a full spec only when the kernel doesn't settle it:** "
         + t1_specs + "\n\n"
-        "**Domain skills — the specification and write skills are required "
-        "reading before any write (kernel, `write.thing` — not discretionary); "
-        "load the read and workflow skills per session intent:** "
-        + skills_line + "\n\n"
+        + _skills_routing(skills, standard) +
         "**Domain prompts — the Session Start block above names when each "
         "runs; any reading list derived from this file must carry them:** "
         + prompts_line + "\n\n"

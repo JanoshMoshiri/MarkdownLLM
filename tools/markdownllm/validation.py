@@ -25,6 +25,8 @@ from .model import (
     ID_RE, ISO_RE, SEV_ERROR, SEV_WARNING, SEV_INFO,
     Thing, Finding, Corpus, parse_frontmatter, scan,
 )
+from .model import is_skill_file  # noqa: E402 — beside its one reader
+from .skills import skill_corpus_findings, skill_level1_findings
 from .workflow_actors import workflow_actor_findings
 from .workflows import carrier_findings
 from .yaml_loader import load_yaml
@@ -55,7 +57,17 @@ def validate_level1(t: Thing, schema: dict | None) -> list[Finding]:
     name = t.id or str(t.path.name)
     meta = t.meta
 
-    for fld in ("id", "type", "status", "created"):
+    skill_md = is_skill_file(t.path)
+    if skill_md:
+        # A standard Agent Skill (skills-as-skills): `name` and `description`
+        # are what it must carry; the framework fields are optional
+        # enrichment (ruling 2026-12-13, "outside skills work as they are"),
+        # so only `id` and `type` — which the scan implies — are required.
+        required = ("id", "type")
+        f.extend(skill_level1_findings(t))
+    else:
+        required = ("id", "type", "status", "created")
+    for fld in required:
         if not meta.get(fld):
             f.append(Finding(SEV_ERROR, name, f"missing required field `{fld}`"))
 
@@ -63,7 +75,10 @@ def validate_level1(t: Thing, schema: dict | None) -> list[Finding]:
         if not ID_RE.match(t.id):
             f.append(Finding(SEV_WARNING, name, f"`id` not lowercase-hyphenated: {t.id!r}"))
         check_filename = ((schema or {}).get("options") or {}).get("id_filename_match", True)
-        if check_filename and t.path.stem != t.id and t.path.name not in ("continuity.md",):
+        # A SKILL.md is named by its folder, and skill_level1_findings owns
+        # that identity check (an Error: a mismatch breaks load-by-name).
+        if (check_filename and not skill_md and t.path.stem != t.id
+                and t.path.name not in ("continuity.md",)):
             f.append(Finding(SEV_WARNING, name, f"`id` does not match filename `{t.path.name}`"))
 
     typ, status = str(meta.get("type", "")), meta.get("status")
@@ -151,7 +166,8 @@ def validate_level1(t: Thing, schema: dict | None) -> list[Finding]:
 
     if not t.body.strip():
         f.append(Finding(SEV_WARNING, name, "empty markdown body"))
-    elif not t.body.lstrip().startswith("#"):
+    elif not skill_md and not t.body.lstrip().startswith("#"):
+        # An imported skill's body is its author's: no title-heading rule.
         f.append(Finding(SEV_WARNING, name, "body does not start with a `#` title heading"))
     return f
 
@@ -260,6 +276,11 @@ def validate_level2(corpus: Corpus) -> list[Finding]:
                         f.append(Finding(SEV_WARNING, name,
                                  f"supersedes `{entry.get('id')}` but target has no "
                                  f"`superseded-by` link and is not deprecated"))
+
+    # Workspace skills (skills-as-skills plan): description duplicates, the
+    # harness copies' currency, and the references that name a skill —
+    # `stages[].skill` on a definition and `skills_used` on any thing.
+    f.extend(skill_corpus_findings(corpus))
 
     # workflow-run cursor integrity for unpinned runs (workflow-state.md).
     # Keep the legacy/current-definition arm here because validate_level2 is a

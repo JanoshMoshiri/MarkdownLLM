@@ -488,6 +488,14 @@ class ClaudeCodeAdapter:
                 out[f".github/prompts/{src.name}"] = src
         return out
 
+    def skill_destinations(self) -> tuple[str, ...]:
+        """Claude Code lists project skills from `.claude/skills/` only. This
+        adapter also owns the Copilot projection (`.github/prompts/` above),
+        so it names `.github/skills/` too: the Copilot CLI reads it (and the
+        other two), and VS Code Copilot's folder stays by ruling until it is
+        proven live (Phase 0 evidence, `skills-as-skills-phase0-2026-12-13`)."""
+        return (".claude/skills", ".github/skills")
+
     # --------------------------------------------------------- presentation
     # Pinned strings (Phase 0 golden / doctor tests). Phase 3 owns replacing
     # this vocabulary; until then the bytes must not drift.

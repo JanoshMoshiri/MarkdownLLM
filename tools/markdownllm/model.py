@@ -367,6 +367,17 @@ CORE_FIELDS = {
     # until the ninth review (2026-08-09) caught the framework root itself
     # forced to register them in its own _schema.yaml.
     "priority", "tags", "confidence", "version",
+    # Agent Skills (skills-as-skills plan; agentskills.io) — a workspace skill
+    # is a standard `skills/<name>/SKILL.md`, and the standard's own fields
+    # are read by the floor (`name`, `description`, `allowed-tools`) or
+    # carried unchanged from a skill imported from another vendor (operator
+    # ruling 2026-12-13: "outside skills work as they are"), so a domain is
+    # never made to register them (criteria 1+2).
+    "name", "description", "license", "compatibility", "metadata",
+    "allowed-tools",
+    # the record of skill use (ruling Q5, `skills-as-skills-2026-12-13`): the
+    # skills that guided this thing's change, each resolved by name
+    "skills_used",
 } | structural_field_names()
 
 
@@ -391,7 +402,12 @@ def declared_field_names(schema: dict | None) -> set[str] | None:
     return allow
 
 
-DEFAULT_EXCLUDES ={".git", ".claude", ".codex", "node_modules", "templates", "examples",
+# `.agents` and `.github` hold the harness copies of each workspace skill
+# (`.agents/skills/`, `.github/skills/`, skills-as-skills plan): a copy
+# carries its source's id, so walking it would make every skill a duplicate.
+# `.claude` was already here for the same family of projections.
+DEFAULT_EXCLUDES = {".git", ".claude", ".codex", ".agents", ".github",
+                    "node_modules", "templates", "examples",
                     "domain", "domains", "tools", "adapters", "evals", "outputs",
                     "deliverables"}
 NON_THING_FILES = {"AGENTS.md", "CLAUDE.md", "README.md", "CONTRIBUTING.md",
@@ -413,6 +429,11 @@ class Thing:
     # Exact decoded source from the selected repository view.  Provenance-
     # bearing egress can compare the bytes it parsed with the bytes it stamps.
     source_text: str | None = None
+    # Frontmatter keys the scan supplied rather than read: a standard
+    # `skills/<name>/SKILL.md` that carries only `name` and `description` is
+    # read with `id` from `name` and `type: skill` from its location
+    # (skills-as-skills ruling 2026-12-13). Never written back to the file.
+    implied: tuple[str, ...] = ()
 
     @property
     def id(self) -> str | None:
@@ -500,6 +521,24 @@ class Corpus:
                 if stub is not None:
                     out[thing_id] = stub
         return out
+
+
+SKILLS_DIR = "skills"
+SKILL_FILE = "SKILL.md"
+
+
+def is_skill_source(relative: PurePosixPath | Path) -> bool:
+    """`skills/<name>/SKILL.md`, corpus-relative: a standard Agent Skill's
+    source (skills-as-skills plan). The harness copies live elsewhere."""
+    parts = tuple(PurePosixPath(Path(relative).as_posix()).parts)
+    return (len(parts) == 3 and parts[0] == SKILLS_DIR
+            and parts[2] == SKILL_FILE)
+
+
+def is_skill_file(path: Path) -> bool:
+    """The same test from an absolute path, for readers holding a Thing."""
+    p = Path(path)
+    return p.name == SKILL_FILE and p.parent.parent.name == SKILLS_DIR
 
 
 def parse_frontmatter(
@@ -755,10 +794,19 @@ def scan(root: Path, view: RepositoryView | None = None) -> tuple[Corpus, list[F
         if meta is None:
             corpus.skipped.append(rel)  # not a thing — no frontmatter
             continue
+        implied: tuple[str, ...] = ()
+        if is_skill_source(relative):
+            # A standard Agent Skill is a skill by its location, whatever
+            # else its frontmatter carries: `id` from `name`, `type: skill`.
+            implied = tuple(k for k, v in (("id", meta.get("name")),
+                                           ("type", "skill"))
+                            if k not in meta and v is not None)
+            for k in implied:
+                meta[k] = (str(meta.get("name")) if k == "id" else "skill")
         if not any(k in meta for k in ("id", "type", "status")):
             corpus.skipped.append(rel)  # frontmatter, but not thing-shaped
             continue
         path = requested_root.joinpath(*relative.parts)
         corpus.things.append(Thing(path=path, meta=meta, body=body,
-                                   source_text=text))
+                                   source_text=text, implied=implied))
     return corpus, findings

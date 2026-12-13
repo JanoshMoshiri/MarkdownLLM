@@ -101,6 +101,7 @@ from .coherence import cmd_coherence
 from .dispatch_payload import cmd_dispatch_payload
 from .doctor import cmd_doctor
 from .domain_kernel import cmd_domain_kernel
+from .skills import cmd_skills
 from .seat import cmd_seat
 from .evals import cmd_eval
 from .external_trust import CAPABILITY_NAMES, cmd_external_trust
@@ -498,6 +499,36 @@ def build_cli() -> argparse.ArgumentParser:
     rf.add_argument("--seal", action="store_true",
                     help="after adoption: bump framework_version_seen in domain AGENTS.md")
     rf.set_defaults(fn=cmd_refresh)
+
+    sk = sub.add_parser("skills", help="workspace skills as standard Agent "
+                        "Skills (`skills/<name>/SKILL.md`): `sync` copies each "
+                        "to every harness folder and refreshes the ritual "
+                        "shortcuts; `migrate` converts the older "
+                        "`skills/*.skill.md` layout (dry run unless --apply); "
+                        "`used` reads the record of skill use back from git")
+    sk_sub = sk.add_subparsers(dest="skills_action", required=True)
+    sk_sync = sk_sub.add_parser("sync", help="copy every skills/<name>/ folder "
+                                "to each harness's skill folder and refresh "
+                                "the command shortcuts; idempotent")
+    sk_sync.add_argument("path", nargs="?", default=".")
+    sk_sync.add_argument("--check", action="store_true",
+                         help="write nothing; exit 1 when a copy or shortcut "
+                         "is out of date")
+    sk_mig = sk_sub.add_parser("migrate", help="move skills/*.skill.md into "
+                               "skills/<name>/SKILL.md with git mv, rewrite "
+                               "the paths, project the copies, and report the "
+                               "semantic work left (role skills to dissolve, "
+                               "boilerplate descriptions)")
+    sk_mig.add_argument("path", nargs="?", default=".")
+    sk_mig.add_argument("--apply", action="store_true",
+                        help="act; without it the command is a dry run")
+    sk_used = sk_sub.add_parser("used", help="which skills guided which "
+                                "changes: `Skill:` lines in commit messages "
+                                "and `skills_used` on things")
+    sk_used.add_argument("path", nargs="?", default=".")
+    sk_used.add_argument("--since", metavar="REV",
+                         help="only commits after this revision")
+    sk.set_defaults(fn=cmd_skills)
 
     d = sub.add_parser("doctor", help="probe the environment: floor prerequisites, "
                                       "history completeness (shallow clones), "

@@ -6,12 +6,11 @@ standard Agent Skill folder, `skills/<name>/SKILL.md`, whose frontmatter may
 also carry the framework fields. Nothing in `tools/markdownllm/` changes in
 the commit that adds this file.
 
-Every case the floor cannot do yet is `xfail(strict=True)`. It fails today;
-the moment Phase 1 builds the behaviour it XPASSes, strict mode turns that
-into a failure, and the builder removes the marker. The suite stays green
-in between. The few cases that already hold (a resolving reference is
-silent, `.claude` is already excluded) run as ordinary tests, so the build
-cannot lose them.
+Written first as 22 `xfail(strict=True)` cases (Phase 0, 554fd3e); Phase 1
+built the behaviour (`tools/markdownllm/skills.py`) and removed every
+marker, so each case is now an ordinary test. The few cases that held before
+the build (a resolving reference is silent, `.claude` is excluded) were
+ordinary tests from the start, so the build could not lose them.
 
 What the checks expect (plan section 2 and the 2026-12-13 rulings):
 
@@ -54,8 +53,6 @@ from markdownllm.model import (  # noqa: E402
 
 from corpus_harness import all_findings, scan, thing_text, write  # noqa: E402
 
-
-PHASE1 = pytest.mark.xfail(strict=True, reason="skills-as-skills Phase 1")
 
 COPY_DIRS = (".claude/skills", ".agents/skills", ".github/skills")
 
@@ -134,7 +131,6 @@ def _errors(findings):
 # --------------------------------------------------------------------------
 
 class TestOneIdentity:
-    @PHASE1
     def test_a_skill_md_is_not_measured_against_its_file_stem(self, tmp_path):
         """`validation.py` compares `id` to the stem; for SKILL.md the folder
         is the name. Today every SKILL.md draws "does not match filename"."""
@@ -142,14 +138,12 @@ class TestOneIdentity:
                           copies=COPY_DIRS)
         assert _about(all_findings(root), "does not match filename") == []
 
-    @PHASE1
     def test_name_differing_from_folder_is_an_error(self, tmp_path):
         root = _workspace(tmp_path, ("log-a-bug", _full(name="log-bug",
                                                         id="log-a-bug")),
                           copies=COPY_DIRS)
         assert _about(all_findings(root), "log-bug", SEV_ERROR)
 
-    @PHASE1
     def test_id_differing_from_name_is_an_error(self, tmp_path):
         root = _workspace(tmp_path, ("log-a-bug", _full(id="bug-logger")),
                           copies=COPY_DIRS)
@@ -159,14 +153,12 @@ class TestOneIdentity:
                 if "duplicate id" not in f.message]
         assert hits
 
-    @PHASE1
     def test_a_name_outside_the_standard_pattern_is_an_error(self, tmp_path):
         root = _workspace(tmp_path, ("log-a-bug", _full(name="Log A Bug",
                                                         id="log-a-bug")),
                           copies=COPY_DIRS)
         assert _about(all_findings(root), "Log A Bug", SEV_ERROR)
 
-    @PHASE1
     def test_a_name_over_64_characters_is_an_error(self, tmp_path):
         long = "-".join(["skill"] * 13)  # 77 characters
         root = _workspace(tmp_path, (long, _full(name=long)),
@@ -179,20 +171,17 @@ class TestOneIdentity:
 # --------------------------------------------------------------------------
 
 class TestDescriptions:
-    @PHASE1
     def test_a_missing_description_is_an_error(self, tmp_path):
         root = _workspace(tmp_path, ("log-a-bug", _full(description=None)),
                           copies=COPY_DIRS)
         assert _about(all_findings(root), "description", SEV_ERROR)
 
-    @PHASE1
     def test_a_description_over_1024_characters_is_an_error(self, tmp_path):
         root = _workspace(tmp_path,
                           ("log-a-bug", _full(description="x " * 520)),
                           copies=COPY_DIRS)
         assert _about(all_findings(root), "1024", SEV_ERROR)
 
-    @PHASE1
     def test_two_skills_sharing_a_description_is_a_warning(self, tmp_path):
         root = _workspace(
             tmp_path,
@@ -201,7 +190,6 @@ class TestDescriptions:
             copies=COPY_DIRS)
         assert _about(all_findings(root), "description", SEV_WARNING)
 
-    @PHASE1
     def test_allowed_tools_is_a_warning_naming_the_operator(self, tmp_path):
         root = _workspace(tmp_path,
                           ("log-a-bug", _full(**{"allowed-tools": "Bash"})),
@@ -222,7 +210,6 @@ class TestPlainThirdPartySkill:
                           copies=COPY_DIRS)
         assert _errors(all_findings(root)) == []
 
-    @PHASE1
     def test_its_id_is_read_from_name_and_its_type_is_skill(self, tmp_path):
         root = _workspace(tmp_path, ("reconcile-a-statement", _plain()),
                           copies=COPY_DIRS)
@@ -231,7 +218,6 @@ class TestPlainThirdPartySkill:
         assert len(found) == 1
         assert str(found[0].meta.get("type", "skill")) == "skill"
 
-    @PHASE1
     def test_a_link_to_it_by_name_resolves(self, tmp_path):
         note = {"id": "a-run-note", "type": "insight", "status": "active",
                 "created": "2026-12-13",
@@ -247,7 +233,6 @@ class TestPlainThirdPartySkill:
 # --------------------------------------------------------------------------
 
 class TestCopies:
-    @PHASE1
     def test_agents_and_github_are_excluded_from_the_walk(self):
         assert {".agents", ".github"} <= set(DEFAULT_EXCLUDES)
 
@@ -255,7 +240,6 @@ class TestCopies:
         """Holds today; kept so the build cannot lose it."""
         assert ".claude" in DEFAULT_EXCLUDES
 
-    @PHASE1
     def test_current_copies_in_every_harness_folder_draw_no_error(
             self, tmp_path):
         """Today the `.agents` and `.github` copies are walked as things and
@@ -264,7 +248,6 @@ class TestCopies:
                           copies=COPY_DIRS)
         assert _errors(all_findings(root)) == []
 
-    @PHASE1
     @pytest.mark.parametrize("stale", COPY_DIRS)
     def test_a_copy_differing_from_its_source_is_an_error(
             self, tmp_path, stale):
@@ -275,7 +258,6 @@ class TestCopies:
         hits = _about(all_findings(root), "skills sync", SEV_ERROR)
         assert hits and any(stale.split("/")[0] in f.message for f in hits)
 
-    @PHASE1
     @pytest.mark.parametrize("missing", COPY_DIRS)
     def test_a_source_without_its_copy_is_an_error(self, tmp_path, missing):
         root = _workspace(tmp_path, ("log-a-bug", _full()),
@@ -296,14 +278,12 @@ def _definition(skill):
 
 
 class TestReferencesByName:
-    @PHASE1
     def test_a_stage_naming_a_missing_skill_is_an_error(self, tmp_path):
         root = _workspace(tmp_path, ("log-a-bug", _full()),
                           copies=COPY_DIRS,
                           extra=(_definition("no-such-skill"),))
         assert _about(all_findings(root), "no-such-skill", SEV_ERROR)
 
-    @PHASE1
     def test_a_stage_list_naming_a_missing_skill_is_an_error(self, tmp_path):
         root = _workspace(tmp_path, ("log-a-bug", _full()),
                           copies=COPY_DIRS,
@@ -315,7 +295,6 @@ class TestReferencesByName:
                           extra=(_definition("log-a-bug"),))
         assert _about(all_findings(root), "triage", SEV_ERROR) == []
 
-    @PHASE1
     def test_skills_used_naming_a_missing_skill_is_flagged(self, tmp_path):
         note = {"id": "bug-export-crash", "type": "insight",
                 "status": "active", "created": "2026-12-13",

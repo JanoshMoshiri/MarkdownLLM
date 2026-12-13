@@ -521,7 +521,7 @@ def _emit_contract(domain: Path, *, bounded: bool = True) -> list[str]:
     domain's own text named, invisibly — the list was the instrument the
     load was checked against).
     """
-    from .domain_kernel import routed_prompts, routed_skills
+    from .domain_kernel import routed_prompts, routed_skills, standard_skills
 
     out = ["# MarkdownLLM — Tier-0 Contract (emitted)", "",
            "This is the contract itself, not a pointer at it. Everything "
@@ -569,12 +569,19 @@ def _emit_contract(domain: Path, *, bounded: bool = True) -> list[str]:
                    "discretionary); read/workflow skills per session intent:")
         out += [f"- `skills/{s}`" for s in skills]
         out.append("")
+    standard = standard_skills(domain)
+    if standard:
+        out.append("**Workspace skills** — a harness offers each by its "
+                   "description; load the one a task matches, or the one a "
+                   "workflow stage names, before acting:")
+        out += [f"- `skills/{n}/SKILL.md` — {d}" for n, d in standard]
+        out.append("")
     if prompts:
         out.append("**Domain prompts** — the entry file's Session Start "
                    "block names when each runs:")
         out += [f"- `prompts/{p}`" for p in prompts]
         out.append("")
-    if not skills and not prompts:
+    if not skills and not standard and not prompts:
         out.append("_(no `skills/` or `prompts/` files at this root — "
                    "nothing further to route)_")
         out.append("")
