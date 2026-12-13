@@ -2,7 +2,7 @@
 id: belief-revision-specification
 type: specification
 status: stable
-version: 1.5
+version: 1.6
 created: 2026-05-27
 linked_things:
   - id: thing-specification
@@ -255,7 +255,8 @@ parties; never pick silently.
 
 A conflict thing may tighten this for its own contested point — *block: nothing
 may rest on either party until ruled* — by saying so in its body, and a domain
-may tighten it for a class of things in its specification skill. Where a party
+may tighten it for a class of things in its AGENTS.md *Workspace Rules* (in a
+workspace not yet converted, its specification skill). Where a party
 is `origin: external` and unverified, the quarantine rule already blocks
 (`provenance.md`): nothing may rest on it until a named human flips `verified`
 in a separate commit. A contradiction arriving through the porch is therefore

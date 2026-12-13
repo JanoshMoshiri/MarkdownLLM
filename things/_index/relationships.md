@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-13
-generated: 2026-12-13T17:55:25
-generated_from: HEAD@7636be6
-coverage: 439
+generated: 2026-12-13T18:08:44
+generated_from: HEAD@1933e20
+coverage: 440
 framework_version: 3.54.0
 ---
 
@@ -574,6 +574,7 @@ framework_version: 3.54.0
 - cue-at-creation-2026-12-12 --references--> unattended-cue-carrier-2026-09-12
 - cue-at-creation-2026-12-12 --references--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - cue-at-creation-2026-12-12 --informs--> change-reconciliation-specification
+- cue-belief-revision-specification-2026-12-13 --subject--> belief-revision-specification
 - cue-carrier --references--> an-owed-act-is-not-a-false-fact
 - cue-carrier --implements--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - cue-carrier --references--> the-verdict-is-asked-where-the-change-lands-2026-10-05

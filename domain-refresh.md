@@ -2,7 +2,7 @@
 id: domain-refresh-specification
 type: specification
 status: evolving
-version: 1.8
+version: 1.9
 created: 2026-05-19
 linked_things:
   - id: a-domain-local-ruling-is-invisible-from-the-centre
@@ -234,18 +234,57 @@ Every adapter remains optional. With no adapter, the entry contract and Git
 floor still operate; hardening removes reliance on interpretation for only the
 lifecycle moments the selected harness actually binds.
 
+### Skills: Into The Standard Shape (Operator-Invoked Apply)
+
+Since the operator's ruling `skills-as-skills-2026-12-13`, a workspace skill is
+a standard Agent Skill — `skills/<name>/SKILL.md`, copied to each harness's own
+folder — and a workspace is born with none. A workspace from before carries the
+older `skills/*.skill.md` layout, usually the four role skills. `mdllm refresh`
+reports how far it is from the standard shape ("skills not yet in standard
+shape: N to move, …") and the command that moves it; it never moves anything
+itself. Once converted, refresh reports only stale harness copies.
+
+The conversion has a mechanical half and a semantic half, split as everywhere
+else:
+
+```text
+mdllm skills migrate .          # dry run: the moves, the renames, the report
+mdllm skills migrate . --apply  # git mv each skill into its folder, then sync
+```
+
+**Mechanical (the tool, on `--apply`).** Each `type: skill` file moves with
+`git mv` (its history follows) to `skills/<stem>/SKILL.md`, its name taken
+from its own file name, kebab-cased; `id` becomes that name (name == folder ==
+id). Every reference to the old path — with or without `skills/` — and to the
+old id is rewritten in tracked markdown, **things included**: a `linked_things`
+entry that pointed at the skill points at it still. This is the one place a
+refresh-rail command touches domain things, and it touches only those
+references; no status, field or body sentence changes meaning. The copies are
+written and AGENTS.md's skill inventory regenerated. Commit with the move map.
+
+**Reported, never done (the workspace's own agent).** The specification file
+stays where it is, to be folded into AGENTS.md's *Purpose, Persona and
+Expertise*; the read, write and workflow role skills are named for
+dissolution — every-time rules into AGENTS.md's *Workspace Rules*, task
+procedures into small skills with "use when" descriptions, the workflow into
+`workflow-definition` things; boilerplate descriptions, over-limit
+descriptions, `allowed-tools` (permission-bearing, the operator's), prose stage
+markers that belong in `stages[].skill`, and a skill nested below
+`skills/<name>/` that no harness finds are listed. Until the role skills are
+dissolved the kernel's transitional clause keeps their older gate in force.
+
 ### What The Domain May Update
 
 After a refresh, the domain agent may modify:
 
 - **Domain AGENTS.md** — Add references to new framework capabilities, update startup sequence
-- **Domain skills** — Incorporate new patterns (e.g., adding trigger evaluation when triggers were added to the framework)
+- **Domain skills** — Incorporate new patterns (e.g., adding trigger evaluation when triggers were added to the framework); convert the older layout into standard skills (above)
 - **The refresh commit** — Record what was discovered and adopted in a rich commit message (the backward record is git)
 
 The domain MUST NOT modify:
 
 - Framework files (read-only relationship)
-- Domain things (refresh is about capabilities, not data)
+- Domain things (refresh is about capabilities, not data) — the one exception is `mdllm skills migrate --apply`, which rewrites references to a moved skill's path and id and nothing else (see *Skills: Into The Standard Shape*)
 - Harness project artifacts such as `.claude/settings.json` or
   `.codex/hooks.json` (operator-owned and potentially permission-bearing; the
   agent surfaces `doctor` plus the renderer-backed dry run, and the operator

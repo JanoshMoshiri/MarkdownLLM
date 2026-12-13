@@ -282,3 +282,96 @@ class TestStageSkill:
         findings = mdllm.validate_level2(corpus)
         assert any(f.severity == "Error" and "log-a-bug" in f.message
                    for f in findings)
+
+
+# ------------------------------------------------------- Phase 4: migrate
+
+
+def _old_layout(root: Path) -> None:
+    """A workspace in the retired four-file layout plus one task skill, a
+    reference to each by path, by bare file name and by id, and a nested
+    seat skill."""
+    _git_repo(root)
+    write(root, "AGENTS.md", "---\nname: Demo\n---\n\n# Demo\n\n"
+          "- **demo-read.thing.skill.md** — parked\n"
+          "- `skills/demo-bug-logging.skill.md` — log bugs\n")
+    write(root, "skills/demo-specification.skill.md", thing_text(
+        "id: demo-specification\ntype: specification\nstatus: draft\n"
+        "created: 2026-07-01"))
+    write(root, "skills/demo-read.thing.skill.md", thing_text(
+        "id: demo-read-thing-skill\ntype: skill\nmode: read\nstatus: draft\n"
+        "created: 2026-07-01\n"
+        "description: How to read, analyze, and reason about demo things"))
+    write(root, "skills/demo-bug-logging.skill.md", thing_text(
+        "id: demo-bug-logging-skill\ntype: skill\nmode: workflow\nstatus: draft\n"
+        "created: 2026-07-01\n"
+        f"description: {DESC}"))
+    write(root, "things/tasks/t-1.md", thing_text(
+        "id: t-1\ntype: task\nstatus: open\ncreated: 2026-07-01\n"
+        "linked_things:\n  - id: demo-bug-logging-skill\n    relation: uses"))
+    write(root, "skills/seat/own-loop/SKILL.md", thing_text(
+        "name: own-loop\ndescription: A seat's own loop."))
+    _git_commit(root, "old layout")
+
+
+class TestMigrate:
+    def test_the_dry_run_reports_and_writes_nothing(self, tmp_path):
+        _old_layout(tmp_path)
+        before = subprocess.run(["git", "status", "--porcelain"], cwd=tmp_path,
+                                capture_output=True, text=True).stdout
+        plan = sk.plan_migration(tmp_path)
+        assert sorted(n for _, _, n in plan.moves) == ["demo-bug-logging",
+                                                       "demo-read-thing"]
+        assert plan.role_skills == ["demo-read-thing"]  # mode: workflow is no test
+        assert plan.specification == ["skills/demo-specification.skill.md"]
+        assert [b.split(":")[0] for b in plan.boilerplate] == ["demo-read-thing"]
+        assert plan.nested == ["skills/seat/own-loop/SKILL.md"]
+        assert ("demo-bug-logging-skill", "demo-bug-logging") in plan.renamed
+        assert sk.cmd_skills(_ns(path=str(tmp_path), skills_action="migrate", apply=False)) == 0
+        after = subprocess.run(["git", "status", "--porcelain"], cwd=tmp_path,
+                               capture_output=True, text=True).stdout
+        assert before == after
+
+    def test_apply_moves_with_history_and_rewrites_every_reference(self, tmp_path):
+        _old_layout(tmp_path)
+        assert sk.cmd_skills(_ns(path=str(tmp_path), skills_action="migrate", apply=True)) == 0
+        new = tmp_path / "skills/demo-bug-logging/SKILL.md"
+        meta = yaml.safe_load(new.read_text(encoding="utf-8").split("---")[1])
+        assert meta["name"] == meta["id"] == "demo-bug-logging"
+        assert list(meta)[:2] == ["name", "description"]
+        agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
+        assert "**skills/demo-read-thing/SKILL.md**" in agents
+        assert "`skills/demo-bug-logging/SKILL.md`" in agents
+        assert ".skill.md` — log" not in agents
+        task = (tmp_path / "things/tasks/t-1.md").read_text(encoding="utf-8")
+        assert "id: demo-bug-logging\n" in task
+        status = subprocess.run(["git", "status", "--porcelain"], cwd=tmp_path,
+                                capture_output=True, text=True).stdout
+        assert "R  skills/demo-bug-logging.skill.md -> skills/demo-bug-logging/SKILL.md" in status \
+            or "RM skills/demo-bug-logging.skill.md -> skills/demo-bug-logging/SKILL.md" in status
+        for d in COPY_DIRS:
+            assert (tmp_path / d / "demo-bug-logging/SKILL.md").read_bytes() == new.read_bytes()
+        # The seat's nested skill and the specification stay where they were.
+        assert (tmp_path / "skills/seat/own-loop/SKILL.md").is_file()
+        assert (tmp_path / "skills/demo-specification.skill.md").is_file()
+        corpus, findings = mdllm.scan(tmp_path)
+        findings.extend(mdllm.validate_level2(corpus))
+        assert not [f for f in findings if f.severity == "Error"
+                    and "demo-bug-logging" in f.message]
+
+    def test_refresh_reports_the_layout_and_the_command(self, tmp_path, capsys):
+        from markdownllm.refresh import cmd_refresh
+        fw = tmp_path / "fw"
+        write(fw, ".markdownllm", "version: 9.9.9\n")
+        ws = tmp_path / "fw" / "ws"
+        ws.mkdir(parents=True)
+        _old_layout(ws)
+        text = (ws / "AGENTS.md").read_text(encoding="utf-8")
+        (ws / "AGENTS.md").write_text(text.replace(
+            "name: Demo\n", "name: Demo\nframework_root: ..\n"
+            "framework_version_seen: 9.9.8\n"), encoding="utf-8")
+        assert cmd_refresh(_ns(path=str(ws), seal=False)) == 0
+        out = capsys.readouterr().out
+        assert "skills not yet in standard shape: 2 to move" in out
+        assert "1 role skill(s) to dissolve" in out
+        assert f"mdllm skills migrate {ws}" in out

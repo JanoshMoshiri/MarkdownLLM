@@ -54,7 +54,11 @@ COMMIT_SKILL_RE = re.compile(r"(?m)^Skill:[ \t]*(.+?)[ \t]*$")
 
 # The four role skills the 2026-12-13 ruling dissolves: recognised by the
 # `mode` the retired templates set, or by the ids they generated.
-ROLE_MODES = {"read", "write", "workflow"}
+# A role skill is named for its role in the retired four-file layout:
+# `<domain>-read.thing`, `-write.thing`, `-workflow` (and `-specification`,
+# which is `type: specification` and folded into AGENTS.md). `mode:` is no
+# test — a workspace's own task skills carry `mode: workflow` too.
+ROLE_STEM_RE = re.compile(r"-(read[.-]thing|write[.-]thing|workflow)$")
 ROLE_ID_RE = re.compile(
     r"-(read-thing-skill|write-thing-skill|workflow-skill|specification)$")
 # The retired templates' description shapes — boilerplate, not a choice a
@@ -518,6 +522,8 @@ def sync_skills(root: Path, check: bool = False) -> SyncReport:
 class MigrationPlan:
     moves: list[tuple[str, str, str]] = field(default_factory=list)  # old, new, name
     renamed: list[tuple[str, str]] = field(default_factory=list)  # old id → name
+    id_rewrites: dict[str, int] = field(default_factory=dict)  # file → count
+    nested: list[str] = field(default_factory=list)
     rewrites: dict[str, int] = field(default_factory=dict)  # file → count
     role_skills: list[str] = field(default_factory=list)
     specification: list[str] = field(default_factory=list)
@@ -582,7 +588,12 @@ def plan_migration(root: Path) -> MigrationPlan:
             plan.conflicts.append(f"`{rel}` is `type: {typ or '?'}`, not a "
                                   f"skill — left in place")
             continue
-        name = tid if ID_RE.match(tid) else _kebab(tid or path.name[:-len(".skill.md")])
+        # The name is the file's own stem, kebab-cased: `x-bug-logging.skill.md`
+        # becomes `x-bug-logging`, not the `-skill`-suffixed id the retired
+        # templates minted. The id moves with it (name == folder == id), and
+        # every reference to the old id is rewritten with the paths.
+        stem = path.name[:-len(".skill.md")]
+        name = _kebab(stem)
         if tid and name != tid:
             plan.renamed.append((tid, name))
         if len(name) > NAME_MAX:
@@ -595,7 +606,7 @@ def plan_migration(root: Path) -> MigrationPlan:
             continue
         plan.moves.append((rel, new, name))
         desc = _one_line(meta.get("description"))
-        if (str(meta.get("mode", "")) in ROLE_MODES or ROLE_ID_RE.search(tid)):
+        if ROLE_STEM_RE.search(stem) or ROLE_ID_RE.search(tid):
             plan.role_skills.append(name)
         if any(rx.search(desc) for rx in BOILERPLATE_RES):
             plan.boilerplate.append(f"{name}: \"{desc}\"")
@@ -603,19 +614,42 @@ def plan_migration(root: Path) -> MigrationPlan:
             plan.over_limit.append(f"{name}: {len(desc)} characters")
         if "allowed-tools" in meta:
             plan.allowed_tools.append(name)
-    # Paths named in tracked markdown (AGENTS.md's inventory, links in prose).
+    # Paths named in tracked markdown (AGENTS.md's inventory, links in prose),
+    # and references to a renamed id (linked_things, dependencies, prose).
     if plan.moves:
         for md in _tracked_markdown(root):
             text = md.read_text(encoding="utf-8", errors="replace")
-            count = sum(text.count(old) for old, _, _ in plan.moves)
+            count = sum(text.count(old) + len(_bare_re(old).findall(text))
+                        for old, _, _ in plan.moves)
             if count:
                 plan.rewrites[md.relative_to(root).as_posix()] = count
+            ids = sum(len(_id_re(old).findall(text)) for old, _ in plan.renamed)
+            if ids:
+                plan.id_rewrites[md.relative_to(root).as_posix()] = ids
+    # A SKILL.md deeper than skills/<name>/ is no harness's location and not
+    # the floor's skill source: report it, leave it where it is.
+    if base.is_dir():
+        for deep in sorted(base.glob("*/*/**/SKILL.md")):
+            plan.nested.append(deep.relative_to(root).as_posix())
     for md in _tracked_markdown(root):
         text = md.read_text(encoding="utf-8", errors="replace")
         for m in re.finditer(r"—\s*skill:\s*`?([a-z0-9-]+)`?", text):
             plan.stage_markers.append(
                 f"{md.relative_to(root).as_posix()}: `skill: {m.group(1)}`")
     return plan
+
+
+def _bare_re(old_path: str) -> re.Pattern:
+    """The old file named without its `skills/` folder — the inventory tables
+    and prose of the older layout name skills by file name alone."""
+    name = old_path.rsplit("/", 1)[-1]
+    return re.compile(r"(?<![\w./-])" + re.escape(name) + r"(?![\w-])")
+
+
+def _id_re(old_id: str) -> re.Pattern:
+    """An id as a whole token — not a prefix of a longer id, not inside a path
+    segment the path rewrite already handles."""
+    return re.compile(r"(?<![\w./-])" + re.escape(old_id) + r"(?![\w-])")
 
 
 def _tracked_markdown(root: Path) -> list[Path]:
@@ -641,15 +675,23 @@ def apply_migration(root: Path, plan: MigrationPlan) -> list[str]:
         path.write_text(_set_name_first(text, name), encoding="utf-8",
                         newline="\n")
         done.append(f"{old} → {new}")
-    for rel in plan.rewrites:
-        path = root / rel
+    moved_to = {new for _, new, _ in plan.moves}
+    for rel in sorted(set(plan.rewrites) | set(plan.id_rewrites)):
+        # A file that moved is rewritten at its new path.
+        target = next((n for o, n, _ in plan.moves if o == rel), rel)
+        path = root / target
+        if not path.is_file():
+            continue
         text = path.read_text(encoding="utf-8")
         new_text = text
         for old, new, _ in plan.moves:
             new_text = new_text.replace(old, new)
+            new_text = _bare_re(old).sub(new, new_text)
+        for old_id, name in plan.renamed:
+            new_text = _id_re(old_id).sub(name, new_text)
         if new_text != text:
             path.write_text(new_text, encoding="utf-8", newline="\n")
-            done.append(f"rewrote paths in {rel}")
+            done.append(f"rewrote {'its own frontmatter' if target in moved_to else 'references'} in {target}")
     return done
 
 
@@ -722,10 +764,11 @@ def cmd_skills(args) -> int:
         for old, new, _ in plan.moves:
             print(f"  move: {old} → {new}")
         for old, new in plan.renamed:
-            print(f"  id not kebab-case: `{old}` → name `{new}` (links to the "
-                  f"old id need updating by hand)")
+            print(f"  id: `{old}` → `{new}` (name == folder == id)")
         for rel, count in plan.rewrites.items():
             print(f"  rewrite {count} path(s) in {rel}")
+        for rel, count in plan.id_rewrites.items():
+            print(f"  rewrite {count} id reference(s) in {rel}")
         print("\n### Reported, not fixed — semantic work for the workspace's "
               "own agent")
         for name in plan.role_skills:
@@ -744,6 +787,10 @@ def cmd_skills(args) -> int:
                   f"operator's): {name}")
         for line in plan.stage_markers:
             print(f"  prose stage marker to move into `stages[].skill`: {line}")
+        for rel in plan.nested:
+            print(f"  skill below skills/<name>/ — no harness finds it there and "
+                  f"the floor does not read it as a skill; move it up or keep it "
+                  f"as a seat's own: {rel}")
         for line in plan.conflicts:
             print(f"  not moved: {line}")
         if not args.apply:

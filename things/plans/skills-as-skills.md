@@ -657,8 +657,52 @@ A green floor does not pass this plan. Only the live transcripts do.
       pass = the stage's skill is loaded.
 
 ### Phase 4 — migration
-- [ ] `mdllm skills migrate` with `--dry-run`; refresh reports it.
+- [x] `mdllm skills migrate` with `--dry-run`; refresh reports it.
+      *Dry run by default, `--apply` to act (the flag is `--apply`, not
+      `--dry-run`, so the safe form is the bare command). `git mv` keeps
+      history (`git log --follow` reaches the pre-move commits); the name is
+      the file's own stem kebab-cased (`x-bug-logging.skill.md` →
+      `x-bug-logging`, not the `-skill`-suffixed id the retired templates
+      minted), and the id follows it; references to the old path — with or
+      without `skills/` — and to the old id are rewritten in tracked markdown,
+      things included (domain-refresh.md 1.9 names this as the one exception
+      to "refresh does not touch things"). Reported, never done: the
+      specification file, role skills (by the role suffix of the file name —
+      `mode: workflow` is no test, task skills carry it too), boilerplate,
+      over-limit, `allowed-tools`, prose stage markers, a skill nested below
+      `skills/<name>/`. `mdllm refresh` prints "skills not yet in standard
+      shape: N to move, …" and the command, or stale copies once converted.*
+
+      **Tested on throwaway clones of three real workspaces** (scratch only,
+      never under `domain/`; names withheld here, by the privacy boundary):
+
+      | | A — engineering, 14 skill files | B — software design, 9 | C — agent design, 4 |
+      |---|---|---|---|
+      | moved (`git mv`) | 12 | 8 | 3 |
+      | ids renamed (drop `-skill`) | 12 | 8 | 3 |
+      | role skills reported | 3 (read, write, workflow) | 3 | 3 |
+      | specification reported | 1 | 1 | 1 |
+      | boilerplate reported | 1 | 0 | 3 |
+      | prose stage markers reported | 5 (all now resolve by name) | 0 | 0 |
+      | nested skill reported | 1 (a seat's own folder) | 0 | 0 |
+      | files with references rewritten (paths or ids) | 98 | 26 | 7 |
+      | validate before → after | 1 E / 18 W → 1 E / 18 W | 0 / 0 → 0 / 0 | 0 / 0 → 0 / 0 |
+      | old paths left in tracked markdown | — | — | 0 in all three |
+
+      A's one Error is the clone's own session-gate attestation (a fresh clone
+      has none) before and after. The first dry run found three defects,
+      fixed before apply: every `mode: workflow` task skill was reported as a
+      role skill; names kept the `-skill` suffix; bare file names in AGENTS.md
+      tables were not rewritten. Clone B was committed after apply and
+      `git log --follow` on a moved skill reaches its whole history.
 - [ ] Examples migrated; root gets its first skills.
+      *Not done in this build: running the tool on `examples/` gives the
+      half-converted state (role skills moved, not dissolved), which is a bad
+      example to ship. Converting them properly is the semantic half — fold
+      each specification into the example's AGENTS.md, dissolve its role
+      skills — and belongs with the pilot below. The root's first skills wait
+      for a felt task (it has one hand-made skill under `.agents/skills/`,
+      left alone).*
 - [ ] One pilot workspace converted end to end, role skills split, by its own
       agent; tokens measured before and after; live test re-run there.
 - [ ] Docs in section 8.

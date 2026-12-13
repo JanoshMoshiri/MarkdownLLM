@@ -112,6 +112,30 @@ def cmd_refresh(args) -> int:
         else:
             print("\n  domain-kernel blocks already in sync.")
 
+    # Skills (skills-as-skills Phase 4): report, never convert. A workspace
+    # still on the older `skills/*.skill.md` layout is told how far it is from
+    # the standard shape and which command moves it; the moving is a separate,
+    # deliberate `mdllm skills migrate --apply`, and dissolving role skills is
+    # the workspace agent's semantic work.
+    try:
+        from .skills import plan_migration, sync_skills
+        plan = plan_migration(domain)
+        if plan.moves or plan.specification:
+            print(f"\n  skills not yet in standard shape: {len(plan.moves)} to move"
+                  + (f", {len(plan.specification)} specification file(s) to fold "
+                     f"into AGENTS.md" if plan.specification else "")
+                  + (f", {len(plan.role_skills)} role skill(s) to dissolve"
+                     if plan.role_skills else "")
+                  + f" — run `mdllm skills migrate {args.path}` (a dry run), "
+                    f"then `--apply`")
+        else:
+            drift = sync_skills(domain, check=True)
+            if drift.changed:
+                print("\n  skill copies out of date — run `mdllm skills sync "
+                      f"{args.path}` and commit the copies")
+    except Exception as exc:  # the report must never break a refresh
+        print(f"\n  skills: could not read the layout ({exc})")
+
     if args.seal:
         if "framework_version_seen:" in text:
             new = re.sub(r"(?m)^(framework_version_seen:).*$",

@@ -11,9 +11,9 @@ schema_version: 1
 domain: [domain-name]
 
 options:
-  # The scaffolded skills use the framework's dotted naming convention
-  # (x-read.thing.skill.md) with plain kebab-case ids, so the id↔filename
-  # check is off. Flip to true if your domain's files all match their ids.
+  # The id↔filename check is off by default. A skill (skills/<name>/SKILL.md)
+  # is exempt either way — its name, folder and id must agree, and the floor
+  # checks that. Flip to true if your domain's other files all match their ids.
   id_filename_match: false
   # Quarantine flip discipline (provenance.md): born-verified and
   # unattributed-flip findings are Warnings by default. A regulated domain
