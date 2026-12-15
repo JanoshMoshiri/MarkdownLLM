@@ -9,11 +9,6 @@
 schema_version: 1
 domain: life-manager
 
-options:
-  # Skill files follow the framework's dotted naming convention
-  # (life-manager-read.thing.skill.md) while their ids are plain kebab-case.
-  id_filename_match: false
-
 types:
   project:
     statuses: [not-started, in-progress, blocked, paused, completed, cancelled]
@@ -36,4 +31,3 @@ relations:
   - related       # generic association
   - subtask       # child of a project (drives the subtasks_complete trigger)
   - supports      # advances the referenced goal (domain-specific)
-  - orchestrates  # workflow skill sequencing other skills (domain-specific)

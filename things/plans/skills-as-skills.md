@@ -703,14 +703,22 @@ A green floor does not pass this plan. Only the live transcripts do.
       role skill; names kept the `-skill` suffix; bare file names in AGENTS.md
       tables were not rewritten. Clone B was committed after apply and
       `git log --follow` on a moved skill reaches its whole history.
-- [ ] Examples migrated; root gets its first skills.
-      *Not done in this build: running the tool on `examples/` gives the
-      half-converted state (role skills moved, not dissolved), which is a bad
-      example to ship. Converting them properly is the semantic half — fold
-      each specification into the example's AGENTS.md, dissolve its role
-      skills — and belongs with the pilot below. The root's first skills wait
-      for a felt task (it has one hand-made skill under `.agents/skills/`,
-      left alone).*
+- [x] Examples migrated. The root's first skills are still deferred.
+      *Done 2026-12-15: both example corpora converted by `mdllm skills
+      migrate --apply`, then the semantic half by hand. Each specification
+      folded into the example's AGENTS.md (*Purpose, Persona and Expertise*),
+      and the read and write rules into its *Workspace Rules*. The role
+      skills dissolved. Life-manager went from four skills to two
+      (`capture-a-thing` from the write skill's thing shapes, `weekly-review`
+      from the workflow's sub-process, with `recurring-weekly-review`'s trigger
+      text repointed to it). Compliance-patterns went from four to two
+      (`document-compliance-pattern`, `adopt-patterns-in-a-domain`). No
+      `stages[].skill` was added, since neither corpus's workflow-definition
+      has a stage a skill clearly serves. Each keeps two small skills so a
+      reader sees the shape. The unused `orchestrates` relation and the
+      dotted-name `id_filename_match: false` option left both schemas. The
+      root's first skills still wait for a felt task (it has one hand-made
+      skill under `.agents/skills/`, left alone).*
 - [ ] One pilot workspace converted end to end, role skills split, by its own
       agent; tokens measured before and after; live test re-run there.
 - [ ] Docs in section 8.

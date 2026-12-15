@@ -7,11 +7,6 @@
 schema_version: 1
 domain: compliance-patterns
 
-options:
-  # Skill files follow the framework's dotted naming convention
-  # (compliance-patterns-read.thing.skill.md) while ids are plain kebab-case.
-  id_filename_match: false
-
 types:
   example:
     statuses: [draft, evolving, stable, deprecated]
@@ -35,4 +30,3 @@ relations:
   - contrasts-with   # compliant pattern <-> its violating counterpart
   - remediated-by    # anti-pattern -> the pattern that corrects it
   - demonstrates     # worked example -> the pattern it shows in action
-  - orchestrates     # workflow skill sequencing other skills

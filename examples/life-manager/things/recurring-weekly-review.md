@@ -9,7 +9,7 @@ tags: [process]
 triggers:
   - type: time
     condition: review_date_reached
-    action: "run the weekly review (workflow skill, Sub-Processes) and advance review_date one week"
+    action: "run the weekly-review skill and advance review_date one week"
 ---
 
 # Weekly Review
@@ -17,8 +17,8 @@ triggers:
 ## What Happens
 
 Monday morning, fifteen minutes: what completed, what's blocked, what's
-overdue, what gets the week's focus. The workflow skill's "Weekly Review"
-sub-process is the script.
+overdue, what gets the week's focus. The `weekly-review` skill
+is the script.
 
 ## Why It Recurs
 
