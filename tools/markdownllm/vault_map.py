@@ -9,10 +9,18 @@ no vault tool knows; and the event stream is the commit log, which none of
 them shows. This command restates those three facts as plain notes, in a
 folder of its own beside the domains:
 
-    <vault>/<out>/Home.md                    the domains, with counts
-    <vault>/<out>/Links/<domain>.md          every thing, its references as links
-    <vault>/<out>/Open work/<domain>.md      the digest's forward set
-    <vault>/<out>/Recent changes/<domain>.md the newest commits
+    <vault>/<out>/Home.md                        the domains, with counts
+    <vault>/<out>/Workspaces/<domain> (map).md   one note per domain: the
+                                                 digest's forward set, the
+                                                 newest commits, and every
+                                                 thing with its references
+                                                 as links
+
+One note per domain, not one per fact: a graph view labels a node by its file
+name, and three notes all named for a domain read there as three copies of
+it. The name carries "(map)" because names already repeat across the vault
+(the domain's own folder, ids shared between domains), and the map note
+should never be the one a bare name could mean.
 
 It is a projection, never a source: it reads the domains and writes only its
 own folder; every file it writes carries a generated mark, a rerun replaces
@@ -185,15 +193,15 @@ def _header(title: str, stamp: str, source: str) -> list[str]:
             "to refresh; edits here are replaced.", ""]
 
 
-def _links_note(dm: DomainMap, resolver: Resolver, stamp: str) -> str:
-    fields = ", ".join(f"`{spec.field}`" for spec in REFERENCE_FIELDS)
-    lines = _header(f"Links: {dm.name}", stamp,
-                    f"each thing's structural references ({fields})")
+def _links_section(dm: DomainMap, resolver: Resolver) -> list[str]:
+    lines = ["## Links", ""]
     folder = None
     for e in dm.entries:
         if e.folder != folder:
+            if folder is not None:
+                lines.append("")
             folder = e.folder
-            lines += ["", f"## {folder}", ""]
+            lines += [f"### {folder}", ""]
         lines.append(f"- [[{e.vpath}|{e.id}]] · {e.typ} · {e.status}")
         for ref in e.refs:
             shown, ok = resolver.link(ref.target, dm.name)
@@ -203,30 +211,30 @@ def _links_note(dm: DomainMap, resolver: Resolver, stamp: str) -> str:
             lines.append(f"    - {ref.relation} → {shown}{pin}")
     if not dm.entries:
         lines.append("No things found.")
-    return "\n".join(lines) + "\n"
+    return lines + [""]
 
 
-def _open_note(dm: DomainMap, resolver: Resolver, stamp: str) -> str:
+def _open_section(dm: DomainMap, resolver: Resolver) -> list[str]:
     conflicts, loops, watched = dm.open_ids
-    lines = _header(f"Open work: {dm.name}", stamp,
-                    "the set the session-start digest calls open — work "
-                    "whose status its type does not declare settled")
+    lines = ["## Open work", "",
+             "The set the session-start digest calls open — work whose status "
+             "its type does not declare settled.", ""]
 
-    def section(title: str, rows: list[str]) -> None:
+    def sub(title: str, rows: list[str]) -> None:
         if rows:
-            lines.extend([f"## {title} ({len(rows)})", "", *rows, ""])
+            lines.extend([f"### {title} ({len(rows)})", "", *rows, ""])
 
-    section("Open conflicts",
-            [f"- {resolver.link(c, dm.name)[0]}" for c in sorted(conflicts)])
-    section("Open loops",
-            [f"- {resolver.link(i, dm.name)[0]} · {t} · {s}"
-             for i, t, s in sorted(loops)])
-    section("Watched — another workspace's or the world's state",
-            [f"- {resolver.link(i, dm.name)[0]} · {t} · {s}"
-             for i, t, s in sorted(watched)])
+    sub("Open conflicts",
+        [f"- {resolver.link(c, dm.name)[0]}" for c in sorted(conflicts)])
+    sub("Open loops",
+        [f"- {resolver.link(i, dm.name)[0]} · {t} · {s}"
+         for i, t, s in sorted(loops)])
+    sub("Watched — another workspace's or the world's state",
+        [f"- {resolver.link(i, dm.name)[0]} · {t} · {s}"
+         for i, t, s in sorted(watched)])
     if not (conflicts or loops or watched):
-        lines.append("Nothing open.")
-    return "\n".join(lines) + "\n"
+        lines += ["Nothing open.", ""]
+    return lines
 
 
 def _recent_commits(root: Path, count: int) -> list[tuple[str, str, str]] | None:
@@ -252,13 +260,35 @@ def _recent_commits(root: Path, count: int) -> list[tuple[str, str, str]] | None
     return rows
 
 
-def _changes_note(dm: DomainMap, commits: list, stamp: str) -> str:
-    lines = _header(f"Recent changes: {dm.name}", stamp,
-                    f"the newest {len(commits)} commit(s) in this workspace's "
-                    "git history")
+def _changes_section(commits: list) -> list[str]:
+    lines = ["## Recent changes", "",
+             f"The newest {len(commits)} commit(s) in this workspace's git "
+             "history.", ""]
     for sha, day, subject in commits:
         # A subject is prose, not a link: `[[` in one must not become one.
         lines.append(f"- {day} · `{sha}` · {subject.replace('[[', '[ [')}")
+    return lines + [""]
+
+
+def _map_name(domain: str) -> str:
+    """The workspace's map note, without suffix. "(map)" keeps it from
+    sharing a name with the workspace's own folder and notes."""
+    return f"{domain} (map)"
+
+
+def _workspace_note(dm: DomainMap, resolver: Resolver, commits: list | None,
+                    stamp: str) -> str:
+    fields = ", ".join(f"`{spec.field}`" for spec in REFERENCE_FIELDS)
+    newest = "newest commits and " if commits else ""
+    lines = _header(_map_name(dm.name), stamp,
+                    f"this workspace's open work, {newest}each thing's "
+                    f"structural references ({fields})")
+    lines += _open_section(dm, resolver)
+    if commits:
+        lines += _changes_section(commits)
+    lines += _links_section(dm, resolver)
+    while lines and lines[-1] == "":
+        lines.pop()
     return "\n".join(lines) + "\n"
 
 
@@ -267,22 +297,19 @@ def _cell(target: str, label: str) -> str:
 
 
 def _home_note(report: Report, out_name: str, views: str | None,
-               has_changes: set[str], stamp: str) -> str:
+               stamp: str) -> str:
     lines = _header("Your workspaces", stamp,
                     f"the {len(report.domains)} workspace(s) in this folder")
-    lines += ["| Workspace | Front page | Things | Open | Links | Open work | Changes |",
-              "|---|---|---|---|---|---|---|"]
+    lines += ["| Workspace | Front page | Things | Open | Map |",
+              "|---|---|---|---|---|"]
     for dm in report.domains:
         conflicts, loops, _watched = dm.open_ids
         front = (_cell(f"{dm.name}/AGENTS", "AGENTS")
                  if (dm.root / "AGENTS.md").is_file() else "—")
-        changes = (_cell(f"{out_name}/Recent changes/{dm.name}", "changes")
-                   if dm.name in has_changes else "—")
         lines.append(
             f"| {dm.name} | {front} | {len(dm.entries)} "
             f"| {len(conflicts) + len(loops)} "
-            f"| {_cell(f'{out_name}/Links/{dm.name}', 'links')} "
-            f"| {_cell(f'{out_name}/Open work/{dm.name}', 'open')} | {changes} |")
+            f"| {_cell(f'{out_name}/Workspaces/{_map_name(dm.name)}', 'map')} |")
     lines.append("")
     if views == "obsidian":
         lines += [f"**Views:** [[{out_name}/Views/Things.base|Things]] — every "
@@ -300,9 +327,9 @@ def _home_note(report: Report, out_name: str, views: str | None,
         "repository. A rerun replaces generated notes and leaves anything "
         "you wrote here alone.",
         "- Things record their links in frontmatter by id, which vault tools "
-        "do not treat as links. The Links notes restate them, so backlinks "
-        "work; a graph view shows each Links note as a hub, not thing-to-thing "
-        "edges.",
+        "do not treat as links. Each workspace's map note restates them, so "
+        "backlinks work; a graph view shows one hub per workspace, not "
+        "thing-to-thing edges.",
         "- Editing a workspace's file here changes the real file. It is committed, "
         "checked and published only when a session in that workspace commits it.",
     ]
@@ -434,33 +461,36 @@ def build_vault_map(vault: Path, out_name: str = DEFAULT_OUT,
     report.domains = [_read_domain(vault, root) for root in roots]
     resolver = Resolver(report.domains)
     stamp = dt.date.today().isoformat()
-    has_changes: set[str] = set()
     for dm in report.domains:
-        _write_owned(out / "Links" / f"{dm.name}.md",
-                     _links_note(dm, resolver, stamp), report)
-        _write_owned(out / "Open work" / f"{dm.name}.md",
-                     _open_note(dm, resolver, stamp), report)
         log = _recent_commits(dm.root, commits)
-        if log:
-            has_changes.add(dm.name)
-            _write_owned(out / "Recent changes" / f"{dm.name}.md",
-                         _changes_note(dm, log, stamp), report)
+        _write_owned(out / "Workspaces" / f"{_map_name(dm.name)}.md",
+                     _workspace_note(dm, resolver, log, stamp), report)
     if views == "obsidian":
         types = sorted({e.typ for dm in report.domains for e in dm.entries
                         if _SAFE_TYPE.match(e.typ)})
         _write_owned(out / "Views" / "Things.base",
                      _obsidian_things_view(out_name, types), report)
     _write_owned(out / "Home.md",
-                 _home_note(report, out_name, views, has_changes, stamp), report)
+                 _home_note(report, out_name, views, stamp), report)
 
-    # A marked file this run did not produce describes a domain, a log or a
-    # view that is no longer there. Unmarked files are never touched.
+    # A marked file this run did not produce describes a domain, a log, a
+    # view or an earlier layout that is no longer there. Unmarked files are
+    # never touched.
     current = set(report.written) | set(report.kept)
     for path in sorted(out.rglob("*")):
         if (path.is_file() and path.suffix in (".md", ".base")
                 and path not in current and _is_ours(path)):
             path.unlink()
             report.removed.append(path)
+    # Then the folders that removal emptied, deepest first. A folder holding
+    # anything at all — an operator's file above all — stays.
+    folders = [p for p in out.rglob("*") if p.is_dir()]
+    for folder in sorted(folders, key=lambda p: len(p.parts), reverse=True):
+        try:
+            if not any(folder.iterdir()):
+                folder.rmdir()
+        except OSError:
+            pass
     return report
 
 

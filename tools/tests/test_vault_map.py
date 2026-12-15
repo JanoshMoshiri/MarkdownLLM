@@ -55,10 +55,21 @@ def _read(vault: Path, *parts: str) -> str:
     return (vault / DEFAULT_OUT).joinpath(*parts).read_text(encoding="utf-8")
 
 
+def _map(vault: Path, domain: str) -> str:
+    return _read(vault, "Workspaces", f"{domain} (map).md")
+
+
+def _section(note: str, title: str) -> str:
+    """The body of one `## title` section, up to the next `## `."""
+    start = note.index(f"\n## {title}\n")
+    end = note.find("\n## ", start + 1)
+    return note[start:] if end < 0 else note[start:end]
+
+
 def test_every_reference_field_becomes_a_link(tmp_path):
     vault = _vault(tmp_path)
     report = build_vault_map(vault)
-    links = _read(vault, "Links", "alpha.md")
+    links = _map(vault, "alpha")
     assert "- [[alpha/things/work/x|x]] · task · in-progress" in links
     assert "    - informs → [[alpha/things/work/y|y]]" in links
     assert "    - dependencies → [[alpha/things/work/z|z]]" in links
@@ -86,7 +97,7 @@ def test_a_target_is_placed_by_ownership_or_reported(tmp_path):
     _thing(alpha, "things/asker.md", "asker",
            extra="dependencies: [shared, fact, local]\n")
     build_vault_map(vault)
-    links = _read(vault, "Links", "alpha.md")
+    links = _section(_map(vault, "alpha"), "Links")
     assert "dependencies → `shared` (2 matches in other workspaces)" in links
     assert "dependencies → [[gamma/things/fact|fact]]" in links
     assert "dependencies → [[alpha/things/local|local]]" in links
@@ -103,8 +114,8 @@ def test_open_work_is_the_digests_set(tmp_path):
     _thing(alpha, "things/c1.md", "c1", typ="conflict", status="open")
     _thing(alpha, "things/i1.md", "i1", typ="insight", status="active")
     build_vault_map(vault)
-    open_note = _read(vault, "Open work", "alpha.md")
-    assert "## Open conflicts (1)" in open_note and "[[alpha/things/c1|c1]]" in open_note
+    open_note = _section(_map(vault, "alpha"), "Open work")
+    assert "### Open conflicts (1)" in open_note and "[[alpha/things/c1|c1]]" in open_note
     assert "[[alpha/things/t1|t1]] · ticket · raised" in open_note
     assert "t2" not in open_note      # the type declares `shut` settled
     assert "|z]]" not in open_note    # completed: the universal terminal set
@@ -119,7 +130,7 @@ def test_generated_caches_are_not_listed(tmp_path):
     _thing(vault / "alpha", "things/_index/triggers.md", "alpha-triggers",
            typ="index", status="live")
     build_vault_map(vault)
-    assert "alpha-triggers" not in _read(vault, "Links", "alpha.md")
+    assert "alpha-triggers" not in _map(vault, "alpha")
 
 
 def test_a_rerun_replaces_its_own_files_and_keeps_the_operators(tmp_path):
@@ -128,9 +139,9 @@ def test_a_rerun_replaces_its_own_files_and_keeps_the_operators(tmp_path):
     out = vault / DEFAULT_OUT
     mine = out / "My notes.md"
     mine.write_text("# Mine\n", encoding="utf-8")
-    edited = out / "Links" / "alpha.md"
+    edited = out / "Workspaces" / "alpha (map).md"
     edited.write_text("# I rewrote this\n", encoding="utf-8")
-    # beta leaves the vault: its generated notes describe nothing now.
+    # beta leaves the vault: its generated note describes nothing now.
     for path in sorted((vault / "beta").rglob("*"), reverse=True):
         path.unlink() if path.is_file() else path.rmdir()
     (vault / "beta").rmdir()
@@ -138,9 +149,8 @@ def test_a_rerun_replaces_its_own_files_and_keeps_the_operators(tmp_path):
     assert mine.read_text(encoding="utf-8") == "# Mine\n"
     assert edited.read_text(encoding="utf-8") == "# I rewrote this\n"
     assert edited in report.kept
-    assert not (out / "Links" / "beta.md").exists()
-    assert not (out / "Open work" / "beta.md").exists()
-    assert {p.name for p in report.removed} == {"beta.md"}
+    assert not (out / "Workspaces" / "beta (map).md").exists()
+    assert {p.name for p in report.removed} == {"beta (map).md"}
 
 
 def test_it_never_writes_inside_a_domain(tmp_path):
@@ -206,14 +216,66 @@ def test_recent_changes_come_from_each_domains_own_log(tmp_path):
     _git_repo(vault / "alpha")
     _git_commit(vault / "alpha", "create: x — see [[y]] for why")
     build_vault_map(vault, commits=5)
-    changes = _read(vault, "Recent changes", "alpha.md")
+    changes = _section(_map(vault, "alpha"), "Recent changes")
     assert "create: x — see [ [y]] for why" in changes   # prose, not a link
-    assert not (vault / DEFAULT_OUT / "Recent changes" / "beta.md").exists()
-    home = _read(vault, "Home.md")
-    assert f"[[{DEFAULT_OUT}/Recent changes/alpha\\|changes]]" in home
-    assert home.count("| — |") >= 1      # beta has no log to show
+    assert "## Recent changes" not in _map(vault, "beta")  # beta has no log
     build_vault_map(vault, commits=0)
-    assert not (vault / DEFAULT_OUT / "Recent changes" / "alpha.md").exists()
+    assert "## Recent changes" not in _map(vault, "alpha")
+
+
+def test_one_map_note_per_workspace_with_its_sections_in_order(tmp_path):
+    """Three notes all named for a workspace read as three copies of it in a
+    graph view; one note, named apart from the workspace, reads as one."""
+    vault = _vault(tmp_path)
+    _git_repo(vault / "alpha")
+    _git_commit(vault / "alpha", "create: x")
+    build_vault_map(vault, commits=5)
+    out = vault / DEFAULT_OUT
+    notes = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.md"))
+    assert notes == ["Home.md", "Workspaces/alpha (map).md",
+                     "Workspaces/beta (map).md"]
+    alpha = _map(vault, "alpha")
+    assert alpha.startswith("---\n" + NOTE_MARK)
+    assert "\n# alpha (map)\n" in alpha
+    heads = [line for line in alpha.splitlines() if line.startswith("## ")]
+    assert heads == ["## Open work", "## Recent changes", "## Links"]
+    assert "### things/work" in _section(alpha, "Links")
+    assert "newest commits" in alpha.split("## Open work")[0]
+    # No git log: the Recent changes section is left out, not left empty.
+    beta = _map(vault, "beta")
+    heads = [line for line in beta.splitlines() if line.startswith("## ")]
+    assert heads == ["## Open work", "## Links"]
+    assert "newest commits" not in beta
+
+
+def test_a_rerun_clears_the_old_layout_but_not_the_operators_file(tmp_path):
+    vault = _vault(tmp_path)
+    out = vault / DEFAULT_OUT
+    old = f"---\n{NOTE_MARK}\ngenerated: 2026-11-10\n---\n\n# old\n"
+    for folder in ("Links", "Open work", "Recent changes"):
+        write(out, f"{folder}/alpha.md", old)
+    write(out, "Links/beta.md", old)
+    write(out, "Links/my own.md", "# Mine\n")     # unmarked: the operator's
+    report = build_vault_map(vault)
+    assert not (out / "Open work").exists()
+    assert not (out / "Recent changes").exists()
+    assert not (out / "Links" / "alpha.md").exists()
+    assert not (out / "Links" / "beta.md").exists()
+    assert (out / "Links" / "my own.md").read_text(encoding="utf-8") == "# Mine\n"
+    assert {p.relative_to(out).as_posix() for p in report.removed} == {
+        "Links/alpha.md", "Links/beta.md", "Open work/alpha.md",
+        "Recent changes/alpha.md"}
+    assert (out / "Workspaces" / "alpha (map).md").is_file()
+
+
+def test_home_links_each_workspace_to_its_map(tmp_path):
+    vault = _vault(tmp_path)
+    build_vault_map(vault)
+    home = _read(vault, "Home.md")
+    assert "| Workspace | Front page | Things | Open | Map |" in home
+    for name in ("alpha", "beta"):
+        assert f"[[{DEFAULT_OUT}/Workspaces/{name} (map)\\|map]]" in home
+    assert "Links/" not in home and "Open work/" not in home
 
 
 def test_refuses_where_a_repository_would_track_the_map(tmp_path):
