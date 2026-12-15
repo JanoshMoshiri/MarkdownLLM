@@ -18,6 +18,12 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- A derived-index DRIFT finding raised against the staged commit candidate now names `mdllm index <root> rebuild --staged`, which reads the same staged tree and stages the result, so another agent's untracked thing can no longer make rebuild-then-commit drift forever; the plain worktree rebuild notes when it counted untracked thing files.
+
 ## [3.55.0] - 2026-12-15
 
 **Workspace skills are standard Agent Skills, and the skill files change name (breaking).** A workspace skill is now a folder `skills/<name>/SKILL.md` whose `name` is the folder's name and the skill's `id`, with a `description` that says when to use it. This is the shape Claude Code, Codex and the GitHub Copilot CLI already load by themselves: each found a workspace skill by its description, unprompted, in live runs (`evidence/skills-as-skills-phase0-2026-12-13.md`, re-run on scaffolded and migrated workspaces). The framework's own fields (`id`, `type: skill`, `status`, `linked_things` and the rest) are optional extra frontmatter, so a skill brought in unchanged from elsewhere, with only `name` and `description`, is valid as it is. A new workspace is born with no skills. The four role skills are retired: a workspace's purpose, persona and expertise, and every rule that must hold on each read or write, now live in its AGENTS.md, which every session loads. The operator's rulings are recorded in `things/decisions/skills-as-skills-2026-12-13.md`.

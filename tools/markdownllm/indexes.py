@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .model import Corpus, Finding, SEV_ERROR, SEV_WARNING, parse_frontmatter, scan
 from .repo import framework_version, git_short_sha
-from .repository_view import RepositoryView
+from .repository_view import RepositoryView, RepositoryViewMode
 from .structural_refs import REFERENCE_BY_FIELD, iter_structural_references
 from .yaml_loader import load_version_sentinel
 
@@ -161,9 +161,17 @@ def index_drift_findings(root: Path, corpus: Corpus) -> list[Finding]:
         body, _ = build_index_body(corpus, signal)
         meta, ex_body, _ = parse_frontmatter(existing or "", source=path)
         if _stored_index_payload(ex_body) != f"{body}".strip():
+            # The fix must read the bytes the check read. A staged-candidate
+            # check cannot see untracked files, but a worktree rebuild counts
+            # them — so another agent's draft made rebuild->commit drift
+            # forever (2026-12-15 pilot). `--staged` rebuilds from the same
+            # staged tree and stages the result.
+            staged_flag = (" --staged" if view is not None
+                           and view.mode is RepositoryViewMode.INDEX else "")
             out.append(Finding(SEV_ERROR, f"{signal}-index",
                        f"DRIFT — stored body differs from rebuild; run "
-                       f"`mdllm index {root} rebuild --signal {signal}`"))
+                       f"`mdllm index {root} rebuild{staged_flag} "
+                       f"--signal {signal}`"))
         for note in _anchor_notes(root, meta or {}, signal, corpus.view):
             out.append(Finding(SEV_WARNING, f"{signal}-index", note))
     return out
@@ -223,6 +231,21 @@ def _in_sync(stored: str | None, body: str) -> bool:
     return _stored_index_payload(ex_body) == body.strip()
 
 
+def untracked_things(root: Path) -> list[str]:
+    """Untracked, un-ignored `.md` files under `things/` — drafts the worktree
+    rebuild counts but a commit of the staged tree cannot carry."""
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "-z", "--others", "--exclude-standard",
+             "--", "things"], cwd=root, capture_output=True, check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    names = [n.decode("utf-8", errors="replace") for n in out.split(b"\0") if n]
+    return sorted(n for n in names
+                  if n.endswith(".md") and not n.startswith("things/_index/"))
+
+
 def rebuild_indexes(root: Path, signals: list[str], *,
                     staged: bool = False) -> dict[str, int]:
     """Rebuild `signals` to a fixed point; returns {signal: coverage} written.
@@ -275,6 +298,14 @@ def cmd_index(args) -> int:
         for signal, coverage in written.items():
             path = root / "things" / "_index" / INDEX_FILES[signal]
             print(f"rebuilt {path.relative_to(root)} (coverage {coverage})")
+        if not staged and (extra := untracked_things(root)):
+            shown = ", ".join(extra[:5]) + (" ..." if len(extra) > 5 else "")
+            print(f"note: {len(extra)} untracked thing file(s) were counted "
+                  f"({shown}). A commit cannot carry them unless you add "
+                  f"them; if they are not yours to commit, stage your own "
+                  f"changes and run `mdllm index {root} rebuild --staged` "
+                  f"instead — it reads the staged tree and stages the "
+                  f"indexes.")
         if staged and not written:
             print("derived indexes: the staged candidate is already in sync")
         return 0
