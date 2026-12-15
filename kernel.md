@@ -3,11 +3,11 @@ id: framework-kernel
 type: index
 status: live
 index_of: kernel
-created: 2026-12-13
-generated: 2026-12-13T17:45:37
-generated_from: HEAD@748fd84
+created: 2026-12-15
+generated: 2026-12-15T00:53:18
+generated_from: HEAD@6a40d66
 coverage: 6
-framework_version: 3.54.0
+framework_version: 3.55.0
 ---
 
 # Framework Operative Kernel

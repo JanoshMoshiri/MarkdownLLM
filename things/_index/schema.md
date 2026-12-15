@@ -3,11 +3,11 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-13
-generated: 2026-12-13T18:58:38
-generated_from: HEAD@ee967d9
+created: 2026-12-15
+generated: 2026-12-15T00:53:40
+generated_from: HEAD@6a40d66
 coverage: 447
-framework_version: 3.54.0
+framework_version: 3.55.0
 ---
 
 # Schema Registry — framework
