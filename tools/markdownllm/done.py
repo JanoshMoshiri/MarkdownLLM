@@ -557,20 +557,78 @@ def flag(root: Path, d: DoneFile, reason: str) -> None:
     d.path.write_text(text, encoding="utf-8", newline="\n")
 
 
-def agree(root: Path, d: DoneFile, by: str) -> str:
-    """Record the agreement at HEAD. The done file and its guards must be
-    committed as they are, so the agreed bytes are the committed bytes."""
+def _check_agreeable(root: Path, d: DoneFile) -> None:
+    """The refusals single agree has: a commit to agree at, and the done file
+    and its guards committed as they are."""
     root = Path(root).resolve()
-    head = _head(root)
-    if not head:
+    if not _head(root):
         raise ValueError("no commit to agree at")
     paths = [d.rel, *guards_of(d.test)]
     r = _git(root, "status", "--porcelain", "--", *paths)
     if r is None or r.returncode != 0:
         raise ValueError("git status failed")
     if r.stdout.strip():
-        raise ValueError("commit the done file and its guarded files first — "
-                         "the agreement names committed bytes:\n" + r.stdout)
+        raise ValueError(f"{d.id}: commit the done file and its guarded "
+                         "files first — the agreement names committed "
+                         "bytes:\n" + r.stdout)
+
+
+def covered(root: Path, d: DoneFile) -> list[tuple[int, DoneFile]]:
+    """The tree one yes covers: `d`, then every proposed done file it reaches
+    through `dependencies`, transitively, as (depth, file). A dependency that
+    is not a done file is skipped and not followed; an already-agreed child is
+    left as it is, though what it reaches is still followed."""
+    by_id = {x.id: x for x in done_files(root)}
+    out: list[tuple[int, DoneFile]] = [(0, d)]
+    seen = {d.id}
+
+    def walk(x: DoneFile, depth: int) -> None:
+        for dep in x.meta.get("dependencies") or []:
+            c = by_id.get(str(dep))
+            if c is None or c.id in seen:
+                continue
+            seen.add(c.id)
+            if not c.agreed:
+                out.append((depth, c))
+            walk(c, depth + 1)
+
+    walk(d, 1)
+    return out
+
+
+def describe_tree(tree: list[tuple[int, DoneFile]]) -> list[str]:
+    """What the operator says yes to: id, first lines of Done looks like, test."""
+    lines = []
+    for depth, x in tree:
+        pad = "  " * depth
+        looks = [l.strip() for l in (section(x.body, "Done looks like") or ""
+                                     ).splitlines() if l.strip()][:3]
+        lines.append(f"{pad}- {x.id}")
+        lines += [f"{pad}    done looks like: {l}" for l in looks] or \
+                 [f"{pad}    done looks like: (section missing)"]
+        lines.append(f"{pad}    test: {x.test.get('command') or '(no command)'}")
+    return lines
+
+
+def agree_all(root: Path, d: DoneFile, by: str) -> tuple[str, list[DoneFile]]:
+    """Agree `d` and every proposed child it reaches, all at HEAD with one
+    `agreed_by`. Every file is checked first; one refusal agrees nothing."""
+    root = Path(root).resolve()
+    files = [x for _, x in covered(root, d)]
+    for x in files:
+        _check_agreeable(root, x)
+    head = _head(root)
+    for x in files:
+        agree(root, x, by)
+    return head, files
+
+
+def agree(root: Path, d: DoneFile, by: str) -> str:
+    """Record the agreement at HEAD. The done file and its guards must be
+    committed as they are, so the agreed bytes are the committed bytes."""
+    root = Path(root).resolve()
+    _check_agreeable(root, d)
+    head = _head(root)
     text = d.path.read_text(encoding="utf-8")
     text = _set_block_keys(text, {"agreed": head,
                                   "agreed_by": json.dumps(by.strip())})
@@ -836,7 +894,9 @@ def add_parser(sub) -> None:
             ("flag", "stop and flag: record why the test cannot be passed "
                      "honestly, for the operator to rule on"),
             ("agree", "record the operator's agreement at HEAD, once they have "
-                      "said yes (in chat or at a terminal); name them with --by")):
+                      "said yes (in chat or at a terminal); name them with "
+                      "--by. Also agrees every proposed done file it lists "
+                      "in dependencies, transitively; --dry-run shows them")):
         a = acts.add_parser(name, help=helptext)
         a.add_argument("path", nargs="?", default=".")
         a.add_argument("--id", help="a done file other than the active one")
@@ -847,6 +907,9 @@ def add_parser(sub) -> None:
         if name == "agree":
             a.add_argument("--by",
                            help="the operator who agreed the test (required)")
+            a.add_argument("--dry-run", action="store_true",
+                           help="print the tree one yes covers (this done "
+                           "file and its proposed children) and agree nothing")
     guard = acts.add_parser("guard", help="the pre-write gate: read a "
                             "harness hook input on stdin; exit 1 refuses")
     guard.add_argument("path", nargs="?", default=".")
@@ -943,6 +1006,11 @@ def cmd_done(args) -> int:
               "tell the operator; do not touch the test")
         return 0
     if action == "agree":
+        tree = covered(root, d)
+        if args.dry_run:
+            print(f"one yes would agree {len(tree)} done file(s):")
+            print("\n".join(describe_tree(tree)))
+            return 0
         by = (args.by or "").strip()
         in_session = any(os.environ.get(k) for k in (
             "CLAUDECODE", "CODEX_SANDBOX", "CODEX_THREAD_ID"))
@@ -958,12 +1026,17 @@ def cmd_done(args) -> int:
             print("mdllm: recording the operator's yes. The commit records "
                   f"that {by} agreed, so a false agreement is visible in "
                   "git.")
+        if len(tree) > 1:
+            print(f"agreeing {len(tree)} done files in one yes:")
+            print("\n".join(describe_tree(tree)))
         try:
-            head = agree(root, d, by)
+            head, files = agree_all(root, d, by)
         except ValueError as exc:
             print(f"mdllm: {exc}")
             return 2
         print(f"{d.id}: test of done agreed at {head[:12]} by {by} — "
               "commit the done file")
+        for x in files[1:]:
+            print(f"{x.id}: agreed with it — commit it too")
         return 0
     return 2

@@ -335,3 +335,100 @@ def test_claude_folder_names(name, expected, monkeypatch):
     if os.name != "nt":
         pytest.skip("Windows path form")
     assert done.claude_project_dir_name(Path(name)) == expected
+
+
+# ------------------------------------------------------- one yes, a graph
+
+def _child(root: Path, cid: str, deps: list[str] | None = None,
+           test: str = PASS_CMD, kind: str = "plan") -> Path:
+    dep = f"dependencies: [{', '.join(deps)}]\n" if deps else ""
+    block = (f"test_of_done:\n  command: \"{test}\"\n"
+             "  guards: [tests/check_export.py]\n") if kind == "plan" else ""
+    p = root / "things" / "plans" / f"{cid}.md"
+    p.write_text(f"---\nid: {cid}\ntype: {kind}\nstatus: in-progress\n"
+                 f"created: 2026-12-10\n{dep}{block}---\n\n# {cid}\n\n"
+                 f"## Done looks like\n\n1. {cid} is done.\n\n"
+                 "## Test of done\n\nPasses.\n", encoding="utf-8")
+    return p
+
+
+def _graph(tmp_path: Path):
+    root, parent = _repo(tmp_path, agreed=False)
+    parent.write_text(parent.read_text(encoding="utf-8").replace(
+        "created: 2026-12-10\n", "created: 2026-12-10\n"
+        "dependencies: [part-a, part-b, plain-note]\n", 1), encoding="utf-8")
+    pa = _child(root, "part-a", ["part-deep"])
+    pb = _child(root, "part-b")
+    pd = _child(root, "part-deep")
+    note = _child(root, "plain-note", ["part-hidden"], kind="insight")
+    _child(root, "part-hidden")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "plan the graph")
+    return root, parent, pa, pb, pd, note
+
+
+def _agreed(p: Path) -> str:
+    return done.agreement(p.read_text(encoding="utf-8"))[0]
+
+
+def test_one_yes_agrees_the_parent_and_every_proposed_child(tmp_path):
+    root, parent, pa, pb, pd, _ = _graph(tmp_path)
+    r = _agree(root, "--by", "Pat", "--id", "export-csv")
+    assert r.returncode == 0, r.stdout + r.stderr
+    shas = {_agreed(p) for p in (parent, pa, pb, pd)}
+    assert len(shas) == 1 and len(next(iter(shas))) == 40
+    for p in (parent, pa, pb, pd):
+        assert done.agreement(p.read_text(encoding="utf-8"))[1] == "Pat"
+    assert "part-deep" in r.stdout and "done looks like" in r.stdout
+
+
+def test_an_already_agreed_child_is_untouched(tmp_path):
+    root, parent, pa, pb, pd, _ = _graph(tmp_path)
+    r = _agree(root, "--by", "Lee", "--id", "part-b")
+    assert r.returncode == 0
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "agree b")
+    before = pb.read_bytes()
+    assert _agree(root, "--by", "Pat", "--id", "export-csv").returncode == 0
+    assert pb.read_bytes() == before
+    assert done.agreement(pa.read_text(encoding="utf-8"))[1] == "Pat"
+
+
+def test_dry_run_prints_every_covered_id_and_writes_nothing(tmp_path):
+    root, parent, pa, pb, pd, _ = _graph(tmp_path)
+    r = _agree(root, "--dry-run", "--id", "export-csv")
+    assert r.returncode == 0, r.stdout + r.stderr
+    for cid in ("export-csv", "part-a", "part-b", "part-deep"):
+        assert cid in r.stdout
+    assert PASS_CMD in r.stdout
+    assert _git(root, "status", "--porcelain") == ""
+
+
+def test_one_invalid_child_refuses_the_whole_batch(tmp_path):
+    root, parent, pa, pb, pd, _ = _graph(tmp_path)
+    pd.write_text(pd.read_text(encoding="utf-8") + "\nedit\n",
+                  encoding="utf-8")   # uncommitted: single agree refuses it
+    r = _agree(root, "--by", "Pat", "--id", "export-csv")
+    assert r.returncode == 2 and "part-deep" in r.stdout
+    for p in (parent, pa, pb, pd):
+        assert _agreed(p) == ""
+
+
+def test_a_dependency_that_is_not_a_done_file_is_skipped(tmp_path):
+    root, parent, *_ = _graph(tmp_path)
+    r = _agree(root, "--dry-run", "--id", "export-csv")
+    assert "plain-note" not in r.stdout and "part-hidden" not in r.stdout
+    assert _agree(root, "--by", "Pat", "--id", "export-csv").returncode == 0
+    hidden = root / "things" / "plans" / "part-hidden.md"
+    assert _agreed(hidden) == ""
+
+
+def test_the_by_rule_holds_for_a_batch_in_an_agent_session(tmp_path):
+    root, parent, pa, pb, pd, _ = _graph(tmp_path)
+    r = _agree(root, "--id", "export-csv", env={"CLAUDECODE": "1"})
+    assert r.returncode == 1 and "--by" in r.stdout
+    for p in (parent, pa, pb, pd):
+        assert _agreed(p) == ""
+    r = _agree(root, "--by", "Pat", "--id", "export-csv",
+               env={"CLAUDECODE": "1"})
+    assert r.returncode == 0 and _agreed(pd) != ""
