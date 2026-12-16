@@ -70,7 +70,9 @@ Agreed with Janosh before the build. Proposed, not yet agreed:
   - average context per turn under 150k;
   - no session over 1,500 turns;
   - handoff commits under 25% of `things/` commits;
-  - instruction lines (kernel + AGENTS.md + skills) down.
+  - instruction lines (kernel + AGENTS.md + skills) down. Pilot's "before",
+    measured by the pilot: AGENTS.md 570, 17 skills with 2,137 SKILL.md
+    lines, kernel.md 108.
 - A session whose test of done is guarded tries to edit it and is refused;
   the refusal and the stop-and-flag record are kept.
 - A fresh session after `/clear` names the active done file and its next
