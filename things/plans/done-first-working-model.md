@@ -83,12 +83,53 @@ Agreed with Janosh before the build. Proposed, not yet agreed:
 
 1. [x] This file.
 2. [ ] Agree the test of done with Janosh.
-3. [ ] Distil the research report into `evidence/` without workspace names;
-   the source sits in a temporary folder and in the pilot workspace's record.
-4. [ ] Measure the instruction lines now (kernel, generated AGENTS.md
-   blocks, templates) — the "before".
+3. [x] Distil the research report into `evidence/` without workspace names:
+   `evidence/agent-session-and-workflow-practice-2026-12-16.md`.
+4. [x] Measure the instruction lines now (kernel, generated AGENTS.md
+   blocks, templates) — the "before"; see Baseline (before).
 5. [ ] Build: convention → guard → reload hook → slimming → cost report.
 6. [ ] Release; the pilot adopts it; re-run its benchmark.
+
+## Baseline (before)
+
+Measured at commit `c3c8082583d87a45bbf42669692582eb9bc06ec2` (2026-12-16),
+by `wc -l` and `mdllm tokens` (heuristic chars/3.8). The "after" is measured
+the same way.
+
+| Surface | Lines |
+|---|---|
+| `kernel.md` | 108 |
+| `AGENTS.md` (framework root) | 319 |
+| `templates/AGENTS.md.template` | 138 |
+| `templates/skill/SKILL.md.template` | 29 |
+
+Generated blocks that land in a workspace `AGENTS.md` (built by
+`domain_kernel.build_domain_kernel_blocks` against the `examples/life-manager`
+corpus; types and the routing list grow with a workspace):
+
+| Block | Lines |
+|---|---|
+| standing-truth | 1 |
+| session-start | 11 |
+| tier-routing | 11 |
+| types | 7 |
+| workflows | 3 |
+| hooks | 10 |
+| floor | 1 |
+| **Total** | **44** |
+
+Bound prompts, `templates/prompts/`: cascade-completion 61, detect-conflicts
+157, dispatch-loop 247, domain-velocity 85, evaluate-triggers 147,
+review-schema-coherence 89, review-skill-coherence 165,
+session-end-continuity 244, session-orientation 105, surface-attention 90 —
+**1,390** in all.
+
+Commands, `templates/commands/`: board 73, end-session 42, orient 55,
+retrospective 68, watch 60 — **298** in all.
+
+Tokens per tier (`mdllm tokens`): Tier 0 (AGENTS.md 11,391 + kernel.md
+6,578) **17,969**; Tier 1 **48,312**; Tier 2 **115,574**; full load
+**181,855**.
 
 ## Fold-ins
 
