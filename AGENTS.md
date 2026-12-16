@@ -43,7 +43,7 @@ Layer 3: things/*.md      ← Data instances — the actual content the domain m
 
 | Layer | File Pattern | Purpose |
 |---|---|---|
-| **Agent** | `AGENTS.md` | Startup instructions, the workspace's purpose and persona, its *Workspace rules* (what holds on every read and write), the generated skill inventory, commit conventions |
+| **Agent** | `AGENTS.md` | Startup instructions, the workspace's purpose and persona, its *Workspace rules* (what holds on every read and write), the generated skill list (names only; the harness shows the descriptions), commit conventions |
 | **Skills** | `skills/<name>/SKILL.md` | A standard Agent Skill: one kind of task, a `description` that says when to use it, copied to every harness's own skill folder by `mdllm skills sync`. A workspace starts with none (ruling `skills-as-skills-2026-12-13`; the older four role skills convert through `mdllm skills migrate`) |
 | **Workflows** | `type: workflow-definition` things | End-to-end processes as data; a stage may name its skill (`stages[].skill`) |
 | **Things** | `things/**/*.md` | Data instances — every item the domain tracks |

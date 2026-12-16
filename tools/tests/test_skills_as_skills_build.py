@@ -125,7 +125,7 @@ class TestSync:
 
 
 class TestInventory:
-    def test_standard_skills_are_listed_by_name_and_description(self, tmp_path):
+    def test_standard_skills_are_read_with_name_and_description(self, tmp_path):
         _skill(tmp_path)
         _skill(tmp_path, "reconcile-a-statement",
                "Reconcile a statement.\n  Use when one arrives.")
@@ -134,7 +134,9 @@ class TestInventory:
                         ("reconcile-a-statement",
                          "Reconcile a statement. Use when one arrives.")]
         block = _skills_routing([], rows)
-        assert f"- `log-a-bug` — {DESC}" in block
+        # the block names the skills only: the harness shows descriptions
+        assert "`log-a-bug` · `reconcile-a-statement`" in block
+        assert DESC not in block and "Reconcile a statement" not in block
 
     def test_the_older_layout_line_is_kept_byte_for_byte(self):
         block = _skills_routing(["d-write.thing.skill.md"], [])
@@ -391,7 +393,7 @@ class TestSyncInventory:
         assert sk.cmd_skills(_ns(path=str(target), skills_action="sync",
                                  check=False)) == 0
         text = (target / "AGENTS.md").read_text(encoding="utf-8")
-        assert "- `log-a-bug` — Log a defect" in text
+        assert "`log-a-bug`" in text and "Log a defect" not in text
         meta, _, _ = parse_frontmatter(text)
         _, drifted = domain_kernel_status(text, build_domain_kernel_blocks(target, meta))
         assert not drifted

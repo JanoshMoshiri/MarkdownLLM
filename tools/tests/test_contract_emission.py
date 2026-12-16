@@ -211,7 +211,7 @@ def test_derived_list_shares_the_tier_routing_source(pristine, tmp_path):
         "---\nname: log-a-bug\ndescription: Log a bug.\n---\n\n# Log\n",
         encoding="utf-8")
     block = build_domain_kernel_blocks(tmp_path, {})["tier-routing"]
-    assert "- `log-a-bug` — Log a bug." in block
+    assert "`log-a-bug`" in block and "Log a bug." not in block
 
 
 # ------------------------------------------------------------------ bounds

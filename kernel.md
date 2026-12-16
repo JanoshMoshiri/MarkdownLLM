@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: kernel
 created: 2026-12-16
-generated: 2026-12-16T10:56:10
-generated_from: HEAD@7cd74ac
+generated: 2026-12-16T10:59:08
+generated_from: HEAD@04796eb
 coverage: 6
 framework_version: 3.57.0
 ---

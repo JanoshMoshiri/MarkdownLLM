@@ -105,7 +105,7 @@ Things follow the structure defined in `thing.md`. Your domain instantiates this
 │ AGENTS.md (Root)                                             │
 │ ├─ Discovered automatically by tool/harness                  │
 │ ├─ Purpose, persona, Workspace Rules (every read and write)  │
-│ ├─ Generated skill inventory (name — description)            │
+│ ├─ Generated skill list (names; the harness shows each one)   │
 │ └─ Sets the vision and protocol for this session              │
 └─────────────────────────────────────────────────────────────┘
                             ↓
@@ -130,7 +130,7 @@ Things follow the structure defined in `thing.md`. Your domain instantiates this
 **How it works in practice:**
 
 1. **Tool launches** → Finds and loads `AGENTS.md` at root
-2. **Agent reads the contract** → Purpose, persona and *Workspace Rules* hold on every read and write; the generated inventory lists each skill by name and description
+2. **Agent reads the contract** → Purpose, persona and *Workspace Rules* hold on every read and write; the generated list names each skill (the harness shows its description)
 3. **Agent loads a skill when the task matches it** → offered by its description, or named by a workflow stage or a ticket
 4. **User makes request** → Agent interprets it under the Workspace Rules and any skill the task called for
 5. **Agent loads relevant things** → Reads thing files from `things/` directory

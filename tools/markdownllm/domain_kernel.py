@@ -145,8 +145,8 @@ def routed_prompts(domain: Path, view: RepositoryView | None = None) -> list[str
 def _skills_routing(legacy: list[str], standard: list[tuple[str, str]]) -> str:
     """The skill lines of the tier-routing block. A workspace still in the
     older layout keeps its line byte for byte until it migrates (`mdllm
-    skills migrate`); standard skills are listed by name and description,
-    the menu a harness shows by itself (skills-as-skills plan)."""
+    skills migrate`); standard skills are listed by name only — the harness
+    already shows each description (skills-as-skills plan)."""
     out = ""
     if legacy:
         out += ("**Domain skills — the specification and write skills are "
@@ -155,12 +155,13 @@ def _skills_routing(legacy: list[str], standard: list[tuple[str, str]]) -> str:
                 "session intent:** "
                 + " · ".join(f"`skills/{s}`" for s in legacy) + "\n\n")
     if standard:
-        out += ("**Workspace skills — standard Agent Skills "
-                "(`skills/<name>/SKILL.md`, copied to each harness's own "
-                "folder by `mdllm skills sync`). Load the one a task matches "
-                "by its description, or the one a workflow stage names, "
-                "before acting:**\n"
-                + "\n".join(f"- `{n}` — {d}" for n, d in standard) + "\n\n")
+        # Names only. Claude Code, Codex and GitHub Copilot read the
+        # `skills/` copies natively and show the model each description, so
+        # repeating it here paid for it twice per session; a harness with no
+        # skill folder (OpenClaw, Cowork, Perplexity) reads the named file.
+        out += ("**Workspace skills** (`skills/<name>/SKILL.md`; the harness "
+                "offers each by its description, or read the file): "
+                + " · ".join(f"`{n}`" for n, _ in standard) + "\n\n")
     if not legacy and not standard:
         out += ("**Workspace skills:** _(none yet — a skill comes when the "
                 "work needs one: `skills/<name>/SKILL.md` with a `name` and a "
