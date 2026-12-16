@@ -20,6 +20,13 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+### Added
+
+- Insights can grow into workspace skills. `session-memory.md` gains *Where A Promotion Lands*: an insight that is a procedure for one task is promoted into a workspace skill (extended before a new one is added), a rule for every read and write into `AGENTS.md`'s Workspace Rules, a definitional change into a spec or decision. The promotion is recorded both ways in one change — the insight moves to `promoted` with `promoted_to` naming the target, and the target links back with `relation: derived-from` — and the insight is kept, never deleted. `retrospective.md`'s insight triage now looks for procedures in disguise (a *How to apply* or *The rule* section, numbered steps). Both specs had still named the role skills 3.55.0 dissolved as the promotion target.
+- `thing.md` specifies `promoted_to`: a list of thing ids (a skill's id is its folder name) or file paths from the workspace root (`AGENTS.md#workspace-rules`; a template in the framework root), each with an optional `#section`. A single string or `;`-joined entries read the same way.
+- `mdllm validate` warns on a `promoted` insight with no `promoted_to`, or with an entry that names nothing the workspace holds — an unknown id, a missing file, or an `AGENTS.md` heading that is not there. `mdllm reckon` treats an active insight as already promoted only when every entry resolves, sections and entry-file lines included.
+- The workspace template declares `derived-from`, and the skill template shows the back-link. The life-manager example carries a worked promotion: an insight with a four-step procedure, promoted into `capture-a-thing`.
+
 ### Fixed
 
 - A derived-index DRIFT finding raised against the staged commit candidate now names `mdllm index <root> rebuild --staged`, which reads the same staged tree and stages the result, so another agent's untracked thing can no longer make rebuild-then-commit drift forever; the plain worktree rebuild notes when it counted untracked thing files.
