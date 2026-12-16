@@ -4,10 +4,10 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-16
-generated: 2026-12-16T11:34:20
-generated_from: HEAD@268c349
+generated: 2026-12-16T14:01:16
+generated_from: HEAD@38a1a0d
 coverage: 464
-framework_version: 3.58.0
+framework_version: 3.59.0
 ---
 
 # Schema Registry — framework

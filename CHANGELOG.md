@@ -20,6 +20,12 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+## [3.59.0] - 2026-12-16
+
+**The done flow is a skill you reach for, not a rule.** 3.58.0's kernel line that made every request bigger than one sitting start with a done file is removed: nothing makes a done file compulsory. The procedure is now a skill template, `templates/skills/done-flow/SKILL.md` — `mdllm scaffold` installs it as a new workspace's one offered skill (keep, edit or delete it), `mdllm refresh` offers it to a workspace that lacks it, and `mdllm skills add done-flow` copies it in. The kernel keeps only what holds once a done file exists. **One yes agrees a planned graph:** `mdllm done agree` on a parent agrees every proposed done file it reaches through `dependencies`, at one commit; `--dry-run` prints the tree first; one invalid part refuses the batch; a part added later takes its own agree.
+
+**Upgrading a workspace:** refresh, run `mdllm domain-kernel .`, and `mdllm skills add done-flow` if you want the skill. A workspace whose own rules make every piece of work a done file should reconsider that rule.
+
 ## [3.58.0] - 2026-12-16
 
 **Done files start themselves.** The kernel now says when: a request too big for the sitting starts with the agent drafting a done file unasked, showing the person a few lines of what done looks like, and on their yes agreeing it and going; one sitting's work just gets done, and a big piece splits into done files listed as the parent's `dependencies`. The operator's yes in chat is now enough to agree a test of done: inside an agent session `mdllm done agree` needs `--by <operator>` and the commit records who agreed; the agent still cannot change the test afterwards. The generated skill list in a workspace's AGENTS.md is now names only — harnesses that discover skills already load the descriptions, so they were paid for twice.
