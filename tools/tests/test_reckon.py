@@ -64,6 +64,20 @@ def test_promoted_to_that_resolves_is_mechanical(tmp_path):
     assert rep["bands"]["mechanical"][0].fields == {"status": "promoted"}
 
 
+def test_promoted_to_with_a_section_and_an_entry_file_line_is_mechanical(tmp_path):
+    root = _repo(tmp_path)
+    write(root, "AGENTS.md", "# Agent\n\n## Workspace Rules\n\n- one\n")
+    write(root, "things/i1.md",
+          thing_text("id: i1\ntype: insight\nstatus: active\ncreated: 2026-09-30\n"
+                     "promoted_to: [plan-a#two, AGENTS.md#workspace-rules]"))
+    write(root, "things/i2.md",
+          thing_text("id: i2\ntype: insight\nstatus: active\ncreated: 2026-09-30\n"
+                     "promoted_to: [plan-a, AGENTS.md#no-such-section]"))
+    _commit(root, "one promotion that resolves whole, one that does not")
+    rep = _reckon(root)
+    assert _ids(rep, "mechanical") == {"i1": "promote"}
+
+
 def test_orphan_insight_past_its_interval_is_settled_and_a_young_one_is_quiet(tmp_path):
     root = _repo(tmp_path)
     write(root, "things/old.md",
@@ -99,7 +113,7 @@ def test_cited_insight_is_quiet_until_twice_the_interval_then_asks_for_promotion
                      "linked_things:\n  - id: cited\n    relation: references"))
     _commit(root, "a long-lived cited insight")
     rep = _reckon(root)
-    assert _ids(rep, "settled").get("cited", "").startswith("promote into the operating layer")
+    assert _ids(rep, "settled").get("cited", "").startswith("promote into a skill")
 
 
 def test_held_insight_past_its_interval_is_residue(tmp_path):

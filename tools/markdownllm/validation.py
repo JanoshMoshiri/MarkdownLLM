@@ -26,6 +26,7 @@ from .model import (
     Thing, Finding, Corpus, parse_frontmatter, scan,
 )
 from .model import is_skill_file  # noqa: E402 — beside its one reader
+from .promotion import promotion_targets, unresolved_targets
 from .skills import skill_corpus_findings, skill_level1_findings
 from .workflow_actors import workflow_actor_findings
 from .workflows import carrier_findings
@@ -398,6 +399,39 @@ def validate_level2(corpus: Corpus) -> list[Finding]:
                          "rule on it (superseded / both-valid / dismissed), link it "
                          "from the work that will resolve it, or mark "
                          "`disposition: keep-active` with a `disposition_reason`"))
+    f.extend(promotion_findings(corpus))
+    return f
+
+
+def promotion_findings(corpus: Corpus) -> list[Finding]:
+    """A promoted insight must say where it went, and the place must exist
+    (thing.md → promoted_to; session-memory.md → Where A Promotion Lands).
+    Warning, not Error: the claim already lives in its target; what breaks is
+    the trail back to the lesson it grew from, which a reader repairs. Mirrors
+    are the source workspace's to keep."""
+    f: list[Finding] = []
+    known = corpus.by_id_with_archived()
+
+    def read_file(relative: str) -> str | None:
+        try:
+            return _candidate_text(corpus.root, relative, corpus.view)
+        except (OSError, ValueError, RepositoryViewError):
+            return None
+    for t in corpus.things:
+        m = t.meta
+        if not t.id or str(m.get("type")) != "insight":
+            continue
+        if str(m.get("status")) != "promoted" or origin_is_external(m):
+            continue
+        if not promotion_targets(m.get("promoted_to")):
+            f.append(Finding(SEV_WARNING, t.id,
+                     "promoted insight with no `promoted_to` — name the skill, "
+                     "spec, decision or `AGENTS.md#section` its claim now lives in"))
+            continue
+        for entry in unresolved_targets(m.get("promoted_to"), known, read_file):
+            f.append(Finding(SEV_WARNING, t.id,
+                     f"`promoted_to` entry `{entry}` names nothing this workspace "
+                     "holds — point it at where the claim lives now"))
     return f
 
 

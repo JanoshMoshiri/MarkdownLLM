@@ -55,6 +55,7 @@ from pathlib import Path
 
 from . import clock
 from .model import ISO_RE, TERMINAL_STATUSES, is_terminal, origin_is_external, scan
+from .promotion import promotion_targets, unresolved_targets
 from .structural_refs import iter_structural_references
 
 # Exit intervals per kind, in days: the default reader for "has this item
@@ -158,6 +159,15 @@ def _hold_due(meta, idle: int | None, created: dt.date | None, interval: int,
     return age >= interval, age, f"{age}d old"
 
 
+def _read_text(root: Path, relative: str) -> str | None:
+    """A workspace file's text for `promoted_to` resolution, or None."""
+    path = Path(root) / relative
+    try:
+        return path.read_text(encoding="utf-8") if path.is_file() else None
+    except (OSError, ValueError):
+        return None
+
+
 def reckon_report(root: Path, corpus, *, today: dt.date | None = None,
                   imports: bool = False, workflows: bool = False,
                   triggers: bool = True, composition: bool = False,
@@ -207,15 +217,18 @@ def reckon_report(root: Path, corpus, *, today: dt.date | None = None,
             continue
         if origin_is_external(m):
             continue
-        promoted_to = m.get("promoted_to")
-        if isinstance(promoted_to, list):
-            promoted_to = promoted_to[0] if promoted_to else None
-        if promoted_to and str(promoted_to) in known:
-            items.append(Item("insight", t.id, "mechanical", "promote",
-                              f"`promoted_to` names `{promoted_to}`, which exists; "
-                              "status still active",
-                              {"status": "promoted"}))
-            continue
+        # Every entry must resolve — a thing id (with or without `#section`)
+        # or `AGENTS.md#section` — before the status move is mechanical
+        # (thing.md → promoted_to; promotion.py).
+        targets = promotion_targets(m.get("promoted_to"))
+        if targets:
+            if not unresolved_targets(targets, known, lambda rel: _read_text(root, rel)):
+                named = "; ".join(targets)
+                items.append(Item("insight", t.id, "mechanical", "promote",
+                                  f"`promoted_to` names `{named}`, which exists; "
+                                  "status still active",
+                                  {"status": "promoted"}))
+                continue
         due, age = _due(m, _date(m.get("created")), INTERVALS["insight"], today)
         held = str(m.get("disposition", "")) == "keep-active"
         cited = live_inbound.get(t.id, 0)
@@ -242,7 +255,7 @@ def reckon_report(root: Path, corpus, *, today: dt.date | None = None,
             continue
         if age >= 2 * INTERVALS["insight"] and _settles_when(m) is None:
             items.append(Item("insight", t.id, "settled",
-                              "promote into the operating layer, or state why it stays",
+                              "promote into a skill, an AGENTS.md rule or a spec, or state why it stays",
                               f"active {age}d, cited by {cited} live thing(s) and never promoted",
                               waited=age))
 
