@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-15
-generated: 2026-12-15T00:53:40
-generated_from: HEAD@6a40d66
-coverage: 447
+created: 2026-12-16
+generated: 2026-12-16T00:16:45
+generated_from: HEAD@a1d7ab5
+coverage: 448
 framework_version: 3.55.0
 ---
 
@@ -692,6 +692,7 @@ framework_version: 3.55.0
 - domain-specification-guide --references--> trigger-specification
 - domain-specification-guide --references--> reasoning-lenses-specification
 - domain-specification-guide --complements--> validate-thing-specification
+- done-first-working-model --references--> skills-as-skills
 - drop-what-was-not-felt-2026-12-03 --supersedes--> every-spec-stays-and-gauges-come-before-clearing-2026-11-23
 - drop-what-was-not-felt-2026-12-03 --supersedes--> conformance-phases-publish-themselves-2026-12-01
 - drop-what-was-not-felt-2026-12-03 --supersedes--> the-remaining-phase-0-rulings-2026-11-26
