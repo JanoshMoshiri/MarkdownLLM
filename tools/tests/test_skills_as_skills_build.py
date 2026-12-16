@@ -395,3 +395,46 @@ class TestSyncInventory:
         meta, _, _ = parse_frontmatter(text)
         _, drifted = domain_kernel_status(text, build_domain_kernel_blocks(target, meta))
         assert not drifted
+
+
+class TestDeprecatedSkill:
+    def _retire(self, root, name="log-a-bug"):
+        _skill(root, name, extra={"status": "deprecated"})
+
+    def test_a_deprecated_skill_is_not_projected(self, tmp_path):
+        self._retire(tmp_path)
+        report = sk.sync_skills(tmp_path)
+        assert not report.written
+        for d in COPY_DIRS:
+            assert not (tmp_path / d / "log-a-bug").exists()
+        assert (tmp_path / "skills/log-a-bug/SKILL.md").is_file()
+
+    def test_an_earlier_projection_is_pruned_and_check_flags_it(self, tmp_path):
+        _git_repo(tmp_path)
+        _skill(tmp_path)
+        sk.sync_skills(tmp_path)
+        _git_commit(tmp_path, "skills")
+        self._retire(tmp_path)
+        check = sk.sync_skills(tmp_path, check=True)
+        assert sorted(check.orphans) == [f"{d}/log-a-bug/" for d in COPY_DIRS]
+        assert (tmp_path / ".claude/skills/log-a-bug").is_dir()
+        assert sk.cmd_skills(_ns(path=str(tmp_path), skills_action="sync",
+                                 check=True)) == 1
+        report = sk.sync_skills(tmp_path)
+        assert sorted(report.removed) == [f"{d}/log-a-bug/" for d in COPY_DIRS]
+        for d in COPY_DIRS:
+            assert not (tmp_path / d / "log-a-bug").exists()
+        assert not sk.sync_skills(tmp_path, check=True).changed
+
+    def test_a_hand_made_folder_of_that_name_is_left(self, tmp_path):
+        self._retire(tmp_path)
+        write(tmp_path, ".claude/skills/log-a-bug/SKILL.md", "mine\n")
+        report = sk.sync_skills(tmp_path)
+        assert report.left == [".claude/skills/log-a-bug/"]
+        assert (tmp_path / ".claude/skills/log-a-bug/SKILL.md").is_file()
+
+    def test_the_inventory_omits_it(self, tmp_path):
+        _skill(tmp_path, "live-one")
+        self._retire(tmp_path)
+        names = [n for n, _ in standard_skills(tmp_path)]
+        assert names == ["live-one"]

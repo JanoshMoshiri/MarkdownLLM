@@ -258,6 +258,8 @@ def _copy_findings(corpus: Corpus, sources: list[Thing]) -> list[Finding]:
     for t in sources:
         folder = t.path.parent.name
         label = t.id or folder
+        if t.meta.get("status") == "deprecated":
+            continue  # retired: sync no longer projects it, so no copy is owed
         src = _files_under(corpus, f"{SKILLS_DIR}/{folder}")
         for dest in dests:
             copy_dir = f"{dest}/{folder}"
@@ -459,15 +461,41 @@ def shortcut_projection(root: Path) -> dict[str, bytes]:
     return out
 
 
+def _is_deprecated(files: dict[str, bytes]) -> bool:
+    body = files.get(SKILL_FILE)
+    if body is None:
+        return False
+    meta, _, err = parse_frontmatter(body.decode("utf-8", errors="replace"))
+    return not err and (meta or {}).get("status") == "deprecated"
+
+
 def sync_skills(root: Path, check: bool = False) -> SyncReport:
     """Copy every skill folder to every harness destination; refresh the
     ritual shortcuts. With `check`, report what would change and write
     nothing. Idempotent."""
     root = Path(root).resolve()
     report = SyncReport()
-    sources = {p.name: _tree_bytes(p) for p in _source_folders(root)}
+    all_sources = {p.name: _tree_bytes(p) for p in _source_folders(root)}
+    retired = {n for n, files in all_sources.items() if _is_deprecated(files)}
+    sources = {n: f for n, f in all_sources.items() if n not in retired}
     for dest in skill_copy_dirs():
         dest_root = root / dest
+        for name in sorted(retired):
+            target = dest_root / name
+            if not target.is_dir():
+                continue
+            have = _tree_bytes(target)
+            rel = f"{dest}/{name}/"
+            # Owned only if it is still what sync wrote: the current source,
+            # or a committed state of it. Anything else is hand-made.
+            if have == all_sources[name] or _was_generated(root, name, have):
+                if check:
+                    report.orphans.append(rel)
+                else:
+                    shutil.rmtree(target)
+                    report.removed.append(rel)
+            else:
+                report.left.append(rel)
         for name, files in sources.items():
             target = dest_root / name
             have = _tree_bytes(target) if target.is_dir() else {}
@@ -487,7 +515,7 @@ def sync_skills(root: Path, check: bool = False) -> SyncReport:
         if not dest_root.is_dir():
             continue
         for copy in sorted(p for p in dest_root.iterdir() if p.is_dir()):
-            if copy.name in sources:
+            if copy.name in all_sources:
                 continue
             rel = f"{dest}/{copy.name}/"
             if _was_generated(root, copy.name, _tree_bytes(copy)):

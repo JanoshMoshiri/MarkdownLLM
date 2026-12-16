@@ -129,6 +129,8 @@ def standard_skills(domain: Path, view: RepositoryView | None = None
                 texts.append((rest.split("/")[0], view.read_text(p)))
     for folder, text in sorted(texts):
         meta, _, err = parse_frontmatter(text)
+        if not err and (meta or {}).get("status") == "deprecated":
+            continue  # retired: the source stays, the menu does not list it
         desc = (meta or {}).get("description") if not err else None
         rows.append((folder, " ".join(str(desc).split()) if desc else
                      "_(no description — the floor reports it)_"))
