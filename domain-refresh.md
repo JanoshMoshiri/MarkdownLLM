@@ -239,11 +239,20 @@ lifecycle moments the selected harness actually binds.
 
 Since the operator's ruling `skills-as-skills-2026-12-13`, a workspace skill is
 a standard Agent Skill — `skills/<name>/SKILL.md`, copied to each harness's own
-folder — and a workspace is born with none. A workspace from before carries the
+folder — and a workspace is born with one offered skill, `done-flow`. A workspace from before carries the
 older `skills/*.skill.md` layout, usually the four role skills. `mdllm refresh`
 reports how far it is from the standard shape ("skills not yet in standard
 shape: N to move, …") and the command that moves it; it never moves anything
 itself. Once converted, refresh reports only stale harness copies.
+
+**Offered skills.** The framework carries skill templates under
+`templates/skills/` and never installs one into a workspace that exists: the
+workspace owns its skills. `mdllm refresh` names each offered skill the
+workspace lacks ("skill offered: `done-flow` …") with the command that copies
+it in, `mdllm skills add <name> .`, which writes `skills/<name>/`, syncs the
+harness copies and refuses to overwrite. It is silent once the skill is there.
+A workspace that deleted an offer on purpose is offered it again at each refresh
+that runs; ignoring the line is the answer.
 
 The conversion has a mechanical half and a semantic half, split as everywhere
 else:

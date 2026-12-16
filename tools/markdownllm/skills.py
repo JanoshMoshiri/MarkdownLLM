@@ -577,6 +577,49 @@ def sync_skills(root: Path, check: bool = False) -> SyncReport:
     return report
 
 
+# ---------------------------------------------------------- offered skills
+#
+# The substrate carries no skills of its own (`the-substrate-carries-no-skills-
+# 2026-12-16`); it carries skill templates a workspace may take. Each folder
+# under `templates/skills/` is one OFFER: scaffold installs them into a new
+# workspace, refresh only names the missing ones, and `skills add` copies one
+# on request. The workspace owns the copy from then on.
+
+
+def offered_skills(templates: Path | None) -> dict[str, Path]:
+    """name -> template folder, for every offered skill the framework has."""
+    base = Path(templates) / "skills" if templates else None
+    if base is None or not base.is_dir():
+        return {}
+    return {p.name: p for p in sorted(base.iterdir())
+            if (p / "SKILL.md").is_file()}
+
+
+def missing_offers(root: Path, templates: Path | None) -> list[str]:
+    """Offered skills the workspace does not have under `skills/`."""
+    return [n for n in offered_skills(templates)
+            if not (Path(root) / "skills" / n).exists()]
+
+
+def install_offer(root: Path, name: str, templates: Path | None) -> list[str]:
+    """Copy one offered skill into `skills/<name>/`; refuses to overwrite.
+    Returns the workspace-relative files written."""
+    offers = offered_skills(templates)
+    if name not in offers:
+        raise ValueError(f"no offered skill named {name!r} "
+                         f"(offered: {', '.join(offers) or 'none'})")
+    dest = Path(root) / "skills" / name
+    if dest.exists():
+        raise ValueError(f"skills/{name}/ already exists; the workspace owns it")
+    written = []
+    for rel, data in _tree_bytes(offers[name]).items():
+        out = dest / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(data)
+        written.append(f"skills/{name}/{rel}")
+    return written
+
+
 # ---------------------------------------------------------------- migration
 
 
@@ -820,6 +863,18 @@ def cmd_skills(args) -> int:
         print(f"skills sync: {n} skill(s) → "
               + ", ".join(f"{d}/" for d in skill_copy_dirs())
               + (" — commit the copies" if report.changed else " — already current"))
+        return 0
+    if action == "add":
+        try:
+            written = install_offer(root, args.name, _framework_templates(root))
+        except ValueError as exc:
+            sys.exit(f"mdllm: skills add refused — {exc}")
+        sync_skills(root)
+        _regenerate_inventory(root)
+        for rel in written:
+            print(f"  wrote {rel}")
+        print(f"skills add: {args.name} installed and synced — commit "
+              f"skills/, the harness copies and AGENTS.md")
         return 0
     if action == "migrate":
         plan = plan_migration(root)

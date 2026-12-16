@@ -136,6 +136,18 @@ def cmd_refresh(args) -> int:
     except Exception as exc:  # the report must never break a refresh
         print(f"\n  skills: could not read the layout ({exc})")
 
+    # Offered skills: the framework carries templates, never installs them
+    # into a workspace that exists — the workspace owns its skills. Name each
+    # one it lacks and the command that copies it in.
+    try:
+        from .skills import missing_offers
+        for offer in missing_offers(domain, froot / "templates"):
+            print(f"\n  skill offered: `{offer}` is not in skills/ — "
+                  f"`mdllm skills add {offer} {args.path}` copies the template "
+                  f"in (optional; the workspace owns it afterwards)")
+    except Exception as exc:
+        print(f"\n  skill offers: could not read them ({exc})")
+
     if args.seal:
         if "framework_version_seen:" in text:
             new = re.sub(r"(?m)^(framework_version_seen:).*$",

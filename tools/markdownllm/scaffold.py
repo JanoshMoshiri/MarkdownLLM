@@ -960,6 +960,27 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
             written.append(f"prompts/{src.name}")
             birth_paths.append(f"prompts/{src.name}")
 
+    # One offered skill at birth (ruling 2026-12-16): the framework's
+    # `templates/skills/` folders are copied into the new workspace, which owns
+    # them from then on and may delete any. The harness copies are projected in
+    # the same step so the birth commit already satisfies the skills-sync floor.
+    from .skills import install_offer, offered_skills, sync_skills
+    for offer in offered_skills(templates):
+        for rel in install_offer(target, offer, templates):
+            written.append(rel)
+            birth_paths.append(rel)
+    if offered_skills(templates):
+        sync_report = sync_skills(target)
+        for dest in sync_report.written:
+            if dest.endswith("/"):
+                for f in sorted(p for p in (target / dest).rglob("*") if p.is_file()):
+                    rel = f.relative_to(target).as_posix()
+                    written.append(rel)
+                    birth_paths.append(rel)
+            elif dest not in birth_paths:
+                written.append(dest)
+                birth_paths.append(dest)
+
     # Fill the domain-kernel managed blocks now that prompts exist,
     # so the entry file is born in sync — the tier-routing block routes both
     # from the filesystem, and filling it before prompts/ landed would make
@@ -1078,9 +1099,10 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
     print("  - AGENTS.md: name, description, purpose and persona, the "
           "Workspace rules, thing types")
     print("  - things/_schema.yaml: declare your types and status vocabularies")
-    print("  - skills/: none yet — add one when the work needs it, as "
-          "skills/<name>/SKILL.md with a description that says when to use "
-          "it, then `mdllm skills sync`")
+    print("  - skills/: one offered skill, done-flow — keep, edit or delete it; "
+          "add others when the work needs them, as skills/<name>/SKILL.md "
+          "with a description that says when to use it, then "
+          "`mdllm skills sync`")
     print("  - things/: create the first real things")
     print("  - a remote, if the domain should have one")
     print("  - run `mdllm session-start .` before your next commit: this domain "

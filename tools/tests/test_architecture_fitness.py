@@ -358,8 +358,12 @@ def test_port_only_adapter_survives_scaffold_and_doctor(tmp_path, capsys,
         rc = mdllm.cmd_scaffold(_ns(path=str(target), harness=fake.name))
         out = capsys.readouterr().out
         assert rc == 0
-        assert not (target / ".claude").exists()
-        assert not (target / ".github").exists()
+        # The offered done-flow skill is projected to every harness folder
+        # (skills-as-skills Q2), so the folders exist; the adapter-owned
+        # lifecycle and shortcut files must not.
+        assert not (target / ".claude" / "settings.json").exists()
+        assert not (target / ".claude" / "commands").exists()
+        assert not (target / ".github" / "prompts").exists()
         assert "hardened out of the box" not in out
         assert (target / "port-only.txt").is_file()
         assert "port-only-fake scaffold guidance" in out

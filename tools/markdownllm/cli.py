@@ -505,7 +505,7 @@ def build_cli() -> argparse.ArgumentParser:
     sk = sub.add_parser("skills", help="workspace skills as standard Agent "
                         "Skills (`skills/<name>/SKILL.md`): `sync` copies each "
                         "to every harness folder and refreshes the ritual "
-                        "shortcuts; `migrate` converts the older "
+                        "shortcuts; `add` copies an offered skill template in; `migrate` converts the older "
                         "`skills/*.skill.md` layout (dry run unless --apply); "
                         "`used` reads the record of skill use back from git")
     sk_sub = sk.add_subparsers(dest="skills_action", required=True)
@@ -516,6 +516,12 @@ def build_cli() -> argparse.ArgumentParser:
     sk_sync.add_argument("--check", action="store_true",
                          help="write nothing; exit 1 when a copy or shortcut "
                          "is out of date")
+    sk_add = sk_sub.add_parser("add", help="copy an offered skill template "
+                               "from the framework's templates/skills/ into "
+                               "this workspace's skills/, then sync; refuses "
+                               "to overwrite")
+    sk_add.add_argument("name", help="the offered skill, e.g. done-flow")
+    sk_add.add_argument("path", nargs="?", default=".")
     sk_mig = sk_sub.add_parser("migrate", help="move skills/*.skill.md into "
                                "skills/<name>/SKILL.md with git mv, rewrite "
                                "the paths, project the copies, and report the "

@@ -91,18 +91,18 @@ def test_scaffold_selection_changes_only_outer_projection(tmp_path):
     assert (targets["claude"] / ".claude" / "settings.json").is_file()
     assert not (targets["claude"] / ".codex").exists()
     assert (targets["codex"] / ".codex" / "hooks.json").is_file()
-    assert not (targets["codex"] / ".claude").exists()
-    assert not (targets["codex"] / ".github").exists()
+    assert not (targets["codex"] / ".claude" / "settings.json").exists()
+    assert not (targets["codex"] / ".github" / "prompts").exists()
     # Cowork is account-level and run-time bound: selecting it must remain an
     # honest empty project projection, not manufacture a repo-local adapter.
     assert not (targets["cowork"] / ".cowork").exists()
-    assert not (targets["cowork"] / ".claude").exists()
+    assert not (targets["cowork"] / ".claude" / "settings.json").exists()
     assert not (targets["cowork"] / ".codex").exists()
     assert (targets["all"] / ".claude" / "settings.json").is_file()
     assert (targets["all"] / ".codex" / "hooks.json").is_file()
-    assert not (targets["none"] / ".claude").exists()
+    assert not (targets["none"] / ".claude" / "settings.json").exists()
     assert not (targets["none"] / ".codex").exists()
-    assert not (targets["none"] / ".github").exists()
+    assert not (targets["none"] / ".github" / "prompts").exists()
 
 
 def test_entry_pointers_are_born_in_every_selection(tmp_path):
@@ -200,7 +200,7 @@ def test_omitted_selection_at_a_keyboard_asks_and_births_the_answer(
     out = capsys.readouterr().out
     assert "Which harness should this domain be born for?" in out
     assert (target / ".codex" / "hooks.json").is_file()
-    assert not (target / ".claude").exists()
+    assert not (target / ".claude" / "settings.json").exists()
 
 
 def test_ask_harness_reprompts_on_an_unknown_answer_and_accepts_a_number():

@@ -181,13 +181,13 @@ FW_ROOT = Path(mdllm.__file__).resolve().parents[1]
 
 
 class TestScaffold:
-    def test_a_new_workspace_starts_with_no_skills_and_the_rules_in_agents(
+    def test_a_new_workspace_starts_with_one_offered_skill_and_the_rules_in_agents(
             self, tmp_path, capsys):
         _git_repo(tmp_path)
         target = tmp_path / "skills-birth"
         assert mdllm.cmd_scaffold(_ns(path=str(target), harness="all")) == 0
         out = capsys.readouterr().out
-        assert not (target / "skills").exists()
+        assert [p.name for p in (target / "skills").iterdir()] == ["done-flow"]
         assert not list(target.rglob("*.skill.md"))
         agents = (target / "AGENTS.md").read_text(encoding="utf-8")
         for heading in ("## Purpose, Persona and Expertise",
