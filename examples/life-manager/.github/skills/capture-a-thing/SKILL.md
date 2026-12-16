@@ -9,11 +9,14 @@ description: >-
 id: capture-a-thing
 type: skill
 status: stable
-version: 4.0
+version: 4.1
 created: 2026-05-18
 linked_things:
   - id: weekly-review
     relation: complements
+  - id: a-date-someone-else-holds-is-a-guess-until-they-confirm
+    relation: derived-from
+    notes: "The task shape's date rule grew from this insight."
 ---
 
 # Capture a Thing
@@ -36,7 +39,12 @@ which `mdllm validate` enforces, so do not improvise a value that is not there
      Link each subtask with `relation: subtask`.
    - **task** — `priority` is required here; `parent: <project-id>` for
      hierarchy, `dependencies: [<id>]` for sequencing; body: What to Do, Why
-     It Matters, Success Criteria.
+     It Matters, Success Criteria. If someone else holds the date (a
+     contractor, a clinic, a venue), leave `due_date` off until they confirm
+     it in writing; say in the body who holds it and what notice they need,
+     and put what releases it on the record (`dependencies` plus a dependency
+     trigger). Set `due_date` when they confirm
+     (`a-date-someone-else-holds-is-a-guess-until-they-confirm`).
    - **goal** — `status: active`, optional `target_date`; body: Desired
      Outcome, Why This Matters, Progress So Far.
    - **recurring** — `cadence`, `review_date`, and a `review_date_reached`
