@@ -20,6 +20,12 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+## [3.58.0] - 2026-12-16
+
+**Done files start themselves.** The kernel now says when: a request too big for the sitting starts with the agent drafting a done file unasked, showing the person a few lines of what done looks like, and on their yes agreeing it and going; one sitting's work just gets done, and a big piece splits into done files listed as the parent's `dependencies`. The operator's yes in chat is now enough to agree a test of done: inside an agent session `mdllm done agree` needs `--by <operator>` and the commit records who agreed; the agent still cannot change the test afterwards. The generated skill list in a workspace's AGENTS.md is now names only — harnesses that discover skills already load the descriptions, so they were paid for twice.
+
+**Upgrading a workspace:** refresh, then run `mdllm domain-kernel .` to regenerate the shorter skill list.
+
 ## [3.57.0] - 2026-12-16
 
 **A retired skill leaves the workspace.** A skill set to `status: deprecated` is no longer copied to the harness skill folders or listed in the AGENTS.md inventory, so sessions stop loading it; `mdllm skills sync` removes the copies it made earlier. `mdllm archive --apply --id <skill>` then moves the whole skill folder into git like any finished record, and `--restore` brings it back. `skills_used` entries and a retired workflow's stages that name an archived skill become an Info pointing at git; only a workflow still in use blocks the archive. Skills are archived by name only, never in bulk. Also fixed: five reconciliation cues from the 3.56.0 work were pinned to a commit that never reached the remote.
