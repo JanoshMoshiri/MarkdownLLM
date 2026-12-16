@@ -40,7 +40,8 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 from .model import (
-    ID_RE, SEV_ERROR, SEV_WARNING, SKILL_FILE, SKILLS_DIR,
+    ID_RE, SEV_ERROR, SEV_INFO, SEV_WARNING, SKILL_FILE, SKILLS_DIR,
+    TERMINAL_STATUSES,
     Corpus, Finding, Thing, is_skill_file, parse_frontmatter, stage_skills,
 )
 
@@ -288,6 +289,20 @@ def _copy_findings(corpus: Corpus, sources: list[Thing]) -> list[Finding]:
     return f
 
 
+def _archived_skill_info(corpus: Corpus, name: str):
+    """(row, pointer text) when `name` is a skill archived into git, else None.
+    The same pointer as an archived `linked_things` reference: where git
+    holds it and how to read it, restoring only if live work relies on it."""
+    row = corpus.archived.get(name)
+    if row is None or row.type != "skill":
+        return None
+    sha = row.archived_from[:12]
+    return row, (f"archived skill `{name}` (in git at {sha}) — read it with "
+                 f"`git show {sha}:{corpus.repository_path(row.path)}`; "
+                 f"`mdllm archive --restore {name}` only if live work relies "
+                 f"on it")
+
+
 def skill_corpus_findings(corpus: Corpus) -> list[Finding]:
     """Corpus-wide skill checks: duplicate descriptions, the harness copies,
     and every reference that names a skill."""
@@ -332,8 +347,22 @@ def skill_corpus_findings(corpus: Corpus) -> list[Finding]:
                              f"stage `{sid}`: `skill` must be one skill name "
                              f"or a list of them"))
                     continue
+                retired = str(t.meta.get("status")) in TERMINAL_STATUSES
                 for s in named:
                     if s not in known:
+                        gone = _archived_skill_info(corpus, s)
+                        if gone is not None and retired:
+                            # a retired workflow's stage is history
+                            f.append(Finding(SEV_INFO, name,
+                                     f"stage `{sid}` references {gone[1]}"))
+                            continue
+                        if gone is not None:
+                            f.append(Finding(SEV_ERROR, name,
+                                     f"stage `{sid}` of a live workflow references "
+                                     f"{gone[1]} — a live stage cannot point "
+                                     f"at a skill that left the workspace; "
+                                     f"restore it or name a live skill"))
+                            continue
                         f.append(Finding(SEV_ERROR, name,
                                  f"stage `{sid}` names skill `{s}`, and no "
                                  f"`skills/{s}/SKILL.md` exists — a stage "
@@ -345,6 +374,11 @@ def skill_corpus_findings(corpus: Corpus) -> list[Finding]:
             continue
         for s in used:
             if s not in known:
+                gone = _archived_skill_info(corpus, s)
+                if gone is not None:
+                    f.append(Finding(SEV_INFO, name,
+                             f"`{RECORD_FIELD}` references {gone[1]}"))
+                    continue
                 f.append(Finding(SEV_WARNING, name,
                          f"`{RECORD_FIELD}` names `{s}`, which is not a skill "
                          f"in this workspace (`skills/{s}/SKILL.md`) — record "

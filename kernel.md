@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: kernel
 created: 2026-12-16
-generated: 2026-12-16T08:33:50
-generated_from: HEAD@decf609
+generated: 2026-12-16T08:58:03
+generated_from: HEAD@8a74ef2
 coverage: 6
 framework_version: 3.56.0
 ---
@@ -35,7 +35,7 @@ the framework or when the kernel says to. Regenerate after any spec change.
 
 **Cohesion:** split what serves another audience, changes at another rate or is reused alone; consolidate one responsibility spread over several things into one survivor (`superseded-by`). Merge duplication, never contradiction.
 
-**Archiving:** never delete a thing file by hand — `mdllm archive --apply` moves finished, unreferenced things into git.
+**Archiving:** never delete a thing file by hand — `mdllm archive --apply` moves finished, unreferenced things into git; a `deprecated` skill goes by name (`--apply --id <name>`), its whole folder.
 
 ## read.thing.md
 

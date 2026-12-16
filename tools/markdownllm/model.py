@@ -686,11 +686,18 @@ def parse_archive_register(text: str, source: str = ARCHIVE_SUBJECT
                                     "never typed"))
             continue
         path = PurePosixPath(values["path"])
+        # A retired skill is archived whole: its row names the folder's
+        # SKILL.md, and restore brings back the folder that holds it.
+        is_skill_row = (len(path.parts) == 3 and path.parts[0] == SKILLS_DIR
+                        and path.parts[2] == SKILL_FILE)
         if (path.is_absolute() or ".." in path.parts or not path.parts
-                or path.parts[0] != "things" or path.suffix != ".md"):
+                or not (is_skill_row or (path.parts[0] == "things"
+                                         and path.suffix == ".md"))):
             findings.append(Finding(SEV_ERROR, source,
                                     f"{label} (`{values['id']}`): `path` must be a "
-                                    "`things/…/*.md` path relative to the corpus root"))
+                                    "`things/…/*.md` path, or a retired skill's "
+                                    "`skills/<name>/SKILL.md`, relative to the "
+                                    "corpus root"))
             continue
         if not ISO_RE.match(values["archived"]):
             findings.append(Finding(SEV_ERROR, source,

@@ -34,7 +34,8 @@ unqualified heading — a hand list drifts; argparse does not):
                        list the finished things in `things/` no live thing
                        references; --apply removes them, writes the register
                        rows and stages it all for an `archive:` commit;
-                       --restore brings one back from its pin.
+                       a `deprecated` skill goes by name (--apply --id NAME),
+                       its whole folder; --restore brings one back from its pin.
   cascade  <id> [path] Post-completion cascade (write.thing.md): the declared
                        downstream set a thing's completion unblocks — "what did I
                        just unblock?". Mirror of touchpoints; reports, never applies.
