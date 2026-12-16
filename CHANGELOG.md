@@ -20,6 +20,12 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+## [3.59.1] - 2026-12-16
+
+**The irreversible-actions guardrail says less and claims only what holds.** The opening block of AGENTS.md, "A Standing Truth About This Agent", claimed an agent can predict moves but cannot foresee their consequences. The operator reread it and judged it an overclaim: forecasting a consequence is the same kind of reasoning as any other prediction. It is replaced by "Irreversible Actions": forecasts are unchecked, made with partial context, and can be steered by what is read; where a wrong call can be undone, act and check; where it cannot, the decision is the human's; the guidance holds only as far as a mechanism enforces it. The same block is generated into every workspace's AGENTS.md, the manifesto's matching sentence is corrected, and the insight behind it is rewritten as "An Unrecoverable Wrong Call Belongs to the Human" (its id is kept because 37 records cite it).
+
+**Upgrading a workspace:** refresh, then run `mdllm domain-kernel .`.
+
 ## [3.59.0] - 2026-12-16
 
 **The done flow is a skill you reach for, not a rule.** 3.58.0's kernel line that made every request bigger than one sitting start with a done file is removed: nothing makes a done file compulsory. The procedure is now a skill template, `templates/skills/done-flow/SKILL.md` — `mdllm scaffold` installs it as a new workspace's one offered skill (keep, edit or delete it), `mdllm refresh` offers it to a workspace that lacks it, and `mdllm skills add done-flow` copies it in. The kernel keeps only what holds once a done file exists. **One yes agrees a planned graph:** `mdllm done agree` on a parent agrees every proposed done file it reaches through `dependencies`, at one commit; `--dry-run` prints the tree first; one invalid part refuses the batch; a part added later takes its own agree.
