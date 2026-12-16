@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-16
-generated: 2026-12-16T14:01:16
-generated_from: HEAD@38a1a0d
-coverage: 464
+generated: 2026-12-16T14:24:50
+generated_from: HEAD@428b33b
+coverage: 466
 framework_version: 3.59.0
 ---
 
@@ -587,6 +587,7 @@ framework_version: 3.59.0
 - cue-carrier --implements--> inflection-candidates-are-computable
 - cue-carrier --implements--> feels-automatic-is-persistence-of-the-question
 - cue-change-reconciliation-specification-2026-12-13 --subject--> change-reconciliation-specification
+- cue-consequence-is-recoverable-only-in-retrospect-2026-12-16 --subject--> consequence-is-recoverable-only-in-retrospect
 - cue-domain-refresh-specification-2026-12-13 --subject--> domain-refresh-specification
 - cue-domain-refresh-specification-2026-12-16 --subject--> domain-refresh-specification
 - cue-domain-specification-guide-2026-12-13 --subject--> domain-specification-guide
@@ -604,6 +605,7 @@ framework_version: 3.59.0
 - cue-interface-specification-2026-12-13 --subject--> interface-specification
 - cue-limitations-guide-2026-12-13 --subject--> limitations-guide
 - cue-llm-driven-systems-manifesto-2026-12-13 --subject--> llm-driven-systems-manifesto
+- cue-llm-driven-systems-manifesto-2026-12-16 --subject--> llm-driven-systems-manifesto
 - cue-orchestration-specification-2026-12-13 --subject--> orchestration-specification
 - cue-orchestration-specification-2026-12-16 --subject--> orchestration-specification
 - cue-peer-loops-2026-12-07 --subject--> peer-loops

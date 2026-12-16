@@ -56,17 +56,12 @@ def _gen_block_re(name: str) -> "re.Pattern":
 def _dk_standing_truth(domain: Path, meta: dict,
                        view: RepositoryView | None = None) -> str:
     return (
-        "You predict the next move — the next token, sentence, or action — from the "
-        "stream of what comes next. You cannot predict its *consequence* the same way. "
-        "Consequence is recoverable only in retrospect, by reasoning back over moves "
-        "already made; it is not forecastable forward. Being asked to consider "
-        "consequences does not change this: you can reason about them, you cannot "
-        "foresee them. So when a move's consequence could not be recovered after the "
-        "fact — anything that deletes, sends, spends, or otherwise cannot be taken back "
-        "— that judgement belongs to the human and to the structure, not to a prediction "
-        "of yours. Reach for the structure; defer the irreversible. This is orientation, "
-        "not a hook the floor enforces. Full reasoning: "
-        "`{framework_root}/things/insights/consequence-is-recoverable-only-in-retrospect.md`.")
+        "You can reason about consequences, but your forecasts are unchecked, "
+        "made with partial context, and can be steered by what you read. Where "
+        "a wrong call can be undone, act and check. Where it can't (deleting, "
+        "sending, spending, publishing), the decision is the human's: ask, and "
+        "use a gate where the workspace has one. This is guidance; it holds "
+        "only as far as a mechanism enforces it.")
 
 
 def _dk_session_start(domain: Path, meta: dict,

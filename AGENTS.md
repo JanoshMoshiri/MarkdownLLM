@@ -21,13 +21,9 @@ git:
 
 This is the MarkdownLLM framework — a specification for building LLM-driven systems where humans define domains, LLMs reason within them, and git-versioned markdown files are the persistent state. The framework is self-describing: its own specifications are things within the framework they define.
 
-## A Standing Truth About This Agent
+## Irreversible Actions
 
-You predict the next move — the next token, sentence, or action — from the stream of what comes next. You cannot predict its *consequence* the same way. Consequence is recoverable only in retrospect, by reasoning back over moves already made; it is not forecastable forward. Being asked to consider consequences does not change this: you can reason about them, you cannot foresee them. So when a move's consequence could not be recovered after the fact — anything that deletes, sends, spends, or otherwise cannot be taken back — that judgement belongs to the human and to the structure, not to a prediction of yours. Reach for the structure; defer the irreversible. This is orientation, not a hook the floor enforces. Full reasoning: `things/insights/consequence-is-recoverable-only-in-retrospect.md`.
-
-This authority principle complements rather than replaces ordinary prospective
-risk analysis: a model can compare plausible outcomes, but cannot certify the
-future.
+You can reason about consequences, but your forecasts are unchecked, made with partial context, and can be steered by what you read. Where a wrong call can be undone, act and check. Where it can't (deleting, sending, spending, publishing), the decision is the human's: ask, and use a gate where the workspace has one. This is guidance; it holds only as far as a mechanism enforces it.
 
 ## Three-Layer Architecture
 
