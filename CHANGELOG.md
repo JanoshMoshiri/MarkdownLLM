@@ -20,6 +20,12 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+## [3.57.0] - 2026-12-16
+
+**A retired skill leaves the workspace.** A skill set to `status: deprecated` is no longer copied to the harness skill folders or listed in the AGENTS.md inventory, so sessions stop loading it; `mdllm skills sync` removes the copies it made earlier. `mdllm archive --apply --id <skill>` then moves the whole skill folder into git like any finished record, and `--restore` brings it back. `skills_used` entries and a retired workflow's stages that name an archived skill become an Info pointing at git; only a workflow still in use blocks the archive. Skills are archived by name only, never in bulk. Also fixed: five reconciliation cues from the 3.56.0 work were pinned to a commit that never reached the remote.
+
+**Upgrading a workspace:** to retire a skill, set `status: deprecated`, run `mdllm archive --apply --id <skill>`, then `mdllm skills sync`.
+
 ## [3.56.0] - 2026-12-16
 
 **Done files, and insights that grow into skills.** One finite piece of work is one done file: what done looks like, a runnable test of done agreed before the build, a short plan and its fold-ins. The agreed test is guarded — `mdllm done run` refuses a pass when it has drifted, and in Claude Code a new `pre-write` gate refuses the agent's own edit of it — and the session-start digest brings the active done file back after `/clear` and compaction. `mdllm done cost` measures what each one cost. The kernel is slimmed from 108 to 81 lines, each boundary it no longer states now held by a mechanism (`orchestration.md` → Boundaries Become Mechanisms). Separately, an insight that turns out to be a procedure is promoted into a workspace skill, an `AGENTS.md` rule, or a spec, recorded both ways and checked by the floor. The framework root itself carries no skills (`things/decisions/the-substrate-carries-no-skills-2026-12-16.md`).
