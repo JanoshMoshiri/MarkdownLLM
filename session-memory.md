@@ -2,7 +2,7 @@
 id: session-memory-specification
 type: specification
 status: evolving
-version: 1.17
+version: 1.18
 created: 2026-05-27
 linked_things:
   - id: thing-specification
@@ -66,7 +66,7 @@ session: [YYYY-MM-DD]
 source: human|agent|both
 confidence: high|medium|low
 origin: stated|inferred|synthesised
-promoted_to: [thing-id]        # populate if status becomes promoted
+promoted_to: [thing-id]        # when promoted: thing ids (a skill's id = its folder), optional #section, or AGENTS.md#section
 disposition: keep-active       # optional; marks a standing/parked insight deliberately kept live
 disposition_reason: [one line] # required when disposition is keep-active — why it stays live with no live dependant
 linked_things:
@@ -91,7 +91,7 @@ linked_things:
 | Status | Meaning |
 |--------|---------|
 | `active` | Still live — needs to return in a future session |
-| `promoted` | Crystallised into a spec, decision, or domain thing — `promoted_to` field is populated |
+| `promoted` | Its claim now lives elsewhere — a workspace skill, an `AGENTS.md` *Workspace Rules* line, a spec, a decision or another domain thing — and `promoted_to` names where (Where A Promotion Lands, below). Kept, never deleted |
 | `dismissed` | Considered and deliberately set aside — kept for audit trail, never deleted by hand; archived into git once nothing live cites it (`thing.md` → Archiving) |
 
 **Location:** `things/insights/` within the domain.
@@ -190,6 +190,14 @@ discussed but never written.
 
 For each insight worth preserving, create a `type: insight` thing in `things/insights/`.
 
+If what you are writing down is a procedure — steps the next session should
+follow for a kind of task — capture it as an insight first all the same: the
+insight keeps the *why*, and one session is thin evidence for changing a
+skill. Promote it in the close (Step 3) or at a retrospective once it has held,
+or at once when the session already proved it — the operator asked for the
+change, or the same lesson was captured before. Where it lands and how it is
+recorded: Insight Lifecycle Management → Where A Promotion Lands.
+
 ### Step 3: The Close — Reckon What The Workspace Carries (the brake)
 
 Steps 2 and 4 grow the insight and conflict populations every session; this step
@@ -206,7 +214,7 @@ one queue, never a wall (*The Reckoning* → The Close, below):
   *not now* among them. *Not now* is an answer: record it as a hold, in their words.
 - **The settled items**: workflow items, open cues and fired triggers first, then
   the longest-waiting. Decide each by citing the record:
-  - *insight* — **promote** (`promoted_to`), **dismiss**, **consolidate** a genuine
+  - *insight* — **promote** (`promoted_to`; Where A Promotion Lands), **dismiss**, **consolidate** a genuine
     duplicate into a survivor, **link** it from live work, or **hold** it;
   - *conflict* — **rule** (`resolution: superseded | both-valid | dismissed`,
     `status: resolved`, both parties updated), **link** it from the work that will
@@ -312,6 +320,68 @@ The lifecycle table above defines the *states* (`active` / `promoted` / `dismiss
 
 **Consolidation is composition, not a bespoke merge.** As a domain accumulates, several insights commonly fragment a single idea — they are one responsibility wearing several files. Consolidate them per `thing.md` → The Inverse: Composition: fold into the cohesive survivor, redirect inbound links, and tombstone the rest as `dismissed` with `superseded-by` pointing at the survivor. Mechanical candidate detection — insights sharing two or more `linked_things` targets — runs at retrospective cadence; the merge judgement is the agent's, applied conservatively (relate, don't merge). This is *not* contradiction resolution: insights that genuinely disagree are a `conflict` (`belief-revision.md`), not folded together.
 
+### Where A Promotion Lands
+
+Promotion is the move an insight makes when its claim stops being a held view
+and becomes something the workspace *does*. Where it goes depends on what kind
+of claim it is, and the first question is whether it is a procedure.
+
+**Spotting a procedure in disguise.** An insight is a procedure when its body
+mostly tells the reader what to do: a section headed *How to apply*, *The
+rule*, *The check* or *What to do with it*; numbered steps; imperatives
+("before deleting, enumerate the consumers"); a test to run before trusting a
+result. About three in ten insights across the estate carried such a section
+on 2026-12-16; most of the rest are razors — ways of seeing with nothing to
+execute — and stay insights or land in a spec. A one-sentence rule under a
+long argument is a razor with a rule attached: promote the rule, not the
+argument.
+
+**The four places it can land.**
+
+| The claim is… | It lands in… | `promoted_to` names |
+|---|---|---|
+| a procedure for one kind of task | a **workspace skill** — extend the skill that already does that task, or write a small new one (`skills/<name>/SKILL.md`, `domain-specification-guide.md`) | the skill's id, optionally `#section` |
+| a rule that must hold on every read or write | a line in `AGENTS.md`'s **Workspace Rules** — contract, not a skill (a skill is chosen by description and may not load) | `AGENTS.md#workspace-rules` |
+| a change to how the domain is defined or reasons | the **specification**, `_schema.yaml`'s owning thing, or a **decision** | that thing's id |
+| a fact about the domain's subject | the **domain thing** it is about | that thing's id |
+
+Extend before you add. A lesson about a task the workspace already has a
+skill for goes into that skill as a step, a check or a failure mode; a new
+skill is for a task none of them covers, and is small. When one lesson
+sharpens *when* a skill should be used, the edit is to its `description`. In
+the framework root, which carries no skills of its own
+(`the-substrate-carries-no-skills-2026-12-16`), the targets are the
+specifications, decisions, the templates (named by path, as `AGENTS.md` is)
+and the examples.
+
+**Recording it — both ways, in one change.**
+
+1. Fold the claim into its target, in the target's own words — a skill step
+   is an instruction, not a pasted insight.
+2. On the insight: `status: promoted` and `promoted_to` naming the target
+   (`thing.md` → promoted_to for the forms). Keep the body: it carries the
+   *why* the target's terse instruction does not.
+3. On the target, when it is a thing (a skill included): a `linked_things`
+   entry to the insight with `relation: derived-from`. This is the half that
+   was missing when three workspaces harvested ten to thirty insights each
+   into skills in August 2026 and the trail had to be rebuilt by hand; a skill
+   that names none of the insights it absorbed makes the promotion invisible
+   to the reckoning, the walk and the next reader. An `AGENTS.md` line has no
+   frontmatter to carry the link, so the insight's `promoted_to` is the whole
+   trail.
+4. Commit. A skill, the entry file and a spec are definition surfaces, so the
+   commit gate owes a walk of their dependants (`change-reconciliation.md` →
+   The Walk Runs On Detection); the insight's status move is a disposition and
+   owes none.
+
+**The insight is kept, not deleted.** `promoted` is terminal, so the insight
+leaves circulation, but the file stays: a live skill citing it holds it in the
+tree, and when nothing live cites it any more, archiving moves it into git,
+never a hand deletion (`thing.md` → Archiving). The floor warns on a promoted
+insight with no `promoted_to`, or one whose target is gone — a skill retired,
+an `AGENTS.md` section renamed (`validate`; `thing.md` → promoted_to). When a
+target is dissolved, re-point `promoted_to` at where the claim went.
+
 ---
 
 ## The Reckoning
@@ -334,7 +404,7 @@ proposed:
 
 | Kind | Default exit |
 |---|---|
-| `insight` (active) | promotable the moment `promoted_to` names a thing that exists; dismiss-or-consolidate candidate after 60 days with nothing live citing it; promote-or-say-why candidate after 120 days cited and never promoted; a `keep-active` hold whose next look has come has its stated condition read — met, dispose; not, re-date |
+| `insight` (active) | promotable the moment every `promoted_to` entry resolves — a thing that exists (a skill included), or an `AGENTS.md` heading that is there; dismiss-or-consolidate candidate after 60 days with nothing live citing it; promote-or-say-why candidate after 120 days cited and never promoted; a `keep-active` hold whose next look has come has its stated condition read — met, dispose; not, re-date |
 | `conflict` (open) | resolvable the moment one party is superseded (the other survives) or every party is closed out (dismissed); rule-link-or-hold after 30 days untouched with nothing live linking it; **a ruling for the operator when still in circulation**; a hold whose next look has come has what-would-resolve-it read |
 | `cue` (open) | answer by citation, or walk — always listed |
 | fired trigger | disarm the moment its action text already answers its condition; otherwise act, re-date or disarm, with the thing's movement since the condition as evidence |
@@ -417,8 +487,10 @@ exemption the reckoning would mint the churn the walk's bounds exist to
 prevent — every disposition owing a walk of everything that cites it.
 
 **Retention is promotion.** An insight that survives the reckoning is folded
-into a skill with `promoted_to` set; a skill is a definition surface; the walk
-gate takes it from there (`change-reconciliation.md` → The Walk Runs On
+into where its claim belongs — a workspace skill, an `AGENTS.md` rule, a spec or
+a decision (Where A Promotion Lands) — with `promoted_to` set and the target
+linking back `derived-from`; a skill, the entry file and a spec are definition
+surfaces; the walk gate takes it from there (`change-reconciliation.md` → The Walk Runs On
 Detection). Intake, reckoning, promotion, walk: the loop closes on primitives
 that already exist. Built in phases by `the-reckoning`.
 

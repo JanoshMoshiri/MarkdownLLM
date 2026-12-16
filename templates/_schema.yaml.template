@@ -67,6 +67,8 @@ relations:
   - complements
   - orchestrates   # workflow skill sequencing other skills
   - references
+  - derived-from  # born from the target: a skill or spec grown from an insight
+                  # links back to it (session-memory.md → Where A Promotion Lands)
   - related
   - supersedes
   - superseded-by

@@ -456,6 +456,10 @@ edit a step in one. The questions to settle then:
 - What trail does an edit leave? An `informed_by` or `derived-from` link to
   the insight or failure, the insight moved to `promoted` with `promoted_to`
   naming the skill, and the insight then free to leave the tree?
+  *(Answered 2026-12-16 for insights: the skill links back `derived-from`,
+  the insight moves to `promoted` with `promoted_to` naming the skill, and
+  stays in the tree while the skill cites it — `session-memory.md` → Where A
+  Promotion Lands; `thing.md` → promoted_to.)*
 - When several workspaces arrive at the same lesson, is that the signal for a
   skill shared across the estate? If so, where does a shared skill live, and
   how does it reach a workspace? (Framework-shipped and projected, or copied

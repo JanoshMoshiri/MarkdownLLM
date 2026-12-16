@@ -2,7 +2,7 @@
 id: domain-specification-guide
 type: guide
 status: stable
-version: 3.1
+version: 3.2
 created: 2026-05-13
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -83,7 +83,7 @@ into an automatic-discovery claim for every product.
 
 `mdllm skills sync` copies each skill folder to every harness's own skill folder (`.claude/skills/`, `.agents/skills/`, `.github/skills/`); the floor refuses a commit while a copy is stale.
 
-**A new workspace starts with no skills** (operator ruling `skills-as-skills-2026-12-13`); they come when the work needs them. What a skill is *not* for: a rule that must hold on every read or write. That is contract, and it lives in AGENTS.md's *Workspace Rules*, which every session loads — a rule kept in a file loaded on choice gates nothing. The workspace's purpose, persona and what its expert agent is for live in AGENTS.md too (*Purpose, Persona and Expertise*). Processes live in `workflow-definition` things, whose stages may name their skill (`stages[].skill`). A workspace born before 2026-12-13 with the four role skills (`[domain]-specification`, `-read.thing`, `-write.thing`, `-workflow`) converts through `mdllm skills migrate` and its own agent's dissolution of the four (`domain-refresh.md`).
+**A new workspace starts with no skills** (operator ruling `skills-as-skills-2026-12-13`); they come when the work needs them, and most grow out of what the workspace learns: an insight that turns out to be a procedure is promoted into a skill, new or extended, and the skill links back to it (`session-memory.md` → Where A Promotion Lands). What a skill is *not* for: a rule that must hold on every read or write. That is contract, and it lives in AGENTS.md's *Workspace Rules*, which every session loads — a rule kept in a file loaded on choice gates nothing. The workspace's purpose, persona and what its expert agent is for live in AGENTS.md too (*Purpose, Persona and Expertise*). Processes live in `workflow-definition` things, whose stages may name their skill (`stages[].skill`). A workspace born before 2026-12-13 with the four role skills (`[domain]-specification`, `-read.thing`, `-write.thing`, `-workflow`) converts through `mdllm skills migrate` and its own agent's dissolution of the four (`domain-refresh.md`).
 
 > **Note:** The foundational specification `thing.md` lives in the framework root, not in your domain. Your domain discovers it automatically via the `framework_root` mechanism (see framework-discovery.md).
 

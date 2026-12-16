@@ -11,6 +11,10 @@ type: skill
 status: draft
 version: 0.1
 created: [ISO-date]
+# A skill grown from insights links back to each one it absorbed:
+# linked_things:
+#   - id: [insight-id]
+#     relation: derived-from
 ---
 
 # [Skill title]

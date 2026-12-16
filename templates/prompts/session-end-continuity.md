@@ -2,7 +2,7 @@
 id: session-end-continuity
 type: prompt
 status: evolving
-version: 1.8
+version: 1.9
 created: 2026-05-28
 inputs:
   - name: session-conversation
@@ -128,8 +128,9 @@ refused until the close is met — the mechanical band applied, and ten decision
 recorded today while a backlog stands, or the band emptied. How to decide each
 kind — the same moves `validate`'s Info findings name:
 - *"active insight with no inbound edge from a live thing"* — force a disposition:
-  **promote** (populate `promoted_to`; the insight's lesson has crystallised into a
-  spec/decision/thing), **dismiss** (considered, set aside), **consolidate** (fold a
+  **promote** (fold its claim into a workspace skill, an `AGENTS.md` Workspace Rules
+  line, a spec, a decision or a domain thing; populate `promoted_to`; link the target
+  back `derived-from` — `session-memory.md` → Where A Promotion Lands), **dismiss** (considered, set aside), **consolidate** (fold a
   genuine duplicate into a survivor), **link** it from live work (it has a real active
   dependant), or **mark `disposition: keep-active`** with a one-line `disposition_reason`
   (a standing razor or parked insight, deliberately kept).

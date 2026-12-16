@@ -2,7 +2,7 @@
 id: glossary
 type: guide
 status: draft
-version: 1.5
+version: 1.6
 created: 2026-10-18
 tags: [glossary, vocabulary, prior-art, onboarding, positioning]
 linked_things:
@@ -70,7 +70,7 @@ can link a word at its first use (`glossary.md#walk`).
 | <a id="residue"></a>**residue** | the items only the operator may rule on, after the floor has applied what is mechanical and the agent has decided what is settled | human-in-the-loop arbitration | `orchestration.md`, `change-reconciliation.md` |
 | <a id="radius"></a>**radius** | how far a change reaches — inside one workspace, between workspaces, the framework | blast radius | `docs/estate-mechanics.md` |
 | <a id="reckoning"></a>**reckoning** | triage with exit rules: every attention item carries a condition under which it is disposed of, and each session end disposes of a quota | GitHub `actions/stale`; GTD's weekly review; MemoryBank's forgetting curve | `session-memory.md` |
-| <a id="insight"></a>**insight** | a retained lesson with an exit rule (promote into a spec, dismiss, or hold with a reason) | a lessons-learned record; Letta's memory block; Hermes's `MEMORY.md` entry | `session-memory.md` |
+| <a id="insight"></a>**insight** | a retained lesson with an exit rule (promote into a skill, an entry-file rule or a spec, dismiss, or hold with a reason) | a lessons-learned record; Letta's memory block; Hermes's `MEMORY.md` entry | `session-memory.md` |
 | <a id="conflict"></a>**conflict** | a recorded contradiction between two records, open until ruled | AGM belief revision; a TMS contradiction node | `belief-revision.md` |
 | <a id="retrospective"></a>**retrospective** | a periodic review that runs the mechanical scans and produces insights and conflicts | a sprint retrospective; Wikidata's bot-generated constraint reports | `retrospective.md` |
 | <a id="trigger"></a>**trigger** | a declared condition the tool evaluates — a date reached, a status held too long, a dependency finished | org-mode `SCHEDULED`/`DEADLINE`; cron | `trigger-specification.md` |
