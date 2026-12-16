@@ -26,7 +26,7 @@ linked_things:
 
 **Fields you choose:** `priority` (low/medium/high/critical), `tags`, `due_date`, `confidence`, `origin` (stated/inferred/synthesised/external), structural references (`linked_things`, `dependencies` = must finish first; the tool's registry is the authority). Add a field only when it serves reasoning. Insight `promoted_to` names where the claim now lives (a thing or skill id, or `AGENTS.md#section`); the absorbing thing links back `derived-from`.
 
-**Done files:** one finite piece of work is one thing with a `test_of_done: {command, guards?, agreed?, agreed_by?}` block and four sections — Done looks like, Test of done, Plan, Fold-ins. Fold in only what reaching done needs; anything else gets its own done file. The agent drafts the test; the operator agrees it (`mdllm done agree`); from then the agent never edits it — the `pre-write` gate refuses, and `mdllm done run` records only the agreed test's result. Cannot pass it honestly → `mdllm done flag`. Closed = a terminal status + `closed_as: finished | handed-over`.
+**Done files:** one finite piece of work is one thing with a `test_of_done: {command, guards?, agreed?, agreed_by?}` block and four sections — Done looks like, Test of done, Plan, Fold-ins. Fold in only what reaching done needs; anything else gets its own done file. The agent drafts the test; the operator agrees it — a yes in chat is enough — and the agent records it with `mdllm done agree --by <operator>`; from then the agent never edits it — the `pre-write` gate refuses, and `mdllm done run` records only the agreed test's result. Cannot pass it honestly → `mdllm done flag`. Closed = a terminal status + `closed_as: finished | handed-over`.
 
 **External and cross-domain:** `origin: external` ⇒ `verified: false` until a named person flips it in a separate commit (`verified_by`); nothing rests on an unverified external thing. Imports carry `source_domain` + `source_id` + `source_commit` (full SHA); `exposed: true` opts a thing into the served face.
 
@@ -548,9 +548,12 @@ hand-offs, no agent-to-agent loops for one goal. A reviewer who did not write
 the work may check it, scoped to correctness.
 
 **The test is agreed before the build, then guarded.** The agent may draft
-the test while it is proposed. The operator agrees it — `mdllm done agree .
---by <name>` in their own terminal records the commit it is held to. From
-then the agreed test is the bytes at that commit:
+the test while it is proposed. The operator agrees it, and a yes in chat is
+enough. The agent then records it with `mdllm done agree . --by <operator>`,
+which names the operator and records the commit the test is held to; in an
+agent session the command refuses without `--by`, and the commit shows who
+agreed, so a false agreement is visible in git. From then the agreed test is
+the bytes at that commit:
 
 - `mdllm done run .` reads the command from the agreed commit, compares the
   guarded files with it, and refuses to record a pass on drift. Its output is

@@ -220,12 +220,38 @@ def test_flag_records_a_stop_for_the_operator(tmp_path):
     assert done.drift(root, done.done_files(root)[0]) == []
 
 
-def test_agree_refuses_inside_an_agent_shell(tmp_path):
-    root, _ = _repo(tmp_path, agreed=False)
-    r = subprocess.run([sys.executable, str(MDLLM), "done", "agree", str(root),
-                        "--by", "Pat"], capture_output=True, text=True,
-                       env={**os.environ, "CLAUDECODE": "1"})
-    assert r.returncode == 1 and "operator's act" in r.stdout
+def _agree(root, *extra, env=None):
+    base = {k: v for k, v in os.environ.items()
+            if k not in ("CLAUDECODE", "CODEX_SANDBOX", "CODEX_THREAD_ID")}
+    return subprocess.run([sys.executable, str(MDLLM), "done", "agree",
+                           str(root), *extra], capture_output=True, text=True,
+                          env={**base, **(env or {})})
+
+
+def test_agree_without_by_refuses_inside_an_agent_session(tmp_path):
+    root, path = _repo(tmp_path, agreed=False)
+    r = _agree(root, env={"CLAUDECODE": "1"})
+    assert r.returncode == 1
+    assert "said yes in chat" in r.stdout and "--by" in r.stdout
+    assert done.agreement(path.read_text(encoding="utf-8"))[0] == ""
+
+
+def test_agree_with_by_works_inside_an_agent_session(tmp_path):
+    root, path = _repo(tmp_path, agreed=False)
+    r = _agree(root, "--by", "Pat", env={"CLAUDECODE": "1"})
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "false agreement is visible in git" in r.stdout
+    sha, by = done.agreement(path.read_text(encoding="utf-8"))
+    assert len(sha) == 40 and by == "Pat"
+
+
+def test_agree_still_works_from_a_terminal(tmp_path):
+    root, path = _repo(tmp_path, agreed=False)
+    r = _agree(root, "--by", "Pat")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "false agreement" not in r.stdout
+    assert done.agreement(path.read_text(encoding="utf-8"))[1] == "Pat"
+    assert _agree(root).returncode == 2
 
 
 def test_the_runner_gate_denies_through_the_claude_envelope(tmp_path):

@@ -835,7 +835,8 @@ def add_parser(sub) -> None:
                     f"{EVIDENCE_DIR}/; refuses on drift"),
             ("flag", "stop and flag: record why the test cannot be passed "
                      "honestly, for the operator to rule on"),
-            ("agree", "the operator's act: record the agreement at HEAD")):
+            ("agree", "record the operator's agreement at HEAD, once they have "
+                      "said yes (in chat or at a terminal); name them with --by")):
         a = acts.add_parser(name, help=helptext)
         a.add_argument("path", nargs="?", default=".")
         a.add_argument("--id", help="a done file other than the active one")
@@ -844,8 +845,8 @@ def add_parser(sub) -> None:
         if name == "flag":
             a.add_argument("--reason", required=True)
         if name == "agree":
-            a.add_argument("--by", required=True,
-                           help="the person agreeing the test")
+            a.add_argument("--by",
+                           help="the operator who agreed the test (required)")
     guard = acts.add_parser("guard", help="the pre-write gate: read a "
                             "harness hook input on stdin; exit 1 refuses")
     guard.add_argument("path", nargs="?", default=".")
@@ -942,18 +943,27 @@ def cmd_done(args) -> int:
               "tell the operator; do not touch the test")
         return 0
     if action == "agree":
-        if any(os.environ.get(k) for k in ("CLAUDECODE", "CODEX_SANDBOX",
-                                           "CODEX_THREAD_ID")):
-            print("mdllm: agreeing a test of done is the operator's act; "
-                  "this shell belongs to an agent session. Ask the operator "
-                  "to run `mdllm done agree` in their own terminal.")
-            return 1
+        by = (args.by or "").strip()
+        in_session = any(os.environ.get(k) for k in (
+            "CLAUDECODE", "CODEX_SANDBOX", "CODEX_THREAD_ID"))
+        if not by:
+            if in_session:
+                print("mdllm: agree a test of done only after the operator "
+                      "has said yes in chat, and name them: "
+                      "`mdllm done agree --by <operator>`.")
+                return 1
+            print("mdllm: --by <name> is required: who is agreeing the test")
+            return 2
+        if in_session:
+            print("mdllm: recording the operator's yes. The commit records "
+                  f"that {by} agreed, so a false agreement is visible in "
+                  "git.")
         try:
-            head = agree(root, d, args.by)
+            head = agree(root, d, by)
         except ValueError as exc:
             print(f"mdllm: {exc}")
             return 2
-        print(f"{d.id}: test of done agreed at {head[:12]} by {args.by} — "
+        print(f"{d.id}: test of done agreed at {head[:12]} by {by} — "
               "commit the done file")
         return 0
     return 2

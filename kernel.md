@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: kernel
 created: 2026-12-16
-generated: 2026-12-16T09:18:34
-generated_from: HEAD@df581ad
+generated: 2026-12-16T10:56:10
+generated_from: HEAD@7cd74ac
 coverage: 6
 framework_version: 3.57.0
 ---
@@ -27,7 +27,7 @@ the framework or when the kernel says to. Regenerate after any spec change.
 
 **Fields you choose:** `priority` (low/medium/high/critical), `tags`, `due_date`, `confidence`, `origin` (stated/inferred/synthesised/external), structural references (`linked_things`, `dependencies` = must finish first; the tool's registry is the authority). Add a field only when it serves reasoning. Insight `promoted_to` names where the claim now lives (a thing or skill id, or `AGENTS.md#section`); the absorbing thing links back `derived-from`.
 
-**Done files:** one finite piece of work is one thing with a `test_of_done: {command, guards?, agreed?, agreed_by?}` block and four sections — Done looks like, Test of done, Plan, Fold-ins. Fold in only what reaching done needs; anything else gets its own done file. The agent drafts the test; the operator agrees it (`mdllm done agree`); from then the agent never edits it — the `pre-write` gate refuses, and `mdllm done run` records only the agreed test's result. Cannot pass it honestly → `mdllm done flag`. Closed = a terminal status + `closed_as: finished | handed-over`.
+**Done files:** one finite piece of work is one thing with a `test_of_done: {command, guards?, agreed?, agreed_by?}` block and four sections — Done looks like, Test of done, Plan, Fold-ins. Fold in only what reaching done needs; anything else gets its own done file. The agent drafts the test; the operator agrees it — a yes in chat is enough — and the agent records it with `mdllm done agree --by <operator>`; from then the agent never edits it — the `pre-write` gate refuses, and `mdllm done run` records only the agreed test's result. Cannot pass it honestly → `mdllm done flag`. Closed = a terminal status + `closed_as: finished | handed-over`.
 
 **External and cross-domain:** `origin: external` ⇒ `verified: false` until a named person flips it in a separate commit (`verified_by`); nothing rests on an unverified external thing. Imports carry `source_domain` + `source_id` + `source_commit` (full SHA); `exposed: true` opts a thing into the served face.
 
