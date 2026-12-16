@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-16
-generated: 2026-12-16T01:41:58
-generated_from: HEAD@c3c8082
-coverage: 450
+generated: 2026-12-16T01:59:13
+generated_from: HEAD@74dd958
+coverage: 455
 framework_version: 3.55.0
 ---
 
@@ -589,12 +589,14 @@ framework_version: 3.55.0
 - cue-change-reconciliation-specification-2026-12-13 --subject--> change-reconciliation-specification
 - cue-domain-refresh-specification-2026-12-13 --subject--> domain-refresh-specification
 - cue-domain-specification-guide-2026-12-13 --subject--> domain-specification-guide
+- cue-domain-specification-guide-2026-12-16 --subject--> domain-specification-guide
 - cue-estate-mechanics-guide-2026-12-13 --subject--> estate-mechanics-guide
 - cue-first-hour-guide-2026-12-13 --subject--> first-hour-guide
 - cue-framework-discovery-specification-2026-12-13 --subject--> framework-discovery-specification
 - cue-framework-map-2026-12-13 --subject--> framework-map
 - cue-git-workflow-specification-2026-12-13 --subject--> git-workflow-specification
 - cue-glossary-2026-12-13 --subject--> glossary
+- cue-glossary-2026-12-16 --subject--> glossary
 - cue-interface-specification-2026-12-13 --subject--> interface-specification
 - cue-limitations-guide-2026-12-13 --subject--> limitations-guide
 - cue-llm-driven-systems-manifesto-2026-12-13 --subject--> llm-driven-systems-manifesto
@@ -602,12 +604,15 @@ framework_version: 3.55.0
 - cue-peer-loops-2026-12-07 --subject--> peer-loops
 - cue-read-thing-specification-2026-12-13 --subject--> read-thing-specification
 - cue-retrospective-specification-2026-12-13 --subject--> retrospective-specification
+- cue-retrospective-specification-2026-12-16 --subject--> retrospective-specification
 - cue-scalability-guide-2026-12-13 --subject--> scalability-guide
 - cue-session-memory-specification-2026-12-13 --subject--> session-memory-specification
+- cue-session-memory-specification-2026-12-16 --subject--> session-memory-specification
 - cue-substrate-native-a2a-2026-12-07 --subject--> substrate-native-a2a
 - cue-thing-specification-2026-12-11 --subject--> thing-specification
 - cue-thing-specification-2026-12-11-decision-in-force --subject--> thing-specification
 - cue-thing-specification-2026-12-13 --subject--> thing-specification
+- cue-thing-specification-2026-12-16 --subject--> thing-specification
 - cue-toolbox-2026-12-13 --subject--> toolbox
 - cue-validate-thing-specification-2026-12-13 --subject--> validate-thing-specification
 - cue-workflow-state-specification-2026-12-13 --subject--> workflow-state-specification

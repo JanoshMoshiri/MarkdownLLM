@@ -1,7 +1,7 @@
 ---
 id: tiered-loading-is-tiered-reading-applied-to-specs
 type: insight
-status: active
+status: promoted
 version: 1.0
 created: 2026-05-27
 confidence: high
@@ -14,9 +14,8 @@ linked_things:
     relation: references
   - id: orchestration-specification
     relation: references
-disposition: keep-active
-disposition_reason: "Its lesson lives in the entry file's tier table and mdllm tokens; AGENTS.md is not a thing, so promoted_to cannot name it. Look again when response-depth-control starts — the live plan that reasons from it."
-settles_when: 2026-12-07
+promoted_to:
+  - "AGENTS.md#on-startup"
 ---
 
 # Tiered Loading Is Just Tiered Reading Applied To Specs

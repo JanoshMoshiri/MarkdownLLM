@@ -4,7 +4,7 @@ type: insight
 status: promoted
 version: 1.2
 created: 2026-08-11
-promoted_to: dispatch-loop
+promoted_to: templates/prompts/dispatch-loop.md
 session: 2026-08-11
 source: both
 confidence: high
