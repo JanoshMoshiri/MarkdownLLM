@@ -26,7 +26,7 @@ linked_things:
 
 **Fields you choose:** `priority` (low/medium/high/critical), `tags`, `due_date`, `confidence`, `origin` (stated/inferred/synthesised/external), structural references (`linked_things`, `dependencies` = must finish first; the tool's registry is the authority). Add a field only when it serves reasoning. Insight `promoted_to` names where the claim now lives (a thing or skill id, or `AGENTS.md#section`); the absorbing thing links back `derived-from`.
 
-**Done files:** one finite piece of work is one thing with a `test_of_done: {command, guards?, agreed?, agreed_by?}` block and four sections — Done looks like, Test of done, Plan, Fold-ins. Fold in only what reaching done needs; anything else gets its own done file. The agent drafts the test; the operator agrees it — a yes in chat is enough — and the agent records it with `mdllm done agree --by <operator>`; from then the agent never edits it — the `pre-write` gate refuses, and `mdllm done run` records only the agreed test's result. Cannot pass it honestly → `mdllm done flag`. Closed = a terminal status + `closed_as: finished | handed-over`.
+**Done files:** one finite piece of work is one thing with a `test_of_done: {command, guards?, agreed?, agreed_by?}` block and four sections — Done looks like, Test of done, Plan, Fold-ins. Fold in only what reaching done needs; anything else gets its own done file. The agent drafts the test; the operator agrees it — a yes in chat is enough — and the agent records it with `mdllm done agree --by <operator>`; from then the agent never edits it — the `pre-write` gate refuses, and `mdllm done run` records only the agreed test's result. Cannot pass it honestly → `mdllm done flag`. **When:** a request too big for this sitting starts with you drafting a done file, unasked — a few lines of what done looks like, shown to the person; on their yes you agree it (`mdllm done agree --by <them>`) and go. One sitting's work just gets done, no done file. A big piece splits into done files listed as the parent's `dependencies`. Closed = a terminal status + `closed_as: finished | handed-over`.
 
 **External and cross-domain:** `origin: external` ⇒ `verified: false` until a named person flips it in a separate commit (`verified_by`); nothing rests on an unverified external thing. Imports carry `source_domain` + `source_id` + `source_commit` (full SHA); `exposed: true` opts a thing into the served face.
 
@@ -533,6 +533,16 @@ test_of_done:
   agreed_by: <the person who agreed it>
 closed_as: finished                            # or handed-over, once terminal
 ```
+
+**When to make one.** The agent offers it; nobody has to ask. When someone
+asks for work that will not finish in this sitting, the agent starts by
+drafting a done file unprompted: it shows the person a few lines of what done
+looks like, and on their yes records the agreement
+(`mdllm done agree --by <them>`) and begins. Work that fits in one sitting is
+simply done, with no done file — the file is for work that must survive a
+session boundary. A big piece splits into smaller done files, each its own
+agreed test, listed as the parent's `dependencies`; the floor already refuses
+to close the parent before its parts, so no new mechanism is needed.
 
 **Four sections, short.** `## Done looks like` — what the finished state is,
 in the operator's terms. `## Test of done` — the command, and what passing it
