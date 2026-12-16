@@ -84,12 +84,12 @@ tested; Gemini and Kimi are expected to work and not yet tested.
 
 <!-- generated:install -->
 
-The newest release is **3.57.0**, commit `226f25e1c482`. Fetch exactly
+The newest release is **3.58.0**, commit `c74906816984`. Fetch exactly
 that commit, check the installer's bytes, then run it:
 
 ```bash
 # macOS / Linux
-RELEASE_COMMIT=226f25e1c4825b5642bc2730b4cdc06bcbc0604b
+RELEASE_COMMIT=c74906816984aa7513fc9c8e40eb5cb753180e64
 INSTALLER_SHA256=911ea6a4ee6d02f567399b7aa21801ac6c55bbb00bfe90e899445e64bb148f28
 git init MarkdownLLM
 git -C MarkdownLLM config core.autocrlf false
@@ -104,7 +104,7 @@ printf '%s  install.sh\n' "$INSTALLER_SHA256" | sha256sum -c -
 
 ```powershell
 # Windows (PowerShell 7+)
-$ReleaseCommit = '226f25e1c4825b5642bc2730b4cdc06bcbc0604b'
+$ReleaseCommit = 'c74906816984aa7513fc9c8e40eb5cb753180e64'
 $InstallerSha256 = '4c9d58ece06daaef52dfef941e53c3bd42e6290326ea2903a2044bce53e8386f'
 git init MarkdownLLM
 git -C MarkdownLLM config core.autocrlf false
