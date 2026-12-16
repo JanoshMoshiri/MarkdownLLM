@@ -20,6 +20,12 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+## [3.56.0] - 2026-12-16
+
+**Done files, and insights that grow into skills.** One finite piece of work is one done file: what done looks like, a runnable test of done agreed before the build, a short plan and its fold-ins. The agreed test is guarded — `mdllm done run` refuses a pass when it has drifted, and in Claude Code a new `pre-write` gate refuses the agent's own edit of it — and the session-start digest brings the active done file back after `/clear` and compaction. `mdllm done cost` measures what each one cost. The kernel is slimmed from 108 to 81 lines, each boundary it no longer states now held by a mechanism (`orchestration.md` → Boundaries Become Mechanisms). Separately, an insight that turns out to be a procedure is promoted into a workspace skill, an `AGENTS.md` rule, or a spec, recorded both ways and checked by the floor. The framework root itself carries no skills (`things/decisions/the-substrate-carries-no-skills-2026-12-16.md`).
+
+**Upgrading a workspace:** run `mdllm domain-kernel .` after adopting, or its generated `AGENTS.md` blocks read as stale; refresh an installed Claude Code projection with `mdllm adapter-install --refresh-legacy` to gain the `pre-write` gate.
+
 ### Added
 
 - Insights can grow into workspace skills. `session-memory.md` gains *Where A Promotion Lands*: an insight that is a procedure for one task is promoted into a workspace skill (extended before a new one is added), a rule for every read and write into `AGENTS.md`'s Workspace Rules, a definitional change into a spec or decision. The promotion is recorded both ways in one change — the insight moves to `promoted` with `promoted_to` naming the target, and the target links back with `relation: derived-from` — and the insight is kept, never deleted. `retrospective.md`'s insight triage now looks for procedures in disguise (a *How to apply* or *The rule* section, numbered steps). Both specs had still named the role skills 3.55.0 dissolved as the promotion target.

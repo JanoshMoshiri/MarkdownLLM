@@ -3,11 +3,11 @@ id: framework-triggers-index
 type: index
 status: live
 index_of: triggers
-created: 2026-12-15
-generated: 2026-12-15T00:53:40
-generated_from: HEAD@6a40d66
+created: 2026-12-16
+generated: 2026-12-16T07:51:36
+generated_from: HEAD@6aa8c83
 coverage: 4
-framework_version: 3.55.0
+framework_version: 3.56.0
 ---
 
 # Triggers Index — framework
