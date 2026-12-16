@@ -82,6 +82,7 @@ _DELIVERY_EVENT_BY_MOMENT = {
     "session-start": "SessionStart",
     "post-write": "PostToolUse",
     "pre-commit": "PreToolUse",
+    "pre-write": "PreToolUse",
 }
 _FEEDBACK_MATCHER = "Write|Edit"
 # The gate (the-verdict-is-asked-where-the-change-lands-2026-10-05): a
@@ -90,6 +91,15 @@ _FEEDBACK_MATCHER = "Write|Edit"
 # like a commit; the runner then reads `tool_input.command` for real.
 _GATE_MATCHER = "Bash|PowerShell"
 _GATE_PREFILTER = "*git*commit*"
+# The write gate (done-first-working-model): a PreToolUse hook on the file
+# tools, refusing the agent's edit of an agreed test of done. Every write
+# carries `file_path`, so the prefilter only keeps the input for the runner.
+_WRITE_GATE_MATCHER = "Write|Edit|MultiEdit"
+_WRITE_GATE_PREFILTER = "*file_path*"
+_GATE_MATCHERS = {"pre-commit": _GATE_MATCHER,
+                  "pre-write": _WRITE_GATE_MATCHER}
+_GATE_PREFILTERS = {"pre-commit": _GATE_PREFILTER,
+                    "pre-write": _WRITE_GATE_PREFILTER}
 # What the refusal says first, in Claude's own vocabulary — the floor's text
 # names "the harness's native choice prompt"; this adapter names the tool.
 _GATE_PREAMBLE = (
@@ -111,7 +121,7 @@ def _group_matcher(binding: LifecycleBinding) -> str | None:
     if binding.delivery == "feedback":
         return _FEEDBACK_MATCHER
     if binding.delivery == "gate":
-        return _GATE_MATCHER
+        return _GATE_MATCHERS.get(binding.moment, _GATE_MATCHER)
     return None
 _ROOT_POWERSHELL_SESSION = (
     'python "$env:CLAUDE_PROJECT_DIR/tools/mdllm.py" estate-sync .; '
@@ -134,7 +144,8 @@ class ClaudeCodeAdapter:
     def capabilities(self) -> AdapterCapabilities:
         return AdapterCapabilities(
             harness=self.name,
-            lifecycle_moments=("session-start", "post-write", "pre-commit"),
+            lifecycle_moments=("session-start", "post-write", "pre-commit",
+                               "pre-write"),
             notes="Claude Code lifecycle projection, including the commit "
                   "gate (PreToolUse on the shell tools); Copilot shortcut "
                   "output is separate and its lifecycle remains unverified")
@@ -270,11 +281,26 @@ class ClaudeCodeAdapter:
                     legacy_gate_opens=True)},
                 separators=(",", ":")) + "\n").encode("utf-8"),
         )
+        # The git-gate generation (2026-12-02 → 2026-12-16): the three
+        # moments with the loud no-floor gate, before the write gate
+        # (done-first-working-model) added the fourth. Its bindings are the
+        # startup-context literals; only `legacy_gate_opens` differed before.
+        git_gate_v1_definition = LegacyDefinition(
+            legacy_id="legacy-git-gate-v1",
+            path=SETTINGS_PATH,
+            owned_fragment=(json.dumps(
+                {"hooks": self._hooks(
+                    HarnessContext(context.framework_root_rel,
+                                   bindings=_legacy_startup_context_bindings()),
+                    resolve_fragment=LEGACY_SH_RESOLVE_V2)},
+                separators=(",", ":")) + "\n").encode("utf-8"),
+        )
         definitions.append(output_tail_definition)
         definitions.append(two_moment_v1_definition)
         definitions.append(two_moment_v2_definition)
         definitions.append(gated_v1_definition)
         definitions.append(gated_v2_definition)
+        definitions.append(git_gate_v1_definition)
         return tuple(definitions)
 
     def _two_moment_hooks(self, context: HarnessContext,
@@ -375,6 +401,12 @@ class ClaudeCodeAdapter:
         except KeyError as exc:
             raise ValueError(
                 f"unsupported Claude lifecycle moment: {moment}") from exc
+        if moment == "pre-write":
+            # The write gate: allow is silence; a refusal is the deny
+            # envelope whose reason names the stop-and-flag path.
+            if passed:
+                return ""
+            return gate_envelope(event, text)
         if moment == "pre-commit":
             # The gate: a clean run is silence (allow); a refusal is Claude's
             # deny envelope, and the reason the model reads opens with the
@@ -416,7 +448,12 @@ class ClaudeCodeAdapter:
         # then it printed an empty line, which Claude reads as allow: the
         # 2026-12-01 known gap; `legacy_gate_opens` reproduces those bytes
         # for recognition only.
-        if gate:
+        if gate and moment == "pre-write":
+            unavailable = json.dumps({"systemMessage": unavailable_text(
+                moment) + " The write gate cannot check this edit against "
+                "an agreed test of done; `mdllm done run` still refuses to "
+                "record a pass on a drifted test."}, separators=(",", ":"))
+        elif gate:
             unavailable = ("" if legacy_gate_opens
                            else gate_unavailable_envelope(moment))
         else:
@@ -430,7 +467,8 @@ class ClaudeCodeAdapter:
             mdllm_path=mdllm_posix_path(ctx),
             unavailable=unavailable,
             resolve_fragment=resolve_fragment,
-            stdin_prefilter=_GATE_PREFILTER if gate else None)
+            stdin_prefilter=(_GATE_PREFILTERS.get(moment, _GATE_PREFILTER)
+                             if gate else None))
 
     def _handler(self, ctx: HarnessContext, moment: str,
                  definition_hash: str, *,
@@ -693,9 +731,18 @@ class ClaudeCodeAdapter:
         group with the managed matcher is managed; a SECOND group repeating
         it is ambiguity — a finding, never a silent overwrite (v1.6 return
         item 3); any other matcher is operator-owned."""
-        want = desired["hooks"][event][0]
+        matcher = (_FEEDBACK_MATCHER if event == "PostToolUse"
+                   else _GATE_MATCHERS[moment])
+        wanted_groups = [g for g in desired["hooks"].get(event, [])
+                         if g.get("matcher") == matcher]
+        if not wanted_groups:
+            return
+        want = wanted_groups[0]
+        other_managed = {m for m in _GATE_MATCHERS.values() if m != matcher}
         managed_seen = False
         for g in hooks.get(event) or []:
+            if event == "PreToolUse" and g.get("matcher") in other_managed:
+                continue  # the sibling gate's group; inspected in its own pass
             if g.get("matcher") != want["matcher"]:
                 extensions.append(
                     f"{event} group with matcher {g.get('matcher')!r} "
@@ -733,7 +780,8 @@ class ClaudeCodeAdapter:
 
         # post-write and pre-commit are matcher-keyed events; see the helper.
         for event, moment in (("PostToolUse", "post-write"),
-                              ("PreToolUse", "pre-commit")):
+                              ("PreToolUse", "pre-commit"),
+                              ("PreToolUse", "pre-write")):
             self._inspect_matched_event(
                 event, moment, hooks, desired, realised, extensions, issues,
                 findings, ctx)

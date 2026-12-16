@@ -191,6 +191,21 @@ LIFECYCLE_BINDINGS: tuple[LifecycleBinding, ...] = (
             protected_characters=1900),),
         delivery="gate",
     ),
+    # The write gate (done-first-working-model, 2026-12-16): the agent may not
+    # edit an agreed test of done — a guarded file, the agreed block, the
+    # Test of done section, or the agreement itself. A gate, because it must
+    # refuse before the write; harness-anchored on purpose, because the
+    # boundary is against the agent's tool call and the person's own editor
+    # must stay free to change the test. `mdllm done run` is the backstop
+    # every hand meets: it reads the agreed command from the agreed commit
+    # and refuses to record a pass on drift.
+    LifecycleBinding(
+        moment="pre-write",
+        steps=(LifecycleStep(
+            "done", ("guard", DOMAIN_ROOT_ARG), protected_seconds=30,
+            protected_characters=1900),),
+        delivery="gate",
+    ),
 )
 
 # Phase 0 froze this compact view. Keep it as a derived, immutable compatibility

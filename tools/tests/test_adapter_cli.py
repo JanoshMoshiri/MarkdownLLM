@@ -107,8 +107,12 @@ def test_doctor_codex_reports_independent_facts_without_promoting_runtime(
                   if "harness codex/" in line]
 
     # All three Codex bindings are supported even when the project has yet
-    # to install or trust their hooks.
-    assert len(fact_lines) == 3
+    # to install or trust their hooks; the write gate is reported, honestly,
+    # as unsupported there.
+    assert len(fact_lines) == 4
+    assert any("codex/pre-write: support=unsupported" in line
+               for line in fact_lines)
+    fact_lines = [line for line in fact_lines if "codex/pre-write" not in line]
     assert any("codex/session-start" in line for line in fact_lines)
     assert any("codex/post-write" in line for line in fact_lines)
     assert any("codex/pre-commit" in line for line in fact_lines)

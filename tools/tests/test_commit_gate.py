@@ -65,7 +65,10 @@ def test_binding_is_declared_as_a_gate_on_the_staged_cue_question():
 def test_claude_renders_a_pretooluse_group_on_the_shell_tools():
     settings = json.loads(CLAUDE_CODE.render(CTX)[SETTINGS_PATH])
     groups = settings["hooks"]["PreToolUse"]
-    assert len(groups) == 1 and groups[0]["matcher"] == "Bash|PowerShell"
+    # The commit gate's group first; the write gate (done-first-working-model)
+    # is its own group on the file tools, after it.
+    assert len(groups) == 2 and groups[0]["matcher"] == "Bash|PowerShell"
+    assert groups[1]["matcher"] == "Write|Edit|MultiEdit"
     handlers = groups[0]["hooks"]
     assert len(handlers) == 1 and handlers[0]["timeout"] == 120
     cmd = handlers[0]["command"]
@@ -103,7 +106,7 @@ def test_the_two_older_moments_render_byte_identical_to_the_pre_gate_shape():
 
 def test_capabilities_name_the_gate():
     assert CLAUDE_CODE.capabilities().lifecycle_moments == (
-        "session-start", "post-write", "pre-commit")
+        "session-start", "post-write", "pre-commit", "pre-write")
 
 
 # ------------------------------------------------------------ the envelope
@@ -256,7 +259,12 @@ def test_a_gate_that_cannot_run_names_the_remedy(tmp_path, monkeypatch, capsys):
 # ------------------------------------------------- the other harnesses
 
 def test_codex_binds_the_same_three_moments_and_inspects_the_gate(tmp_path):
-    assert CODEX.capabilities().lifecycle_moments == CLAUDE_CODE.capabilities().lifecycle_moments
+    # Codex binds the three shared moments; the write gate is Claude Code's
+    # alone so far (Codex's file edits are not hookable the same way), and
+    # `mdllm done run` is the boundary behind it on every harness.
+    assert CODEX.capabilities().lifecycle_moments == tuple(
+        m for m in CLAUDE_CODE.capabilities().lifecycle_moments
+        if m != "pre-write")
     rendered = CODEX.render(CTX)[HOOKS_PATH]
     dst = tmp_path / HOOKS_PATH
     dst.parent.mkdir(parents=True)

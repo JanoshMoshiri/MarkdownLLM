@@ -102,6 +102,7 @@ from .dispatch_payload import cmd_dispatch_payload
 from .doctor import cmd_doctor
 from .domain_kernel import cmd_domain_kernel
 from .skills import cmd_skills
+from . import done as done_cmd
 from .seat import cmd_seat
 from .evals import cmd_eval
 from .external_trust import CAPABILITY_NAMES, cmd_external_trust
@@ -529,6 +530,8 @@ def build_cli() -> argparse.ArgumentParser:
     sk_used.add_argument("--since", metavar="REV",
                          help="only commits after this revision")
     sk.set_defaults(fn=cmd_skills)
+
+    done_cmd.add_parser(sub)
 
     d = sub.add_parser("doctor", help="probe the environment: floor prerequisites, "
                                       "history completeness (shallow clones), "

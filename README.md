@@ -149,7 +149,7 @@ assumed.
 
 | Adapter | Also spelled | Lifecycle moments it binds | Binding shape |
 |---|---|---|---|
-| `claude-code` | `claude` | `session-start`, `post-write`, `pre-commit` | project-bound |
+| `claude-code` | `claude` | `session-start`, `post-write`, `pre-commit`, `pre-write` | project-bound |
 | `codex` | — | `session-start`, `post-write`, `pre-commit` | project-bound |
 | `cowork` | — | `session-start` | run-time-bound |
 | `openclaw` | — | `session-start` | run-time-bound |

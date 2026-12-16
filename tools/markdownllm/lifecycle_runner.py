@@ -288,8 +288,12 @@ def execute_lifecycle(
         interpreter: str | None = None,
         timeout_per_step: int | None = None,
         total_timeout: int | None = None,
-        output_limit: int | None = None) -> LifecycleExecution:
-    """Run every step in declared order and retain bounded, labelled output."""
+        output_limit: int | None = None,
+        stdin_text: str | None = None) -> LifecycleExecution:
+    """Run every step in declared order and retain bounded, labelled output.
+    ``stdin_text`` reaches each step's stdin — the write gate's step reads the
+    harness's hook input there; every other binding passes None and its steps
+    inherit stdin exactly as before."""
 
     output_limit = (binding.output_limit_characters
                     if output_limit is None else output_limit)
@@ -354,6 +358,7 @@ def execute_lifecycle(
                 command, cwd=root, capture_output=True, text=True,
                 encoding="utf-8", errors="replace",
                 timeout=step_timeout,
+                **({"input": stdin_text} if stdin_text is not None else {}),
                 env={**os.environ,
                      "MDLLM_LIFECYCLE_CHANNEL": binding.moment})
             result = StepExecution(
@@ -423,6 +428,23 @@ def _guarded_command(hook_input: str) -> tuple[str, str] | None:
         else:
             return None
     return (command, cwd) if GATE_COMMAND_RE.search(command) else None
+
+
+# The write gate guards one kind of tool call: a file write (Write, Edit,
+# MultiEdit). It reads `tool_input.file_path`; anything else is not its call.
+WRITE_GATE_MOMENT = "pre-write"
+
+
+def write_gate_applies(hook_input: str) -> bool:
+    try:
+        data = json.loads(hook_input) if hook_input else None
+    except ValueError:
+        return False
+    if not isinstance(data, dict):
+        return False
+    tool_input = data.get("tool_input")
+    return isinstance(tool_input, dict) and isinstance(
+        tool_input.get("file_path"), str)
 
 
 def gate_applies(hook_input: str) -> bool:
@@ -546,7 +568,14 @@ def dispatch_lifecycle_event(root: Path, binding: LifecycleBinding, *,
         return 2
 
     exec_root = root
-    if binding.delivery == "gate":
+    hook_input: str | None = None
+    write_gate = (binding.delivery == "gate"
+                  and binding.moment == WRITE_GATE_MOMENT)
+    if write_gate:
+        hook_input = read_hook_input()
+        if not write_gate_applies(hook_input):
+            return 0  # not a file write: silence is allow, no event ran
+    elif binding.delivery == "gate":
         guarded = _guarded_command(read_hook_input())
         if guarded is None:
             return 0  # not the call the gate guards: silence is allow, no event ran
@@ -575,7 +604,9 @@ def dispatch_lifecycle_event(root: Path, binding: LifecycleBinding, *,
         execution = LifecycleExecution(
             moment=binding.moment, steps=(), text=admission.text, passed=False)
     else:
-        execution = execute_lifecycle(exec_root, binding)
+        execution = (execute_lifecycle(exec_root, binding,
+                                       stdin_text=hook_input)
+                     if write_gate else execute_lifecycle(exec_root, binding))
         if exec_root != root:
             execution = LifecycleExecution(
                 moment=execution.moment, steps=execution.steps,
@@ -606,7 +637,14 @@ def dispatch_lifecycle_event(root: Path, binding: LifecycleBinding, *,
         outcome_ok = bool(execution.steps) and all(
             step.returncode in (0, 1) for step in execution.steps)
         text = execution.text
-        if not outcome_ok:
+        if write_gate and not outcome_ok:
+            # The write gate opens when it cannot run, loudly attested: the
+            # boundary behind it is `mdllm done run`, which refuses to record
+            # a pass on a drifted test from any hand — as git's pre-commit
+            # hook stands behind the commit gate. A write gate that failed
+            # closed would lock every edit out on a broken interpreter.
+            denied = False
+        elif not outcome_ok:
             codes = ", ".join(f"{step.operation}={step.returncode}"
                               for step in execution.steps) or "no step ran"
             text = _bounded_structurally(

@@ -48,6 +48,7 @@ LIFECYCLE_INTENTS = {
     "session-start": ("estate-sync", "session-start"),  # ordered, sequential
     "post-write": ("validate",),                        # advisory, quiet
     "pre-commit": ("cues",),  # the gate: refuses the commit the cue question is owed on
+    "pre-write": ("done",),   # the write gate: refuses the agent's edit of an agreed test of done
 }
 LEGACY_MOMENTS = ("session-start", "post-write")  # every pre-gate projection
 
@@ -297,12 +298,14 @@ def test_scaffolded_settings_delegate_each_moment_to_the_neutral_runner(
     target = _scaffold(tmp_path)
     settings = json.loads((target / ".claude" / "settings.json")
                           .read_text(encoding="utf-8"))
-    for event, moment in (("SessionStart", "session-start"),
-                          ("PostToolUse", "post-write"),
-                          ("PreToolUse", "pre-commit")):
+    for event, moment, index in (("SessionStart", "session-start", 0),
+                                 ("PostToolUse", "post-write", 0),
+                                 ("PreToolUse", "pre-commit", 0),
+                                 ("PreToolUse", "pre-write", 1)):
         groups = settings["hooks"][event]
-        assert len(groups) == 1
-        handlers = groups[0]["hooks"]
+        # PreToolUse carries two gates, each its own group by matcher.
+        assert len(groups) == (2 if event == "PreToolUse" else 1)
+        handlers = groups[index]["hooks"]
         assert len(handlers) == 1, f"{event} must not fan out into handlers"
         command = handlers[0]["command"]
         assert f"harness-event claude-code {moment} " in command

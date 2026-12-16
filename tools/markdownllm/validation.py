@@ -27,6 +27,7 @@ from .model import (
 )
 from .model import is_skill_file  # noqa: E402 — beside its one reader
 from .promotion import promotion_targets, unresolved_targets
+from .done import shape_findings as done_shape_findings
 from .skills import skill_corpus_findings, skill_level1_findings
 from .workflow_actors import workflow_actor_findings
 from .workflows import carrier_findings
@@ -400,7 +401,23 @@ def validate_level2(corpus: Corpus) -> list[Finding]:
                          "from the work that will resolve it, or mark "
                          "`disposition: keep-active` with a `disposition_reason`"))
     f.extend(promotion_findings(corpus))
+    f.extend(done_findings(corpus))
     return f
+
+
+def done_findings(corpus: Corpus) -> list[Finding]:
+    """The done-file shape (thing.md → Done Files), read from the same view
+    as the corpus: a guarded path must exist in the candidate, not merely in
+    the working directory."""
+    def exists(relative: str) -> bool:
+        try:
+            if corpus.view is None:
+                return (corpus.root / relative).exists()
+            return corpus.view.exists(
+                _view_logical(corpus.root, relative, corpus.view))
+        except (OSError, ValueError, RepositoryViewError):
+            return False
+    return done_shape_findings(corpus, exists)
 
 
 def promotion_findings(corpus: Corpus) -> list[Finding]:

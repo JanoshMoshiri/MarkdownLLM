@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-16
-generated: 2026-12-16T01:59:13
-generated_from: HEAD@74dd958
-coverage: 455
+generated: 2026-12-16T02:32:29
+generated_from: HEAD@13e57ea
+coverage: 456
 framework_version: 3.55.0
 ---
 
@@ -594,6 +594,7 @@ framework_version: 3.55.0
 - cue-first-hour-guide-2026-12-13 --subject--> first-hour-guide
 - cue-framework-discovery-specification-2026-12-13 --subject--> framework-discovery-specification
 - cue-framework-map-2026-12-13 --subject--> framework-map
+- cue-framework-map-2026-12-16 --subject--> framework-map
 - cue-git-workflow-specification-2026-12-13 --subject--> git-workflow-specification
 - cue-glossary-2026-12-13 --subject--> glossary
 - cue-glossary-2026-12-16 --subject--> glossary

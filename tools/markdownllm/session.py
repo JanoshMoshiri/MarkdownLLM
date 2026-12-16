@@ -885,6 +885,12 @@ def cmd_session_start(args) -> int:
             "",
         ]
 
+    # The active done file lands here, ahead of every status line, once the
+    # corpus is scanned below: after a clear or a compact (both fire this
+    # hook) the session restarts from the file, not from memory
+    # (thing.md → Done Files).
+    done_at = len(out)
+
     fr = meta.get("framework_root")
     if (domain / ".markdownllm").is_file():
         # This IS a framework root (it carries the sentinel), not a downstream
@@ -962,6 +968,11 @@ def cmd_session_start(args) -> int:
     except Exception:
         session_corpus = None
     things_hist = _things_history(domain)
+    try:
+        from .done import emit_lines as _done_lines
+        out[done_at:done_at] = _done_lines(domain, session_corpus)
+    except Exception:
+        pass  # advisory — session start never fails on it
 
     velocity = _velocity_signal(domain, things_hist)
     out.append(f"- **Velocity:** {velocity}")
