@@ -54,8 +54,9 @@ that casts it.
    `disposition_reason` and rule on it; `--keep` re-dates the rest.
 8. `review-skill-coherence` (spec scan 7) — read the skills and the entry file
    against the commit stream since the last retrospective and force a per-skill
-   disposition (confirm-current / update / park / retire); fold what the reckoning
-   says to promote into the skill that carries it, `promoted_to` set — the walk gate
+   disposition (confirm-current / update / park / retire); land what the reckoning
+   says to promote where `session-memory.md` → Where A Promotion Lands puts it (a
+   Workspace Rules line, a skill or a spec), `promoted_to` set — the walk gate
    takes it from there; `{framework_root}/templates/prompts/review-skill-coherence.md`.
 
 9. **Arm the next chase, disarm the one answered** — a `type: time` trigger on

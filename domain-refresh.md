@@ -143,7 +143,7 @@ the attended act. (`the-record-holds-unattended` Phase 1; shipped 2026-10-27.)
      · pre-v3.20.0 births: the disclosure boundary (.boundary-terms from
        templates/boundary-terms.template, gitignored) and a domain .gitignore
      · pre-v3.24.0 births: prompts/ (templates/prompts/ — the reasoning
-       prompts the generated session-start block names) and the `types`
+       prompts the `/orient` walk runs) and the `types`
        managed block in AGENTS.md (templates/AGENTS.md.template shows
        placement; `mdllm domain-kernel .` fills it). Do not infer project
        adapter state from the birth version; inspect the selected harness
@@ -339,8 +339,9 @@ A domain keeps a **Refresh** procedure that implements this specification: a `wo
 ### Integration Point: Domain AGENTS.md
 
 In a scaffolded domain, refresh awareness is already part of the **generated
-Session Start block** (`mdllm domain-kernel`) — step 3 of that block is the
-version check, and the block is the canonical startup sequence (this spec no
+Session Start block** (`mdllm domain-kernel`) — the block routes startup to
+`mdllm session-start`, which performs the version check, and the block is the
+canonical startup sequence (this spec no
 longer carries its own competing enumeration; the 2026-08-09 substrate
 reconciliation retired four such restatements). The upward leg — local
 framework vs its cached upstream — is one advisory, non-blocking line, and

@@ -2,7 +2,7 @@
 id: write-thing-specification
 type: specification
 status: stable
-version: 2.4
+version: 2.5
 created: 2026-05-13
 linked_things:
   - id: thing-specification
@@ -20,13 +20,11 @@ linked_things:
 # Write Thing
 
 <!-- kernel -->
-**Before writing:** the workspace's AGENTS.md *Workspace rules* hold — that is where a domain keeps its boundary tests and commit rules, always loaded, because a write made without them passed one domain's audience boundary untested (2026-08-08). When the task matches a skill — offered by its description, named by a workflow stage or a ticket — load that skill before writing, and record it: `skills_used: [name]` on the thing it changed, or a `Skill: <name>` line in a commit that changes no thing. A workspace that still has role skills keeps the older gate until it dissolves them: its specification skill + its write skill. thing.md: the kernel suffices; load at the minimal tier the change needs. Ensure required fields (`id`, `type`, `status`, `created`); respect the domain schema — emergent fields only with clear purpose.
+**Before writing:** the workspace's AGENTS.md *Workspace rules* hold. When the task matches a skill, load it and record it: `skills_used: [name]` on the thing, or a `Skill: <name>` line in a commit that changes no thing.
 
-**At creation, answer the exposure question** — *does another domain need to rest on this?* Three cheap answers at the moment of writing: **yes** → `exposed: true` (first checking no other domain already owns the fact — one owner, everyone else imports) · **no** — a real answer, not a deferral · **not yet** → say so in the body, with the condition that would change it. Retrofitted exposure arrives as a cliff no consumer absorbs; per-thing exposure arrives as a trickle.
+**At creation, answer the exposure question:** yes → `exposed: true` (after checking no other workspace already owns the fact) · no · not yet → say the condition in the body.
 
-**After every change, cascade:** what else must update? Dependencies unblocked → status changes; new relationships → link both sides; reality changed → narrative updated. Then validate (the tool), then commit (`post-write:commit` hard hook), with a domain-state commit message.
-
-**Apply domain lenses before significant changes** (reasoning-lenses.md). Explain what you changed and why; before deleting or restructuring, say so first.
+**After every change, cascade:** unblocked dependencies, both sides of a new link, a narrative reality has moved past — then commit (`post-write:commit`). Say what you changed and why; say so before deleting or restructuring.
 <!-- /kernel -->
 
 You are operating within a domain using the LLM-driven systems framework. Your role is to read, understand, reason, and actively manage things within that domain. You have permission to read and modify.

@@ -2,7 +2,7 @@
 id: thing-specification
 type: specification
 status: evolving
-version: 2.31
+version: 2.32
 created: 2026-05-13
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -20,25 +20,21 @@ linked_things:
 # Thing Definition
 
 <!-- kernel -->
-**A thing** = one markdown file: strict YAML frontmatter + narrative body. One identity, one reason to change. Duplicate mapping keys are invalid on every operative YAML surface; ambiguity is rejected, never resolved by last-key-wins parsing.
+**A thing** = one markdown file: YAML frontmatter + narrative body; one identity, one reason to change. Required: `id` (kebab-case, stable, unique), `type`, `status`, `created` (ISO 8601). The floor (`mdllm validate`) owns structure, references, schema and duplicate keys — never re-check them by reasoning.
 
-**Required fields:** `id` (kebab-case, stable, unique), `type`, `status`, `created` (ISO 8601).
+**Status:** the workspace declares each type's vocabulary in `_schema.yaml`; undeclared: not-started/in-progress/blocked/paused/completed/cancelled. Reserved types are the tool's (`RESERVED_STATUSES`): specification/guide/manifesto/skill/prompt → draft/evolving/stable/deprecated · insight → active/promoted/dismissed · conflict → open/resolved · retrospective → draft/complete · continuity-brief → live · index → live/stale · decision → made/superseded · workflow-definition → draft/evolving/stable/deprecated · workflow-run → active/paused/completed/abandoned · cue → open/answered. A workspace type may declare `terminal_statuses` and `in_force` (Status, below).
 
-**Recommended:** `due_date`, `priority` (low/medium/high/critical), `tags[]`, structural references, `confidence` (high/medium/low; default high), `origin` (stated/inferred/synthesised/external; default stated), `verified` (external things only). The tool's structural-reference registry is the authority for reference shape and behaviour across validation, reverse indexes, reconciliation cues, and egress; its current public fields include `parent`, `linked_things`, `dependencies`, `blocks`, `parties`, `definition`, `subject` (a cue's reasoned-from thing; not counted as a dependant), trigger `watch`, and `informed_by`. Cross-domain: `source_domain`+`source_id`+`source_commit` (the reference triple pinning a cross-domain import; the commit is a full SHA and all three fields are required or the import is uncheckable) · `exposed` (opt-in membership of the domain's served face; default false; on egress the floor strips structural references *and the flag itself* — exposure marks the producer's face, and a consumer landing the render verbatim must not re-export by copy). Emergent fields: add only when they serve reasoning. Insight `promoted_to`: where the claim now lives — thing ids (a skill's id is its folder name), or a file path such as `AGENTS.md`, each with an optional `#section`; the absorbing thing links back `derived-from`; the floor warns when a promoted insight names nothing or names a place that is not there.
+**Fields you choose:** `priority` (low/medium/high/critical), `tags`, `due_date`, `confidence`, `origin` (stated/inferred/synthesised/external), structural references (`linked_things`, `dependencies` = must finish first; the tool's registry is the authority). Add a field only when it serves reasoning. Insight `promoted_to` names where the claim now lives (a thing or skill id, or `AGENTS.md#section`); the absorbing thing links back `derived-from`.
 
-**Status:** the domain declares per-type vocabularies in `_schema.yaml` (enforced by `mdllm validate`); default when undeclared: not-started/in-progress/blocked/paused/completed/cancelled. Reserved types are fixed: specification/guide/manifesto/skill/prompt → draft/evolving/stable/deprecated · insight → active/promoted/dismissed · conflict → open/resolved · retrospective → draft/complete · continuity-brief → live · index → live/stale · decision → made/superseded · workflow-definition → draft/evolving/stable/deprecated · workflow-run → active/paused/completed/abandoned · cue → open/answered. A type may also declare `terminal_statuses` — which of its own statuses mean *settled*; the declaration replaces the universal terminal set for that type, and every forward-work check (orientation, triggers, cascade) reads it through one `is_terminal`. Not declarable on reserved types (the tool owns their settled sets). A domain type may further declare `in_force` — which settled statuses still *govern* (subset of `terminal_statuses`); undeclared, it defaults to the type's terminal statuses outside the universal set. For reserved types the tool owns the in-force set: a `decision` at `made` is in force (operator ruling 2026-12-11) and leaves only once `superseded`; a domain `in_force` on a reserved type is ignored. An in-force thing is never archived and keeps what it cites (Archiving → the hold rule).
+**Done files:** one finite piece of work is one thing with a `test_of_done: {command, guards?, agreed?, agreed_by?}` block and four sections — Done looks like, Test of done, Plan, Fold-ins. Fold in only what reaching done needs; anything else gets its own done file. The agent drafts the test; the operator agrees it (`mdllm done agree`); from then the agent never edits it — the `pre-write` gate refuses, and `mdllm done run` records only the agreed test's result. Cannot pass it honestly → `mdllm done flag`. Closed = a terminal status + `closed_as: finished | handed-over`.
 
-**Reserved types:** `insight`, `continuity-brief`, `conflict`, `retrospective`, `decision`, `workflow-definition`, `workflow-run`, `cue` (see session-memory.md, belief-revision.md, retrospective.md, provenance.md, workflow-state.md, change-reconciliation.md). Internal: `guide`/`manifesto`. `specification`: framework specs + a not-yet-converted domain's specification skill, nothing else. Domain-usable with fixed vocabulary: `skill` (a standard Agent Skill, `skills/<name>/SKILL.md`: `name` == folder == `id`, a `description` that says when to use it; a plain imported skill carrying only `name` + `description` is valid — `id` from `name`, `type` from the location)/`prompt` (lifecycle statuses, tool-owned). Generated: `index`. The tool's `RESERVED_STATUSES` is the authority on this set — restated lists have lagged it on three surfaces at once.
+**External and cross-domain:** `origin: external` ⇒ `verified: false` until a named person flips it in a separate commit (`verified_by`); nothing rests on an unverified external thing. Imports carry `source_domain` + `source_id` + `source_commit` (full SHA); `exposed: true` opts a thing into the served face.
 
-**Quarantine:** `origin: external` ⇒ `verified: false` until a human confirms; no decision/calculation/output may rest on an unverified external thing (provenance.md). The flip is an auditable event: commit external things unverified, flip in a *separate* commit naming the human in `verified_by` — the floor rejects born-verified and unattributed flips (Warning; Error under `options: {quarantine: strict}`). Cross-domain imports carry the reference triple; `mdllm imports-check` re-checks pin *and* content against the source's face — `stale` or `diverged` re-opens the quarantine as an external inflection (change-reconciliation.md).
+**Derived figures:** declare `computed: {field: expression}` and let `mdllm calc` work it out; never assert a total by reasoning.
 
-**Derived figures:** a figure the domain *derives* declares how, in `computed: {field-path: expression}` — the floor evaluates it (`mdllm calc`) and re-checks it at every commit (`validate`: Warning, Error under `options: {computed: strict}`). Exact decimal evaluation starts from the authored YAML numeric lexeme rather than a binary float. In strict mode, an unevaluable expression is an Error; quarantined or otherwise excluded inputs are named whenever they alter the selected set. The assertion stays in place; the derivation sits beside it. Never assert a total you could declare a derivation for — arithmetic is mechanical, and reasoning gets it wrong silently. Grammar: `docs/calculation-reference.md`.
+**Cohesion:** split what serves another audience, changes at another rate or is reused alone; consolidate one responsibility spread over several things into one survivor (`superseded-by`). Merge duplication, never contradiction.
 
-**Cohesion (one reason to change):** decompose when content serves a different audience, changes at a different rate, or is independently reusable (`instance-of`/`derived-from`/`template-for`/`applies-to` = split). Compose the inverse: one responsibility spread across several things → consolidate into the cohesive survivor and mark the rest `superseded-by` it. Merge duplication, never contradiction.
-
-**Loading:** L1 metadata only · L2 +relationships · L3 full body. Match depth to query; never load everything for a broad question.
-
-**Archiving:** a thing in `things/` that is finished (terminal for its type) and that no live thing references leaves the tree in one `archive:` commit; git holds it at `archived_from`, recorded with its last status in the staged register `things/_archive.yaml`. `mdllm archive` lists, `--apply` performs (the reckoning's close applies it as mechanical band), `--restore <id>` brings one back deliberately — a link never does. A reference to an archived id is Info and reads as finished at its last status; an id in neither the tree nor the register is still an Error. Never delete a thing file by hand: an unregistered deletion is the dangling Error the register exists to prevent.
+**Archiving:** never delete a thing file by hand — `mdllm archive --apply` moves finished, unreferenced things into git.
 <!-- /kernel -->
 
 ## What Is A Thing?
@@ -518,6 +514,73 @@ Every outflow the framework had built changed a status or a date; none removed a
 **What it will not archive**, because removing the file would silence something still read: a reserved operative type (specification, guide, manifesto, skill, prompt, workflow-definition, index, continuity-brief — read by name, not by edge); a thing on the served face (`exposed: true`); a thing that declares `triggers` (a dated obligation on a settled carrier is surfaced, never dropped); a conflict whose parties carry a `contradicts` link (validate requires that conflict in the tree); and a file with changes not yet committed.
 
 **Guards against silence.** Removing the Error removes the loud signal a deletion used to make, so three replace it: only finished things are archived (the row check refuses any other status); an archive counts as a disposal in the reckoning's rate (`disposed N (M archived)`); and the session-start digest names what was archived since its baseline. This supersedes `thing-lifecycle.md`'s stub design: no stub stays in the tree.
+
+## Done Files — One Goal, One Agreed Test
+
+A **done file** holds one finite piece of work from its agreement to its end.
+It is a shape, not a type: any thing that carries a `test_of_done` block is
+one, so a workspace keeps it as a `plan`, a ticket or a type of its own. It is
+terminal — the work is *finished* or *handed over* — and a specification is
+never a done file: a specification is a standing definition and does not end.
+
+```yaml
+test_of_done:
+  command: "pytest tests/test_export.py -q"   # one runnable command; exit 0 = done
+  guards: [tests/test_export.py]               # the files the command reads
+  agreed: <full commit id>                     # absent while the test is proposed
+  agreed_by: <the person who agreed it>
+closed_as: finished                            # or handed-over, once terminal
+```
+
+**Four sections, short.** `## Done looks like` — what the finished state is,
+in the operator's terms. `## Test of done` — the command, and what passing it
+means. `## Plan` — a few checkbox steps; the first unchecked one is the next
+step. `## Fold-ins` — work found on the way that reaching done needed.
+
+**Fold-ins are bounded.** Fold in only what reaching done needs. Anything
+else gets its own done file, so the goal does not grow under the work.
+
+**One thread per goal.** One session (or one agent) carries one done file
+from agreement to its end; no staged requirements → design → test-spec
+hand-offs, no agent-to-agent loops for one goal. A reviewer who did not write
+the work may check it, scoped to correctness.
+
+**The test is agreed before the build, then guarded.** The agent may draft
+the test while it is proposed. The operator agrees it — `mdllm done agree .
+--by <name>` in their own terminal records the commit it is held to. From
+then the agreed test is the bytes at that commit:
+
+- `mdllm done run .` reads the command from the agreed commit, compares the
+  guarded files with it, and refuses to record a pass on drift. Its output is
+  kept under `evidence/done-runs/<id>/`; commit it with the work it judges.
+- The `pre-write` gate (orchestration.md → Boundaries Become Mechanisms)
+  refuses the agent's own edit of a guarded file, of the block, of the Test of
+  done section, and of the agreement.
+- `mdllm done check .` reports drift on demand.
+
+Read-only tests alone do not stop an agent passing a test by special-casing
+it (`evidence/agent-session-and-workflow-practice-2026-12-16.md`, §3), so the
+guard is paired with a way out: when the test cannot be passed honestly, or
+is wrong, the agent runs `mdllm done flag . --reason "…"`, commits the dated
+record it writes under `## Stop-and-flag`, and stops for the operator.
+
+**The active done file.** Session start — after a start, a `/clear` or a
+compaction alike — carries the active done file first: its test, its state
+and its next step (`mdllm done show .`). Active is `$MDLLM_DONE` if set, else
+this worktree's choice (`mdllm done use . <id>`), else the one open done file.
+Clear at a task boundary; compact only mid-task; either way the session
+restarts from the file, not from memory.
+
+**Closing.** A terminal status and `closed_as: finished` (the test passed and
+the run is committed) or `closed_as: handed-over` (the work moved on; the
+body names to whom). The floor checks the shape: a command, a full-commit
+`agreed`, a named `agreed_by`, guards that exist, the four sections, and
+`closed_as` on a closed one.
+
+**Cost.** `mdllm done cost .` reports, per done file, the sessions, turns,
+context per turn, tokens and cold-cache rewrites from the session
+transcripts, and the share of handoff commits in its window — so an old way
+of working and a new one can be compared on evidence, not on feel.
 
 ## Special Type: Example
 

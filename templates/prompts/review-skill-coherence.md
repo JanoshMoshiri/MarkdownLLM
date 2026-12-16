@@ -2,7 +2,7 @@
 id: review-skill-coherence
 type: prompt
 status: evolving
-version: 1.1
+version: 1.2
 created: 2026-08-28
 inputs:
   - name: skill-files
@@ -19,7 +19,7 @@ outputs:
   - name: per-skill-disposition
     description: "For every skill file: confirm-current | update | park | retire, each with its reason"
   - name: workflow-verdict
-    description: "The bidirectional answer for the workflow skill: is the written process dead vocabulary, and separately, has a de facto process emerged worth codifying?"
+    description: "The bidirectional answer for the workspace's written process (a `workflow-definition`, or a skill that describes a process): is it dead vocabulary, and separately, has a de facto process emerged worth codifying?"
   - name: changes
     description: "The edits the dispositions imply, and any workflow-definition worth minting"
 bound_to:
@@ -37,7 +37,7 @@ linked_things:
     notes: "The Walk reaches a skill only when a human names an inflection; standing-still drift never names one, which is why this pass exists"
   - id: derivation-shape-settled-2026-08
     relation: references
-    notes: "Settles the workflow-skill vs workflow-definition question this prompt asks: both homes stay, different jobs, and the skill is the corpus-local anchor for framework lineage"
+    notes: "Settled the workflow-skill vs workflow-definition question for workspaces that still carry a role skill; since skills-as-skills (2026-12-13) a workspace starts with none, and the definition is the process's home"
 ---
 
 # Review Skill Coherence
@@ -110,30 +110,27 @@ is the insight backlog rotting, one layer up.
 "Leave it alone" is not a disposition. If nothing needs to change, the answer
 is **confirm-current with its evidence**, which is a different claim.
 
-### 4. The workflow skill gets the question asked both ways
+### 4. The written process gets the question asked both ways
 
-The workflow skill is the one most likely to be dead — it describes a process
-rather than a surface, so nothing touches it by contact. Ask both halves, and
-do not let the first answer stand in for the second:
+A written process is the surface most likely to be dead — it describes a
+process rather than a surface, so nothing touches it by contact. It lives in a
+`workflow-definition` thing, or in a skill that describes a process (a
+workspace born before skills-as-skills may still carry the old `workflow`
+role skill until `mdllm skills migrate` converts it). Ask both halves, and do
+not let the first answer stand in for the second:
 
 - **(a) Is the written process enacted?** If no commit in the period followed
   it, that is dead vocabulary. Park or retire it honestly rather than leaving
   a fiction in the operating layer.
 - **(b) Has a de facto process emerged?** The ad-hoc ebb and flow of a working
-  domain *is* a workflow; it is just unwritten. If step 1 found a repeated
+  workspace *is* a workflow; it is just unwritten. If step 1 found a repeated
   shape, it deserves codifying.
 
-Where (b) is answered yes, the shape is settled and is not re-opened here
-(`derivation-shape-settled-2026-08`): **both homes stay, doing different
-jobs.** The repeatable stage graph belongs in a `workflow-definition` thing,
-where runs can point at it and the floor can enforce membership and
-transitions. The workflow *skill* holds the domain's doctrine — its loop, its
-boundaries, its trust semantics — and is the corpus-local anchor a definition
-declares lineage through, since a domain definition cannot carry an edge to a
-framework spec. So minting a definition never empties the skill; the chain
-reads definition → workflow skill → the framework's universal workflow, and
-removing the skill would leave the definition nothing in its own corpus to
-anchor to.
+Where (b) is answered yes, the repeatable stage graph belongs in a
+`workflow-definition` thing, where runs can point at it and the floor can
+enforce membership and transitions; a stage may name the skill that does its
+work (`stages[].skill`). One finite piece of work is not a process: it is a
+done file (`thing.md` → Done Files), and it ends.
 
 ### 5. Carry the residue
 

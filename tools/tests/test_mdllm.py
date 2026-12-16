@@ -803,7 +803,7 @@ def test_scaffold_birth_sequence(tmp_path, capsys):
     # templates directory rather than pinned as a number: the literal 13 here
     # went stale the first time a prompt was added, which is the restated-fact
     # class the floor exists to end. Prompts have been delivered since
-    # v3.24.0 — the generated session-start block names them, so birth must
+    # v3.24.0 — the `/orient` walk runs them, so birth must
     # include them. No skills: a workspace is born with none (operator ruling
     # 2026-12-13, skills-as-skills) — they come when the work needs them.
     templates = Path(__file__).resolve().parents[2] / "templates"
@@ -1557,7 +1557,7 @@ def test_domain_kernel_check_detects_drift(tmp_path):
     meta, _, _ = mdllm.parse_frontmatter(_agents_with_blocks())
     blocks = mdllm.build_domain_kernel_blocks(tmp_path, meta)
     filled, _, _ = mdllm.apply_domain_kernel(_agents_with_blocks(), blocks)
-    tampered = filled.replace("Then await intent.", "Then do whatever.")
+    tampered = filled.replace("before the first request.", "Then do whatever.")
     present, drifted = mdllm.domain_kernel_status(tampered, blocks)
     assert "session-start" in present
     assert "session-start" in drifted
@@ -1580,7 +1580,7 @@ def _pinned_domain(tmp_path, seen, running="3.50.0", tamper=True):
     filled, _, _ = mdllm.apply_domain_kernel(
         text, mdllm.build_domain_kernel_blocks(dom, meta))
     if tamper:
-        filled = filled.replace("Then await intent.", "Then do whatever.")
+        filled = filled.replace("before the first request.", "Then do whatever.")
     write(dom, "AGENTS.md", filled)
     return dom
 
@@ -1713,7 +1713,7 @@ def test_coherence_flags_domain_kernel_drift(tmp_path):
     meta, _, _ = mdllm.parse_frontmatter(_agents_with_blocks())
     blocks = mdllm.build_domain_kernel_blocks(tmp_path, meta)
     filled, _, _ = mdllm.apply_domain_kernel(_agents_with_blocks(), blocks)
-    tampered = filled.replace("Then await intent.", "Then improvise.")
+    tampered = filled.replace("before the first request.", "Then improvise.")
     write(tmp_path, "AGENTS.md", tampered)
     errs = messages(mdllm.coherence_findings(tmp_path, 15), mdllm.SEV_ERROR)
     assert any("domain-kernel block" in m for m in errs)

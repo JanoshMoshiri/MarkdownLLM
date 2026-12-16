@@ -24,11 +24,8 @@ git:
 
 # [Domain Name] Agent
 
-> This file is the **domain kernel** — the slim, harness-loaded entry surface.
-> Sections marked `<!-- generated:NAME -->` are produced by
-> `mdllm domain-kernel .` through the manual launch route below and **must not be
-> hand-edited** (the pre-commit coherence check fails on drift). Everything
-> outside those blocks is authored and preserved verbatim across regenerations.
+> `<!-- generated:NAME -->` blocks are written by `mdllm domain-kernel .`; the
+> pre-commit check refuses a hand edit. Everything else here is yours.
 
 > **Manual CLI launch — read before Session Start.** In this file, `mdllm
 > <command>` is notation for the framework CLI, not an assumption that an
@@ -95,10 +92,6 @@ _(managed by `mdllm domain-kernel` — do not hand-edit)_
 _(managed by `mdllm domain-kernel` — do not hand-edit)_
 <!-- /generated:hooks -->
 
-## Framework Principles Applied to This Domain
-
-[How the core MarkdownLLM principles apply specifically to this domain — authored]
-
 ## Thing Types in This Domain
 
 [What these types mean in this domain and why they exist — authored narrative;
@@ -117,15 +110,10 @@ _(managed by `mdllm domain-kernel` — do not hand-edit)_
 
 ## Skills
 
-A workspace starts with no skills; each comes when the work needs one. A
-skill is a standard Agent Skill — `skills/<name>/SKILL.md`, one job, with a
-`description` that says *when* to use it, because the description is all a
-harness sees before it chooses. `mdllm skills sync` copies each to every
-harness's own skill folder, and the floor refuses a stale copy. A skill
-brought in from elsewhere works as it is. The inventory in *Loading — Tiers*
-above is generated from the skills themselves. Record what guided a change:
-`skills_used: [name]` on the thing, or a `Skill: <name>` line in a commit
-that changes no thing.
+None at birth; add one when a kind of task keeps coming back —
+`skills/<name>/SKILL.md`, its `description` saying *when* to use it. `mdllm
+skills sync` copies it to every harness; the floor refuses a stale copy.
+Record use: `skills_used: [name]`, or a `Skill: <name>` commit line.
 
 ## Triggers (Domain-Specific)
 

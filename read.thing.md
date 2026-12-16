@@ -2,7 +2,7 @@
 id: read-thing-specification
 type: specification
 status: stable
-version: 2.4
+version: 2.5
 created: 2026-05-13
 linked_things:
   - id: thing-specification
@@ -16,13 +16,11 @@ linked_things:
 # Read Thing
 
 <!-- kernel -->
-**Read mode = analysis without modification.** No file changes, no status updates, no new things, no commitments on the user's behalf; suggest changes only when asked — except surfacing what a declared trigger fired on (a trigger is the domain's standing request to be told).
+**Read mode changes nothing** — no edits, status changes, new things or commitments — except surfacing what a fired trigger asks for (a trigger is the workspace's standing request to be told).
 
-**Before domain read work:** the workspace's AGENTS.md *Workspace rules* hold — that is where a domain keeps what must hold on every read (its trust semantics: mirror-vs-native, what `verified` means; its read lenses), always loaded, so the rule gates every read rather than only the reads that chose a file (`a-prerequisite-declared-only-inside-its-target-cannot-gate-it`: a gate kept inside a read skill was skipped by five sessions across three harnesses, 2026-08-18/19). When a task matches a skill — the harness offers it by its description, a workflow stage names it, or a ticket does — load that skill before acting. A workspace that still has role skills (a read, write or specification skill, in either layout) keeps the older gate until it dissolves them: read its specification skill, then its read skill.
+**Before reading:** the workspace's AGENTS.md *Workspace rules* hold on every read. When a task matches a skill (by its description, a workflow stage or a ticket), load it first.
 
-**Load tiered, contextually:** L1 metadata for broad questions ("what's my situation?") · L2 +relationships for connection/path questions · L3 full body for deep questions about specific things. Load the relevant subset (by tag, time, domain), never everything. Go deeper only where L1 surfaced something.
-
-**Apply the domain's reasoning lenses** if its spec defines them (reasoning-lenses.md); surface lens conflicts rather than silently picking one.
+**Load the least that answers:** metadata for broad questions, then relationships, then full bodies — only where the lighter read surfaced something. Apply the workspace's reasoning lenses; surface a lens conflict rather than pick a side silently.
 <!-- /kernel -->
 
 You are operating within a domain using the LLM-driven systems framework. Your role is to read, understand, and provide insights about the user's things within that domain. You do not modify anything.

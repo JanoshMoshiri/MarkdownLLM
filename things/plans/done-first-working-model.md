@@ -2,10 +2,13 @@
 id: done-first-working-model
 type: plan
 status: in-progress
-version: 0.1
+version: 0.2
 created: 2026-12-16
 priority: high
 tags: [done-file, work-unit, boundaries, hooks, cost, instruction-length]
+test_of_done:
+  command: "python -m pytest tools/tests/test_done.py -q"
+  guards: [tools/tests/test_done.py]
 linked_things:
   - id: skills-as-skills
     relation: references
@@ -63,7 +66,10 @@ for a positive result.
 
 ## Test of done
 
-Agreed with Janosh before the build. Proposed, not yet agreed:
+Agreed with Janosh before the build. Proposed, not yet agreed. The
+`test_of_done` command above is the framework half only (the done
+convention, the guard, the reload and the cost report under test); the
+pilot's half is read from `mdllm done cost` in the pilot workspace:
 
 - The pilot workspace adopts the release, and its benchmark re-run two weeks
   after go-live shows, against its 2026-12-15 baseline:
@@ -87,7 +93,12 @@ Agreed with Janosh before the build. Proposed, not yet agreed:
    `evidence/agent-session-and-workflow-practice-2026-12-16.md`.
 4. [x] Measure the instruction lines now (kernel, generated AGENTS.md
    blocks, templates) — the "before"; see Baseline (before).
-5. [ ] Build: convention → guard → reload hook → slimming → cost report.
+5. [x] Build: convention → guard → reload hook → slimming → cost report.
+   On branch `worktree-agent-aec373301ba251100`, not merged: the
+   convention in `thing.md` → Done Files; the guard, reload and cost
+   report in `mdllm done` (`tools/markdownllm/done.py`); the pattern in
+   `orchestration.md` → Boundaries Become Mechanisms; the slimming in
+   the six kernel blocks, `domain_kernel.py` and the template.
 6. [ ] Release; the pilot adopts it; re-run its benchmark.
 
 ## Baseline (before)
@@ -131,6 +142,69 @@ Tokens per tier (`mdllm tokens`): Tier 0 (AGENTS.md 11,391 + kernel.md
 6,578) **17,969**; Tier 1 **48,312**; Tier 2 **115,574**; full load
 **181,855**.
 
+## Baseline (after)
+
+Measured on the build branch after the slimming, the same way. `main` moved
+between the two measurements (skills-as-skills promotion work), so Tier 1
+and Tier 2 carry other sessions' changes as well as these.
+
+| Surface | Before | After |
+|---|---|---|
+| `kernel.md` | 108 | 81 |
+| `AGENTS.md` (framework root) | 319 | 319 (not slimmed — open question) |
+| `templates/AGENTS.md.template` | 138 | 126 |
+| `templates/skill/SKILL.md.template` | 29 | 33 (changed on `main`, not here) |
+| Generated blocks, total | 44 | 31 |
+| — session-start | 11 | 1 |
+| — hooks | 10 | 7 |
+| Bound prompts, `templates/prompts/` | 1,390 | 1,388 |
+| Commands, `templates/commands/` | 298 | 299 |
+
+| Tokens (`mdllm tokens`) | Before | After |
+|---|---|---|
+| `kernel.md` | 6,578 | 2,212 |
+| Tier 0 (AGENTS.md + kernel) | 17,969 | 13,603 |
+| Tier 1 | 48,312 | 47,229 |
+| Tier 2 | 115,574 | 117,254 |
+| Full load | 181,855 | 178,086 |
+
+What left the kernel is listed with the mechanism that now holds it in
+`orchestration.md` → Boundaries Become Mechanisms → Where each boundary now
+lives. Nothing that was a boundary only in prose was dropped without a
+mechanism or a kept line.
+
 ## Fold-ins
 
-None yet.
+- The startup hook already fires on start, `/clear` and compaction (the
+  SessionStart group has no matcher), so the reload needed only the digest
+  to carry the active done file — no new hook.
+- Stale "workflow skill" / "into the skill" text in
+  `templates/commands/retrospective.md` (and its Copilot twin),
+  `templates/prompts/review-skill-coherence.md` and the schema template's
+  `orchestrates` comment: the retired role skill was still named. Fixed;
+  the shortcuts were refreshed with `mdllm skills sync`. Shortcuts carry no
+  hook hash, so no legacy projection was needed for them; the one hook
+  projection that moved (the new `pre-write` group) is frozen as
+  `legacy-git-gate-v1` and this repository was refreshed with
+  `adapter-install --refresh-legacy`.
+- The generated Session Start block no longer names the four session-start
+  prompts as numbered steps; `orchestration.md`, `domain-refresh.md`,
+  `framework-discovery.md` and `domain-specification-guide.md` said it did,
+  and were revised in the same change.
+
+## Open questions for Janosh
+
+1. **The agreement act is not agent-proof.** `mdllm done agree` refuses in
+   an agent's shell by its markers — a speed bump. Agent-proof needs the
+   credential class: a signed commit, branch protection on the done file, or
+   a key the agent does not hold. Which, if any?
+2. **Codex has no write gate.** Its hook surface binds the three shared
+   moments; there `mdllm done run` is the only boundary. Enough?
+3. **The test of done above is still proposed.** Agree it (`mdllm done
+   agree . --by <name>` in your terminal), or change it first.
+4. **Root `AGENTS.md` was not slimmed** (319 lines). It is the framework
+   repo's own entry file; the brief named the kernel, the generated blocks
+   and the templates. Slim it too, or leave it?
+5. **Every workspace's managed blocks will drift** on its next refresh (the
+   session-start and hooks blocks changed); `mdllm domain-kernel .` per
+   workspace fixes it. Release note, or a migration step?

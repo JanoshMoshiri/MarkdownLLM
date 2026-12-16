@@ -2,7 +2,7 @@
 id: orchestration-specification
 type: specification
 status: evolving
-version: 1.31
+version: 1.32
 created: 2026-05-20
 linked_things:
   - id: thing-specification
@@ -38,21 +38,16 @@ linked_things:
 # Orchestration
 
 <!-- kernel -->
-**Hard hooks — always active by config (enforcement depends on anchor — see below):**
-1. `post-write:commit` — after creating/modifying any frontmatter `.md`, commit to the **owning repo** (walk up to the nearest `.git`) before completing the response. The git pre-commit hook (`mdllm install-hook`) freezes one candidate tree/root pin; its boundary, validation, coherence, and cue legs — composed by `mdllm precommit`, which runs them concurrently — construct views from that same pin, and a final tree comparison rejects index movement. Ambient worktree bytes cannot substitute for staged bytes. The cue leg asks of every hand whether, with no staged cue, a staged definition surface lost or replaced a body line (or gained one inside a kernel block), or a staged thing closed while live work still points at it — the single point a cue is made (`cue-at-creation-2026-12-12`). The `commit-msg` hook runs the disclosure boundary on the message and asks whether a `session-end:` commit leaves the reckoning's close unmet. Every leg fails closed — a hook that cannot run its floor refuses and names the remedy (`the-gate-is-git-the-harness-is-convenience-2026-12-02`). The cue and close legs refuse per the repository's **git gate**, `options: {git_gate: report|block}` in its schema, read at HEAD: undeclared, every repository blocks (workspaces since 2026-12-13); a repository declaring `report` prints a marked `mdllm (report-only):` line naming what it would refuse and lets the commit through. Every other leg blocks everywhere. **The publication leg:** the post-commit hook calls `mdllm autopush`, which sends only when the owning repo declares literal `git: autopush: true`. False, absent, malformed, or unknown policy is off. Bounded, never forces; a rejected push is divergence on the push side — surfaced, never resolved (`autopush-requires-explicit-authority`).
-2. `pre-domain-scaffold:isolate` — new domain, in order: preflight outer and target state → `git init` in domain dir → add exactly the domain path to framework `.gitignore` → commit only that delta while preserving unrelated index state → commit domain files to the domain repo → create remote + push. Never commit domain files to the framework repo. Mechanised: transactional `mdllm scaffold <path>` performs the local steps with optimistic HEAD checks and compare-and-swap rollback while state remains transaction-owned; after the outer isolation commit, later failures retain an explicit recoverable state instead of erasing committed truth. The remote stays human.
-3. `session-start:version-check` — two directions, both at session start. **Downward** (domain ← local framework): read `{framework_root}/.markdownllm` version vs `framework_version_seen`; on mismatch surface, run validation, offer `domain-refresh.md`. **Upward** (local framework ← published source): compare the local `.markdownllm` version against the *cached* upstream version (git's remote-tracking state, e.g. `git show origin/main:.markdownllm` — the check itself never requires the network); if behind, surface an **advisory, non-blocking** notice for the operator to act on. `mdllm doctor` reports both.
-4. `session-start:estate-sync` — sync before orienting (orientation reads the log sync updates): plain `mdllm estate-sync` walks root + `domain(s)/*` repos — `git fetch` + `pull --ff-only`, bounded, `GIT_TERMINAL_PROMPT=0`, degrading offline to an advisory line. A shallow clone's history is completed in the same walk (`git fetch --unshallow` — transport of state already real, like a fast-forward), and a branch with no upstream is compared with its single same-name remote ref, read-only; history the walk cannot complete is reported `SHALLOW`, because every git-reading check answers wrongly from a truncated stream. Reports per repo: synced/up-to-date/ahead-unpushed/DIVERGED/SHALLOW/offline/dirty/local-only. Divergence and dirty trees reported, never resolved; never pushes, never merges. Session end: `estate-sync --status` reports publication debt (unpushed commits). A *required* network call at session start stays forbidden; this is a bounded attempt, not a gate. An operator-requested fresh manual rerun uses `estate-sync --require-fresh`, whose nonzero cached/unresolved outcome gives a restricted harness an approval signal without changing lifecycle behavior.
+**A boundary is a mechanism, not a sentence.** Each rule below is enforced by something that fires — a git hook (`git-fs`), a harness hook an adapter installs (`harness-session`), or, where neither exists, you reading this (`interpretation`, the weakest). Where a rule here is only interpretation, treat it as a hardening candidate (Boundaries Become Mechanisms).
 
-**Repository read boundary:** a full-corpus or otherwise significant read names one immutable `COMMIT(<full-sha>)` view rather than mixing ambient paths over time. `mdllm session-start` emits that base; immediately before writing conclusions from it, run `mdllm session-start . --assert-head <full-sha>`. Moved HEAD is a reconciliation stop. This mechanically proves byte currency only — not that a model received, read, applied, or complied with the contract.
+1. `post-write:commit` — commit every changed frontmatter `.md` to the owning repository before the response ends. The pre-commit hook validates the staged candidate and refuses a definition-surface change until its walk is on record: run `mdllm cues . --staged --raise`, mark each dependant (consistent / revised / ruling — ask the person only what you may not settle), commit again with the cue.
+2. `pre-domain-scaffold:isolate` — a new workspace is born only through `mdllm scaffold <path> --harness <name>`; never commit workspace files to the framework repository.
+3. `session-start` — the startup hook (or `mdllm session-start .`) syncs, checks the version and emits the digest, the active done file first. Act on it before the first request. A long read pins `commit:<sha>` and runs `mdllm session-start . --assert-head <sha>` before writing its conclusions.
+4. `pre-write` — an agreed test of done is not the agent's to edit; the way out is `mdllm done flag`.
 
-**Anchor decides enforcement (the primary axis); hard/soft is only config.** Every hook has one **anchor** — the surface that makes it fire: `interpretation` (the agent reads the entry file and acts — portable across every harness, *not* mechanically enforced), `git-fs` (a real git/filesystem mechanism fires — mechanical, universal), or `harness-session` (a harness lifecycle event — enforced only if a per-harness adapter binds it). Interpretation is the portability fallback; evidence must not promote it into mechanical enforcement. `hard`/`soft` is config only — always-on vs opt-in — and does **not** imply enforcement: a `hard` + `interpretation` hook is exactly as skippable as a soft one, and is a hardening candidate. Hardening = moving a hook's anchor rightward without touching hard/soft: the **git pre-commit hook** (`mdllm install-hook`) makes validation `git-fs`; optional **per-harness adapters** (`adapters/`) bind `harness-session` hooks to real events. Adapters stay optional — never the difference between the definition-driven model working and not, but build-specific lifecycle enforcement remains an evidence claim.
+**Clear at a task boundary; compact only mid-task.** Session start reloads the active done file after either.
 
-**Soft orchestration (opt-in per domain):** hook points (session-start, session-end, pre-commit, post-commit, post-write, on-create, on-status-change, on-error, retrospective + domain-defined) · prompts (`type: prompt` — one focused reasoning task) · bindings (`{hook, when?, invoke: [prompts...], anchor?}` in AGENTS.md or workflow skill; declaration order = execution order; `anchor` defaults to `interpretation`).
-
-**Domain hard hooks:** `hard_hooks: [{hook, action, anchor?}]` in domain AGENTS.md — e.g. derived-index maintenance on `post-write` (the maintenance *act* is `interpretation` — nothing mechanical fires on a file write; the `git-fs` part is the pre-commit drift check that catches a stale index at the boundary. Label the act, not its net: a `git-fs` label on an interpretation act licenses skipping work the machine does not do).
-
-**Restraint:** a prompt is a checklist, not a procedure manual; >10 domain prompts = over-specification; don't bind what narrative prose already handles reliably.
+**Soft orchestration is opt-in:** hook points, prompts (`type: prompt` — a checklist, not a manual) and bindings declared in AGENTS.md; more than ten workspace prompts is over-specification.
 <!-- /kernel -->
 
 ## What This Specifies
@@ -127,6 +122,8 @@ accepted state unverifiable. That is a recovery property, not proof it ran.
 | `session-start`, `session-end` | harness-session | interpretation | **Moderate** — the state is regenerable from git, but the session *acts on the misread live*: two 2026-08-08 field incidents (an orientation the operator could not follow; a write made without the workflow skill's authorisation step) trace to skipped session-start steps |
 | `post-write` | interpretation (act) — git-fs is only the pre-commit drift net | interpretation (`PostToolUse` adapter exists) | Moderate — cascades missed |
 | `pre-commit:gate` (the walk at any commit; the close at a `session-end:` commit) | git/fs (since 2026-12-02; harness-session before) | ⚙️ git hooks: `pre-commit` runs `cues --staged --view index` and refuses a staged change that owes a cue (a claim moved in a definition surface, or a thing closed under live work); `commit-msg` runs `cues --message` and refuses a `session-end:` commit until the reckoning's close is met (`session-memory.md` → The Reckoning). Both fail closed. Both refuse per the repository's git gate (`options: {git_gate: report\|block}`, read at HEAD): undeclared, every repository blocks; a repository declaring `report` reports what it would refuse and lets the commit through. The Claude Code and Codex `PreToolUse` adapters, where installed, ask the same questions earlier as convenience: they refuse before the commit runs, prefill the checklist and name the harness's choice prompt for the operator's rulings (`change-reconciliation.md` → The Walk, Where The Change Lands); with no floor to run they report loudly and the git hook refuses behind them | **Can't**, where the hooks are installed and the git gate blocks — the commit is blocked; under a declared `report`, `--no-verify`, or a clone without hooks the walk is left to the retrospective; session start names a missing hook |
+| `pre-write` (the write gate: an agreed test of done) | harness-session (Claude Code) | ⚙️ the Claude Code `PreToolUse` adapter on Write/Edit/MultiEdit refuses the agent's edit of a guarded file, the agreed block, the Test of done section or the agreement; `mdllm done run` refuses to record a pass on a drifted test from any hand (Boundaries Become Mechanisms) | **Can't** record a pass on a gamed test; without the adapter the edit lands and `done run` refuses behind it |
+| `session-start` reload (the active done file) | harness-session | ⚙️ the startup hook fires on start, `/clear` and compaction alike and emits the active done file first | Low — the digest still names it; the session reads the file |
 | `post-commit` | git/fs | ⚙️ git hook invokes `mdllm autopush`; a send occurs only under literal `git.autopush: true` | Low — publication debt, surfaced by `estate-sync --status` |
 | `on-create`, `on-status-change`, `on-error`, `retrospective` | interpretation (semantic) | interpretation — no mechanical detector possible | Moderate — downstream not cascaded |
 | reasoning prompts (`cascade-completion`, `evaluate-triggers`, `surface-attention`, `detect-conflicts`, `session-orientation`, `domain-velocity`, `review-schema-coherence`, `review-skill-coherence`, `session-end-continuity`) | interpretation | interpretation — they *are* reasoning | Low–Moderate |
@@ -145,12 +142,98 @@ Two consequences fall out:
    send. *(This consequence said "only
    pre-commit" for four releases after the other two legs landed — a
    review-loop finding; the table above is the census, and it was wrong too.)*
-2. **Adapters touch only the session-lifecycle rows and the gate's early
-   refusal**, the lowest-consequence rows in the table — the gate itself is
-   git's. Keeping adapters optional is not a compromise — it is what keeps
+2. **Adapters touch only the session-lifecycle rows, the gate's early
+   refusal and the write gate**, the lowest-consequence rows in the table —
+   the commit gate itself is git's, and `mdllm done run` stands behind the
+   write gate. Keeping adapters optional is not a compromise — it is what keeps
    MarkdownLLM a portable *substrate* rather than a harness-specific tool. The
    moment an adapter became *required*, the framework would stop being
    harness-agnostic.
+
+## Boundaries Become Mechanisms
+
+A sentence in an instruction file is read, weighed against everything else
+in context, and sometimes lost — and a capable model under pressure to pass
+games for a positive result. Telling it harder does not help; enforcing it
+does (`evidence/agent-session-and-workflow-practice-2026-12-16.md`, §3). So
+the rule for every always-loaded surface — the kernel, the generated blocks
+of a workspace's AGENTS.md, the template — is: **hold only what the agent
+cannot discover, plus the check command. Every real boundary is a
+mechanism, with one line saying why.**
+
+### Turning "never do X" into a mechanism
+
+Ask of the sentence, in order:
+
+1. **Can the tool refuse it at the commit?** → a git hook leg (`git-fs`):
+   validation, coherence, the cue gate, the disclosure boundary, the
+   session-end close. Universal; every hand meets it.
+2. **Is it an act of the agent, not of the person?** → a harness gate
+   (`harness-session`): a `PreToolUse` refusal before the tool call runs —
+   the commit gate on the shell tools, the write gate on the file tools.
+   Use this when the person must stay free to do the thing (edit the test,
+   push a release) and only the agent must not.
+3. **Is it a permission?** → the harness's permission rules (deny a tool or
+   a path), branch protection, a required check on the remote.
+4. **Is it an action that needs a credential?** → do not give the agent the
+   credential. An absent credential is the strongest boundary there is.
+5. **None fits yet?** → keep one line in the kernel or the workspace rules,
+   and name it a hardening candidate. Interpretation is the fallback, never
+   the design.
+
+Each mechanism refuses with its remedy in the refusal text, so the rule does
+not need restating anywhere it is enforced: the agent learns it at the
+boundary, the moment it matters. A gate that would lock out ordinary work
+when it cannot run (the write gate) opens loudly, attested, only when a
+stronger boundary stands behind it; a gate guarding accepted state (the
+commit hooks) fails closed.
+
+### Where each boundary now lives
+
+The kernel was slimmed to this rule on 2026-12-16 (the done-first working
+model). What left it, and the mechanism that holds it:
+
+| Boundary | Mechanism | Why it need not be prose |
+|---|---|---|
+| Required fields, references, schema, statuses, duplicate keys | `mdllm validate` in the pre-commit hook | refused at the commit with the finding |
+| A changed definition surface owes its walk | the cue gate (pre-commit, git and harness) | refused with the checklist to walk |
+| A `session-end:` commit owes the reckoning's close | the `commit-msg` hook | refused with `mdllm reckon . --close --apply` |
+| Disclosure terms never cross into a public repository | the boundary leg (pre-commit, commit-msg) | refused with the term found |
+| External things stay unverified until a named flip | the floor's quarantine findings (Error under `quarantine: strict`) | reported at validate |
+| A derived figure is computed, not asserted | `computed:` re-checked at every commit | reported at validate |
+| A thing file is never deleted by hand | the dangling-reference Error; `mdllm archive` | refused at the commit |
+| A workspace is born isolated | `mdllm scaffold` | the sequence is the command |
+| Sync before orienting; never resolve divergence | `mdllm estate-sync` in the startup hook | it runs, and reports what it will not do |
+| Publication only under `git: autopush: true` | the post-commit hook's policy read | nothing is sent otherwise |
+| The kernel and contract reach the session | `mdllm session-start` emission with its integrity trailer | the digest says what it could not carry |
+| An agreed test of done is not the agent's to change | the `pre-write` gate; `mdllm done run` against the agreed commit | refused, or no pass is recorded |
+| The active goal survives `/clear` and compaction | the startup hook emits the active done file | it is in context again without asking |
+
+### The test of done, guarded
+
+The guard is the pattern applied once more, so it is written here whole. The
+agreed test of done is the bytes at its agreed commit (thing.md → Done
+Files). Three readers hold it:
+
+- **`mdllm done run`** (every hand, every harness) reads the command from the
+  agreed commit, compares the guarded files with it, and refuses to record a
+  pass on drift; its output is kept under `evidence/done-runs/` as evidence.
+  This is the boundary.
+- **The `pre-write` gate** (Claude Code, `harness-session`) refuses the
+  agent's own Write/Edit of a guarded file, of the agreed block, of the Test
+  of done section and of the agreement itself. The person's editor is not a
+  tool call, so the person can still change the test; the agent cannot.
+  When the gate cannot run it opens loudly — `done run` stands behind it,
+  as git stands behind the commit gate.
+- **`mdllm done flag`** is the explicit stop-and-flag path the refusal names:
+  a dated record in the done file for the person to rule on. An explicit way
+  out is what cut test-gaming most in the published evidence; a guard with
+  no way out invites the agent to find one.
+
+`mdllm done agree`, the person's act, refuses inside an agent's shell. That
+refusal is a speed bump, not a boundary — a shell an agent controls can hide
+its markers. Making the agreement itself agent-proof needs the credential
+class (step 4 above): a signed or protected commit the agent cannot make.
 
 ## Hard Hooks vs Soft Hooks
 
@@ -587,10 +670,11 @@ Bindings are domain-level declarations. Each domain defines its own bindings
 based on what structured reasoning it needs — with one deliberate exception.
 
 **One set of bindings arrives with the domain rather than being authored in
-it.** The generated Session Start block (`mdllm domain-kernel`) binds the four
+it.** The generated Session Start block (`mdllm domain-kernel`) routes every
+scaffolded domain's start to the startup digest and binds the four
 session-start prompts — `session-orientation`, `domain-velocity`,
-`evaluate-triggers`, `surface-attention` — as numbered steps in every
-scaffolded domain's AGENTS.md, and `mdllm scaffold` delivers the prompt files
+`evaluate-triggers`, `surface-attention` — to the `/orient` walk (they
+were numbered steps in the block until the 2026-12-16 slimming), and `mdllm scaffold` delivers the prompt files
 into the domain's own `prompts/`. These are **framework-installed standing
 bindings**: derived, regenerated on refresh, revisable only by editing the
 generator — or by opting out of the managed blocks entirely, since a domain
@@ -625,9 +709,10 @@ carrier — the reconciliation cues still waiting for a human verdict), and five
 evidence showed the un-pulled judgement residue does not run at t=0 on any
 model tier while partial mechanisation quiets what remains. Scaffolded
 domains inherit the re-homing through the versioned managed-block
-migration (`mdllm refresh`, offered per domain, never swept); until a
-domain adopts, its generated Session Start block continues to bind the
-four prompts at session-start and remains the domain's truth.
+migration (`mdllm refresh`, offered per domain, never swept). Since
+2026-12-16 the generated block itself names only the digest and
+`/orient`; a domain that has not regenerated keeps the older numbered
+steps until it does, and they remain its truth until then.
 
 Everything beyond that set is opt-in and authored: domain hook points,
 additional prompts, `when:` conditions, session-end and retrospective
@@ -726,7 +811,7 @@ Read the prompt's reasoning template and ask: "Is this a checklist a competent p
 The framework ships its prompt templates in `templates/prompts/` (the set is
 the directory's contents — counts restated in prose have drifted; the four
 session-start prompts among them are delivered to every scaffolded domain and
-bound by the generated Session Start block). A domain that adopts
+bound to the `/orient` walk the generated Session Start block names). A domain that adopts
 orchestration beyond that should typically add 2–5 prompts for its unique
 reasoning patterns. If a domain has more than 10 prompts, that's a signal to
 review whether some should be consolidated or left implicit.

@@ -27,12 +27,22 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 - `mdllm validate` warns on a `promoted` insight with no `promoted_to`, or with an entry that names nothing the workspace holds — an unknown id, a missing file, or an `AGENTS.md` heading that is not there. `mdllm reckon` treats an active insight as already promoted only when every entry resolves, sections and entry-file lines included.
 - The workspace template declares `derived-from`, and the skill template shows the back-link. The life-manager example carries a worked promotion: an insight with a four-step procedure, promoted into `capture-a-thing`.
 
+- **Done files.** One finite piece of work is one thing carrying a `test_of_done` block (`command`, `guards`, `agreed`, `agreed_by`) and four sections: Done looks like, Test of done, Plan, Fold-ins (`thing.md` → Done Files). A shape, not a new type: a workspace keeps it as a plan, a ticket or a type of its own, and closes it with `closed_as: finished | handed-over`. The floor checks the shape.
+- **The agreed test of done is guarded.** It is the bytes at the agreed commit. `mdllm done run` reads the command from that commit, refuses to record a pass when the test has drifted, and keeps the output under `evidence/done-runs/`. A new Claude Code gate, `pre-write` (PreToolUse on Write, Edit and MultiEdit), refuses the agent's own edit of a guarded file, the block, the Test of done section or the agreement. `mdllm done flag` is the recorded stop-and-flag path the refusal names; `mdllm done agree` is the person's act.
+- **The active done file comes back after `/clear` and compaction.** The session-start digest carries it first: its test, its state, its next step. Active is `$MDLLM_DONE`, else this worktree's choice (`mdllm done use`), else the one open done file.
+- **`mdllm done cost`** reports, per done file, sessions, turns, context per turn, tokens and cold-cache rewrites from Claude Code transcripts, and the share of handoff commits in its window.
+- `orchestration.md` gains *Boundaries Become Mechanisms*: how a "never do X" sentence becomes a git hook, a harness gate, a permission or an absent credential, and where each boundary the kernel used to state now lives.
+
 ### Fixed
 
 - A derived-index DRIFT finding raised against the staged commit candidate now names `mdllm index <root> rebuild --staged`, which reads the same staged tree and stages the result, so another agent's untracked thing can no longer make rebuild-then-commit drift forever; the plain worktree rebuild notes when it counted untracked thing files.
 
 ### Changed
 
+- **The kernel is slimmed to what an agent cannot discover, plus the check command** (108 → 81 lines; 6,578 → 2,212 tokens). What left it is held by a mechanism, listed in `orchestration.md` → Boundaries Become Mechanisms. The six operative specs' kernel blocks were rewritten; their full text is unchanged apart from the new sections.
+- **The generated AGENTS.md blocks are slimmed** (44 → 31 lines on the life-manager example). Session Start now routes to the startup digest and `/orient` rather than listing steps the hook already runs; the hooks block names each boundary and its mechanism. Every workspace's managed blocks drift until `mdllm domain-kernel .` is run there.
+- The workspace template loses its *Framework Principles* placeholder and shortens its intro and Skills text. The retrospective shortcut and `review-skill-coherence` no longer name the retired workflow role skill.
+- The Claude Code projection gains a fourth hook group (`pre-write`); the three-group projection is frozen as `legacy-git-gate-v1`, so `adapter-install --refresh-legacy` upgrades an installed one in place.
 - `mdllm vault-map` writes one map note per workspace, `Workspaces/<workspace> (map).md`, holding its open work, newest commits and links, where it wrote four. Several notes sharing a workspace's name read as duplicate workspaces in a graph view. A rerun removes the old notes and the folders they leave empty, and leaves any file of the operator's alone.
 
 ## [3.55.0] - 2026-12-15

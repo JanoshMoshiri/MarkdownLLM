@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-16
-generated: 2026-12-16T02:32:29
-generated_from: HEAD@13e57ea
-coverage: 456
+generated: 2026-12-16T02:54:59
+generated_from: HEAD@3db6cc1
+coverage: 463
 framework_version: 3.55.0
 ---
 
@@ -14,13 +14,13 @@ framework_version: 3.55.0
 
 | field | things using it |
 |---|---|
-| id | 456 |
-| type | 456 |
-| status | 456 |
-| created | 456 |
+| id | 463 |
+| type | 463 |
+| status | 463 |
+| created | 463 |
 | linked_things | 414 |
-| version | 392 |
-| tags | 362 |
+| version | 399 |
+| tags | 369 |
 | origin | 248 |
 | session | 230 |
 | confidence | 221 |
@@ -31,13 +31,13 @@ framework_version: 3.55.0
 | exposed | 67 |
 | decided_by | 62 |
 | priority | 59 |
+| subject | 40 |
+| raised_at | 40 |
+| raised_by | 40 |
+| verdict | 40 |
+| verdict_reason | 40 |
 | promoted_to | 37 |
 | settles_when | 36 |
-| subject | 33 |
-| raised_at | 33 |
-| raised_by | 33 |
-| verdict | 33 |
-| verdict_reason | 33 |
 | authorship | 29 |
 | completed | 6 |
 | period_start | 6 |
@@ -64,3 +64,4 @@ framework_version: 3.55.0
 | source_domain | 1 |
 | source_id | 1 |
 | source_commit | 1 |
+| test_of_done | 1 |

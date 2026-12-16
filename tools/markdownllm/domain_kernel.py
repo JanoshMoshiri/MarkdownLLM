@@ -27,35 +27,22 @@ DOMAIN_KERNEL_BLOCKS = ("standing-truth", "session-start", "tier-routing",
                         "types", "workflows", "hooks", "floor")
 
 _FRAMEWORK_HARD_HOOKS = (
-    "- `post-write:commit` — commit every created/modified frontmatter `.md` to the "
-    "owning repo before completing the response. Anchor: `git-fs` (validation via the "
-    "pre-commit hook) + `interpretation` (the commit act itself). The post-commit hook "
-    "then publishes the validated commit (`mdllm autopush`) only when this domain declares "
-    "literal `git: autopush: true` — absence/malformed/false are off; rejection is divergence surfaced, never "
-    "forced (`autopush-moves-the-deliberate-act`).\n"
-    "- `session-start:version-check` — performed in **Session Start** above. "
-    "Anchor: `interpretation` by default, hardened to `harness-session` where "
-    "an adapter binds it.\n"
-    # Anchor label below matches orchestration.md (the authority): interpretation
-    # by default, hardened to harness-session only where an adapter binds it.
-    # A tenth-review finding caught this string saying `harness-session` while
-    # the same file's Session Start step 0 said `interpretation` — two blocks of
-    # the one file every domain boots from disagreeing on the primary axis.
-    "- `session-start:estate-sync` — sync before orienting, performed in **Session "
-    "Start** step 0 above: fetch + ff-only pull, bounded; divergence and dirty trees "
-    "reported, never resolved; never pushes. Anchor: `interpretation` by default, "
-    "hardened to `harness-session` where an adapter binds it.\n"
-    "- `pre-domain-scaffold:isolate` — new domains are born via `mdllm scaffold`. "
-    "Anchor: `git-fs`.\n"
-    "- `pre-commit:gate` — where the harness projects it, a commit "
-    "that changes a definition surface is refused until its walk is on record: "
-    "`mdllm cues . --staged --raise` prefills the dependants as a checklist; walk "
-    "them within the four bounds (definition surfaces, one hop, restatement-level "
-    "edits, attended), ask the operator through the native choice prompt only for "
-    "what you may not settle, commit again with the cue and the revisions "
-    "(`change-reconciliation.md` → The Walk Runs On Detection). Anchor: "
-    "`harness-session` where an adapter binds it; elsewhere `interpretation` via "
-    "the `candidates` advisory.")
+    # Slimmed 2026-12-16 (done-first working model; orchestration.md ->
+    # Boundaries Become Mechanisms): each line names the boundary and the
+    # mechanism that holds it. The refusal text carries the remedy, so the
+    # prose that used to restate it here is gone.
+    "- `post-write:commit` — commit every changed frontmatter `.md` to the "
+    "owning repository before the response ends; the pre-commit hook "
+    "validates it. Published only under literal `git: autopush: true`.\n"
+    "- `pre-commit:gate` — a changed definition surface is refused until its "
+    "walk is on record: `mdllm cues . --staged --raise`, mark each dependant, "
+    "commit again with the cue; ask the operator only what you may not "
+    "settle.\n"
+    "- `pre-write` — an agreed test of done is not yours to edit (Claude Code "
+    "refuses the write; `mdllm done run` refuses the pass); the way out is "
+    "`mdllm done flag`.\n"
+    "- `pre-domain-scaffold:isolate` — a new workspace is born only through "
+    "`mdllm scaffold`.")
 
 
 def _gen_block_re(name: str) -> "re.Pattern":
@@ -84,47 +71,18 @@ def _dk_standing_truth(domain: Path, meta: dict,
 
 def _dk_session_start(domain: Path, meta: dict,
                       view: RepositoryView | None = None) -> str:
+    # Slimmed 2026-12-16: estate sync, the version check, orientation,
+    # velocity and triggers are computed by `mdllm session-start` and
+    # emitted by the startup hook (start, /clear and compaction alike), so
+    # the steps that restated them as instructions are gone.
     return (
-        "**Run this before responding to the user's first request — the live request "
-        "will pull you toward itself; resist until these are done.**\n\n"
-        "0. **Estate sync** — `session-start:estate-sync` (anchor `interpretation`; "
-        "an adapter may have run it already). If this domain is worked from more "
-        "than one machine, run `python {framework_root}/tools/mdllm.py estate-sync .` "
-        "*before* anything below — orientation and velocity read `git log`, and the "
-        "log is only whole after the fetch. Fast-forwards are taken silently; "
-        "DIVERGED/dirty are reported for the operator, never resolved; offline "
-        "degrades to an advisory line. The sync walk never pushes — publication "
-        "is the post-commit autopush leg (`autopush-moves-the-deliberate-act`), "
-        "not a sync concern.\n"
-        "1. Load `{framework_root}/kernel.md` — the operative kernel (rules without "
-        "rationale). The hard hooks it carries are always active.\n"
-        "2. Read the **open loops (forward)** the orientation generates — non-terminal "
-        "work things + open conflicts, computed from the graph (`mdllm session-start`). "
-        "Backward history is the commit stream (velocity); insight "
-        "liveness is a graph property — see session-memory.md. (continuity.md is retired.)\n"
-        "   For a full-corpus or otherwise significant read, pin the full "
-        "`commit:<sha>` base emitted by `mdllm session-start`; immediately before "
-        "writing its conclusions run `mdllm session-start . --assert-head <sha>`. "
-        "Moved HEAD is a reconciliation stop, never permission to apply a mixed "
-        "snapshot. This checks byte currency, not model reading or adherence.\n"
-        "3. **Version check** — `session-start:version-check` (anchor "
-        "`interpretation` by default, `harness-session` where an adapter binds "
-        "it — your duty in an adapterless harness, not the environment's). "
-        "Read `{framework_root}/.markdownllm` `version`; compare to `framework_version_seen` "
-        "in this file's frontmatter. On mismatch: surface it, run "
-        "`python {framework_root}/tools/mdllm.py validate .`, then offer "
-        "`{framework_root}/domain-refresh.md`.\n"
-        "4. **Orientation** — `session-orientation`: summarise what changed since last "
-        "session (new things, status transitions) and run the scoped insight-staleness "
-        "check (live insights — `active`, with a live inbound edge — × things changed "
-        "since they were last touched).\n"
-        "5. **Velocity** — `domain-velocity`, the counterpart to orientation: read `git log` "
-        "over `things/` for what *should* have moved and hasn't (stalls, churn, untouched "
-        "commitments). One line if the domain is healthy.\n"
-        "6. **Triggers + attention** — `evaluate-triggers` then `surface-attention` (which "
-        "consumes orientation's snapshot): scan things (or `things/_index/triggers.md` at "
-        "scale) for fired conditions and order what needs the user.\n"
-        "7. Then await intent.")
+        "The startup hook runs `mdllm session-start .` (in a harness without "
+        "one, run it yourself through the launch route above): it syncs, "
+        "checks the framework version and emits the digest — the active done "
+        "file first, then open loops, cues and fired triggers. **Act on it "
+        "before the first request.** If it says the kernel was deferred, read "
+        "`{framework_root}/kernel.md` whole. For the judgement walk the "
+        "digest cannot do, invoke `/orient`.")
 
 
 def _routed_names(domain: Path, subdir: str, suffix: str,
@@ -234,8 +192,8 @@ def _dk_tier_routing(domain: Path, meta: dict,
         "**Tier 1 — load a full spec only when the kernel doesn't settle it:** "
         + t1_specs + "\n\n"
         + _skills_routing(skills, standard) +
-        "**Domain prompts — the Session Start block above names when each "
-        "runs; any reading list derived from this file must carry them:** "
+        "**Domain prompts — `/orient`, `/end-session` and `/retrospective` "
+        "run them; any reading list derived from this file must carry them:** "
         + prompts_line + "\n\n"
         "**Tier 2 — on demand:** " + t2_specs)
 
@@ -301,8 +259,8 @@ def _dk_types(domain: Path, meta: dict,
 
 def _dk_hooks(domain: Path, meta: dict,
               view: RepositoryView | None = None) -> str:
-    parts = ["**Framework hard hooks (always active by config; anchor decides "
-             "enforcement):**\n" + _FRAMEWORK_HARD_HOOKS]
+    parts = ["**Framework boundaries (each held by a mechanism):**\n"
+             + _FRAMEWORK_HARD_HOOKS]
     dh = meta.get("hard_hooks") or []
     if isinstance(dh, list):
         lines = []
@@ -317,27 +275,18 @@ def _dk_hooks(domain: Path, meta: dict,
         if lines:
             parts.append("**Domain hard hooks:**\n" + "\n".join(lines))
     parts.append(
-        "**Deliberate rituals — you invoke these; they never fire automatically:**\n"
-        "- Session end → `session-end-continuity` (extract insights, disposition the "
-        "standing insights and open conflicts, detect contradictions, manage open-loop "
-        "things). Invoke via `/end-session` or natural "
-        "language *when you judge the session worth harvesting* — the operator decides "
-        "when a session is worth it, not the floor.\n"
-        "- Retrospective → the reflexive scans `retrospective.md` binds to the ritual "
-        "(conflict scan + whole-set triage, change-driven reconciliation, insight "
-        "consolidation + conditions-met, schema + skill coherence), via "
-        "`/retrospective`, when writing a `type: retrospective`.")
+        "**Rituals you invoke:** session end → `/end-session` "
+        "(`session-end-continuity`); retrospective → `/retrospective`.")
     return "\n\n".join(parts)
 
 
 def _dk_floor(domain: Path, meta: dict,
               view: RepositoryView | None = None) -> str:
     return (
-        "Structure (`id`/`type`/`status`/`created`), reference integrity, and schema "
-        "conformance are owned by `python {framework_root}/tools/mdllm.py validate .` and "
-        "enforced by the git pre-commit hook — never re-perform them by reasoning. Your "
-        "validation duty is semantic only (metadata–narrative consistency, scope, "
-        "staleness, duplicates); see `{framework_root}/validate.thing.md`.")
+        "Check command: `mdllm validate .` — the pre-commit hook runs it and "
+        "blocks Errors; never re-check structure, references or schema by "
+        "reasoning. Your half is semantic: does the metadata match the "
+        "narrative, is it stale, is it a duplicate.")
 
 
 def _definition_texts(domain: Path, view: RepositoryView | None) -> list[tuple[str, str]]:

@@ -121,7 +121,8 @@ When a domain agent loads, its startup sequence becomes:
 **In a scaffolded domain this sequence is not remembered — it is read.** The
 generated Session Start block in the domain's AGENTS.md
 (`mdllm domain-kernel`) carries the canonical, always-current form of these
-steps; this list is the discovery-time summary, and on any disagreement the
+steps — the startup digest `mdllm session-start` emits, and `/orient` for the
+judgement walk; this list is the discovery-time summary, and on any disagreement the
 generated block wins.
 
 If `framework_root` is missing from frontmatter, the agent should:

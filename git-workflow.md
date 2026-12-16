@@ -2,7 +2,7 @@
 id: git-workflow-specification
 type: specification
 status: evolving
-version: "1.19"
+version: "1.20"
 created: 2026-05-19
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -31,19 +31,9 @@ linked_things:
 # Git Workflow
 
 <!-- kernel -->
-**The commit is the moment state becomes real** — on this machine; publication (push/fetch) makes it real to the estate. Working directory = draft; commit = local truth. Triggers, orientation, and audit are *defined over* committed state — the evaluators read the tree as it stands, and the `post-write:commit` invariant is what makes tree and HEAD coincide; a fired trigger on a dirty tree evidences a discipline breach, not committed state.
+**The commit is the state.** Working copy = draft; commit = truth on this machine; the remote = truth for the estate. Commit at meaning boundaries — a thing created, a status moved, a unit of work, session end — to the owning repository (the nearest `.git`), with a message naming the domain change (`complete: data-collection → unblocks quarterly-review`), never "modified 3 files": the log is the workspace's event stream.
 
-**Multi-machine sync:** sync before orienting — automatic `mdllm estate-sync` is fetch + `pull --ff-only`, bounded, never prompting, and degrades offline to "orienting from last-fetched state" so lifecycle startup does not block. When the operator explicitly asks for fresh manual state, `mdllm estate-sync --require-fresh` turns any cached or unresolved outcome into a nonzero approval/routing signal. Divergence is reported (`DIVERGED (+a/+b)`), never resolved — routing it is the operator's decision. The sync walk never pushes, never auto-merges, never resets. A host-selected task checkout may set clone-local `mdllm.sync=observe`: the walk fetches and reports its state, but does not move the host's HEAD; the task's selected revision is the reference for that session.
-
-**Publication:** the autopush leg (post-commit hook) publishes a floor-validated commit **only** when the owning repo declares literal `git: autopush: true`. False, absent, malformed, or unknown policy is off; publication authority never comes from silence. Clone-local `mdllm.publication=pr` (host PR) or `manual` (separate human publication) restrains automatic sends without changing that declaration; no clone-local value grants authority. A cloud secondary clone may also record `mdllm.cloud.branch` from its manifest: automatic publication refuses a different checked-out branch even if the owning declaration is true. Bounded, never forcing; a rejected push is divergence on the push side — surfaced, never resolved. Release surfaces (the framework root's public repo) declare false, so a release publish stays the human's deliberate act. Session end reports publication debt (`estate-sync --status`) — under explicitly enabled autopush, an anomaly report.
-
-**Turn-taking is publication, not commit.** Where two instances take turns through the repository, a turn has not passed until its new state is visible on the remote — confirm from the ref, never from the local clone. A commit can succeed while its push is rejected, and the committing side then holds every local indication that it handed over while the other side sees nothing; neither is wrong and nothing reports an error. That is silence indistinguishable from *nothing moved*. An instance that cannot publish its turn is blocked and says so; it never resolves the divergence to get unstuck. The watch says so on the side that can see it: `mdllm watch` reads its own clone's branch against the ref and wakes that role for a turn that never left — pull, merge, push again — while the floor itself never merges (`loop-turns-self-heal-2026-09-23`).
-
-**Commit at meaning boundaries:** thing created · status transition · write-session unit · validation fixes · session end (nothing left uncommitted across sessions).
-
-**Message format:** `action: description` of the *domain state change* — `create: vat-return-2026-q1`, `complete: data-collection → unblocks quarterly-review`, never "modified 3 files". Git log is the domain's event stream and telemetry (velocity reads it directly; no index needed).
-
-**Autocommit:** per `git.autocommit` in AGENTS.md frontmatter. Always commit to the owning repo — walk up to the nearest `.git`.
+**Sync and publish:** session start syncs (`mdllm estate-sync`: fetch + fast-forward only; divergence reported, never resolved; never pushes). Commits are published only where the repository declares literal `git: autopush: true` (the post-commit hook); otherwise publishing is the person's act. Between two instances a turn has passed only when it is on the remote — confirm from the ref, never the local clone. A rejected push is divergence: never force it; the instance whose turn it is pulls, merges and pushes again, and one that cannot is blocked and says so. The digest and `mdllm watch` name a turn that never left.
 <!-- /kernel -->
 
 ## What This Specifies

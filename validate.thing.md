@@ -2,7 +2,7 @@
 id: validate-thing-specification
 type: specification
 status: stable
-version: 3.7
+version: 3.8
 created: 2026-05-19
 linked_things:
   - id: thing-specification
@@ -25,15 +25,11 @@ linked_things:
 # Validate Thing
 
 <!-- kernel -->
-**Mechanical validation is the tool's job:** `mdllm validate <path>` through the manual CLI launch route declared in the domain's on-disk AGENTS.md — structure, references, schema conformance, index integrity, mechanically-declared state transitions, and structural-pin resolution (every local commit pin must name a commit git can resolve; Error — except in a shallow clone, where the unresolved remainder is a could-not-look Warning naming `git fetch --unshallow`). **Never transcribe a SHA** — a wrong one is byte-indistinguishable from a right one to any reader, so read it from `git rev-parse` and let the floor resolve it. A pin into another domain's repository (`source_commit`) is `imports-check`'s, not this check's. On Windows PowerShell and Codex managed shells that route is `tools/mdllm.ps1`, even when `python` exists; never substitute a harness-bundled interpreter that has not dependency-probed PyYAML. Interactive validation defaults to the draft worktree; `--view index` freezes and validates the exact Git candidate tree. The pre-commit hook always uses the index view for validation, coherence, examples, indexes, boundary checks, and reconciliation cues, so repaired worktree bytes cannot excuse invalid staged bytes and unrelated worktree damage cannot poison a valid candidate. Exit 1 = Errors; the hook blocks them at the boundary. **Never re-perform mechanical checks by reasoning.** Never bypass the hook (`--no-verify`); if validation blocks a legitimate change, the schema or candidate is wrong — fix it with the human.
+**The check command:** `mdllm validate .` — on Windows PowerShell and Codex shells through `tools/mdllm.ps1`, never a harness-bundled Python that has not proved it can `import yaml`. The pre-commit hook validates the staged candidate and blocks Errors. Never `--no-verify`: if the floor blocks a legitimate change, the schema or the candidate is wrong — fix it with the person. Never type a commit id; read it from `git rev-parse`.
 
-**Semantic validation is yours:** metadata–narrative consistency · scope (split/merge per decomposition tests) · staleness · trigger coherence · duplicates · *disposition* of insights/conflicts the floor flags — orphaned from session memory (no inbound edge from a live thing) or, for an open conflict, untouched in the commit stream for 30+ days (promote/dismiss/rule/link from live work/keep-active with a stated reason). Advisory tone ("I noticed…"), never blocking. (Retrospective cadence and quarantine age moved to the floor in v3.24.0, open-conflict age on 2026-09-08 — Info findings, mechanically computed.)
+**Yours is the semantic half only:** metadata matches narrative · scope · staleness · triggers that make sense · duplicates · disposing of the insights and conflicts the floor flags. Advisory tone. Never perform arithmetic by reasoning — declare it (`computed:`) and let `mdllm calc` work it out.
 
-**Arithmetic is mechanical — never perform it by reasoning.** A figure you derive is declared as a derivation (`computed:`, thing.md) and computed by `mdllm calc`; exact decimals are evaluated from authored numeric lexemes, not binary-float round trips. Under `options: {computed: strict}`, non-evaluability is an Error, and any quarantined or otherwise excluded inputs are named whenever they change the selected set. You transcribe and reason about the result; you do not add up the column. A sum you assert cannot be re-checked by anyone, including you.
-
-**The session gate** (declared per domain — scaffold births every new domain `strict`, so "opt-in" describes the declaration mechanism, not the scaffolded default; the framework root declares `warn`): a domain declaring `options: {session_gate: warn|strict}` requires a fresh `mdllm session-start` attestation for the clone before any commit — absent or >24h old fires Warning (`warn`) or a commit-blocking Error (`strict`), with the remedy named. Freshness is bound to a content fingerprint of the operative Tier-0 contract, so an unrelated HEAD advance does not expire it and a contract change does. The record proves only `emitted`; delivery metadata distinguishes whole/separate/deferred/elided/absent (`separate`: the kernel went in its own block of the same command — `session-start --kernel` ahead of `--digest`, the `/orient` route). `received-whole`, `read-observed`, `applied-evidence`, and `outcome-validated` are separate evidence classes and are never inferred from emission or a timestamp. Elided/absent delivery remains a Warning in both modes: the floor cannot observe the model reading a remedy, so making that unobservable act a strict gate would deadlock. Legacy attestations without a fingerprint remain readable with an explicit migration warning.
-
-**Severities:** Error = fix now (blocks commit) · Warning = should fix · Info = worth knowing, may be intentional.
+**Severities:** Error = blocks the commit · Warning = should fix · Info = worth knowing. Where a workspace declares `options: {session_gate: …}`, a commit needs a fresh `mdllm session-start`; the floor says so when it does.
 <!-- /kernel -->
 
 You are validating things within a domain using the MarkdownLLM framework. Since

@@ -304,9 +304,6 @@ for — the specification, authored]
 ## Workspace Rules
 [What must hold on every read and write here — authored, short]
 
-## Framework Principles Applied to This Domain
-[How the core principles apply here — authored]
-
 ## Thing Types in This Domain
 [What the types mean and why — authored narrative; the list itself is
 generated from things/_schema.yaml, the authority]
@@ -322,12 +319,14 @@ generated from things/_schema.yaml, the authority]
 <!-- generated:floor --> … <!-- /generated:floor -->
 ```
 
-The generated blocks carry the operative machinery: the **Session Start
-ritual** (estate-sync → kernel → orient → version check → the four
-session-start prompts → await intent), the **loading tiers**, the **hard
-hooks** (enumerated in `orchestration.md` and carried by the kernel — do not
-restate their count in authored prose; restated counts have drifted twice in
-this guide's own history), the schema-derived **type list**, and the **floor**
+The generated blocks carry the operative machinery, slimmed on 2026-12-16 to
+what the agent cannot discover (`orchestration.md` → Boundaries Become
+Mechanisms): the **Session Start** route (the startup digest, the active
+done file first, then `/orient` for the judgement walk), the **loading
+tiers**, the **boundaries** and the mechanism holding each (enumerated in
+`orchestration.md` and carried by the kernel — do not restate their count in
+authored prose; restated counts have drifted twice in this guide's own
+history), the schema-derived **type list**, and the **floor**
 statement. The session-end ritual (`session-end-continuity`) is a *bound
 prompt you invoke deliberately* — never a hard hook, because "the session is
 ending" is not an observable, agent-caused event. Full spec:
