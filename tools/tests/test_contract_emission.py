@@ -201,10 +201,10 @@ def test_derived_list_shares_the_tier_routing_source(pristine, tmp_path):
         assert f"`skills/{skill}`" in agents
     for prompt in routed_prompts(pristine):
         assert f"`prompts/{prompt}`" in agents
-    # A workspace is born with no skills (ruling 2026-12-13); the block says
-    # so, and a skill added later is routed by the same source.
-    assert not routed_skills(pristine) and not standard_skills(pristine)
-    assert "none yet" in agents
+    # A workspace is born with one offered skill, `done-flow` (3.59.0); the
+    # block names it, and a skill added later is routed by the same source.
+    assert [name for name, _ in standard_skills(pristine)] == ["done-flow"]
+    assert "`done-flow`" in agents
     assert routed_prompts(pristine), "scaffold delivers prompts"
     (tmp_path / "skills" / "log-a-bug").mkdir(parents=True)
     (tmp_path / "skills" / "log-a-bug" / "SKILL.md").write_text(
