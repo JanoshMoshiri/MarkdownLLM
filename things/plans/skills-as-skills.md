@@ -415,7 +415,12 @@ workspace.
 The examples (`examples/*/skills/`, eight files) migrate in the same pass,
 because `mdllm validate` at the root validates them.
 
-### Should the framework root have skills? Yes
+### Should the framework root have skills? No (ruled 2026-12-16)
+
+*Reversed by `the-substrate-carries-no-skills-2026-12-16`: the substrate
+carries the specifications skills are rooted in, the template and worked
+examples, never skills of its own; skills grow in workspaces. The argument
+below is kept as the record of what was considered.*
 
 The root is a domain of the framework and has no `skills/` today. It should
 get a few, for two reasons. It is the cheapest live test bed, since it is the
@@ -703,7 +708,8 @@ A green floor does not pass this plan. Only the live transcripts do.
       role skill; names kept the `-skill` suffix; bare file names in AGENTS.md
       tables were not rewritten. Clone B was committed after apply and
       `git log --follow` on a moved skill reaches its whole history.
-- [x] Examples migrated. The root's first skills are still deferred.
+- [x] Examples migrated. The root's first skills are not coming: the
+      substrate carries no skills (`the-substrate-carries-no-skills-2026-12-16`).
       *Done 2026-12-15: both example corpora converted by `mdllm skills
       migrate --apply`, then the semantic half by hand. Each specification
       folded into the example's AGENTS.md (*Purpose, Persona and Expertise*),

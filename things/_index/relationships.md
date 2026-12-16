@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-16
-generated: 2026-12-16T00:16:45
-generated_from: HEAD@a1d7ab5
-coverage: 448
+generated: 2026-12-16T00:35:33
+generated_from: HEAD@1af9745
+coverage: 449
 framework_version: 3.55.0
 ---
 
@@ -1787,6 +1787,7 @@ framework_version: 3.55.0
 - the-seat --references--> a-ring-is-calibrated-on-the-healthy-rhythm-not-the-failures
 - the-session-gate-has-no-human-committer --informs--> validate-thing-specification
 - the-session-gate-has-no-human-committer --informs--> the-substrate-picks-no-surface-2026-11-10
+- the-substrate-carries-no-skills-2026-12-16 --informs--> skills-as-skills
 - the-substrate-is-a-discipline-prosthesis --informs--> llm-driven-systems-manifesto
 - the-substrate-is-a-discipline-prosthesis --complements--> expertise-is-an-output-not-a-prerequisite
 - the-substrate-is-a-discipline-prosthesis --complements--> operating-is-programming

@@ -3,9 +3,9 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-12-15
-generated: 2026-12-15T00:53:41
-generated_from: HEAD@6a40d66
+created: 2026-12-16
+generated: 2026-12-16T00:35:33
+generated_from: HEAD@1af9745
 coverage: 156
 framework_version: 3.55.0
 ---
@@ -537,6 +537,7 @@ framework_version: 3.55.0
 
 ## skills-as-skills
 - skills-as-skills-2026-12-13 (pinned @106fbd5c72c2b0fe6b4b921cc6209c3be60c965a)
+- the-substrate-carries-no-skills-2026-12-16 (pinned @1af9745517a84538f39367cb75d7e667c6110ac5)
 
 ## source-behind-mirror-is-still-a-consumer-side-read
 - serve-side-blindness-dissolves-into-composition (derived-from)
