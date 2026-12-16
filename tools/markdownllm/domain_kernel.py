@@ -38,8 +38,8 @@ _FRAMEWORK_HARD_HOOKS = (
     "walk is on record: `mdllm cues . --staged --raise`, mark each dependant, "
     "commit again with the cue; ask the operator only what you may not "
     "settle.\n"
-    "- `pre-write` — an agreed test of done is not yours to edit (Claude Code "
-    "refuses the write; `mdllm done run` refuses the pass); the way out is "
+    "- `pre-write` — an agreed test of done is not yours to edit (the harness "
+    "write gate refuses it; `mdllm done run` refuses the pass); the way out is "
     "`mdllm done flag`.\n"
     "- `pre-domain-scaffold:isolate` — a new workspace is born only through "
     "`mdllm scaffold`.")

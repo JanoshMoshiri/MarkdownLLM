@@ -53,6 +53,10 @@ VENDOR_VOCABULARY_EXCEPTIONS = {
     "evals.py":
         "drives the vendor CLI as its eval subject (`claude -p` headless "
         "agent); the vocabulary is the module's purpose, not leaked policy",
+    "done.py":
+        "`done cost` reads the vendor's session transcripts as its measurement "
+        "subject, and `done agree` refuses inside a vendor agent shell by its "
+        "environment markers; the vocabulary is the measurement, not leaked policy",
     "cloud_service.py":
         "hosted-workspace command entry reads the selected adapter's checked-in "
         "configuration path; the path is transport configuration, not domain policy",
