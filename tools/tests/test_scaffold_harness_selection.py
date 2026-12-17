@@ -67,7 +67,7 @@ def _scaffold(parent: Path, harness_marker=Ellipsis) -> Path:
 
 
 def _common_tree(root: Path) -> dict[str, bytes]:
-    outer = {".claude", ".codex", ".github", ".git"}
+    outer = {".agents", ".claude", ".codex", ".github", ".git"}
     return {
         path.relative_to(root).as_posix(): path.read_bytes()
         for path in root.rglob("*")
@@ -88,6 +88,15 @@ def test_scaffold_selection_changes_only_outer_projection(tmp_path):
     baseline = _common_tree(targets["claude"])
     assert all(_common_tree(target) == baseline
                for target in targets.values())
+    watch_skill = ".agents/skills/mdllm-watch/SKILL.md"
+    for label, target in targets.items():
+        path = target / watch_skill
+        if label in {"codex", "all"}:
+            assert path.read_text(encoding="utf-8") == (
+                _FRAMEWORK_ROOT / watch_skill
+            ).read_text(encoding="utf-8")
+        else:
+            assert not path.exists()
     assert (targets["claude"] / ".claude" / "settings.json").is_file()
     assert not (targets["claude"] / ".codex").exists()
     assert (targets["codex"] / ".codex" / "hooks.json").is_file()
