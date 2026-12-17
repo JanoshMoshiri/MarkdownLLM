@@ -165,7 +165,7 @@ The agent should be conservative with inferred conflicts — only flag genuine s
 
 Human-stated and session-end detection both rely on a contradiction being *noticed* in the course of other work. That leaves a gap: contradictions that already exist in the corpus but that no single session happens to look at. As a domain grows, standing contradictions accumulate silently — exactly the failure this spec exists to prevent. Systematic scanning closes the gap by making conflict detection a scheduled reflexive behaviour, not only a reactive one.
 
-Scanning is implemented by the `detect-conflicts` prompt in **scan mode** (`templates/prompts/detect-conflicts.md`). It runs at two cadences, chosen so the cost is proportional to the value:
+Scanning is implemented by the `detect-conflicts` prompt in **scan mode** (the `retrospective` skill's `references/detect-conflicts.md`). It runs at two cadences, chosen so the cost is proportional to the value:
 
 ### Event-triggered — when claims gain authority (`on-status-change`)
 

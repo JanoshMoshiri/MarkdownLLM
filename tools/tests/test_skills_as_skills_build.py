@@ -93,26 +93,6 @@ class TestSync:
         assert report.left == [".claude/skills/hand-made/"]
         assert (tmp_path / ".claude/skills/hand-made/SKILL.md").is_file()
 
-    def test_sync_refreshes_the_command_shortcuts_it_finds(self, tmp_path):
-        """The gap found in design: shortcuts were written once, at scaffold,
-        and nothing refreshed or checked them in a workspace."""
-        fw = tmp_path / "fw"
-        write(fw, ".markdownllm", "version: 9.9.9\n")
-        write(fw, "templates/commands/orient.md", "Run orient for [domain].\n")
-        ws = fw  # the framework root is itself a workspace of the framework
-        write(ws, ".claude/commands/orient.md", "an older orient\n")
-        assert ".claude/commands/orient.md" in sk.sync_skills(ws, check=True).stale
-        sk.sync_skills(ws)
-        assert (ws / ".claude/commands/orient.md").read_text(
-            encoding="utf-8") == "Run orient for fw.\n"
-        assert not sk.sync_skills(ws, check=True).changed
-
-    def test_a_shortcut_folder_the_workspace_lacks_is_not_created(self, tmp_path):
-        write(tmp_path, ".markdownllm", "version: 9.9.9\n")
-        write(tmp_path, "templates/commands/orient.md", "x\n")
-        sk.sync_skills(tmp_path)
-        assert not (tmp_path / ".claude/commands").exists()
-
     def test_the_cli_check_exits_one_on_drift(self, tmp_path, capsys):
         _skill(tmp_path)
         args = _ns(path=str(tmp_path), skills_action="sync", check=True)
@@ -181,13 +161,14 @@ FW_ROOT = Path(mdllm.__file__).resolve().parents[1]
 
 
 class TestScaffold:
-    def test_a_new_workspace_starts_with_one_offered_skill_and_the_rules_in_agents(
+    def test_a_new_workspace_starts_with_the_framework_skills_and_the_rules_in_agents(
             self, tmp_path, capsys):
         _git_repo(tmp_path)
         target = tmp_path / "skills-birth"
         assert mdllm.cmd_scaffold(_ns(path=str(target), harness="all")) == 0
         out = capsys.readouterr().out
-        assert [p.name for p in (target / "skills").iterdir()] == ["done-flow"]
+        assert sorted(p.name for p in (target / "skills").iterdir()) == sorted(
+            sk.framework_skills(FW_ROOT / "templates"))
         assert not list(target.rglob("*.skill.md"))
         agents = (target / "AGENTS.md").read_text(encoding="utf-8")
         for heading in ("## Purpose, Persona and Expertise",

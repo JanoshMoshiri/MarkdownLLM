@@ -261,14 +261,12 @@ def test_mdllm_board_subcommand_routes_to_the_builder(repo, tmp_path):
     assert out.read_text(encoding="utf-8").startswith("<!DOCTYPE html>")
 
 
-def test_board_command_template_names_both_publication_routes():
-    text = (FW_ROOT / "templates" / "commands" / "board.md").read_text(
+def test_board_skill_names_both_publication_routes():
+    text = (FW_ROOT / "templates" / "skills" / "board" / "SKILL.md").read_text(
         encoding="utf-8")
     assert "mdllm board" in text
     assert "--record-address" in text
-    assert "no artifact tool" in text
-    prompt = FW_ROOT / "templates" / "copilot-prompts" / "board.prompt.md"
-    assert "mdllm board" in prompt.read_text(encoding="utf-8")
+    assert "where there is none" in text
 
 
 def _second_repo(tmp_path: Path) -> Path:

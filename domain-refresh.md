@@ -142,8 +142,9 @@ the attended act. (`the-record-holds-unattended` Phase 1; shipped 2026-10-27.)
      received it — refresh is where it catches up. Check and backfill:
      · pre-v3.20.0 births: the disclosure boundary (.boundary-terms from
        templates/boundary-terms.template, gitignored) and a domain .gitignore
-     · pre-v3.24.0 births: prompts/ (templates/prompts/ — the reasoning
-       prompts the `/orient` walk runs) and the `types`
+     · pre-v3.24.0 births: prompts/ (templates/prompts/ — since 2026-12-17
+       only the prompts that are not a ritual's steps; the ritual prompts
+       arrive as the framework skills' references/) and the `types`
        managed block in AGENTS.md (templates/AGENTS.md.template shows
        placement; `mdllm domain-kernel .` fills it). Do not infer project
        adapter state from the birth version; inspect the selected harness
@@ -151,7 +152,7 @@ the attended act. (`the-record-holds-unattended` Phase 1; shipped 2026-10-27.)
      · pre-v3.30.0 births: the prompt templates changed (fired/upcoming
        split, import triggers, terminal-status wording — the substrate
        reconciliation) — diff the domain's prompts/ against
-       templates/prompts/ and re-adopt; the tier-routing managed block now
+       templates/prompts/ and the skills' references/, and re-adopt; the tier-routing managed block now
        routes prompts/, so the domain-kernel regen above is not optional
      · pre-v3.35.0 births: any workflow-definition authored before the
        universal workflow methodology entered the foundation predates the
@@ -239,20 +240,29 @@ lifecycle moments the selected harness actually binds.
 
 Since the operator's ruling `skills-as-skills-2026-12-13`, a workspace skill is
 a standard Agent Skill — `skills/<name>/SKILL.md`, copied to each harness's own
-folder — and a workspace is born with one offered skill, `done-flow`. A workspace from before carries the
+folder — and a workspace is born with the framework's own skills (below). A workspace from before carries the
 older `skills/*.skill.md` layout, usually the four role skills. `mdllm refresh`
 reports how far it is from the standard shape ("skills not yet in standard
 shape: N to move, …") and the command that moves it; it never moves anything
 itself. Once converted, refresh reports only stale harness copies.
 
-**Offered skills.** The framework carries skill templates under
-`templates/skills/` and never installs one into a workspace that exists: the
-workspace owns its skills. `mdllm refresh` names each offered skill the
-workspace lacks ("skill offered: `done-flow` …") with the command that copies
-it in, `mdllm skills add <name> .`, which writes `skills/<name>/`, syncs the
-harness copies and refuses to overwrite. It is silent once the skill is there.
-A workspace that deleted an offer on purpose is offered it again at each refresh
-that runs; ignoring the line is the answer.
+**Managed skills.** The framework ships Agent Skills for its own operations
+— `orient`, `end-session`, `retrospective`, `board`, `done-flow`, `walk-cue`,
+`refresh` and `mdllm-a2a`, under `templates/skills/` (operator ruling
+`the-framework-ships-skills-for-its-own-operations-2026-12-17`, superseding `the-substrate-carries-no-skills-2026-12-16`). Scaffold
+installs every one into `skills/`; `mdllm refresh` keeps them current on every
+run, whatever the version delta. It touches only the names the framework
+ships, installs one that is missing, and overwrites a copy only when it can
+prove the framework wrote it: the copy matches the current template or any
+committed state of it in the framework's history. A hand-edited copy, or the
+workspace's own skill under a shipped name, is left alone and reported
+("framework skill clash: …"); a workspace that wants a framework skill done
+differently writes its own beside it under another name. Refresh then runs
+`skills sync`, which removes the ritual commands, Copilot prompt twins and
+Codex watch skill the framework once projected (`.claude/commands/`,
+`.github/prompts/`, `.agents/skills/mdllm-watch/`) — only where the copy
+matches a committed state of its template — and names the ritual prompts a
+workspace still keeps in `prompts/` that now ship inside the skills.
 
 The conversion has a mechanical half and a semantic half, split as everywhere
 else:

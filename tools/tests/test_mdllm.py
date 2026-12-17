@@ -804,15 +804,17 @@ def test_scaffold_birth_sequence(tmp_path, capsys):
     # went stale the first time a prompt was added, which is the restated-fact
     # class the floor exists to end. Prompts have been delivered since
     # v3.24.0 — the `/orient` walk runs them, so birth must
-    # include them. Plus the one offered skill, done-flow (rulings 2026-12-13 and
-    # 2026-12-16): a workspace is born with it and may delete it.
+    # include those that are not a ritual's steps (the rituals' own ship in
+    # the framework skills' references/). Plus the framework's own skills
+    # (ruling 2026-12-17), each an unlinked leaf.
     templates = Path(__file__).resolve().parents[2] / "templates"
     expected = len(list((templates / "prompts").glob("*.md")))
-    assert expected > 4, "the template source itself must be readable"
-    # the offered skill is an unlinked leaf: one Info, nothing else
-    assert [f for f in findings if f.thing != "done-flow"] == []
+    assert expected >= 2, "the template source itself must be readable"
+    shipped = len(list((templates / "skills").glob("*/SKILL.md")))
+    assert shipped >= 8
+    # each framework skill is an unlinked leaf: Info at most, nothing else
     assert all(f.severity == "Info" for f in findings)
-    assert len(corpus.things) == expected + 1
+    assert len(corpus.things) == expected + shipped
     assert (target / "skills" / "done-flow" / "SKILL.md").is_file()
     assert "## Workspace Rules" in agents and "## Purpose, Persona" in agents
 

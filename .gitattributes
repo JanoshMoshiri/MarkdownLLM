@@ -18,11 +18,13 @@ templates/cowork-bundle/* text eol=lf
 templates/** text eol=lf
 tools/tests/fixtures/** text eol=lf
 
-# The framework root's own deployed shortcuts are byte copies of the
-# templates (test_framework_root_shortcuts_are_template_copies): a fresh
-# Windows checkout must expose the same LF bytes on both sides of each pair.
-.claude/commands/** text eol=lf
-.github/prompts/** text eol=lf
+# The framework root's own skill copies are byte copies of templates/skills
+# (test_the_framework_root_projects_its_own_skills): a fresh Windows checkout
+# must expose the same LF bytes on both sides of each pair. (Until 2026-12-17
+# the same held for the retired .claude/commands and .github/prompts.)
+.claude/skills/** text eol=lf
+.agents/skills/** text eol=lf
+.github/skills/** text eol=lf
 
 # Derived indexes are regenerated, never merged. The mdllm-index driver
 # (registered in local git config by `mdllm install-hook`) keeps one side, and

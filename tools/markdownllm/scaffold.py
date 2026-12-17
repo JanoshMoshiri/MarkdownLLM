@@ -940,12 +940,12 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
         written.append(relpath)
         birth_paths.append(relpath)
 
-    # Reasoning prompts (orchestration.md): the generated session-start block
-    # names `evaluate-triggers`, `surface-attention`, `session-orientation`,
-    # `domain-velocity` (and the rituals name more) — until v3.24.0 scaffold
-    # never delivered them, so every domain was born instructed to run prompts
-    # it did not have (2026-08-01 estate sweep). They are things (type: prompt)
-    # and land in the domain's own corpus.
+    # Reasoning prompts (orchestration.md) that are not a ritual's steps — the
+    # dispatch loop and cascade completion. The ritual prompts ship inside the
+    # framework skills' `references/` since 2026-12-17. Until v3.24.0 scaffold
+    # never delivered prompts, so every domain was born instructed to run
+    # prompts it did not have (2026-08-01 estate sweep). They are things
+    # (type: prompt) and land in the domain's own corpus.
     if (templates / "prompts").is_dir():
         pr_dir = target / "prompts"
         pr_dir.mkdir(exist_ok=True)
@@ -960,16 +960,20 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
             written.append(f"prompts/{src.name}")
             birth_paths.append(f"prompts/{src.name}")
 
-    # One offered skill at birth (ruling 2026-12-16): the framework's
-    # `templates/skills/` folders are copied into the new workspace, which owns
-    # them from then on and may delete any. The harness copies are projected in
-    # the same step so the birth commit already satisfies the skills-sync floor.
-    from .skills import install_offer, offered_skills, sync_skills
-    for offer in offered_skills(templates):
-        for rel in install_offer(target, offer, templates):
+    # Every framework skill at birth (`the-framework-ships-skills-for-its-own-
+    # operations-2026-12-17`): the framework's `templates/skills/` folders are
+    # installed as managed skills — refresh keeps each current while the copy
+    # is provably the framework's. The harness copies are projected in the
+    # same step so the birth commit already satisfies the skills-sync floor.
+    from .skills import manage_framework_skills, sync_skills
+    managed = manage_framework_skills(target, templates)
+    for skill_name in managed.installed:
+        for skill_file in sorted(p for p in (target / "skills" / skill_name).rglob("*")
+                                 if p.is_file()):
+            rel = skill_file.relative_to(target).as_posix()
             written.append(rel)
             birth_paths.append(rel)
-    if offered_skills(templates):
+    if managed.installed:
         sync_report = sync_skills(target)
         for dest in sync_report.written:
             if dest.endswith("/"):
@@ -1099,8 +1103,10 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
     print("  - AGENTS.md: name, description, purpose and persona, the "
           "Workspace rules, thing types")
     print("  - things/_schema.yaml: declare your types and status vocabularies")
-    print("  - skills/: one offered skill, done-flow — keep, edit or delete it; "
-          "add others when the work needs them, as skills/<name>/SKILL.md "
+    print("  - skills/: the framework's own skills (orient, end-session, "
+          "retrospective, board, done-flow, walk-cue, refresh, mdllm-a2a), "
+          "kept current by `mdllm refresh`; add the workspace's own when the "
+          "work needs them, as skills/<name>/SKILL.md "
           "with a description that says when to use it, then "
           "`mdllm skills sync`")
     print("  - things/: create the first real things")

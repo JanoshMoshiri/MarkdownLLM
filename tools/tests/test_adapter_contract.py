@@ -149,44 +149,26 @@ def test_output_tail_legacy_projection_is_frozen_migration_input():
             == frozen
 
 
-def test_scaffold_commands_are_template_copies(tmp_path):
-    # One owner for repeated facts: the command files are copies of
-    # templates/commands/*, byte-for-byte — the template is the golden.
+def test_scaffold_projects_no_retired_command(tmp_path):
+    # The ritual commands became framework skills (2026-12-17): a Claude
+    # Code skill is typed as `/name`, so no command copy is written.
     target = _scaffold(tmp_path)
-    src_dir = FW_ROOT / "templates" / "commands"
-    deployed = sorted((target / ".claude" / "commands").glob("*.md"))
-    assert [p.name for p in deployed] == sorted(
-        p.name for p in src_dir.glob("*.md"))
-    for copy in deployed:
-        assert copy.read_bytes() == (src_dir / copy.name).read_bytes()
+    assert not (target / ".claude" / "commands").exists()
+    assert not (target / ".github" / "prompts").exists()
+    for name in ("orient", "end-session", "retrospective", "board"):
+        assert (target / ".claude" / "skills" / name / "SKILL.md").is_file()
 
 
 def test_posix_launcher_embeds_the_one_sh_runtime_policy():
     """tools/mdllm.sh carries `hook_contract.SH_RESOLVE` verbatim — the same
     candidate walk the installed hooks embed — so a shell line that must run
-    before an agent reads anything (the /orient command's `!` blocks) selects
+    before an agent reads anything (a hook's shell line) selects
     its interpreter the way the floor does, and there is one owner."""
     from markdownllm.hook_contract import SH_RESOLVE
     launcher = (FW_ROOT / "tools" / "mdllm.sh").read_text(encoding="utf-8")
     assert SH_RESOLVE in launcher
     assert launcher.startswith("#!/bin/sh\n")
     assert "\r" not in launcher            # sh rejects CRLF line endings
-
-
-def test_framework_root_shortcuts_are_template_copies():
-    """The framework root is itself a domain of the framework: its own
-    .claude/commands and .github/prompts are the templates byte-for-byte,
-    exactly as a scaffolded domain's are."""
-    pairs = {
-        FW_ROOT / ".claude" / "commands": FW_ROOT / "templates" / "commands",
-        FW_ROOT / ".github" / "prompts": FW_ROOT / "templates" / "copilot-prompts",
-    }
-    for deployed_dir, src_dir in pairs.items():
-        deployed = sorted(p.name for p in deployed_dir.glob("*.md"))
-        assert deployed == sorted(p.name for p in src_dir.glob("*.md"))
-        for name in deployed:
-            assert (deployed_dir / name).read_bytes() == \
-                (src_dir / name).read_bytes(), name
 
 
 def test_scaffold_completion_guidance_frozen(tmp_path, capsys):

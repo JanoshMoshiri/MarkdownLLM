@@ -97,8 +97,9 @@ those evidence levels separate. The conversation can still feel ordinary; the
 important difference is that missing or partial startup is named rather than
 promoted to adherence. The hook's channel carries the digest but never the
 kernel — the channel's cap is below the kernel's size (`orchestration.md` →
-Binding Scope) — so `/orient` is the typed route: the kernel and digest
-injected whole, then the judgement walk the hook never performs.
+Binding Scope) — so `/orient` is the typed route: the `orient` skill reads
+the kernel and digest whole, then does the judgement walk the hook never
+performs.
 
 *Specs: `orchestration.md` (hard hooks), `kernel.md`, `trigger-specification.md`.*
 
@@ -203,9 +204,12 @@ the harness you already use, and the agent does the rest — sync, refresh,
 floor, session start — and tells you where things stand in your own words.
 That onramp is planned in `operator-seat-and-harness-native-onramp` (its
 status is listed at the end of this guide); this guide's command-line
-sequence is the published route, and in Claude Code `/orient` starts a
-session with everything the agent needs. In a workspace that runs
-agent-to-agent loops, `/watch <role> <definition>` arms that seat's doorbell
+sequence is the published route, and `/orient` starts a session with
+everything the agent needs. These typed names are the framework's own skills,
+which every workspace carries and `mdllm refresh` keeps current; in Codex the
+same skills are selected as `$orient` and so on. In a workspace that runs
+agent-to-agent loops, `/watch <role> <definition>` (the `mdllm-a2a` skill —
+agent-to-agent through git, across machines) arms that seat's doorbell
 as a background command so the session rises when the other seat's turn
 lands, instead of waiting for you to notice and prompt it. `/board` rebuilds
 the seat's work board from its records and republishes it as a private

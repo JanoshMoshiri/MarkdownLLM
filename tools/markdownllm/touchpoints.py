@@ -767,7 +767,8 @@ def staged_text(rep: dict) -> list[str]:
         lines += [
             "",
             "Walk it now, here, while the change is warm "
-            "(`the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05`):",
+            "(`the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05`; "
+            "the `walk-cue` skill carries the steps):",
             "  1. `mdllm cues . --staged --raise` — writes the cue with every "
             "declared and literal dependant as a checklist.",
             "  2. Judge each: `consistent` (holds as written), `revised` "

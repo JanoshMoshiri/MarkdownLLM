@@ -113,10 +113,11 @@ class CodexAdapter:
     def cloud_settings(self, config):
         return cloud_settings(config)
 
-    def shortcut_sources(self, templates_root: Path) -> dict[str, Path]:
+    def retired_shortcuts(self) -> dict[str, str]:
+        """The Codex watch skill projected until 2026-12-17; the framework's
+        `mdllm-a2a` skill carries it now, through the ordinary skill sync."""
         skill = ".agents/skills/mdllm-watch/SKILL.md"
-        source = templates_root.parent / skill
-        return {skill: source} if source.is_file() else {}
+        return {skill: skill}
 
     def skill_destinations(self) -> tuple[str, ...]:
         """Codex lists project skills from `.agents/skills/` only (Phase 0

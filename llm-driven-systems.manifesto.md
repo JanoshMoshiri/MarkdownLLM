@@ -52,7 +52,7 @@ A program has only ever been two things: **data structures** — what exists and
 This framework is the same two things in a different notation:
 
 - `thing.md` defines the **data structure**.
-- The prompts in `templates/prompts/` are the **instructions**.
+- The framework's skills (`templates/skills/`) and prompts (`templates/prompts/`) are the **instructions**.
 - The hooks in `orchestration.md` are the **control flow**.
 - Git is the **accepted-state machine** — the commit is the moment a candidate becomes the recorded domain state, not the moment the outside world becomes true.
 
@@ -430,7 +430,7 @@ If you want to build a system using this pattern:
 
 2. **Create your AGENTS.md.** This is where you design how the agent should behave within your domain — what skills it loads, what reasoning patterns it follows, what constraints it operates within. Configure or verify the harness route that delivers it; automatic discovery is a measured capability, not a universal assumption.
 
-3. **Add skills when the work needs them.** A workspace starts with none: its philosophy and every-time rules live in AGENTS.md, a skill (`skills/<name>/SKILL.md`) holds the steps for one kind of task, and a workflow definition holds a process. Together these are the agent's expertise for your domain — the guidance that makes it reason consistently and well.
+3. **Add skills when the work needs them.** A workspace is born with the framework's own (orient, end the session, retrospective and the rest), kept current by refresh; its philosophy and every-time rules live in AGENTS.md, a skill (`skills/<name>/SKILL.md`) holds the steps for one kind of task, and a workflow definition holds a process. Together these are the agent's expertise for your domain — the guidance that makes it reason consistently and well.
 
 4. **Create a few things.** Your actual data. Show the system what you mean by concrete instances with frontmatter and narrative.
 

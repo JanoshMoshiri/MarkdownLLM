@@ -83,7 +83,7 @@ into an automatic-discovery claim for every product.
 
 `mdllm skills sync` copies each skill folder to every harness's own skill folder (`.claude/skills/`, `.agents/skills/`, `.github/skills/`); the floor refuses a commit while a copy is stale.
 
-**A new workspace starts with one offered skill, `done-flow`, which it may delete** (operator rulings `skills-as-skills-2026-12-13` and `the-substrate-carries-no-skills-2026-12-16`: the framework carries the template, never a skill of its own); the rest come when the work needs them, and most grow out of what the workspace learns: an insight that turns out to be a procedure is promoted into a skill, new or extended, and the skill links back to it (`session-memory.md` → Where A Promotion Lands). What a skill is *not* for: a rule that must hold on every read or write. That is contract, and it lives in AGENTS.md's *Workspace Rules*, which every session loads — a rule kept in a file loaded on choice gates nothing. The workspace's purpose, persona and what its expert agent is for live in AGENTS.md too (*Purpose, Persona and Expertise*). Processes live in `workflow-definition` things, whose stages may name their skill (`stages[].skill`). A workspace born before 2026-12-13 with the four role skills (`[domain]-specification`, `-read.thing`, `-write.thing`, `-workflow`) converts through `mdllm skills migrate` and its own agent's dissolution of the four (`domain-refresh.md`).
+**A new workspace is born with the framework's own skills** — orient, end-session, retrospective, board, done-flow, walk-cue, refresh and mdllm-a2a, the procedures it performs because it is a MarkdownLLM workspace — managed by `mdllm refresh`, which updates only a copy it can prove it wrote (operator ruling `the-framework-ships-skills-for-its-own-operations-2026-12-17`). The workspace's own skills come when the work needs them, and most grow out of what the workspace learns: an insight that turns out to be a procedure is promoted into a skill, new or extended, and the skill links back to it (`session-memory.md` → Where A Promotion Lands). What a skill is *not* for: a rule that must hold on every read or write. That is contract, and it lives in AGENTS.md's *Workspace Rules*, which every session loads — a rule kept in a file loaded on choice gates nothing. The workspace's purpose, persona and what its expert agent is for live in AGENTS.md too (*Purpose, Persona and Expertise*). Processes live in `workflow-definition` things, whose stages may name their skill (`stages[].skill`). A workspace born before 2026-12-13 with the four role skills (`[domain]-specification`, `-read.thing`, `-write.thing`, `-workflow`) converts through `mdllm skills migrate` and its own agent's dissolution of the four (`domain-refresh.md`).
 
 > **Note:** The foundational specification `thing.md` lives in the framework root, not in your domain. Your domain discovers it automatically via the `framework_root` mechanism (see framework-discovery.md).
 
@@ -221,7 +221,7 @@ MarkdownLLM/                        ← Framework git repo (cloned from GitHub)
    flow: fetch the named full release commit, verify the installer hash, and
    run it from that detached checkout. A moving branch is development state,
    not installation authority.
-2. **Scaffold the mechanical shell:** `mdllm scaffold domains/my-domain --harness <selection> --autopush false` — this performs the entire birth sequence deterministically: instantiated templates (AGENTS.md with `framework_root` and `framework_version_seen` filled in, `things/_schema.yaml`, the reasoning prompts, and the one offered skill `done-flow`), `git init`, the framework-side `.gitignore` isolation *committed before any domain commit*, the pre-commit hook, the explicit publication choice, the selected adapter projection where one exists, and the domain's first commit. Choose `claude`, `codex`, `cowork`, `all`, or `none`; omitted, `scaffold` asks at a keyboard and refuses with the list otherwise — there is no default. Publication defaults to false; pass `--autopush true` only when automatic sends are the deliberate standing instruction. It satisfies the `pre-domain-scaffold:isolate` hard hook by construction.
+2. **Scaffold the mechanical shell:** `mdllm scaffold domains/my-domain --harness <selection> --autopush false` — this performs the entire birth sequence deterministically: instantiated templates (AGENTS.md with `framework_root` and `framework_version_seen` filled in, `things/_schema.yaml`, the reasoning prompts that are not a ritual's steps, and the framework's own skills), `git init`, the framework-side `.gitignore` isolation *committed before any domain commit*, the pre-commit hook, the explicit publication choice, the selected adapter projection where one exists, and the domain's first commit. Choose `claude`, `codex`, `cowork`, `all`, or `none`; omitted, `scaffold` asks at a keyboard and refuses with the list otherwise — there is no default. Publication defaults to false; pass `--autopush true` only when automatic sends are the deliberate standing instruction. It satisfies the `pre-domain-scaffold:isolate` hard hook by construction.
 3. **Tell the agent to fill the semantic half** — describe what you want; the agent declares your thing types and vocabularies in `_schema.yaml`, completes AGENTS.md (purpose, persona, *Workspace Rules*), creates seed things, and writes a first skill only when a task needs one
 
 ### Why This Model
@@ -336,10 +336,11 @@ ending" is not an observable, agent-caused event. Full spec:
 
 ## Creating Skills
 
-A workspace is born with **one offered skill, `done-flow`**, copied from
-`templates/skills/` and deletable (operator rulings
-`skills-as-skills-2026-12-13` and `the-substrate-carries-no-skills-2026-12-16`).
-Add another when a kind of task keeps coming back
+A workspace is born with **the framework's own skills**, copied from
+`templates/skills/` and kept current by `mdllm refresh` (operator ruling
+`the-framework-ships-skills-for-its-own-operations-2026-12-17`); to change one, write the workspace's own skill beside it rather than
+editing the copy, which refresh would then report as a clash. Add a skill of
+the workspace's own when a kind of task keeps coming back
 and needs the same steps each time — not before. Three questions sort what
 you want to write down:
 
@@ -573,7 +574,7 @@ You don't need to answer these perfectly upfront. Start with what you know. The 
 Open the **framework root** (`MarkdownLLM/`) as your workspace. The framework agent receives the framework's `AGENTS.md` through the configured entry route, knows the specifications, and knows how to scaffold domains. Describe what you want and select the target harness if you want lifecycle hardening — the agent runs `mdllm scaffold domains/my-domain --harness <selection> --autopush false` for the mechanical shell (templates, `git init`, `.gitignore` isolation, explicit publication choice, pre-commit hook, selected adapter projection, first commit — the whole birth sequence, deterministically) and then fills the semantic half inside `domains/my-domain/`:
 
 - `AGENTS.md` at domain root — with `framework_root: ../..` pointing to the framework
-- `skills/done-flow/` — the one offered skill; the next `skills/<name>/SKILL.md` arrives when a task needs one
+- `skills/` — the framework's own skills (orient, end-session, retrospective, board, done-flow, walk-cue, refresh, mdllm-a2a); the workspace's own `skills/<name>/SKILL.md` arrives when a task needs one
 - `things/` directory with initial examples and knowledge sub-folders (`insights/`, `conflicts/`, `retrospectives/`)
 
 > `thing.md` is a framework foundational spec — your domain discovers it automatically via `framework_root`. Do not copy it into your domain.

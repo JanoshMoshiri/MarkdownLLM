@@ -44,10 +44,6 @@ git:
 > network/filesystem approval and rerun the exact wrapper command. A sandbox
 > denial is not evidence that the repository's Git credentials are invalid.
 
-**Codex watch.** On `/watch <role> <definition> [run]` or a native watcher
-resume turn, load `[framework-root]/.agents/skills/mdllm-watch/SKILL.md`.
-Where installed locally, the skill is also selectable as `$mdllm-watch`.
-
 ## What This System Does
 
 [1-2 sentences: the vision and primary capability of this domain]
@@ -114,9 +110,12 @@ _(managed by `mdllm domain-kernel` — do not hand-edit)_
 
 ## Skills
 
-None at birth; add one when a kind of task keeps coming back —
-`skills/<name>/SKILL.md`, its `description` saying *when* to use it. `mdllm
-skills sync` copies it to every harness; the floor refuses a stale copy.
+Born with the framework's own skills (orient, end-session, retrospective,
+board, done-flow, walk-cue, refresh, mdllm-a2a), kept current by `mdllm
+refresh`; to change one, write the workspace's own beside it. Add a skill when
+a kind of task keeps coming back — `skills/<name>/SKILL.md`, its `description`
+saying *when* to use it. `mdllm skills sync` copies it to every harness; the
+floor refuses a stale copy.
 Record use: `skills_used: [name]`, or a `Skill: <name>` commit line.
 
 ## Triggers (Domain-Specific)

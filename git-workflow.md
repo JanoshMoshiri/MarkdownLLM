@@ -482,7 +482,7 @@ From these the agent reads velocity signals — stalled in-progress work, untouc
 high-priority commitments, churn without completion, unblocks that led nowhere, and the
 overall commit cadence (accelerating, steady, gone quiet). This is the reflexive
 counterpart to current-state orientation, performed by the `domain-velocity` prompt
-(`templates/prompts/domain-velocity.md`) at `session-start`.
+(the `orient` skill's `references/domain-velocity.md`) at `session-start`.
 
 **Velocity needs no derived index.** Unlike the signals that *are* aggregated into derived
 indexes to avoid re-scanning every thing (`derived-index.md` — the set is the tool's) — the

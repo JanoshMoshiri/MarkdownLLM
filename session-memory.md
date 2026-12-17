@@ -148,7 +148,7 @@ so that gap doesn't leak into every session. Implemented as Step 0 of the
 
 ## The Session-End Extraction Ritual
 
-This ritual is implemented as the **`session-end-continuity` prompt** bound to the `session-end` hook point. See `templates/prompts/session-end-continuity.md` for the full prompt template, and `orchestration.md` → Bindings for how it is invoked.
+This ritual is implemented as the framework's **`end-session` skill** bound to the `session-end` hook point; its reasoning is the skill's `references/session-end-continuity.md` (`templates/skills/end-session/`), and `orchestration.md` → Bindings says how it is invoked.
 
 The prompt is explicitly invoked at session end — either by the user requesting it, or by the agent recognising the session is closing. It is not automatic; it requires a deliberate trigger.
 
@@ -349,10 +349,10 @@ Extend before you add. A lesson about a task the workspace already has a
 skill for goes into that skill as a step, a check or a failure mode; a new
 skill is for a task none of them covers, and is small. When one lesson
 sharpens *when* a skill should be used, the edit is to its `description`. In
-the framework root, which carries no skills of its own
-(`the-substrate-carries-no-skills-2026-12-16`), the targets are the
-specifications, decisions, the templates (named by path, as `AGENTS.md` is)
-and the examples.
+the framework root, whose only skills are the framework's own
+(`templates/skills/`, `the-framework-ships-skills-for-its-own-operations-2026-12-17`), the targets are the specifications, decisions,
+the templates — those skills included, named by path, as `AGENTS.md` is — and
+the examples.
 
 **Recording it — both ways, in one change.**
 

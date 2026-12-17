@@ -404,11 +404,18 @@ class SyncReport:
 
 
 def _source_folders(root: Path) -> list[Path]:
+    """Every skill folder sync projects. At the framework root (it carries
+    `.markdownllm`) the framework's own skills are sourced from their
+    templates, so the root runs the same skills every workspace does without
+    a second copy in the tree; a root `skills/` folder of the same name wins."""
+    found: dict[str, Path] = {}
+    if (root / ".markdownllm").is_file():
+        found.update(framework_skills(root / "templates"))
     base = root / SKILLS_DIR
-    if not base.is_dir():
-        return []
-    return sorted(p for p in base.iterdir()
-                  if p.is_dir() and (p / SKILL_FILE).is_file())
+    if base.is_dir():
+        found.update({p.name: p for p in base.iterdir()
+                      if p.is_dir() and (p / SKILL_FILE).is_file()})
+    return [found[n] for n in sorted(found)]
 
 
 def _tree_bytes(folder: Path) -> dict[str, bytes]:
@@ -488,10 +495,7 @@ def shortcut_projection(root: Path) -> dict[str, bytes]:
         if not isinstance(adapter, ShortcutPort):
             continue
         for relpath, src in adapter.shortcut_sources(templates).items():
-            installed = (root / relpath).parent.is_dir()
-            if name == "codex":
-                installed = installed or (root / ".codex" / "hooks.json").is_file()
-            if not installed:
+            if not (root / relpath).parent.is_dir():
                 continue
             out[relpath] = _render_shortcut(
                 Path(src).read_text(encoding="utf-8"), root, templates)
@@ -506,18 +510,82 @@ def _is_deprecated(files: dict[str, bytes]) -> bool:
     return not err and (meta or {}).get("status") == "deprecated"
 
 
+def retired_shortcuts() -> dict[str, str]:
+    """{workspace relpath: framework template relpath} for every shortcut a
+    registered adapter once projected and no longer does."""
+    from . import adapters
+    from .harness_ports import RetiredShortcutPort
+    out: dict[str, str] = {}
+    for name in adapters.names():
+        adapter = adapters.get(name)
+        if isinstance(adapter, RetiredShortcutPort):
+            out.update(adapter.retired_shortcuts())
+    return out
+
+
+def _template_history(froot: Path, rel: str) -> list[str]:
+    """Every committed text of a framework file, newest first (the deleting
+    commit's parent included, so a retired template still proves its copies)."""
+    log = _git(froot, "log", "-n", str(FRAMEWORK_HISTORY_DEPTH),
+               "--format=%H", "--", rel)
+    if log.returncode != 0:
+        return []
+    out: list[str] = []
+    for sha in log.stdout.decode().split():
+        for rev in (sha, f"{sha}^"):
+            shown = _git(froot, "show", f"{rev}:{rel}")
+            if shown.returncode == 0:
+                text = shown.stdout.decode("utf-8", "replace")
+                if text not in out:
+                    out.append(text)
+    current = froot / rel
+    if current.is_file():
+        out.insert(0, current.read_text(encoding="utf-8"))
+    return out
+
+
+def _prune_retired_shortcuts(root: Path, report: SyncReport, check: bool) -> None:
+    """Remove each retired ritual command, prompt twin or Codex watch skill
+    that sync provably wrote: its bytes match a rendered committed state of
+    its template. A copy that matches none is hand-made — left, reported."""
+    templates = _framework_templates(root)
+    for relpath, template_rel in sorted(retired_shortcuts().items()):
+        path = root / relpath
+        if not path.is_file():
+            continue
+        if templates is None:
+            report.left.append(relpath)
+            continue
+        have = path.read_bytes().replace(b"\r\n", b"\n")
+        texts = _template_history(templates.parent, template_rel)
+        if not any(_render_shortcut(t, root, templates) == have for t in texts):
+            report.left.append(relpath)
+            continue
+        if check:
+            report.orphans.append(relpath)
+            continue
+        path.unlink()
+        report.removed.append(relpath)
+        parent = path.parent
+        while parent != root and parent.is_dir() and not any(parent.iterdir()):
+            parent.rmdir()
+            parent = parent.parent
+
+
 def sync_skills(root: Path, check: bool = False) -> SyncReport:
     """Copy every skill folder to every harness destination; refresh the
-    ritual shortcuts. With `check`, report what would change and write
-    nothing. Idempotent."""
+    ritual shortcuts; remove the retired ones sync wrote. With `check`,
+    report what would change and write nothing. Idempotent."""
     root = Path(root).resolve()
     report = SyncReport()
+    _prune_retired_shortcuts(root, report, check)
+    retired = retired_shortcuts()
     all_sources = {p.name: _tree_bytes(p) for p in _source_folders(root)}
-    retired = {n for n, files in all_sources.items() if _is_deprecated(files)}
-    sources = {n: f for n, f in all_sources.items() if n not in retired}
+    deprecated = {n for n, files in all_sources.items() if _is_deprecated(files)}
+    sources = {n: f for n, f in all_sources.items() if n not in deprecated}
     for dest in skill_copy_dirs():
         dest_root = root / dest
-        for name in sorted(retired):
+        for name in sorted(deprecated):
             target = dest_root / name
             if not target.is_dir():
                 continue
@@ -554,6 +622,8 @@ def sync_skills(root: Path, check: bool = False) -> SyncReport:
         for copy in sorted(p for p in dest_root.iterdir() if p.is_dir()):
             if copy.name in all_sources:
                 continue
+            if any(r.startswith(f"{dest}/{copy.name}/") for r in retired):
+                continue  # a retired shortcut, judged above
             rel = f"{dest}/{copy.name}/"
             if _was_generated(root, copy.name, _tree_bytes(copy)):
                 if check:
@@ -581,17 +651,25 @@ def sync_skills(root: Path, check: bool = False) -> SyncReport:
     return report
 
 
-# ---------------------------------------------------------- offered skills
+# ---------------------------------------------------------- framework skills
 #
-# The substrate carries no skills of its own (`the-substrate-carries-no-skills-
-# 2026-12-16`); it carries skill templates a workspace may take. Each folder
-# under `templates/skills/` is one OFFER: scaffold installs them into a new
-# workspace, refresh only names the missing ones, and `skills add` copies one
-# on request. The workspace owns the copy from then on.
+# The framework ships Agent Skills for its own operations — orient, the end
+# of a session, the retrospective, the board, the done flow, walking a cue,
+# refreshing, agent-to-agent turns (`the-framework-ships-skills-for-its-own-
+# operations-2026-12-17`, superseding `the-substrate-carries-no-skills-
+# 2026-12-16`). Each folder under `templates/skills/` is one MANAGED skill:
+# scaffold installs every one into `skills/<name>/`, and refresh keeps each
+# current — but only a copy it can prove it wrote. A copy that matches the
+# current or any committed state of its framework template is the
+# framework's; anything else (hand-edited, or the workspace's own skill under
+# a shipped name) is the workspace's, left alone and reported as a clash.
+# Git is the manifest, as `_was_generated` reads it for harness copies.
+
+FRAMEWORK_HISTORY_DEPTH = 200
 
 
-def offered_skills(templates: Path | None) -> dict[str, Path]:
-    """name -> template folder, for every offered skill the framework has."""
+def framework_skills(templates: Path | None) -> dict[str, Path]:
+    """name -> template folder, for every skill the framework ships."""
     base = Path(templates) / "skills" if templates else None
     if base is None or not base.is_dir():
         return {}
@@ -599,29 +677,119 @@ def offered_skills(templates: Path | None) -> dict[str, Path]:
             if (p / "SKILL.md").is_file()}
 
 
-def missing_offers(root: Path, templates: Path | None) -> list[str]:
-    """Offered skills the workspace does not have under `skills/`."""
-    return [n for n in offered_skills(templates)
-            if not (Path(root) / "skills" / n).exists()]
+def _norm(files: dict[str, bytes]) -> dict[str, bytes]:
+    return {k: v.replace(b"\r\n", b"\n") for k, v in files.items()}
 
 
-def install_offer(root: Path, name: str, templates: Path | None) -> list[str]:
-    """Copy one offered skill into `skills/<name>/`; refuses to overwrite.
-    Returns the workspace-relative files written."""
-    offers = offered_skills(templates)
-    if name not in offers:
-        raise ValueError(f"no offered skill named {name!r} "
-                         f"(offered: {', '.join(offers) or 'none'})")
-    dest = Path(root) / "skills" / name
-    if dest.exists():
-        raise ValueError(f"skills/{name}/ already exists; the workspace owns it")
-    written = []
-    for rel, data in _tree_bytes(offers[name]).items():
+def _framework_tree_history(templates: Path, name: str) -> list[dict[str, bytes]]:
+    """Every committed state of `templates/skills/<name>/` in the framework
+    repository, newest first, each as {relpath: bytes}. Empty when the
+    framework is not a git checkout (nothing beyond the current tree can be
+    proved then)."""
+    froot = Path(templates).parent
+    try:
+        rel = Path(templates, "skills", name).resolve().relative_to(
+            froot.resolve()).as_posix()
+    except ValueError:
+        return []
+    log = _git(froot, "log", "-n", str(FRAMEWORK_HISTORY_DEPTH),
+               "--format=%H", "--", rel)
+    if log.returncode != 0:
+        return []
+    out: list[dict[str, bytes]] = []
+    seen: set[str] = set()
+    for sha in log.stdout.decode().split():
+        for rev in (sha, f"{sha}^"):
+            listed = _git(froot, "ls-tree", "-r", "--name-only", rev, "--",
+                          rel + "/")
+            if listed.returncode != 0:
+                continue
+            paths = [p for p in listed.stdout.decode("utf-8").splitlines() if p]
+            if not paths:
+                continue
+            tree: dict[str, bytes] = {}
+            for p in paths:
+                shown = _git(froot, "show", f"{rev}:{p}")
+                if shown.returncode != 0:
+                    tree = {}
+                    break
+                tree[p[len(rel) + 1:]] = shown.stdout
+            key = repr(sorted(_norm(tree).items()))
+            if tree and key not in seen:
+                seen.add(key)
+                out.append(_norm(tree))
+    return out
+
+
+def framework_wrote(templates: Path, name: str, copy: dict[str, bytes]) -> bool:
+    """True when a workspace copy is provably the framework's: byte for byte
+    (line endings aside) the current template or any committed state of it."""
+    have = _norm(copy)
+    if have == _norm(_tree_bytes(Path(templates) / "skills" / name)):
+        return True
+    return any(have == old for old in _framework_tree_history(templates, name))
+
+
+@dataclass
+class ManagedReport:
+    installed: list[str] = field(default_factory=list)
+    updated: list[str] = field(default_factory=list)
+    clashes: list[str] = field(default_factory=list)
+
+    @property
+    def changed(self) -> bool:
+        return bool(self.installed or self.updated)
+
+
+def manage_framework_skills(root: Path, templates: Path | None,
+                            check: bool = False) -> ManagedReport:
+    """Install or update every framework skill in `skills/<name>/`.
+
+    Updates only the names the framework ships; overwrites a copy only when
+    `framework_wrote` proves it; never deletes a workspace skill. With
+    `check`, reports what it would do and writes nothing."""
+    report = ManagedReport()
+    root = Path(root)
+    for name, src in framework_skills(templates).items():
+        want = _tree_bytes(src)
+        dest = root / SKILLS_DIR / name
+        if not dest.exists():
+            report.installed.append(name)
+            if not check:
+                _write_tree(dest, want)
+            continue
+        have = _tree_bytes(dest) if dest.is_dir() else {}
+        if _norm(have) == _norm(want):
+            continue
+        if not framework_wrote(templates, name, have):
+            report.clashes.append(name)
+            continue
+        report.updated.append(name)
+        if not check:
+            for extra in sorted(set(have) - set(want)):
+                (dest / extra).unlink()
+            _write_tree(dest, want)
+    return report
+
+
+def _write_tree(dest: Path, files: dict[str, bytes]) -> None:
+    for rel, data in files.items():
         out = dest / rel
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(data)
-        written.append(f"skills/{name}/{rel}")
-    return written
+
+
+def print_managed_report(report: ManagedReport, path: str) -> None:
+    for name in report.installed:
+        print(f"  framework skill installed: skills/{name}/")
+    for name in report.updated:
+        print(f"  framework skill updated: skills/{name}/")
+    for name in report.clashes:
+        print(f"  framework skill clash: skills/{name}/ is not a copy the "
+              f"framework wrote (hand-edited, or the workspace's own skill "
+              f"under a shipped name) — left alone; keep it as the "
+              f"workspace's, or delete it and re-run `mdllm refresh {path}` "
+              f"to take the framework's")
 
 
 # ---------------------------------------------------------------- migration
@@ -843,10 +1011,10 @@ def cmd_skills(args) -> int:
     if action == "sync":
         report = sync_skills(root, check=args.check)
         for label, items in (("written", report.written),
-                             ("removed (generated, source gone)", report.removed),
+                             ("removed (sync wrote it; its source is gone or retired)", report.removed),
                              ("out of date", report.stale),
                              ("would remove (generated, source gone)", report.orphans),
-                             ("left alone (not generated from skills/)", report.left)):
+                             ("left alone (not provably written by sync)", report.left)):
             for item in items:
                 print(f"  {label}: {item}")
         for note in report.notes:
@@ -863,22 +1031,10 @@ def cmd_skills(args) -> int:
         # The inventory is part of the same step: AGENTS.md's tier-routing
         # block lists every skill by name and description, so a skill added
         # without it would be refused at the commit for a drifted block.
-        _regenerate_inventory(root)
+        regenerate_inventory(root)
         print(f"skills sync: {n} skill(s) → "
               + ", ".join(f"{d}/" for d in skill_copy_dirs())
               + (" — commit the copies" if report.changed else " — already current"))
-        return 0
-    if action == "add":
-        try:
-            written = install_offer(root, args.name, _framework_templates(root))
-        except ValueError as exc:
-            sys.exit(f"mdllm: skills add refused — {exc}")
-        sync_skills(root)
-        _regenerate_inventory(root)
-        for rel in written:
-            print(f"  wrote {rel}")
-        print(f"skills add: {args.name} installed and synced — commit "
-              f"skills/, the harness copies and AGENTS.md")
         return 0
     if action == "migrate":
         plan = plan_migration(root)
@@ -931,7 +1087,7 @@ def cmd_skills(args) -> int:
         report = sync_skills(root)
         for item in report.written:
             print(f"  done: wrote {item}")
-        _regenerate_inventory(root)
+        regenerate_inventory(root)
         print("\n  Applied. Review the diff, run `mdllm validate`, and commit "
               "with the move map.")
         return 0
@@ -952,7 +1108,7 @@ def cmd_skills(args) -> int:
     return 2
 
 
-def _regenerate_inventory(root: Path) -> None:
+def regenerate_inventory(root: Path) -> None:
     """Refresh AGENTS.md's managed blocks when the workspace has them, so
     its skill inventory names the moved skills."""
     from .domain_kernel import (apply_domain_kernel, build_domain_kernel_blocks,

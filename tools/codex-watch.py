@@ -55,7 +55,7 @@ def native_command(args):
 def wake_message(args, log_name):
     invocation = " ".join(part for part in (args.role, args.definition, args.run) if part)
     return (
-        f"MarkdownLLM watch rang on origin/main. Read the mdllm-watch skill and "
+        f"MarkdownLLM watch rang on origin/main. Read the mdllm-a2a skill and "
         f"the watcher log named {log_name} in the clone git common directory "
         f"under mdllm-watch. Watch scope is {invocation}. "
         "Fetch the current remote head and re-read the ticket status or run cursor "

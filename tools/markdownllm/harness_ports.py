@@ -386,6 +386,20 @@ class ShortcutPort(Protocol):
 
 
 @runtime_checkable
+class RetiredShortcutPort(Protocol):
+    """Shortcut projections an adapter once wrote and no longer does — the
+    ritual commands and prompts that became framework skills
+    (`the-framework-ships-skills-for-its-own-operations-2026-12-17`).
+
+    {workspace relpath: framework-relative path of the template it was
+    rendered from}. The neutral service removes a workspace copy only when it
+    matches a committed state of that template (git is the manifest); a copy
+    it cannot prove it wrote is left and reported."""
+
+    def retired_shortcuts(self) -> Mapping[str, str]: ...
+
+
+@runtime_checkable
 class SkillProjectionPort(Protocol):
     """Where a harness discovers project skills (skills-as-skills plan).
 

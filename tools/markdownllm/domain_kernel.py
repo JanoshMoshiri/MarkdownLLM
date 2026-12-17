@@ -77,7 +77,7 @@ def _dk_session_start(domain: Path, meta: dict,
         "file first, then open loops, cues and fired triggers. **Act on it "
         "before the first request.** If it says the kernel was deferred, read "
         "`{framework_root}/kernel.md` whole. For the judgement walk the "
-        "digest cannot do, invoke `/orient`.")
+        "digest cannot do, use the `orient` skill (`/orient`).")
 
 
 def _routed_names(domain: Path, subdir: str, suffix: str,
@@ -190,9 +190,9 @@ def _dk_tier_routing(domain: Path, meta: dict,
         "**Tier 1 — load a full spec only when the kernel doesn't settle it:** "
         + t1_specs + "\n\n"
         + _skills_routing(skills, standard) +
-        "**Domain prompts — `/orient`, `/end-session` and `/retrospective` "
-        "run them; any reading list derived from this file must carry them:** "
-        + prompts_line + "\n\n"
+        "**Domain prompts — any reading list derived from this file must "
+        "carry them** (the rituals' own steps ship inside the framework "
+        "skills): " + prompts_line + "\n\n"
         "**Tier 2 — on demand:** " + t2_specs)
 
 
@@ -273,8 +273,9 @@ def _dk_hooks(domain: Path, meta: dict,
         if lines:
             parts.append("**Domain hard hooks:**\n" + "\n".join(lines))
     parts.append(
-        "**Rituals you invoke:** session end → `/end-session` "
-        "(`session-end-continuity`); retrospective → `/retrospective`.")
+        "**Rituals you invoke** (framework skills, kept current by `mdllm "
+        "refresh`): session end → `end-session`; retrospective → "
+        "`retrospective`.")
     return "\n\n".join(parts)
 
 

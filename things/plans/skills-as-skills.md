@@ -2,7 +2,7 @@
 id: skills-as-skills
 type: plan
 status: in-progress
-version: 0.6
+version: 0.7
 created: 2026-12-13
 priority: high
 tags: [skills, agent-skills, harness, adapters, discovery, workflow, scaffold, refresh, foundation]
@@ -714,6 +714,10 @@ A green floor does not pass this plan. Only the live transcripts do.
       `git log --follow` on a moved skill reaches its whole history.
 - [x] Examples migrated. The root's first skills are not coming: the
       substrate carries no skills (`the-substrate-carries-no-skills-2026-12-16`).
+      *Superseded 2026-12-17: the framework ships skills for its own
+      operations (`the-framework-ships-skills-for-its-own-operations-2026-12-17`);
+      the root projects them from `templates/skills/`, and the ritual
+      commands, Copilot prompt twins and the Codex watch skill retired.*
       *Done 2026-12-15: both example corpora converted by `mdllm skills
       migrate --apply`, then the semantic half by hand. Each specification
       folded into the example's AGENTS.md (*Purpose, Persona and Expertise*),
@@ -747,7 +751,7 @@ A green floor does not pass this plan. Only the live transcripts do.
 - **Q1 — the role skills are dissolved:** "Yes, let's dissolve them." Every-time rules move into AGENTS.md; task procedures become small skills; the workflow skill becomes workflow definitions.
 - **Q2 — copies go to every harness:** "let's distribute the new skills setup." And GitHub Copilot is in scope: "We also are forgetting the GitHub Copilot stuff too … Dot GitHub … I started building this on .GitHub Copilot, so can't forget those." Targets: `.claude/skills/`, `.agents/skills/`, `.github/skills/`.
 - **Q4 — the recommendation stands:** the floor checks presence, length and duplicates; the live test judges quality.
-- **Q3 — a new workspace starts with no skills:** "no skills to the start" — skills come when the work needs them. The workspace's purpose, persona and what the expert agent is for are written into AGENTS.md, so the `*-specification` file folds into AGENTS.md rather than moving to `specification.md` (this supersedes the table row in section 3): "I wanted the instructions to define the persona … and then I wanted the specification to specify what the agent, as the expert agent, was supposed to do … it's better that we integrate all that into the agents.md. And then skills come when they're needed."
+- **Q3 — a new workspace starts with no skills:** *(Superseded 2026-12-17 for the framework's own operations by `the-framework-ships-skills-for-its-own-operations-2026-12-17`: a workspace is born with the framework's managed skills — orient, end-session, retrospective, board, done-flow, walk-cue, refresh, mdllm-a2a — and Q3 still holds for its own: those come when the work needs them.)* "no skills to the start" — skills come when the work needs them. The workspace's purpose, persona and what the expert agent is for are written into AGENTS.md, so the `*-specification` file folds into AGENTS.md rather than moving to `specification.md` (this supersedes the table row in section 3): "I wanted the instructions to define the persona … and then I wanted the specification to specify what the agent, as the expert agent, was supposed to do … it's better that we integrate all that into the agents.md. And then skills come when they're needed."
 - **New requirement — outside skills work as they are:** "I want them to bring their skills from outside into this space and use it, you know, cross-vendor, cross-platform … it takes away from its ability to be universal if people can't integrate their own skills." So a plain standard `SKILL.md` carrying only `name` and `description` is a valid workspace skill. The framework fields (`id`, `type`, `status`, `version`, `linked_things`) are optional enrichment, never a requirement; where absent, `id` is read from `name` and `type: skill` is implied by the location. The floor must not refuse, and the copy step must carry, a skill imported unchanged from another vendor. Phase 0 adds a test: drop in an unmodified third-party skill and confirm the floor accepts it and every harness copy loads it.
 - **Q5 — skill use is recorded, in this plan:** "the place to store something like this is in the commit … we should change the front matter. For a thing to be able to [list the] skills used … And then for things that don't get committed as a thing, if it's just a change, then we put in the commit." So: a thing may carry `skills_used: [name, …]` (a framework-known optional field, each entry resolving to a skill by name), and a commit whose change is not a thing — or that touches no thing — carries a `Skill: <name>[, <name>]` line in its message. Both are read back from git; nothing else stores them. This is the record of use that workflow emergence needs (section 4).
 - **Q6 — Cowork and Perplexity come later:** "Perplexity comes later." The run-time bundles wait until Claude Code, Codex and GitHub Copilot pass; Phase 5 stays out of this plan's first landing.

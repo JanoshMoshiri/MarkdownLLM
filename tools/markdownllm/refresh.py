@@ -38,8 +38,10 @@ def cmd_refresh(args) -> int:
     domain-refresh.md. Reports the version delta and the CHANGELOG entries the
     domain has not yet seen, so the agent does the SEMANTIC adoption rather than
     diffing by hand. With --seal, bumps `framework_version_seen` AFTER the agent
-    confirms adoption. Never rewrites domain skills — that is semantic, and
-    stays the agent's job (the floor/agent split)."""
+    confirms adoption. Never rewrites the workspace's own skills — that is
+    semantic, and stays the agent's job (the floor/agent split); the
+    framework's managed skills it keeps current, and only copies it can
+    prove it wrote."""
     domain = Path(args.path).resolve()
     agents = domain / "AGENTS.md"
     if not agents.is_file():
@@ -73,8 +75,16 @@ def cmd_refresh(args) -> int:
     print(f"  framework      : {fv}")
     print(f"  last seen      : {seen or '<unset — treat as fully stale>'}")
 
+    # Framework skills (`the-framework-ships-skills-for-its-own-operations-
+    # 2026-12-17`): managed, so they are kept current on every refresh —
+    # installed when missing, updated only where the copy is provably the
+    # framework's, a clash reported and left. Then the harness copies follow.
+    managed_changed = _refresh_framework_skills(domain, froot, args.path)
+
     if seen == fv:
-        print("\nUp to date. Nothing to refresh.")
+        print("\nUp to date. Nothing to refresh." if not managed_changed else
+              "\nFramework version current; framework skills refreshed — "
+              "commit skills/ and the harness copies.")
         return 0
 
     deltas = _changelog_versions_since(froot / 'CHANGELOG.md', seen)
@@ -136,18 +146,6 @@ def cmd_refresh(args) -> int:
     except Exception as exc:  # the report must never break a refresh
         print(f"\n  skills: could not read the layout ({exc})")
 
-    # Offered skills: the framework carries templates, never installs them
-    # into a workspace that exists — the workspace owns its skills. Name each
-    # one it lacks and the command that copies it in.
-    try:
-        from .skills import missing_offers
-        for offer in missing_offers(domain, froot / "templates"):
-            print(f"\n  skill offered: `{offer}` is not in skills/ — "
-                  f"`mdllm skills add {offer} {args.path}` copies the template "
-                  f"in (optional; the workspace owns it afterwards)")
-    except Exception as exc:
-        print(f"\n  skill offers: could not read them ({exc})")
-
     if args.seal:
         if "framework_version_seen:" in text:
             new = re.sub(r"(?m)^(framework_version_seen:).*$",
@@ -159,3 +157,43 @@ def cmd_refresh(args) -> int:
         print(f"\nsealed: framework_version_seen → {fv} "
               f"(commit the domain AGENTS.md to record the refresh)")
     return 0
+
+
+# The ritual prompts that moved into framework skills' `references/` on
+# 2026-12-17. A workspace born earlier still has its own copies in prompts/;
+# refresh names them, never deletes them (a workspace's file is its own).
+MOVED_PROMPTS = {
+    "session-orientation.md": "orient", "domain-velocity.md": "orient",
+    "evaluate-triggers.md": "orient", "surface-attention.md": "orient",
+    "session-end-continuity.md": "end-session",
+    "detect-conflicts.md": "retrospective",
+    "review-schema-coherence.md": "retrospective",
+    "review-skill-coherence.md": "retrospective",
+}
+
+
+def _refresh_framework_skills(domain: Path, froot: Path, path_arg: str) -> bool:
+    try:
+        from .skills import (manage_framework_skills, print_managed_report,
+                             sync_skills, regenerate_inventory)
+        report = manage_framework_skills(domain, froot / "templates")
+        if report.installed or report.updated or report.clashes:
+            print()
+        print_managed_report(report, path_arg)
+        synced = sync_skills(domain)
+        for rel in synced.removed:
+            print(f"  retired shortcut removed (sync wrote it): {rel}")
+        for rel in synced.left:
+            print(f"  left alone (not provably written by sync): {rel}")
+        if report.changed or synced.changed:
+            regenerate_inventory(domain)
+        for name, skill in MOVED_PROMPTS.items():
+            if (domain / "prompts" / name).is_file():
+                print(f"  prompts/{name} now ships inside the `{skill}` skill "
+                      f"(references/); this copy is no longer read by the "
+                      f"rituals — delete it unless it carries the workspace's "
+                      f"own edits")
+        return report.changed or synced.changed
+    except Exception as exc:  # the report must never break a refresh
+        print(f"\n  framework skills: could not refresh them ({exc})")
+        return False

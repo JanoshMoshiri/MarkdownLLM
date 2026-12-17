@@ -511,19 +511,19 @@ class ClaudeCodeAdapter:
 
     # ------------------------------------------------- shortcut projections
 
-    def shortcut_sources(self, templates_root: Path) -> dict[str, Path]:
-        """Deliberate-ritual shortcuts: destination relpath -> template file.
-        A separate projection from lifecycle hooks — these are inert until
-        the operator invokes them. The caller owns placeholder substitution
-        and writing; this adapter owns only where each file belongs."""
-        out: dict[str, Path] = {}
-        if (templates_root / "commands").is_dir():
-            for src in sorted((templates_root / "commands").glob("*.md")):
-                out[f".claude/commands/{src.name}"] = src
-        if (templates_root / "copilot-prompts").is_dir():
-            for src in sorted(
-                    (templates_root / "copilot-prompts").glob("*.prompt.md")):
-                out[f".github/prompts/{src.name}"] = src
+    def retired_shortcuts(self) -> dict[str, str]:
+        """The ritual commands and their Copilot prompt twins this adapter
+        projected until 2026-12-17, when they became framework skills (a
+        Claude Code skill is typed as `/name`, so `/orient` still works).
+        Destination relpath -> the framework template it was rendered from;
+        sync removes a copy only when it can prove it wrote it."""
+        out = {f".claude/commands/{n}.md": f"templates/commands/{n}.md"
+               for n in ("board", "end-session", "orient", "retrospective",
+                         "watch")}
+        out.update({f".github/prompts/{n}.prompt.md":
+                    f"templates/copilot-prompts/{n}.prompt.md"
+                    for n in ("board", "end-session", "orient",
+                              "retrospective")})
         return out
 
     def skill_destinations(self) -> tuple[str, ...]:
@@ -542,7 +542,7 @@ class ClaudeCodeAdapter:
         return ("  - Claude Code lifecycle hardened out of the box: "
                 ".claude/settings.json fires session-start + post-write "
                 "validation automatically; /orient + /end-session + "
-                "/retrospective shortcuts are installed. VS Code Copilot "
+                "/retrospective skills are installed. VS Code Copilot "
                 "lifecycle remains "
                 "separately unverified. Delete .claude/ to fall back to "
                 "interpretation-only — the domain kernel still drives both.")

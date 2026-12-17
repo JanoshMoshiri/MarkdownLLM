@@ -71,8 +71,10 @@ So the flow every phase now serves is four beats:
 1. **The sentence.** The operator opens the harness and says, in their own
    words, the workspace they want.
 2. **The create.** The agent runs the birth (`scaffold`), writes the semantic
-   half (types and statuses, the entry file — no skills at birth since
-   `skills-as-skills-2026-12-13`) and the first
+   half (types and statuses, the entry file — no skills of the workspace's
+   own at birth since `skills-as-skills-2026-12-13`; the framework's own
+   arrive with scaffold since
+   `the-framework-ships-skills-for-its-own-operations-2026-12-17`) and the first
    records, committing as it goes; it asks only what it cannot know.
 3. **The look.** The operator looks at what was made — the entry file, the
    schema, the records, the log — and corrects it in words.

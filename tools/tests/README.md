@@ -74,6 +74,9 @@ defect; a third red streak followed in October and was not one either:
    checkout wrote them CRLF. Invisible locally, where the tool writes those
    files with LF and git reports them clean. Fixed by giving both deployed
    directories the same attribute (`dced262`); the index already held LF.
+   Since 2026-12-17 those commands are framework skills, and the same
+   attribute covers the root's `.claude/skills/`, `.agents/skills/` and
+   `.github/skills/` (`test_the_framework_root_projects_its_own_skills`).
 
 **Running the suite on Windows requires the temp tree and the checkout to
 share a drive.** If yours differ, pass `--basetemp` explicitly to a

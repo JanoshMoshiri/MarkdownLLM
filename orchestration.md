@@ -639,7 +639,7 @@ bindings:
       # The ritual also runs the non-prompt beats retrospective.md binds here —
       # whole-set conflict triage, index rebuild, change-driven reconciliation,
       # insight consolidation, the conditions-met pass (retrospective.md →
-      # Reflexive Scans; the /retrospective command names every one of them).
+      # Reflexive Scans; the `retrospective` skill names every one of them).
 ```
 
 Index *maintenance* is not bound here — it rides the `post-write` hard hook (above).
@@ -673,9 +673,10 @@ based on what structured reasoning it needs — with one deliberate exception.
 it.** The generated Session Start block (`mdllm domain-kernel`) routes every
 scaffolded domain's start to the startup digest and binds the four
 session-start prompts — `session-orientation`, `domain-velocity`,
-`evaluate-triggers`, `surface-attention` — to the `/orient` walk (they
-were numbered steps in the block until the 2026-12-16 slimming), and `mdllm scaffold` delivers the prompt files
-into the domain's own `prompts/`. These are **framework-installed standing
+`evaluate-triggers`, `surface-attention` — to the `orient` walk (they
+were numbered steps in the block until the 2026-12-16 slimming), and since
+2026-12-17 they arrive as the `orient` skill's `references/`, a framework
+skill scaffold installs and refresh keeps current. These are **framework-installed standing
 bindings**: derived, regenerated on refresh, revisable only by editing the
 generator — or by opting out of the managed blocks entirely, since a domain
 whose AGENTS.md carries no managed blocks inherits nothing and still boots by
@@ -688,20 +689,23 @@ optional. Substrate reconciliation, 2026-08-09.)*
 (session-start-hardening Phase 4).** The framework root now routes it
 through an explicitly-invoked **`orient`** bound prompt — session-end's
 symmetry — invoked by the operator or by the agent when intent first
-touches domain state. Since 2026-10-17 the invocation has a typed form
-where the harness has one: **`/orient`** (`templates/commands/orient.md`,
-projected beside `/end-session` and `/retrospective`) runs `session-start
---kernel` and `session-start --digest` as two `!` blocks whose output
-replaces the commands before the model reads the prompt — emission on a
-channel that carries the whole, where the SessionStart hook's
+touches domain state. Since 2026-12-17 the bound prompts ship as **framework skills**
+(`the-framework-ships-skills-for-its-own-operations-2026-12-17`): **`orient`**, **`end-session`** and **`retrospective`** under
+`templates/skills/`, each carrying its steps' prompts as `references/`,
+installed in every workspace and kept current by refresh. A Claude Code skill
+is typed as `/name`, so `/orient` still invokes it; Codex and Copilot discover
+the same skill in their own folders. The `orient` skill runs `session-start
+--kernel` and `session-start --digest` itself and reads both whole (until
+2026-12-17 the `/orient` command injected them as two `!` blocks) — emission
+on a channel that carries the whole, where the SessionStart hook's
 `additionalContext` is capped at 10,000 characters against a
 27,000-character emission and delivers the digest with the kernel
 deferred — the digest whole since 2026-10-18: the runner's startup-context
 envelope is 9,800 characters, allocated to the digest before the sync
 report, and a busy digest is cut on whole trailing lines with one marker
 rather than mid-bullet on every line, as the 2,200-character envelope had
-done. The split exists because the command channel bounds each block
-at roughly 30,000 characters and the single emission sat 2,800 under it.
+done. The split exists because a tool-output channel bounds each read at
+roughly 30,000 characters and the single emission sat 2,800 under it.
 The first typed run (2026-10-17, the build session) landed both whole —
 delivery evidence, not adherence. The digest absorbed the computable cores (velocity
 trend, stall lines, fired triggers, self-answering cues, and — since the cue
@@ -808,10 +812,10 @@ Read the prompt's reasoning template and ask: "Is this a checklist a competent p
 
 ### Quantity Guidance
 
-The framework ships its prompt templates in `templates/prompts/` (the set is
-the directory's contents — counts restated in prose have drifted; the four
-session-start prompts among them are delivered to every scaffolded domain and
-bound to the `/orient` walk the generated Session Start block names). A domain that adopts
+The framework ships the prompts that are a ritual's steps inside that
+ritual's skill (`templates/skills/<ritual>/references/`), and the rest in
+`templates/prompts/` (the set is the directory's contents — counts restated in
+prose have drifted). A domain that adopts
 orchestration beyond that should typically add 2–5 prompts for its unique
 reasoning patterns. If a domain has more than 10 prompts, that's a signal to
 review whether some should be consolidated or left implicit.
@@ -823,16 +827,13 @@ framework-root/
 ├── orchestration.md              ← this file (the specification — defines the pattern)
 ├── derived-index.md              ← the derived-index pattern (what the reflexive prompts read)
 ├── templates/
-│   ├── prompts/                  ← starting-point prompt templates
+│   ├── prompts/                  ← prompts that are not a ritual's steps
 │   │   ├── cascade-completion.md
-│   │   ├── evaluate-triggers.md
-│   │   ├── session-orientation.md
-│   │   ├── surface-attention.md
-│   │   ├── detect-conflicts.md
-│   │   ├── session-end-continuity.md
-│   │   ├── domain-velocity.md
-│   │   ├── review-schema-coherence.md
-│   │   └── review-skill-coherence.md
+│   │   └── dispatch-loop.md
+│   ├── skills/                   ← the framework's own skills (installed, managed)
+│   │   ├── orient/references/    ← session-orientation, domain-velocity, evaluate-triggers, surface-attention
+│   │   ├── end-session/references/  ← session-end-continuity
+│   │   └── retrospective/references/ ← detect-conflicts, review-schema-coherence, review-skill-coherence
 │   └── indexes/                  ← starting-point derived-index templates
 │       ├── triggers.md.template
 │       └── schema.md.template
@@ -848,6 +849,6 @@ Prompts are things. They live in the domain's `prompts/` directory, have
 frontmatter, have IDs, and can be linked to other things. They follow the same
 structural rules as everything else in the framework. `mdllm scaffold`
 delivers the framework's `templates/prompts/` set into every new domain's
-`prompts/` (the four session-start prompts are bound by the generated Session
-Start block — standing, not optional); beyond that delivered set, domains
-copy, adapt, and author what they need.
+`prompts/`; the ritual prompts arrive inside the framework skills, whose
+`references/` are plain files rather than things. Beyond that, domains copy,
+adapt, and author what they need.

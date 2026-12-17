@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-17
-generated: 2026-12-17T22:20:52
-generated_from: HEAD@d1c48fd
-coverage: 472
+generated: 2026-12-17T23:26:54
+generated_from: HEAD@39ea19c
+coverage: 482
 framework_version: 3.59.1
 ---
 
@@ -580,6 +580,7 @@ framework_version: 3.59.1
 - cue-at-creation-2026-12-12 --references--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - cue-at-creation-2026-12-12 --informs--> change-reconciliation-specification
 - cue-belief-revision-specification-2026-12-13 --subject--> belief-revision-specification
+- cue-belief-revision-specification-2026-12-17 --subject--> belief-revision-specification
 - cue-carrier --references--> an-owed-act-is-not-a-false-fact
 - cue-carrier --implements--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - cue-carrier --references--> the-verdict-is-asked-where-the-change-lands-2026-10-05
@@ -593,8 +594,10 @@ framework_version: 3.59.1
 - cue-consequence-is-recoverable-only-in-retrospect-2026-12-16 --subject--> consequence-is-recoverable-only-in-retrospect
 - cue-domain-refresh-specification-2026-12-13 --subject--> domain-refresh-specification
 - cue-domain-refresh-specification-2026-12-16 --subject--> domain-refresh-specification
+- cue-domain-refresh-specification-2026-12-17 --subject--> domain-refresh-specification
 - cue-domain-specification-guide-2026-12-13 --subject--> domain-specification-guide
 - cue-domain-specification-guide-2026-12-16 --subject--> domain-specification-guide
+- cue-domain-specification-guide-2026-12-17 --subject--> domain-specification-guide
 - cue-estate-mechanics-guide-2026-12-13 --subject--> estate-mechanics-guide
 - cue-first-hour-guide-2026-12-13 --subject--> first-hour-guide
 - cue-framework-discovery-specification-2026-12-13 --subject--> framework-discovery-specification
@@ -603,14 +606,19 @@ framework_version: 3.59.1
 - cue-framework-map-2026-12-16 --subject--> framework-map
 - cue-git-workflow-specification-2026-12-13 --subject--> git-workflow-specification
 - cue-git-workflow-specification-2026-12-16 --subject--> git-workflow-specification
+- cue-git-workflow-specification-2026-12-17 --subject--> git-workflow-specification
 - cue-glossary-2026-12-13 --subject--> glossary
 - cue-glossary-2026-12-16 --subject--> glossary
+- cue-glossary-2026-12-17 --subject--> glossary
 - cue-interface-specification-2026-12-13 --subject--> interface-specification
 - cue-limitations-guide-2026-12-13 --subject--> limitations-guide
 - cue-llm-driven-systems-manifesto-2026-12-13 --subject--> llm-driven-systems-manifesto
 - cue-llm-driven-systems-manifesto-2026-12-16 --subject--> llm-driven-systems-manifesto
+- cue-llm-driven-systems-manifesto-2026-12-17 --subject--> llm-driven-systems-manifesto
+- cue-operator-guide-2026-12-17 --subject--> operator-guide
 - cue-orchestration-specification-2026-12-13 --subject--> orchestration-specification
 - cue-orchestration-specification-2026-12-16 --subject--> orchestration-specification
+- cue-orchestration-specification-2026-12-17 --subject--> orchestration-specification
 - cue-peer-loops-2026-12-07 --subject--> peer-loops
 - cue-read-thing-specification-2026-12-13 --subject--> read-thing-specification
 - cue-read-thing-specification-2026-12-16 --subject--> read-thing-specification
@@ -619,6 +627,7 @@ framework_version: 3.59.1
 - cue-scalability-guide-2026-12-13 --subject--> scalability-guide
 - cue-session-memory-specification-2026-12-13 --subject--> session-memory-specification
 - cue-session-memory-specification-2026-12-16 --subject--> session-memory-specification
+- cue-session-memory-specification-2026-12-17 --subject--> session-memory-specification
 - cue-standing-watch-specification-2026-12-17 --subject--> standing-watch-specification
 - cue-substrate-native-a2a-2026-12-07 --subject--> substrate-native-a2a
 - cue-the-substrate-carries-no-skills-2026-12-16-2026-12-17 --subject--> the-substrate-carries-no-skills-2026-12-16
@@ -626,6 +635,7 @@ framework_version: 3.59.1
 - cue-thing-specification-2026-12-11-decision-in-force --subject--> thing-specification
 - cue-thing-specification-2026-12-13 --subject--> thing-specification
 - cue-thing-specification-2026-12-16 --subject--> thing-specification
+- cue-thing-specification-2026-12-17 --subject--> thing-specification
 - cue-toolbox-2026-12-13 --subject--> toolbox
 - cue-toolbox-2026-12-16 --subject--> toolbox
 - cue-toolbox-2026-12-17 --subject--> toolbox
