@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-17
-generated: 2026-12-17T16:57:38
-generated_from: HEAD@7eed39c
-coverage: 470
+generated: 2026-12-17T22:20:52
+generated_from: HEAD@d1c48fd
+coverage: 472
 framework_version: 3.59.1
 ---
 
@@ -621,6 +621,7 @@ framework_version: 3.59.1
 - cue-session-memory-specification-2026-12-16 --subject--> session-memory-specification
 - cue-standing-watch-specification-2026-12-17 --subject--> standing-watch-specification
 - cue-substrate-native-a2a-2026-12-07 --subject--> substrate-native-a2a
+- cue-the-substrate-carries-no-skills-2026-12-16-2026-12-17 --subject--> the-substrate-carries-no-skills-2026-12-16
 - cue-thing-specification-2026-12-11 --subject--> thing-specification
 - cue-thing-specification-2026-12-11-decision-in-force --subject--> thing-specification
 - cue-thing-specification-2026-12-13 --subject--> thing-specification
@@ -1712,6 +1713,8 @@ framework_version: 3.59.1
 - the-first-retrospective-is-the-one-the-floor-cannot-chase --extends--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
 - the-first-retrospective-is-the-one-the-floor-cannot-chase --complements--> a-uniform-answer-is-a-dead-judgment
 - the-first-retrospective-is-the-one-the-floor-cannot-chase --supports--> existence-is-not-currency
+- the-framework-ships-skills-for-its-own-operations-2026-12-17 --supersedes--> the-substrate-carries-no-skills-2026-12-16
+- the-framework-ships-skills-for-its-own-operations-2026-12-17 --informs--> skills-as-skills
 - the-gate-is-git-the-harness-is-convenience-2026-12-02 --informs--> conformance-roadmap
 - the-gate-is-git-the-harness-is-convenience-2026-12-02 --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - the-gate-is-git-the-harness-is-convenience-2026-12-02 --references--> the-verdict-is-asked-where-the-change-lands-2026-10-05
@@ -1810,6 +1813,7 @@ framework_version: 3.59.1
 - the-seat --references--> a-ring-is-calibrated-on-the-healthy-rhythm-not-the-failures
 - the-session-gate-has-no-human-committer --informs--> validate-thing-specification
 - the-session-gate-has-no-human-committer --informs--> the-substrate-picks-no-surface-2026-11-10
+- the-substrate-carries-no-skills-2026-12-16 --superseded-by--> the-framework-ships-skills-for-its-own-operations-2026-12-17
 - the-substrate-carries-no-skills-2026-12-16 --informs--> skills-as-skills
 - the-substrate-is-a-discipline-prosthesis --informs--> llm-driven-systems-manifesto
 - the-substrate-is-a-discipline-prosthesis --complements--> expertise-is-an-output-not-a-prerequisite

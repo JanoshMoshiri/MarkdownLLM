@@ -1,7 +1,7 @@
 ---
 id: the-substrate-carries-no-skills-2026-12-16
 type: decision
-status: made
+status: superseded
 version: 1.0
 created: 2026-12-16
 session: 2026-12-16
@@ -13,6 +13,9 @@ informed_by:
   - id: skills-as-skills
     commit: 1af9745517a84538f39367cb75d7e667c6110ac5
 linked_things:
+  - id: the-framework-ships-skills-for-its-own-operations-2026-12-17
+    relation: superseded-by
+    notes: "Superseded 2026-12-17 for the framework's own operations; still holds for workspace procedures."
   - id: skills-as-skills
     relation: informs
     notes: "Reverses the plan's section 'Should the framework root have skills? Yes' and closes its deferred 'root's first skills' item."

@@ -3,10 +3,10 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-12-16
-generated: 2026-12-16T15:48:51
-generated_from: HEAD@9c91c44
-coverage: 156
+created: 2026-12-17
+generated: 2026-12-17T22:18:36
+generated_from: HEAD@d1c48fd
+coverage: 157
 framework_version: 3.59.1
 ---
 
@@ -585,6 +585,9 @@ framework_version: 3.59.1
 - a-ring-is-calibrated-on-the-healthy-rhythm-not-the-failures (derived-from)
 - peer-loops (pinned @ef7215d2186a844beabef705300a7cb0e6c5a015)
 - review-peer-agent-loops-field-research-2026-11-10-workspace-2 (pinned @ef7215d2186a844beabef705300a7cb0e6c5a015)
+
+## the-substrate-carries-no-skills-2026-12-16
+- the-framework-ships-skills-for-its-own-operations-2026-12-17 (pinned @c3c8082583d87a45bbf42669692582eb9bc06ec2)
 
 ## the-substrate-is-a-discipline-prosthesis
 - operating-scope-promotion (pinned @604dfc4)

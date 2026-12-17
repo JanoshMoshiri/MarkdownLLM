@@ -3,9 +3,9 @@ id: framework-triggers-index
 type: index
 status: live
 index_of: triggers
-created: 2026-12-16
-generated: 2026-12-16T15:48:51
-generated_from: HEAD@9c91c44
+created: 2026-12-17
+generated: 2026-12-17T22:18:35
+generated_from: HEAD@d1c48fd
 coverage: 4
 framework_version: 3.59.1
 ---
