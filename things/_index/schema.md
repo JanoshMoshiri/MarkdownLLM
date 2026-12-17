@@ -3,10 +3,10 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-16
-generated: 2026-12-16T15:48:51
-generated_from: HEAD@9c91c44
-coverage: 466
+created: 2026-12-17
+generated: 2026-12-17T16:04:54
+generated_from: HEAD@88d6186
+coverage: 468
 framework_version: 3.59.1
 ---
 
@@ -14,13 +14,13 @@ framework_version: 3.59.1
 
 | field | things using it |
 |---|---|
-| id | 466 |
-| type | 466 |
-| status | 466 |
-| created | 466 |
+| id | 468 |
+| type | 468 |
+| status | 468 |
+| created | 468 |
 | linked_things | 414 |
-| version | 402 |
-| tags | 372 |
+| version | 404 |
+| tags | 374 |
 | origin | 248 |
 | session | 230 |
 | confidence | 221 |
@@ -31,11 +31,11 @@ framework_version: 3.59.1
 | exposed | 67 |
 | decided_by | 62 |
 | priority | 59 |
-| subject | 43 |
-| raised_at | 43 |
-| raised_by | 43 |
-| verdict | 43 |
-| verdict_reason | 43 |
+| subject | 45 |
+| raised_at | 45 |
+| raised_by | 45 |
+| verdict | 45 |
+| verdict_reason | 45 |
 | promoted_to | 37 |
 | settles_when | 36 |
 | authorship | 29 |

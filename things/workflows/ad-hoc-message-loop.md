@@ -92,8 +92,9 @@ in Claude Code as a background command through `/watch`, which arms
 `mdllm watch` for the clone's declared seat (the role defaults to it) and
 which Claude Code keeps running across turns and re-invokes the agent on
 when it exits — with the woken ticket's body in the exit output, so the
-message arrives with the wake; a seat in Codex bound to its session as the
-operator directs. Arming is the operator's act: the watch runs when told
+message arrives with the wake; a seat in Codex as a detached watcher that
+queues a resume turn in its own thread on exit (the Codex row there).
+Arming is the operator's act: the watch runs when told
 to, and nothing nags that it is not running. A blocking watch inside a bounded tool call dies
 at the tool's timeout and is not a binding — the earlier wording here told
 a seat without an adapter to do exactly that, and the record of 2026-10-11

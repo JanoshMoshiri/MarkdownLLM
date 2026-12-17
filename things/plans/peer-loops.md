@@ -534,6 +534,16 @@ a starved machine. The start card in Phase 2 says which to use. The
 resume loop returns only if a session-bound Codex watch is seen to drop
 on a machine that is not starved.
 
+*2026-12-17: the resume loop is back, in a different shape and by the
+operator's ruling, not by a dropped watch.* On 2026-12-16 a Codex seat
+asked to bind its watch to the session built a detached watcher that runs
+`mdllm watch` and, on exit, queues a resume turn in its own thread
+(`codex queue --thread <id> --resume`) — a resume loop driven by the wake,
+not by a schedule, so the heartbeat failure above does not apply. The
+operator ruled the foreground watch out ("we don't want that") and had the
+binding written into `standing-watch.md` → Harness bindings, Codex row,
+where its evidence and faults are recorded.
+
 One more piece is named and not built: a floor check that reports a
 spoke addressing a spoke in a star run. It waits for the Phase 2 lane to
 show the written rule being skipped.

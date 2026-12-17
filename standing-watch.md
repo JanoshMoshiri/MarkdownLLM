@@ -2,7 +2,7 @@
 id: standing-watch-specification
 type: specification
 status: draft
-version: 0.14
+version: 0.15
 created: 2026-09-21
 linked_things:
   - id: a2a-conversations-run-on-their-own-branch-2026-10-09
@@ -233,7 +233,7 @@ not an automatic wake", three times in one day. What each harness has:
 |---|---|---|
 | Hermes | `terminal(background=true, notify=true)`: a background process whose exit starts a new turn in the chat. Cron delivery is outbound and starts nothing; attaching to a session mirrors text and starts nothing. | Evidenced in the live workspace since 2026-09-18; its host expires the process every 30 minutes, which is why state persists across restarts (decision 4). |
 | Claude Code | The watch runs as a **background** Bash command: the harness keeps it running across turns and re-invokes the agent with its output when it exits. `/watch <role> <definition> [run]` (`templates/commands/watch.md`, projected beside `/orient`) arms it that way and says what to do on each exit code. An exit that lands while the agent is mid-turn reaches it at its next tool boundary — the steer a note is meant to be; idle, it starts a turn. A detached process can instead post into the session's inbox socket (`CLAUDE_CODE_MESSAGING_SOCKET`), which starts a turn when the session is idle. | Binding recorded 2026-10-30; the live round trip with no human relay is still owed (`substrate-native-a2a` Phase 4 and Phase 7). |
-| Codex | Operator-relayed: told to run the watch and bind it to the session, the session holds the blocking watch and rises on its exit. | Relayed evidence only; the plan's measurement of how long the session holds it is still owed. |
+| Codex | The watch runs as a **detached background process** the session launches itself — never as a blocking command held in its own turn. A hidden process runs the ordinary `mdllm watch`; on exit 0 it runs `codex queue --thread <this session's thread id> --resume` with a ready-made prompt, which starts a new turn in the same thread. A PID file keeps one watcher per session, and the agent re-arms it at the end of every turn it acts in, because the process ends when it fires. Because one wake has arrived twice, a woken turn re-reads the ticket's or run's status before acting and does nothing if the turn is no longer its own. The earlier binding — the session holding the blocking watch in the foreground and rising on its exit — is retired: it kept the session in a spinning turn, needed the operator to keep it going, and dies at any bounded tool timeout (the first rule below). | Evidenced 2026-12-16 to 2026-12-17 on one Windows machine: ten wakes delivered with no human relay, thirteen arms and re-arms, pickup latency unchanged (median 3 minutes, against 2 before). Faults on record: one wake delivered twice; one hand-back not acted on for about three hours, cause not yet traced. The agent worked the binding out itself when asked to bind the watch to the session; its script lived only in that thread's temp folder. A projected command — Codex's equivalent of `/watch` — is still owed, so until it lands a new Codex session arms the watch from this row. |
 
 Two rules hold across all three. **Never hold the watch as a blocking
 command inside a bounded tool call**: it dies at the tool's timeout and the
@@ -251,7 +251,9 @@ session, no way for an outside event to start a turn in a local Codex
 session, a scheduled Hermes job that can decline to wake, and an OpenClaw
 wake endpoint. A row above changes when its `peer-loops` phase has tried
 it, never on the documentation's word: the same reading was wrong about
-one Codex feature on the machine it was checked against.*
+one Codex feature on the machine it was checked against. It was wrong
+about this one too: `codex queue --thread <id> --resume` starts a turn in a
+local Codex session from outside it (the Codex row, evidenced 2026-12-16).*
 
 ## The Five Inherited Decisions
 
@@ -536,9 +538,10 @@ to hold the blocking watch as a command inside its own turn; in a harness
 with a bounded tool call that command dies at the timeout, and the record of
 2026-10-11 shows the turn then arriving unseen. Arm the watch the way the
 harness rises — a background command in Claude Code, a notifying background
-terminal in Hermes — and let the stall ring be the backstop. Whether a given
-harness holds a blocking command long enough remains an execution fact, not
-a claim; Phase 7 of `substrate-native-a2a` still owes Codex's number.
+terminal in Hermes, a detached watcher that queues a resume turn in Codex —
+and let the stall ring be the backstop. No harness on record now needs a
+blocking command held inside a turn, so how long one would survive is no
+longer a number this spec waits on.
 
 ## Division of Labour: Floor vs Agent
 

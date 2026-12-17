@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-16
-generated: 2026-12-16T15:48:51
-generated_from: HEAD@9c91c44
-coverage: 466
+created: 2026-12-17
+generated: 2026-12-17T16:04:59
+generated_from: HEAD@88d6186
+coverage: 468
 framework_version: 3.59.1
 ---
 
@@ -564,6 +564,7 @@ framework_version: 3.59.1
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --references--> eval-cycle
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --informs--> evidence-and-eval-backlog
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --informs--> peer-loops
+- cue-ad-hoc-message-loop-2026-12-17 --subject--> ad-hoc-message-loop
 - cue-at-creation --extends--> change-reconciliation-specification
 - cue-at-creation --references--> unattended-cue-carrier-2026-09-12
 - cue-at-creation --implements--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
@@ -616,6 +617,7 @@ framework_version: 3.59.1
 - cue-scalability-guide-2026-12-13 --subject--> scalability-guide
 - cue-session-memory-specification-2026-12-13 --subject--> session-memory-specification
 - cue-session-memory-specification-2026-12-16 --subject--> session-memory-specification
+- cue-standing-watch-specification-2026-12-17 --subject--> standing-watch-specification
 - cue-substrate-native-a2a-2026-12-07 --subject--> substrate-native-a2a
 - cue-thing-specification-2026-12-11 --subject--> thing-specification
 - cue-thing-specification-2026-12-11-decision-in-force --subject--> thing-specification
