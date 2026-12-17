@@ -236,10 +236,11 @@ in its choice UI when available, with the option to defer. Ask Codex to
 orient, end the session, or run a retrospective to invoke the same rituals
 that Claude Code exposes as slash commands.
 
-The shared `mdllm watch` command can still read and deliver a wake in Codex.
-Claude Code's `/watch` binding starts a new turn on background exit. Codex
-background hooks deliver output to an active or subsequent user turn. A
-Codex session still needs a turn to receive the watch result.
+In a local Codex workspace, send `/watch <role> <definition> [run]` or select
+`$mdllm-watch`. The detached launcher queues a resume turn in the same
+thread when the native watch rings. The resumed turn checks the ticket's
+current status before acting. See [Harness bindings](../standing-watch.md#harness-bindings--what-rises-on-exit-0)
+for the installation paths.
 
 Codex's lifecycle projection is verified on Codex CLI 0.147.0 / Windows 11,
 and the Desktop managed shell has separate root and directly opened nested

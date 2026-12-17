@@ -41,10 +41,17 @@ output. Read the exit code before anything else:
 
 | Exit | Meaning | What you do |
 |---|---|---|
-| `0` | Your turn: a thing moved to a stage this role acts at, a note landed on one you hold (`a note landed on …` — reread it, the turn did not move), or your own turn never left | Take the turn as the loop definition says (for a ticket the wake prints its last turns, the message and the rule: replace the body, never append) — read the thing **at the remote head**, do the work, move the token, commit, publish — then **re-arm** with the same command, in the background, before ending the turn |
-| `3` | Another instance of this role is already watching | Nothing. The other instance is the watch |
-| `1` | A poll failed in `--once` mode | Report the line; re-arm |
-| `2` | Refused to arm | Fix the declaration it names; do not retry blindly |
+| `0` | Your turn, a note on one you hold, or your own turn never left | Verify current ownership, follow the loop definition, and re-arm the same scope in the background before ending. Replace a ticket body on hand-back, never append. Commit and publish under the workspace's authority. |
+| `1` | A poll failed in `--once` mode | Report the line and re-arm. No work turn. |
+| `2` | Refused to arm | Fix the declaration it names before retrying. No work turn. |
+| `3` | Another instance is already watching | Leave the existing watch running. |
+| `4` | The remote head failed the floor | Report `FLOOR REFUSED` and re-arm. The publisher owes the fix. No work turn. |
+
+Check the current ticket status or run cursor and its governing actor
+before acting on exit 0. If the seat no longer owns the turn or the event
+was already handled, leave the record alone and ensure the watch is armed.
+For an unpublished-turn wake, check the remote first, then verify the
+outstanding local commit belongs to this seat before handling publication.
 
 A `not your turn [role]` line means the checkout holds another party's
 unpublished commit: say so to the operator and leave it; the watch stays
@@ -52,9 +59,7 @@ armed. A `WATCHER BLIND` line is a finding, not quiet: report it.
 
 ## What this never does
 
-It never advances a turn, never merges, and never grants authority: a wake
+It never advances a turn, never merges, and never grants authority. A wake
 is a doorbell, and the ticket or thing it rang for carries a request, never
 an approval. The irreversible still goes to the human seat. Never substitute
-a scheduled heartbeat for the watch (`standing-watch.md` → What This
-Refuses: the one tried hung once and blocked every run for twenty-three
-hours).
+a scheduled heartbeat for the watch.

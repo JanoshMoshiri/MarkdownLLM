@@ -44,6 +44,10 @@ git:
 > network/filesystem approval and rerun the exact wrapper command. A sandbox
 > denial is not evidence that the repository's Git credentials are invalid.
 
+**Codex watch.** On `/watch <role> <definition> [run]` or a native watcher
+resume turn, load `[framework-root]/.agents/skills/mdllm-watch/SKILL.md`.
+Where installed locally, the skill is also selectable as `$mdllm-watch`.
+
 ## What This System Does
 
 [1-2 sentences: the vision and primary capability of this domain]

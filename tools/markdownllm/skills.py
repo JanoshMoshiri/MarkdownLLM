@@ -488,7 +488,10 @@ def shortcut_projection(root: Path) -> dict[str, bytes]:
         if not isinstance(adapter, ShortcutPort):
             continue
         for relpath, src in adapter.shortcut_sources(templates).items():
-            if not (root / relpath).parent.is_dir():
+            installed = (root / relpath).parent.is_dir()
+            if name == "codex":
+                installed = installed or (root / ".codex" / "hooks.json").is_file()
+            if not installed:
                 continue
             out[relpath] = _render_shortcut(
                 Path(src).read_text(encoding="utf-8"), root, templates)
@@ -568,6 +571,7 @@ def sync_skills(root: Path, check: bool = False) -> SyncReport:
         if check:
             report.stale.append(relpath)
         else:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
             report.written.append(relpath)
     if _framework_templates(root) is None:

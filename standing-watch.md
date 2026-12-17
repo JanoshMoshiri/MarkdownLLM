@@ -2,7 +2,7 @@
 id: standing-watch-specification
 type: specification
 status: draft
-version: 0.16
+version: 0.17
 created: 2026-09-21
 linked_things:
   - id: a2a-conversations-run-on-their-own-branch-2026-10-09
@@ -236,7 +236,7 @@ not an automatic wake", three times in one day. What each harness has:
 |---|---|---|
 | Hermes | `terminal(background=true, notify=true)`: a background process whose exit starts a new turn in the chat. Cron delivery is outbound and starts nothing; attaching to a session mirrors text and starts nothing. | Evidenced in the live workspace since 2026-09-18; its host expires the process every 30 minutes, which is why state persists across restarts (decision 4). |
 | Claude Code | The watch runs as a **background** Bash command: the harness keeps it running across turns and re-invokes the agent with its output when it exits. `/watch <role> <definition> [run]` (`templates/commands/watch.md`, projected beside `/orient`) arms it that way and says what to do on each exit code. An exit that lands while the agent is mid-turn reaches it at its next tool boundary — the steer a note is meant to be; idle, it starts a turn. A detached process can instead post into the session's inbox socket (`CLAUDE_CODE_MESSAGING_SOCKET`), which starts a turn when the session is idle. | Binding recorded 2026-10-30; the live round trip with no human relay is still owed (`substrate-native-a2a` Phase 4 and Phase 7). |
-| Codex | The watch runs as a **detached background process** the session launches itself — never as a blocking command held in its own turn. A hidden process runs the ordinary `mdllm watch`; on exit 0 it runs `codex queue --thread <this session's thread id> --resume` with a ready-made prompt, which starts a new turn in the same thread. A PID file keeps one watcher per session, and the agent re-arms it at the end of every turn it acts in, because the process ends when it fires. A wake can arrive twice, so a woken turn re-reads the ticket's or run's status before acting and does nothing if the turn is no longer its own. The foreground blocking watch is retired. | Evidenced since 2026-12-16 on one machine (`evidence/codex-session-bound-watch-2026-12-16.md`). No projected command yet — Codex's `/watch` is owed. |
+| Codex | Send `/watch <role> <definition> [run]` in a MarkdownLLM Codex session, or select `$mdllm-watch`. The [Codex watch skill](.agents/skills/mdllm-watch/SKILL.md) owns re-arming and the fresh status check after every wake. Its [launcher](tools/codex-watch.py) detaches the native watcher and queues a resume turn in the same thread on exit 0. | The original binding was evidenced on Windows (`evidence/codex-session-bound-watch-2026-12-16.md`). New Codex workspaces receive the skill through scaffold. Existing workspaces with the Codex adapter can project it with `mdllm skills sync .`. |
 
 Two rules hold across all three. **Never hold the watch as a blocking
 command inside a bounded tool call**: it dies at the tool's timeout and the

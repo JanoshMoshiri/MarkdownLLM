@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-17
-generated: 2026-12-17T16:20:25
-generated_from: HEAD@d082dee
-coverage: 469
+generated: 2026-12-17T16:57:38
+generated_from: HEAD@7eed39c
+coverage: 470
 framework_version: 3.59.1
 ---
 
@@ -627,6 +627,7 @@ framework_version: 3.59.1
 - cue-thing-specification-2026-12-16 --subject--> thing-specification
 - cue-toolbox-2026-12-13 --subject--> toolbox
 - cue-toolbox-2026-12-16 --subject--> toolbox
+- cue-toolbox-2026-12-17 --subject--> toolbox
 - cue-validate-thing-specification-2026-12-13 --subject--> validate-thing-specification
 - cue-validate-thing-specification-2026-12-16 --subject--> validate-thing-specification
 - cue-workflow-state-specification-2026-12-13 --subject--> workflow-state-specification
