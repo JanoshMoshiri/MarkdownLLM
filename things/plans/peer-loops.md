@@ -542,7 +542,8 @@ asked to bind its watch to the session built a detached watcher that runs
 not by a schedule, so the heartbeat failure above does not apply. The
 operator ruled the foreground watch out ("we don't want that") and had the
 binding written into `standing-watch.md` → Harness bindings, Codex row,
-where its evidence and faults are recorded.
+with the evidence and faults in
+`evidence/codex-session-bound-watch-2026-12-16.md`.
 
 One more piece is named and not built: a floor check that reports a
 spoke addressing a spoke in a star run. It waits for the Phase 2 lane to

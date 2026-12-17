@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-17
-generated: 2026-12-17T16:04:59
-generated_from: HEAD@88d6186
-coverage: 468
+generated: 2026-12-17T16:20:25
+generated_from: HEAD@d082dee
+coverage: 469
 framework_version: 3.59.1
 ---
 
@@ -440,6 +440,8 @@ framework_version: 3.59.1
 - codex-phase6-post-6r-acceptance-2026-08-16 --supports--> the-harness-bound-path-is-the-least-tested-path
 - codex-port-challenge-2026-08-11 --documents--> vendor-harness-adapter-foundation
 - codex-port-challenge-2026-08-11 --implements--> portability-claims-need-execution-tests
+- codex-session-bound-watch-2026-12-16 --informs--> standing-watch-specification
+- codex-session-bound-watch-2026-12-16 --informs--> peer-loops
 - codex-substrate-review-response-2026-08-20 --derived-from--> independent-substrate-review-2026-08-20-codex
 - codex-substrate-review-response-2026-08-20 --references--> substrate-review-phase0-disposition-2026-08-20
 - codex-substrate-review-response-2026-08-20 --references--> substrate-review-implementation-evidence-2026-08-20
@@ -1617,6 +1619,7 @@ framework_version: 3.59.1
 - standing-watch-specification --references--> an-agent-in-a-loop-optimises-the-loop-not-the-goal
 - standing-watch-specification --informs--> a-mechanism-fails-at-its-seams-not-in-its-body
 - standing-watch-specification --informs--> a-filter-is-a-missing-instance
+- standing-watch-specification --references--> codex-session-bound-watch-2026-12-16
 - standing-watch-specification --informs--> mesh-safety-is-the-floor-not-the-topology
 - structural-pointers-need-reverse-edge-indexing --informs--> change-reconciliation-specification
 - structural-pointers-need-reverse-edge-indexing --informs--> derived-index-specification
