@@ -20,6 +20,19 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+## [3.60.0] - 2026-12-18
+
+**The framework ships its own operations as skills.** Every workspace is now born with eight framework skills, and `mdllm refresh` keeps them current: `orient`, `end-session` (including the reckoning close), `retrospective`, `board`, `done-flow`, `walk-cue`, `refresh` and `mdllm-a2a`. They are standard Agent Skills, unprefixed so they type as `/orient` or `/end-session`, projected by `mdllm skills sync` into every harness's own skill folder. The ruling is `the-framework-ships-skills-for-its-own-operations-2026-12-17`; it supersedes `the-substrate-carries-no-skills-2026-12-16`.
+
+- **Managed, never clobbered.** Refresh installs missing framework skills and updates a copy only when it exactly matches a version the framework wrote. A hand-edited copy, or a workspace's own skill under a shipped name, is left alone and reported as a clash.
+- **`mdllm-a2a`** is agent-to-agent turns between seats, across machines, through git, with no server and no MCP. It is not Google's Agent2Agent protocol. It absorbs the Claude Code `/watch` command, the Codex watch skill (the detached watcher that queues a resume turn on the Codex thread, standing-watch 0.15) and the ticket turn.
+- **The bound prompts move into their skills.** The ritual prompts become `references/` of `orient`, `end-session` and `retrospective`; `orient` runs `session-start` itself, so one skill body serves every harness. `dispatch-loop` and `cascade-completion` stay in `templates/prompts/`.
+- **The old forms retire.** `templates/commands/`, the Copilot prompt twins and the root Codex watch skill are removed; sync prunes old projected copies only when it can prove it wrote them. `mdllm skills add` is gone; refresh covers it.
+
+**`standing-watch.md` moves to `evolving`** (0.18): the 2026-11-30 round trip with no relay meets its maturity condition.
+
+**Upgrading a workspace:** refresh. Existing `prompts/` copies are listed, not deleted; workspaces scaffolded on 2026-12-17 carry a Codex watch paragraph in AGENTS.md pointing at a removed path, to delete by hand.
+
 ## [3.59.1] - 2026-12-16
 
 **The irreversible-actions guardrail says less and claims only what holds.** The opening block of AGENTS.md, "A Standing Truth About This Agent", claimed an agent can predict moves but cannot foresee their consequences. The operator reread it and judged it an overclaim: forecasting a consequence is the same kind of reasoning as any other prediction. It is replaced by "Irreversible Actions": forecasts are unchecked, made with partial context, and can be steered by what is read; where a wrong call can be undone, act and check; where it cannot, the decision is the human's; the guidance holds only as far as a mechanism enforces it. The same block is generated into every workspace's AGENTS.md, the manifesto's matching sentence is corrected, and the insight behind it is rewritten as "An Unrecoverable Wrong Call Belongs to the Human" (its id is kept because 37 records cite it).
