@@ -3,10 +3,10 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-12-17
-generated: 2026-12-17T23:27:08
-generated_from: HEAD@39ea19c
-coverage: 158
+created: 2026-12-18
+generated: 2026-12-18T08:48:21
+generated_from: HEAD@3f5639c
+coverage: 157
 framework_version: 3.59.1
 ---
 
@@ -567,18 +567,6 @@ framework_version: 3.59.1
 ## substrate-review-consolidated-remedy-2026-08-20
 - floor-block-requirements-2026-08 (derived-from)
 - floor-sprint-1-scope-2026-08-21 (pinned @1209f646767c16dfff2a36c574095aca3f97a0a1)
-
-## the-framework-ships-skills-for-its-own-operations-2026-12-17
-- cue-belief-revision-specification-2026-12-17 (pinned @39ea19c5f8378f14cd816b98161e747d140eac9b)
-- cue-domain-refresh-specification-2026-12-17 (pinned @39ea19c5f8378f14cd816b98161e747d140eac9b)
-- cue-domain-specification-guide-2026-12-17 (pinned @39ea19c5f8378f14cd816b98161e747d140eac9b)
-- cue-git-workflow-specification-2026-12-17 (pinned @39ea19c5f8378f14cd816b98161e747d140eac9b)
-- cue-glossary-2026-12-17 (pinned @39ea19c5f8378f14cd816b98161e747d140eac9b)
-- cue-llm-driven-systems-manifesto-2026-12-17 (pinned @39ea19c5f8378f14cd816b98161e747d140eac9b)
-- cue-operator-guide-2026-12-17 (pinned @39ea19c5f8378f14cd816b98161e747d140eac9b)
-- cue-orchestration-specification-2026-12-17 (pinned @39ea19c5f8378f14cd816b98161e747d140eac9b)
-- cue-session-memory-specification-2026-12-17 (pinned @39ea19c5f8378f14cd816b98161e747d140eac9b)
-- cue-thing-specification-2026-12-17 (pinned @39ea19c5f8378f14cd816b98161e747d140eac9b)
 
 ## the-onramp-is-the-operators-own-sentence
 - harness-native-onramp-supersedes-desktop (pinned @64774c5b0ece07063b0354957b5009aa2d34fd0d)

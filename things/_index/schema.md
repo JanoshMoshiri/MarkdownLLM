@@ -3,10 +3,10 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-17
-generated: 2026-12-17T23:26:40
-generated_from: HEAD@39ea19c
-coverage: 482
+created: 2026-12-18
+generated: 2026-12-18T08:48:21
+generated_from: HEAD@3f5639c
+coverage: 427
 framework_version: 3.59.1
 ---
 
@@ -14,28 +14,23 @@ framework_version: 3.59.1
 
 | field | things using it |
 |---|---|
-| id | 482 |
-| type | 482 |
-| status | 482 |
-| created | 482 |
-| version | 418 |
+| id | 427 |
+| type | 427 |
+| status | 427 |
+| created | 427 |
 | linked_things | 416 |
-| tags | 388 |
+| version | 363 |
+| tags | 333 |
 | origin | 250 |
 | session | 231 |
 | confidence | 222 |
 | source | 152 |
-| informed_by | 85 |
+| informed_by | 75 |
 | disposition | 69 |
 | disposition_reason | 69 |
 | exposed | 67 |
 | decided_by | 63 |
 | priority | 59 |
-| subject | 57 |
-| raised_at | 57 |
-| raised_by | 57 |
-| verdict | 57 |
-| verdict_reason | 57 |
 | promoted_to | 37 |
 | settles_when | 36 |
 | authorship | 29 |
@@ -58,6 +53,11 @@ framework_version: 3.59.1
 | resolution | 2 |
 | resolved_by | 2 |
 | parties | 2 |
+| subject | 2 |
+| raised_at | 2 |
+| raised_by | 2 |
+| verdict | 2 |
+| verdict_reason | 2 |
 | pattern_type | 2 |
 | demonstrates | 2 |
 | applies_to | 2 |
