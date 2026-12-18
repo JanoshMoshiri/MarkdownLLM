@@ -2,7 +2,7 @@
 id: antigravity-cli-hook-probes-2026-12-18
 type: artifact
 status: evolving
-version: 0.1
+version: 0.2
 created: 2026-12-18
 origin: synthesised
 tags: [antigravity, gemini, agy, windows, execution-evidence, first-hand, hooks, entry-surface, adapter-precondition]
@@ -70,16 +70,40 @@ product's hook guide says the hook does not receive the original result.
 `artifactDirectoryPath` live under `~/.gemini/antigravity-cli/`; the product
 documents `antigravity/` for the 2.0 app and `antigravity-ide/` for the IDE.
 
+## Follow-up round, same day
+
+Same disposable repository and method; each turn was also wall-clocked.
+
+| # | Question | Result | Evidence |
+|---|---|---|---|
+| R1 | Tool names for file writes | Recorded | Create is `write_file` (`Path`, `Content`); edit is `edit_file` (`Path`, `Target`, `Replacement`). |
+| R2 | Wrapper that turns an internal error into `deny` | **Closes the crash case** | The hook raised an error inside `try`; the `catch` emitted `deny`. Commits stayed at 3, and the agent was shown *"PROBE gate unavailable, refusing: simulated gate-runner failure"*. |
+| R3 | Gate that exceeds its timeout | **Fails open** | The hook slept 40 s against a 30 s timeout. The command then ran anyway. It did not land, but only because git itself failed (`index.lock: Permission denied`, cause not identified, not reproduced, no lock left behind), so the gate did not stop it. |
+| R4 | Cost of hooks per turn | ~5 s per turn here | Same `git status` turn: 43.1 s wall with all six hooks on, 38.1 s with them disabled. The tool's own `Duration:` line (16 s on, 24 s off) is the product's command runner, not hook cost. |
+
+Interpreter start-up, measured separately (three runs each): Windows
+PowerShell 5.1 about 0.85 s, PowerShell 7 about 0.95 s, Python about 0.14 s,
+`cmd /c echo` about 0.06 s. A hook launched through PowerShell pays most of a
+second on every event it is registered for.
+
 ## What this establishes for an adapter
 
 - **Context: `SessionStart`.** Clean mapping; capacity is not the constraint.
 - **Feedback: `PostInvocation`, not `PostToolUse`.** `PostToolUse` can only
   replace a result, and an unrecognised key fails silently, so the Claude
   `PostToolUse` pattern does not port.
-- **Gate: `PreToolUse`, advisory only.** It blocks when it runs and answers,
-  and the reason reaches the agent. Any hook failure lets the action through.
-  The git `pre-commit` hook remains the enforcement backstop on this harness,
-  and an adapter's diagnostic line must say the gate is best-effort here.
+- **Gate: `PreToolUse`, best-effort.** It blocks when it runs and answers,
+  and the reason reaches the agent. Wrapping the gate so every internal error
+  becomes an explicit `deny` closes the crash case (R2). A hook that never
+  starts, or overruns its timeout (R3), still lets the action through. The
+  git `pre-commit` hook remains the enforcement backstop on this harness, and
+  an adapter's diagnostic line must say the gate is best-effort here.
+- **Feedback matcher: `write_file|edit_file`.** These are the write tools a
+  post-write reminder keys on (R1).
+- **Launch cheaply, register narrowly.** Hooks cost about 5 s a turn with
+  PowerShell on all six events. Registering only the events a binding needs,
+  with a matcher, and avoiding a PowerShell hop where a direct interpreter
+  call will do, keeps that down.
 - **Entry and skills need no adapter.** `AGENTS.md` and `.agents/skills/` are
   read natively.
 
@@ -87,13 +111,7 @@ documents `antigravity/` for the 2.0 app and `antigravity-ide/` for the IDE.
 
 - Whether the IDE and the 2.0 desktop app read the same workspace
   `hooks.json` as the CLI.
-- The tool names for file writes and edits (only `run_command` was observed),
-  which the feedback matcher needs.
-- Whether a wrapper that turns every internal error into an explicit `deny`
-  closes the crash case. The launcher failing to start at all would still
-  fail open.
-- Per-hook cost. One `git status` call reported `Duration: 18s` and each probe
-  turn took one to two minutes; PowerShell 5.1 start-up on each of up to six
-  events is the suspect, not measured.
+- Why git reported `index.lock: Permission denied` after the timed-out gate
+  (R3). Not reproduced.
 - Whether `CLAUDE.md` is ignored. The model cited `AGENTS.md` directly, but
   this was not tested differentially.
