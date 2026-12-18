@@ -18,6 +18,9 @@ linked_things:
   - id: framework-upward-signal
     relation: references
     notes: "The plan that held this insight's buildable sketch. Folded in here 2026-12-03 and completed: the doctrine constraints, the sketch, the deploy trigger and its open phases now live in this body."
+disposition: keep-active
+disposition_reason: "Promotion is weighed at the retrospective, owed since 2026-10-17 and offered 2026-12-18; not decided at an orient-only close"
+settles_when: 2027-01-08
 ---
 
 # Shared domain failures are a framework signal with no path to the framework

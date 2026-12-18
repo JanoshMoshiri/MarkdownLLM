@@ -16,6 +16,9 @@ linked_things:
   - id: assistant-register
     relation: supports
     notes: "Leg 6 lived the mechanism at small scale — two programs at one anchor, which wins decided by chance — before the estate saw it at harness scale."
+disposition: keep-active
+disposition_reason: "Promotion is weighed at the retrospective, owed since 2026-10-17 and offered 2026-12-18; not decided at an orient-only close"
+settles_when: 2027-01-08
 ---
 
 # A layered harness is a co-author, not a substrate

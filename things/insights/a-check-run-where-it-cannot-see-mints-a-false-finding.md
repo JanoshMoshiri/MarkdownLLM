@@ -19,6 +19,9 @@ linked_things:
   - id: claude-code-cloud-first-session-2026-09-24
     relation: references
     notes: "The second lived instance, by a second mechanism: a shallow clone. Its mechanical half landed the same week as clone_depth."
+disposition: keep-active
+disposition_reason: "Promotion is weighed at the retrospective, owed since 2026-10-17 and offered 2026-12-18; not decided at an orient-only close"
+settles_when: 2027-01-08
 ---
 
 # A check run where it cannot see mints a false finding

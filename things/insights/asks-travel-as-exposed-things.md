@@ -9,7 +9,7 @@ source: both
 confidence: high
 origin: stated
 disposition: keep-active
-disposition_reason: "Standing pattern for upstream requests across the membrane; candidate for promotion into interface.md or provenance.md on second use."
+disposition_reason: "Condition not met: no second use of an ask crossing the membrane as an exposed thing is on record since 2026-08-05; re-read at the retrospective"
 linked_things:
   - id: provenance-specification
     relation: supports
@@ -17,6 +17,7 @@ linked_things:
   - id: vantage-brief-cluster
     relation: derived-from
     notes: "The first full round-trip: a consumer estate's vantage domain exposed a build brief 2026-08-05; the framework pulled it, walked it, and shipped all four asks as v3.27.0 the same day."
+settles_when: 2027-01-08
 ---
 
 # Asks Travel as Exposed Things

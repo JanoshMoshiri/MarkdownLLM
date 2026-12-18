@@ -19,6 +19,9 @@ linked_things:
   - id: emitted-content-is-read-instructed-content-is-economised
     relation: references
     notes: "The 2026-08-18 two-harness evidence that moved this from medium to high: two further grilled sessions, ledgers again, gaps again disjoint."
+disposition: keep-active
+disposition_reason: "Promotion is weighed at the retrospective, owed since 2026-10-17 and offered 2026-12-18; not decided at an orient-only close"
+settles_when: 2027-01-08
 ---
 
 # An honest ledger replicates; full compliance does not

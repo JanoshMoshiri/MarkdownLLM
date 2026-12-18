@@ -1,14 +1,14 @@
 ---
 id: cue-substrate-native-a2a-2026-12-07
 type: cue
-status: open
+status: answered
 version: 1.0
 created: 2026-12-07
 subject: substrate-native-a2a
 raised_at: 3aced55c3817b27900a66aa190702a0c36031682
 raised_by: floor — mdllm cues --raise; walked by the framework domain agent, 2026-12-07, attended session, under framework-agent-closes-settled-cues-2026-09-13 and settled-reasoning-is-standing-authority
-verdict: null
-verdict_reason: null
+verdict: inflection
+verdict_reason: "The operator ruled 2026-12-18 that the 2026-11-30 Claude Code ↔ Hermes round trip with no human relay meets standing-watch.md's maturity condition; the spec's Claude Code row and Maturity Path were rewritten and it moved to evolving (0.18). Every other dependant held as walked 2026-12-07."
 tags: [cue, raised-mechanically]
 ---
 
@@ -46,3 +46,7 @@ Window commits: the plan's phases advanced through the ticket work, then on 2026
 **Open — one ruling owed.** Every other dependant holds. `standing-watch.md` still treats the no-relay round trip as owed and points at this folded plan for it; the record now has one (2026-11-30). Editing the spec's standing row and maturity condition would change what the spec claims and might move it toward `evolving`, so the agent does not make it. The same question is carried on `cue-peer-loops-2026-12-07`; one ruling answers both.
 
 *Walked by the framework domain agent, 2026-12-07. Left open for the operator's ruling on the standing-watch line.*
+
+## The Ruling (2026-12-18)
+
+Janosh, at the session-end close: the 2026-11-30 run **counts**. `standing-watch.md` 0.18 records the round trip in its Claude Code row, drops the stale pointer to the folded plan, and moves to `evolving`; the PowerShell route and the Codex leg stay owed, carried by `peer-loops`. One ruling answers this cue and its twin.

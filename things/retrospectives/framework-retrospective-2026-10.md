@@ -10,8 +10,8 @@ domain: markdownllm-framework
 tags: [retrospective, the-reckoning, the-seat, walk-gate, workflows-emerge, standing-watch, closed-loop, dispatcher, actors]
 triggers:
   - type: time
-    condition: "2026-12-02 reached"
-    action: "Retrospective chase (thirty days from period_end 2026-10-17; retrospective-cadence-is-a-dated-chase-2026-09-13). If things/ moved since 2026-10-17: run the mechanical scans now (index rebuild, mdllm cues, the reckoning's bands and held reasons), offer the ritual as this session's first item, or — unattended — draft it and file the rulings to the seat. If nothing moved: re-date this chase. Either way, the retrospective that answers it disarms this trigger and arms its own."
+    condition: "2026-12-22 reached"
+    action: "Surfaced 2026-12-18 at /orient and the session-end close: things/ had moved, the reckoning's bands were read (55 archived, 71 settled waiting), and the retrospective was offered to the operator, not run. Re-dated once; if no retrospective is on record by this date, offer it as the session's first item. Earlier: Retrospective chase (thirty days from period_end 2026-10-17; retrospective-cadence-is-a-dated-chase-2026-09-13). If things/ moved since 2026-10-17: run the mechanical scans now (index rebuild, mdllm cues, the reckoning's bands and held reasons), offer the ritual as this session's first item, or — unattended — draft it and file the rulings to the seat. If nothing moved: re-date this chase. Either way, the retrospective that answers it disarms this trigger and arms its own."
 linked_things:
   - id: framework-retrospective-2026-09
     relation: references

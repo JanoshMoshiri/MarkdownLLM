@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-18
-generated: 2026-12-18T08:53:24
-generated_from: HEAD@f81c8ee
-coverage: 427
+generated: 2026-12-18T10:05:41
+generated_from: HEAD@2668e05
+coverage: 429
 framework_version: 3.59.1
 ---
 
@@ -14,25 +14,25 @@ framework_version: 3.59.1
 
 | field | things using it |
 |---|---|
-| id | 427 |
-| type | 427 |
-| status | 427 |
-| created | 427 |
+| id | 429 |
+| type | 429 |
+| status | 429 |
+| created | 429 |
 | linked_things | 416 |
-| version | 363 |
-| tags | 333 |
+| version | 365 |
+| tags | 335 |
 | origin | 250 |
 | session | 231 |
 | confidence | 222 |
 | source | 152 |
 | informed_by | 75 |
-| disposition | 68 |
-| disposition_reason | 68 |
+| disposition | 73 |
+| disposition_reason | 73 |
 | exposed | 67 |
 | decided_by | 63 |
 | priority | 59 |
+| settles_when | 41 |
 | promoted_to | 37 |
-| settles_when | 35 |
 | authorship | 29 |
 | completed | 6 |
 | period_start | 6 |
@@ -45,6 +45,11 @@ framework_version: 3.59.1
 | framework_version | 5 |
 | verified | 4 |
 | verified_by | 4 |
+| subject | 4 |
+| raised_at | 4 |
+| raised_by | 4 |
+| verdict | 4 |
+| verdict_reason | 4 |
 | definition | 4 |
 | current_stage | 4 |
 | triggers | 3 |
@@ -53,11 +58,6 @@ framework_version: 3.59.1
 | resolution | 2 |
 | resolved_by | 2 |
 | parties | 2 |
-| subject | 2 |
-| raised_at | 2 |
-| raised_by | 2 |
-| verdict | 2 |
-| verdict_reason | 2 |
 | pattern_type | 2 |
 | demonstrates | 2 |
 | applies_to | 2 |

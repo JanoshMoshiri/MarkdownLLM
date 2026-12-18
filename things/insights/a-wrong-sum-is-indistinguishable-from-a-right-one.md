@@ -19,6 +19,9 @@ linked_things:
   - id: a-check-that-always-fires-teaches-the-operator-to-ignore-it
     relation: complements
     notes: "The opposite failure on the same axis. That one is about noise costing attention; this one is about silence costing correctness. A calculation floor has to satisfy both: quiet when healthy, refusing when uncertain."
+disposition: keep-active
+disposition_reason: "Promotion is weighed at the retrospective, owed since 2026-10-17 and offered 2026-12-18; not decided at an orient-only close"
+settles_when: 2027-01-08
 ---
 
 # A Wrong Sum Is Indistinguishable From A Right One — Which Is Why Arithmetic Refuses

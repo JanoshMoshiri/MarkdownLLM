@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: triggers
 created: 2026-12-18
-generated: 2026-12-18T08:53:18
-generated_from: HEAD@f81c8ee
+generated: 2026-12-18T10:05:36
+generated_from: HEAD@2668e05
 coverage: 3
 framework_version: 3.59.1
 ---
@@ -18,7 +18,7 @@ framework_version: 3.59.1
 
 ## framework-retrospective-2026-10
 - status: complete  due_date: —
-- trigger: type=time, condition=2026-12-02 reached, action=Retrospective chase (thirty days from period_end 2026-10-17; retrospective-cadence-is-a-dated-chase-2026-09-13). If things/ moved since 2026-10-17: run the mechanical scans now (index rebuild, mdllm cues, the reckoning's bands and held reasons), offer the ritual as this session's first item, or — unattended — draft it and file the rulings to the seat. If nothing moved: re-date this chase. Either way, the retrospective that answers it disarms this trigger and arms its own.
+- trigger: type=time, condition=2026-12-22 reached, action=Surfaced 2026-12-18 at /orient and the session-end close: things/ had moved, the reckoning's bands were read (55 archived, 71 settled waiting), and the retrospective was offered to the operator, not run. Re-dated once; if no retrospective is on record by this date, offer it as the session's first item. Earlier: Retrospective chase (thirty days from period_end 2026-10-17; retrospective-cadence-is-a-dated-chase-2026-09-13). If things/ moved since 2026-10-17: run the mechanical scans now (index rebuild, mdllm cues, the reckoning's bands and held reasons), offer the ritual as this session's first item, or — unattended — draft it and file the rulings to the seat. If nothing moved: re-date this chase. Either way, the retrospective that answers it disarms this trigger and arms its own.
 
 ## peer-loops
 - status: in-progress  due_date: —

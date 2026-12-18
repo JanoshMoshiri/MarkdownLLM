@@ -1,8 +1,8 @@
 ---
 id: standing-watch-specification
 type: specification
-status: draft
-version: 0.17
+status: evolving
+version: 0.18
 created: 2026-09-21
 linked_things:
   - id: a2a-conversations-run-on-their-own-branch-2026-10-09
@@ -235,7 +235,7 @@ not an automatic wake", three times in one day. What each harness has:
 | Harness | Binding | Standing |
 |---|---|---|
 | Hermes | `terminal(background=true, notify=true)`: a background process whose exit starts a new turn in the chat. Cron delivery is outbound and starts nothing; attaching to a session mirrors text and starts nothing. | Evidenced in the live workspace since 2026-09-18; its host expires the process every 30 minutes, which is why state persists across restarts (decision 4). |
-| Claude Code | The watch runs as a **background** Bash command: the harness keeps it running across turns and re-invokes the agent with its output when it exits. `/watch <role> <definition> [run]` invokes the framework's `mdllm-a2a` skill (`templates/skills/mdllm-a2a/`, in every workspace since 2026-12-17), which arms it that way and says what to do on each exit code. An exit that lands while the agent is mid-turn reaches it at its next tool boundary — the steer a note is meant to be; idle, it starts a turn. A detached process can instead post into the session's inbox socket (`CLAUDE_CODE_MESSAGING_SOCKET`), which starts a turn when the session is idle. | Binding recorded 2026-10-30; the live round trip with no human relay is still owed (`substrate-native-a2a` Phase 4 and Phase 7). |
+| Claude Code | The watch runs as a **background** Bash command: the harness keeps it running across turns and re-invokes the agent with its output when it exits. `/watch <role> <definition> [run]` invokes the framework's `mdllm-a2a` skill (`templates/skills/mdllm-a2a/`, in every workspace since 2026-12-17), which arms it that way and says what to do on each exit code. An exit that lands while the agent is mid-turn reaches it at its next tool boundary — the steer a note is meant to be; idle, it starts a turn. A detached process can instead post into the session's inbox socket (`CLAUDE_CODE_MESSAGING_SOCKET`), which starts a turn when the session is idle. | Binding recorded 2026-10-30; the live round trip with no human relay is on record since 2026-11-30 — this seat woken by `mdllm watch --exit-on-wake` with no human message between, the peer a Hermes seat, the outbound wake the sender's own SSH call (`peer-loops` → Folded In). |
 | Codex | Send `/watch <role> <definition> [run]` in a MarkdownLLM Codex session, or select `$mdllm-a2a`. The framework's [`mdllm-a2a` skill](templates/skills/mdllm-a2a/SKILL.md) owns arming, re-arming and the fresh status check after every wake. Its [launcher](tools/codex-watch.py) detaches the native watcher and queues a resume turn in the same thread on exit 0. | The original binding was evidenced on Windows (`evidence/codex-session-bound-watch-2026-12-16.md`). Every workspace receives the skill through scaffold, and an existing one through `mdllm refresh`, which also removes the retired `mdllm-watch` copy it can prove it wrote. |
 
 Two rules hold across all three. **Never hold the watch as a blocking
@@ -618,17 +618,20 @@ refusals outlive the plan:
 
 The framework's reserve-but-draft ladder, at its first rung:
 
-1. **`draft` — now.** The command exists (`tools/markdownllm/watch.py`), the
+1. **`draft` — 2026-09-21 to 2026-12-18.** The command exists (`tools/markdownllm/watch.py`), the
    contract above is what it does, the five decisions are carried in it, and
    the scope is built: `--run <id>`, tested against two runs of one loop with
    two reviewers that wake only on their own. The PowerShell route is asserted
    for nothing until a GPT-side instance has been woken through it.
-2. **→ `evolving`** when `substrate-native-a2a` Phase 4 crosses one real
-   writer → reviewer → writer turn through the command with no human relay —
-   or Phase 7 crosses one ticket round trip Claude Code → Codex → Claude
-   Code, which is the same proof on the ad-hoc carrier and discharges the
-   PowerShell-route item with it. A field validated by one turn is not
-   `stable`; it is `evolving`.
+2. **`evolving` — now (2026-12-18).** The condition was written as one
+   real turn through the command with no human relay, named as Claude Code →
+   Codex → Claude Code. The record's 2026-11-30 round trip was Claude Code ↔
+   Hermes, the Claude Code side woken by `mdllm watch --exit-on-wake` with no
+   human message between; the operator ruled on 2026-12-18 that it meets the
+   condition's intent, and the spec moved. What that run did not prove stays
+   owed: the PowerShell route (no GPT-side instance woken through it yet) and
+   the Codex leg with its timeout, carried by `peer-loops`. A field validated
+   by one turn is not `stable`; it is `evolving`.
 3. **The scope landed on 2026-09-22**, one day after it was specified as a
    direction — because the operator ruled the membership edge
    (`run-membership-is-realisation-2026-09-22`) and `workflow-state.md` 0.8
