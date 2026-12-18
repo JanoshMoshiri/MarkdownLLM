@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-18
-generated: 2026-12-18T10:34:08
-generated_from: HEAD@9c9139d
-coverage: 426
+generated: 2026-12-18T20:27:23
+generated_from: HEAD@b529caa
+coverage: 427
 framework_version: 3.60.0
 ---
 
@@ -267,6 +267,7 @@ framework_version: 3.60.0
 - an-owed-act-is-not-a-false-fact --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - an-owed-act-is-not-a-false-fact --references--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
 - an-owed-act-is-not-a-false-fact --informs--> cue-carrier
+- antigravity-cli-hook-probes-2026-12-18 --references--> vendor-harness-adapter-foundation
 - archive-into-git --derived-from--> archive-into-git-evidence-2026-12-10
 - archive-into-git --implements--> a-record-that-only-accumulates-has-no-metabolism
 - archive-into-git --references--> thing-lifecycle-specification
