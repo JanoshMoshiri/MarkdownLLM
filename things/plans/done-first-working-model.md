@@ -1,8 +1,8 @@
 ---
 id: done-first-working-model
 type: plan
-status: in-progress
-version: 0.3
+status: completed
+version: 0.4
 created: 2026-12-16
 priority: high
 tags: [done-file, work-unit, boundaries, hooks, cost, instruction-length]
@@ -88,7 +88,8 @@ pilot's half is read from `mdllm done cost` in the pilot workspace:
 ## Plan
 
 1. [x] This file.
-2. [ ] Agree the test of done with Janosh.
+2. [x] Agree the test of done with Janosh. Not agreed as written: closed
+   instead by his ruling of 2026-12-18 (see Closed).
 3. [x] Distil the research report into `evidence/` without workspace names:
    `evidence/agent-session-and-workflow-practice-2026-12-16.md`.
 4. [x] Measure the instruction lines now (kernel, generated AGENTS.md
@@ -101,7 +102,8 @@ pilot's half is read from `mdllm done cost` in the pilot workspace:
    report in `mdllm done` (`tools/markdownllm/done.py`); the pattern in
    `orchestration.md` → Boundaries Become Mechanisms; the slimming in
    the six kernel blocks, `domain_kernel.py` and the template.
-6. [ ] Release; the pilot adopts it; re-run its benchmark.
+6. [x] Release; the pilot adopts it; re-run its benchmark. Released through
+   3.60.0; the benchmark re-run was not done before close (see Closed).
 
 ## Baseline (before)
 
@@ -210,3 +212,19 @@ mechanism or a kept line.
 5. **Every workspace's managed blocks will drift** on its next refresh (the
    session-start and hooks blocks changed); `mdllm domain-kernel .` per
    workspace fixes it. Release note, or a migration step?
+
+## Closed
+
+Closed by Janosh on 2026-12-18, in the substrate session after the 3.60.0
+release: "I actually think we should set all the done flow to complete.
+Because actually I've had the internal done files set to complete already
+with stuff with codex. I'm happy with that." His acceptance rests on use:
+done files have been run to completion in workspaces with Codex.
+
+What closed without its own evidence, kept here so nothing is lost:
+
+- The proposed test of done was never agreed by `mdllm done agree`; its
+  pilot half (the two-week benchmark re-run against the 2026-12-15
+  baseline) was not run.
+- The five open questions above stay unanswered. None blocks use; any that
+  is felt later gets its own done file.

@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-18
-generated: 2026-12-18T10:18:18
-generated_from: HEAD@cb5a43f
-coverage: 425
+generated: 2026-12-18T10:34:08
+generated_from: HEAD@9c9139d
+coverage: 426
 framework_version: 3.60.0
 ---
 
@@ -587,6 +587,7 @@ framework_version: 3.60.0
 - cue-carrier --extends--> change-reconciliation-specification
 - cue-carrier --implements--> inflection-candidates-are-computable
 - cue-carrier --implements--> feels-automatic-is-persistence-of-the-question
+- cue-done-first-working-model-2026-12-18 --subject--> done-first-working-model
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality
