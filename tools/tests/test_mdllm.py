@@ -1790,15 +1790,17 @@ def _agents_drifted(meta_fm: str) -> str:
     return f"---\n{meta_fm}---\n\n{body}"
 
 
-def test_scaffold_deploys_slash_commands(tmp_path):
+def test_scaffold_deploys_ritual_skills_not_commands(tmp_path):
+    # The rituals ship as framework skills since
+    # the-framework-ships-skills-for-its-own-operations-2026-12-17; the old
+    # command and prompt-file forms are retired.
     _git_repo(tmp_path)
     target = tmp_path / "client-y"
     mdllm.cmd_scaffold(_ns(path=str(target), harness="claude"))
-    assert (target / ".claude" / "commands" / "orient.md").is_file()
-    assert (target / ".claude" / "commands" / "end-session.md").is_file()
-    assert (target / ".claude" / "commands" / "retrospective.md").is_file()
-    assert (target / ".github" / "prompts" / "orient.prompt.md").is_file()
-    assert (target / ".github" / "prompts" / "end-session.prompt.md").is_file()
+    for name in ("orient", "end-session", "retrospective"):
+        assert (target / ".claude" / "skills" / name / "SKILL.md").is_file()
+        assert not (target / ".claude" / "commands" / f"{name}.md").exists()
+    assert not (target / ".github" / "prompts").exists()
 
 
 def test_scaffold_writes_hardened_adapter(tmp_path):

@@ -857,7 +857,7 @@ def test_let_go_is_one_quiet_line_when_nothing_is_found_finished():
 
 
 def test_orient_puts_the_let_go_question_to_the_operator():
-    orient = (Path(__file__).resolve().parents[2] / "templates" / "commands"
-              / "orient.md").read_text(encoding="utf-8")
+    orient = (Path(__file__).resolve().parents[2] / "templates" / "skills"
+              / "orient" / "SKILL.md").read_text(encoding="utf-8")
     assert "OK to let them go?" in orient
     assert "--close" in orient and "--keep" in orient
