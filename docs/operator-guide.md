@@ -423,6 +423,6 @@ and leaves its status here.
 | `explorer-publication-position` | decision | `made` |
 | `explorer-publication-readiness` | plan | `blocked` |
 | `harness-native-onramp-supersedes-desktop` | decision | `made` |
-| `operator-seat-and-harness-native-onramp` | plan | `paused` |
+| `operator-seat-and-harness-native-onramp` | plan | `in-progress` |
 
 <!-- /generated:plan-status -->

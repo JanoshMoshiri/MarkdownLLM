@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: triggers
 created: 2026-12-18
-generated: 2026-12-18T08:48:21
-generated_from: HEAD@3f5639c
-coverage: 4
+generated: 2026-12-18T08:53:18
+generated_from: HEAD@f81c8ee
+coverage: 3
 framework_version: 3.59.1
 ---
 
@@ -19,10 +19,6 @@ framework_version: 3.59.1
 ## framework-retrospective-2026-10
 - status: complete  due_date: —
 - trigger: type=time, condition=2026-12-02 reached, action=Retrospective chase (thirty days from period_end 2026-10-17; retrospective-cadence-is-a-dated-chase-2026-09-13). If things/ moved since 2026-10-17: run the mechanical scans now (index rebuild, mdllm cues, the reckoning's bands and held reasons), offer the ritual as this session's first item, or — unattended — draft it and file the rulings to the seat. If nothing moved: re-date this chase. Either way, the retrospective that answers it disarms this trigger and arms its own.
-
-## operator-seat-and-harness-native-onramp
-- status: paused  due_date: —
-- trigger: type=time, condition=2026-12-14 reached, action=Answered (a) and (c) 2026-12-07 by the operator: onboarding takes the user through the simple one-sentence create, then a couple of lines saying it can be extended; first-hour.md was rewritten to it the same day (plan 1.6). Still ask (b) by this date. Earlier: one chase, merged 2026-12-07 from two triggers that fired on the same date (2026-11-30) and both waited on the operator. Ask in one line, by this date: (a) the operator's ruling, pending since 2026-12-05, on whether onboarding is re-centred on the one-sentence scaffold flow (one plain sentence to an agent, which does the rest) — not decided by any agent; (b) whether the eval backlog has released this plan's slot (the eval programme was ruled to continue on 2026-12-05, continuity-across-surfaces-is-the-purpose-2026-11-23 v1.1); (c) the operator's own account of how scaffolding a workspace goes, which Phase 5 waits on — first-hour.md is not rewritten without it. Earlier, chase (a/c): Asked once more 2026-11-06 at the close; the operator: 'Not now'. Asked again at this date, in one line; first-hour.md is not rewritten without the account. Earlier: Paused with the plan 2026-10-17: the account is still owed, and asked for again when the slot comes back. Earlier: acted 2026-10-08 at the-reckoning Phase 3's close: Phase 5 still has no account recorded, so the operator was asked for it in one line. If none is recorded by this date, ask once more in one line; never rewrite first-hour.md without it. Earlier: answered 2026-09-23: the operator put this arc first (birth arc — onramp, guided scaffold, first-hour rewrite as one piece) ahead of the eval evening. It starts from his own account of how scaffolding a domain actually goes, which he said he would give. If Phase 5 still has no account recorded, ask for it in one line — do not rewrite first-hour.md without it. Earlier, chase (b): Asked 2026-11-06 at the close whether the eval backlog had released the slot; the operator: 'Not yet, keep it paused'. Ask again at this date. Earlier: Answered 2026-10-17 by the operator at the session close: the eval backlog takes the onramp's slot. Neither the Codex cloud route's first-hand record nor Phase 2's silent bootstrap had moved since 2026-09-26; the plan is paused. Ask at this date whether the eval backlog has released the slot. Earlier: re-dated 2026-09-26 after its first answer (onramp first — see Sequencing). Chase: has the Codex cloud route produced a first-hand record, and has Phase 2's silent bootstrap been started for any route? If neither moved, surface the wait plainly and ask whether the eval backlog should take the slot instead.
 
 ## peer-loops
 - status: in-progress  due_date: —

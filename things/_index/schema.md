@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-18
-generated: 2026-12-18T08:48:21
-generated_from: HEAD@3f5639c
+generated: 2026-12-18T08:53:24
+generated_from: HEAD@f81c8ee
 coverage: 427
 framework_version: 3.59.1
 ---
@@ -26,13 +26,13 @@ framework_version: 3.59.1
 | confidence | 222 |
 | source | 152 |
 | informed_by | 75 |
-| disposition | 69 |
-| disposition_reason | 69 |
+| disposition | 68 |
+| disposition_reason | 68 |
 | exposed | 67 |
 | decided_by | 63 |
 | priority | 59 |
 | promoted_to | 37 |
-| settles_when | 36 |
+| settles_when | 35 |
 | authorship | 29 |
 | completed | 6 |
 | period_start | 6 |
@@ -45,9 +45,9 @@ framework_version: 3.59.1
 | framework_version | 5 |
 | verified | 4 |
 | verified_by | 4 |
-| triggers | 4 |
 | definition | 4 |
 | current_stage | 4 |
+| triggers | 3 |
 | stages | 3 |
 | definition_commit | 3 |
 | resolution | 2 |
