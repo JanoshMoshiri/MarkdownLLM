@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-18
-generated: 2026-12-18T10:05:46
-generated_from: HEAD@2668e05
-coverage: 429
+generated: 2026-12-18T10:08:33
+generated_from: HEAD@0f23656
+coverage: 425
 framework_version: 3.59.1
 ---
 
@@ -587,10 +587,6 @@ framework_version: 3.59.1
 - cue-carrier --extends--> change-reconciliation-specification
 - cue-carrier --implements--> inflection-candidates-are-computable
 - cue-carrier --implements--> feels-automatic-is-persistence-of-the-question
-- cue-framework-map-2026-12-18 --subject--> framework-map
-- cue-peer-loops-2026-12-07 --subject--> peer-loops
-- cue-standing-watch-specification-2026-12-18 --subject--> standing-watch-specification
-- cue-substrate-native-a2a-2026-12-07 --subject--> substrate-native-a2a
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality
