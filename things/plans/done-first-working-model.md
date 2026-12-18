@@ -2,7 +2,7 @@
 id: done-first-working-model
 type: plan
 status: in-progress
-version: 0.2
+version: 0.3
 created: 2026-12-16
 priority: high
 tags: [done-file, work-unit, boundaries, hooks, cost, instruction-length]
@@ -94,7 +94,9 @@ pilot's half is read from `mdllm done cost` in the pilot workspace:
 4. [x] Measure the instruction lines now (kernel, generated AGENTS.md
    blocks, templates) — the "before"; see Baseline (before).
 5. [x] Build: convention → guard → reload hook → slimming → cost report.
-   On branch `worktree-agent-aec373301ba251100`, not merged: the
+   Merged into `main` (`3db6cc1`, `cd772ca`) and released in 3.56.0
+   (`c2adb0a`), then carried on through 3.58.0 and 3.59.0 (a yes in chat
+   agrees the test; done-flow as an offered skill): the
    convention in `thing.md` → Done Files; the guard, reload and cost
    report in `mdllm done` (`tools/markdownllm/done.py`); the pattern in
    `orchestration.md` → Boundaries Become Mechanisms; the slimming in
