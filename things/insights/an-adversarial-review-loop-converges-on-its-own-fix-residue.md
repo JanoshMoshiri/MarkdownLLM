@@ -10,7 +10,7 @@ confidence: high
 origin: inferred
 exposed: true
 disposition: keep-active
-disposition_reason: "Dismiss when the mechanical restatement checks (mechanical-coherence-checks-backlog) have landed AND a subsequent post-release cold read returns zero fix-residue-class findings — at that point the claim is absorbed into practice. Until then this is the standing argument against re-running review loops and for the derivation build."
+disposition_reason: "Condition not met: mechanical-coherence-checks-backlog is still in-progress and no post-release cold read has followed it"
 linked_things:
   - id: mechanical-coherence-checks-backlog
     relation: informs
@@ -24,6 +24,7 @@ linked_things:
   - id: coherence-is-a-maintained-rate-not-a-state
     relation: supports
     notes: "The asymptote claim, now with a decay curve: finds 6→7→6→6→7→4→3→3, severity falling faster than count, fix-residue share rising 1/6 → 1/3 → 3/3. Zero is not a reachable state; the rate is what the mechanism must own."
+settles_when: 2027-01-08
 ---
 
 # An adversarial review loop converges on its own fix residue

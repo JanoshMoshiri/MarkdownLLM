@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-18
-generated: 2026-12-18T10:08:33
-generated_from: HEAD@0f23656
+generated: 2026-12-18T10:09:59
+generated_from: HEAD@908bab2
 coverage: 425
 framework_version: 3.59.1
 ---
@@ -31,7 +31,7 @@ framework_version: 3.59.1
 | exposed | 67 |
 | decided_by | 63 |
 | priority | 59 |
-| settles_when | 41 |
+| settles_when | 43 |
 | promoted_to | 37 |
 | authorship | 29 |
 | completed | 6 |

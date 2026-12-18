@@ -11,7 +11,7 @@ origin: inferred
 exposed: true
 tags: [membrane, porch, diagnosis, upward-signal, attribution]
 disposition: keep-active
-disposition_reason: "Dismiss when an upstream-filed ask carries a mechanical ownership trace as part of its shape (the filer names the surface AND the evidence for who authors the fact), so the verification is built in rather than owed by the receiver. Until then this is live at every porch-filed finding."
+disposition_reason: "Condition not met: no porch-filed ask yet carries a mechanical ownership trace in its shape"
 linked_things:
   - id: shared-domain-failures-are-a-framework-signal-without-a-path
     relation: extends
@@ -25,6 +25,7 @@ linked_things:
   - id: a-check-run-where-it-cannot-see-mints-a-false-finding
     relation: complements
     notes: "Same family. That one: a check reporting on what it cannot see. This one: a filer reporting on the only layer it can see — the surface it met — with the owning layer outside its view by construction."
+settles_when: 2027-01-08
 ---
 
 # A consumer's defect report names the surface it met, not the one that owns it
