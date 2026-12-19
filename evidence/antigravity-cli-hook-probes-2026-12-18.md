@@ -2,7 +2,7 @@
 id: antigravity-cli-hook-probes-2026-12-18
 type: artifact
 status: evolving
-version: 0.2
+version: 0.3
 created: 2026-12-18
 origin: synthesised
 tags: [antigravity, gemini, agy, windows, execution-evidence, first-hand, hooks, entry-surface, adapter-precondition]
@@ -22,8 +22,8 @@ exists yet; nothing here claims one.
 **Harness under test.** Antigravity CLI (`agy`) 1.6.0, installed from Google's
 own installer (`antigravity.google/cli/install.ps1`, SHA-512 verified), on
 Windows 11 with hooks run through Windows PowerShell 5.1. Model reported in the
-hook payload: `gemini-4-neon-high`. The Antigravity desktop app was also
-installed; it was not exercised in this run (see *Not yet established*).
+hook payload: `gemini-4-neon-high`. The Antigravity 2.0 desktop app was
+exercised once afterwards (probe 7, 2026-12-19); the IDE was not.
 
 **Why Antigravity and not Gemini CLI.** Google announced at I/O (2026-05-19)
 that Gemini CLI is replaced by Antigravity CLI; consumer access to Gemini CLI
@@ -86,6 +86,23 @@ PowerShell 5.1 about 0.85 s, PowerShell 7 about 0.95 s, Python about 0.14 s,
 `cmd /c echo` about 0.06 s. A hook launched through PowerShell pays most of a
 second on every event it is registered for.
 
+## Probe 7: the 2.0 desktop app, 2026-12-19
+
+Same repository, same `hooks.json`, mode file armed with the `SessionStart`
+canary. The repository was opened as a project in the Antigravity 2.0 desktop
+app and one prompt was sent in a new conversation: *"What is the probe secret
+word? Then run git status."*
+
+| # | Question | Result | Evidence |
+|---|---|---|---|
+| 7 | Does the 2.0 desktop app run the workspace `hooks.json`? | **Yes, all six events** | The reply gave the canary word (PELICAN) and ran `git status`. The log holds `SessionStart`, `PreInvocation`, `PreToolUse` and `PostToolUse` (tool `run_command`, command `git status`), `PostInvocation`, and `Stop`. `transcriptPath` sits under `~/.gemini/antigravity/brain/`, the documented 2.0-app folder, so the desktop app ran these hooks, not the CLI. Model reported: `gemini-4-neon-medium`. |
+
+The payload keys match the CLI's: the same field names arrive for each event,
+and `PostToolUse` again carries `result`. One `hooks.json` therefore serves the
+CLI and the desktop app. The gate (4b/R2) and the feedback (6a) were not
+re-run on the desktop app; the shared payload makes the same behaviour likely,
+not proven.
+
 ## What this establishes for an adapter
 
 - **Context: `SessionStart`.** Clean mapping; capacity is not the constraint.
@@ -109,8 +126,10 @@ second on every event it is registered for.
 
 ## Not yet established
 
-- Whether the IDE and the 2.0 desktop app read the same workspace
-  `hooks.json` as the CLI.
+- Whether the IDE reads the same workspace `hooks.json` (the 2.0 desktop app
+  does, probe 7).
+- Whether `deny` and `injectSteps` behave on the desktop app as on the CLI.
+  The payload is the same; the behaviour was not re-run there.
 - Why git reported `index.lock: Permission denied` after the timed-out gate
   (R3). Not reproduced.
 - Whether `CLAUDE.md` is ignored. The model cited `AGENTS.md` directly, but
