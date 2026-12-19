@@ -321,7 +321,7 @@ flowchart LR
         written outside every repository), board (a seat's work board,
         regenerated from its records and written outside the worktree),
         skills (a byte copy of each workspace skill in every harness's own
-        skill folder, beside the refreshed ritual shortcuts) and
+        skill folder) and
         dispatch-payload, which composes a scheduler tick's launch text from
         the standing dispatch prompt and writes nothing. The division of
         labour is the point - the floor owns mechanical validation, structural,
@@ -472,7 +472,7 @@ flowchart LR
     C46 -->|"archives finished things nothing live references, and restores one, for"| T42
     C39 -.->|"prepares a host-owned checkout under"| T30
     C39 -.->|"assembles the input route defined by"| T31
-    C47 -.->|"copies each skill folder to every harness's own skill folder, and refreshes the ritual shortcuts, for"| T43
+    C47 -.->|"copies each skill folder to every harness's own skill folder, for"| T43
     C48 -->|"holds the agreed test to its agreed commit, keeps run output and reports cost per goal for"| T44
 ```
 

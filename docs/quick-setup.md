@@ -2,7 +2,7 @@
 id: first-hour-guide
 type: guide
 status: evolving
-version: 3.0
+version: 3.1
 created: 2026-06-12
 linked_things:
   - id: operator-guide
@@ -80,7 +80,9 @@ know.
 When it is done it tells you where the new folder is. Open that folder from
 now on. Everything in it is plain text you can read; if something is not how
 you think about the subject, say so and it changes it. Ask "why did you set it
-up this way?" and it shows its working.
+up this way?" and it shows its working. The workspace comes with the
+framework's own skills, so in Claude Code you can type `/orient` at the start of
+a session and `/end-session` at the close (in Codex, `$orient` and `$end-session`).
 
 One thing sets this apart from a notes folder: the record will not let
 anything a later session relies on change silently

@@ -2,7 +2,7 @@
 id: glossary
 type: guide
 status: draft
-version: 1.6
+version: 1.7
 created: 2026-10-18
 tags: [glossary, vocabulary, prior-art, onboarding, positioning]
 linked_things:
@@ -72,6 +72,8 @@ can link a word at its first use (`glossary.md#walk`).
 | <a id="reckoning"></a>**reckoning** | triage with exit rules: every attention item carries a condition under which it is disposed of, and each session end disposes of a quota | GitHub `actions/stale`; GTD's weekly review; MemoryBank's forgetting curve | `session-memory.md` |
 | <a id="insight"></a>**insight** | a retained lesson with an exit rule (promote into a skill, an entry-file rule or a spec, dismiss, or hold with a reason) | a lessons-learned record; Letta's memory block; Hermes's `MEMORY.md` entry | `session-memory.md` |
 | <a id="conflict"></a>**conflict** | a recorded contradiction between two records, open until ruled | AGM belief revision; a TMS contradiction node | `belief-revision.md` |
+| <a id="done-file"></a>**done file** | one finite piece of work kept as one record: what done looks like, a runnable test agreed before the build, a short plan. The agreed test is held to the commit where you agreed it, so it cannot quietly change to fit the result | a definition of done; acceptance tests written first | `thing.md` → Done Files |
+| <a id="archive"></a>**archive** | a finished record nothing live relies on leaves the folder and stays in git, with a register row naming the commit that last held it; one command brings it back | archiving; a Git history lookup | `thing.md` → Archiving |
 | <a id="retrospective"></a>**retrospective** | a periodic review that runs the mechanical scans and produces insights and conflicts | a sprint retrospective; Wikidata's bot-generated constraint reports | `retrospective.md` |
 | <a id="trigger"></a>**trigger** | a declared condition the tool evaluates — a date reached, a status held too long, a dependency finished | org-mode `SCHEDULED`/`DEADLINE`; cron | `trigger-specification.md` |
 | <a id="quarantine"></a>**quarantine** (`origin: external`, `verified`) | ingested content held as unverified until a named person flips it | Wikipedia's FlaggedRevs sighted versions; Karpathy's immutable `raw/` folder | `provenance.md` |
@@ -111,7 +113,7 @@ Three words are not coined and are used in their ordinary sense: **commit**,
 **hook**, **schema**. One is a harness word, not the framework's: **skill** (a
 reusable instruction folder — a workspace skill *is* a standard Agent Skill,
 `skills/<name>/SKILL.md` per agentskills.io, with the framework's fields as
-optional extra frontmatter. The older `*.skill.md` layout did not predate
+optional extra frontmatter. A new workspace arrives with the framework's own eight (`orient`, `end-session`, `retrospective`, `board`, `done-flow`, `walk-cue`, `refresh`, `mdllm-a2a`), which `mdllm refresh` keeps current. The older `*.skill.md` layout did not predate
 the standard: the framework's own 2.0.0 changelog already cites `SKILL.md`.)
 
 If you meet a word in the specs that is not here, it is either ordinary
