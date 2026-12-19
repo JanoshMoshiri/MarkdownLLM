@@ -5,7 +5,7 @@ status: answered
 version: 1.0
 created: 2026-12-19
 subject: estate-mechanics-guide
-raised_at: e72c85a7a6898e02fec0dc22edd301bacd4635ed
+raised_at: cbfc33bbedd61ebec9e024c55015ff14b928e80d
 raised_by: "floor — mdllm cues --staged --raise"
 verdict: not-inflection
 verdict_reason: "One pointer corrected from the operator guide to the toolbox, where the generated commit-legs table now lives; nothing depends on it."
@@ -16,7 +16,7 @@ tags: [cue, raised-mechanically, commit-boundary]
 
 ## The Change
 Raised by the floor at the commit boundary on 2026-12-19: `estate-mechanics-guide` — definition surface (`guide`), a line lost or replaced —
-in the commit this cue rides in, on top of `e72c85a`. Nothing links to it yet. `git show`
+in the commit this cue rides in, on top of `cbfc33b`. Nothing links to it yet. `git show`
 on the carrying commit shows what moved. The raise and the walk list below are mechanical; the judgement on
 each line is the agent's, within the four bounds; the ruling on what the
 agent may not settle is the operator's

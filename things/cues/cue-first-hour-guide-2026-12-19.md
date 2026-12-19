@@ -5,7 +5,7 @@ status: answered
 version: 1.0
 created: 2026-12-19
 subject: first-hour-guide
-raised_at: e72c85a7a6898e02fec0dc22edd301bacd4635ed
+raised_at: cbfc33bbedd61ebec9e024c55015ff14b928e80d
 raised_by: "floor — mdllm cues --staged --raise"
 verdict: not-inflection
 verdict_reason: "One sentence added naming the skills a new workspace arrives with and the typed names /orient and /end-session; the route, the steps and the claims are unchanged."
@@ -16,7 +16,7 @@ tags: [cue, raised-mechanically, commit-boundary]
 
 ## The Change
 Raised by the floor at the commit boundary on 2026-12-19: `first-hour-guide` — definition surface (`guide`), a line lost or replaced —
-in the commit this cue rides in, on top of `e72c85a`. 6 thing(s) depend on it: `documentation-rulings-2026-10-20`, `glossary`, `operator-seat-and-harness-native-onramp`, `review-documentation-audit-2026-10-20-claude`, +2 more. `git show`
+in the commit this cue rides in, on top of `cbfc33b`. 6 thing(s) depend on it: `documentation-rulings-2026-10-20`, `glossary`, `operator-seat-and-harness-native-onramp`, `review-documentation-audit-2026-10-20-claude`, +2 more. `git show`
 on the carrying commit shows what moved. The raise and the walk list below are mechanical; the judgement on
 each line is the agent's, within the four bounds; the ruling on what the
 agent may not settle is the operator's

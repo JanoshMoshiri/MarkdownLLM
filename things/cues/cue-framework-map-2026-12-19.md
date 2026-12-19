@@ -5,7 +5,7 @@ status: answered
 version: 1.0
 created: 2026-12-19
 subject: framework-map
-raised_at: e72c85a7a6898e02fec0dc22edd301bacd4635ed
+raised_at: cbfc33bbedd61ebec9e024c55015ff14b928e80d
 raised_by: "floor — mdllm cues --staged --raise"
 verdict: not-inflection
 verdict_reason: "Two mentions of refreshed ritual shortcuts removed (the shortcuts retired in 3.60.0); the subcommand-to-spec mapping and every count are unchanged."
@@ -16,7 +16,7 @@ tags: [cue, raised-mechanically, commit-boundary]
 
 ## The Change
 Raised by the floor at the commit boundary on 2026-12-19: `framework-map` — definition surface (`guide`), a line lost or replaced —
-in the commit this cue rides in, on top of `e72c85a`. 30 thing(s) depend on it: `first-hour-guide`, `review-holistic-substrate-2026-10-21-codex`, `tracking-artifacts-can-drift-from-reality`, `assistant-register`, +26 more. `git show`
+in the commit this cue rides in, on top of `cbfc33b`. 30 thing(s) depend on it: `first-hour-guide`, `review-holistic-substrate-2026-10-21-codex`, `tracking-artifacts-can-drift-from-reality`, `assistant-register`, +26 more. `git show`
 on the carrying commit shows what moved. The raise and the walk list below are mechanical; the judgement on
 each line is the agent's, within the four bounds; the ruling on what the
 agent may not settle is the operator's
