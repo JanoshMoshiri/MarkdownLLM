@@ -3,10 +3,10 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-18
-generated: 2026-12-18T20:27:14
-generated_from: HEAD@b529caa
-coverage: 427
+created: 2026-12-19
+generated: 2026-12-19T15:34:42
+generated_from: HEAD@9c73615
+coverage: 431
 framework_version: 3.60.0
 ---
 
@@ -14,13 +14,13 @@ framework_version: 3.60.0
 
 | field | things using it |
 |---|---|
-| id | 427 |
-| type | 427 |
-| status | 427 |
-| created | 427 |
+| id | 431 |
+| type | 431 |
+| status | 431 |
+| created | 431 |
 | linked_things | 417 |
-| version | 363 |
-| tags | 333 |
+| version | 367 |
+| tags | 337 |
 | origin | 251 |
 | session | 231 |
 | confidence | 222 |
@@ -43,6 +43,11 @@ framework_version: 3.60.0
 | generated_from | 5 |
 | coverage | 5 |
 | framework_version | 5 |
+| subject | 5 |
+| raised_at | 5 |
+| raised_by | 5 |
+| verdict | 5 |
+| verdict_reason | 5 |
 | verified | 4 |
 | verified_by | 4 |
 | definition | 4 |
@@ -56,11 +61,6 @@ framework_version: 3.60.0
 | pattern_type | 2 |
 | demonstrates | 2 |
 | applies_to | 2 |
-| subject | 1 |
-| raised_at | 1 |
-| raised_by | 1 |
-| verdict | 1 |
-| verdict_reason | 1 |
 | source_domain | 1 |
 | source_id | 1 |
 | source_commit | 1 |

@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-18
-generated: 2026-12-18T20:27:23
-generated_from: HEAD@b529caa
-coverage: 427
+created: 2026-12-19
+generated: 2026-12-19T15:34:51
+generated_from: HEAD@9c73615
+coverage: 431
 framework_version: 3.60.0
 ---
 
@@ -589,6 +589,10 @@ framework_version: 3.60.0
 - cue-carrier --implements--> inflection-candidates-are-computable
 - cue-carrier --implements--> feels-automatic-is-persistence-of-the-question
 - cue-done-first-working-model-2026-12-18 --subject--> done-first-working-model
+- cue-estate-mechanics-guide-2026-12-19 --subject--> estate-mechanics-guide
+- cue-first-hour-guide-2026-12-19 --subject--> first-hour-guide
+- cue-framework-map-2026-12-19 --subject--> framework-map
+- cue-glossary-2026-12-19 --subject--> glossary
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality
