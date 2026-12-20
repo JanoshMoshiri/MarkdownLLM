@@ -24,6 +24,10 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 **The manifesto stops promising what was never built** (2.13). The Interface paragraph no longer promises phone, notification and calendar output, which no route ever delivered. *LLM-Centric Structure* no longer says the record is "not for humans to manually read and edit": it is built for the model first and kept legible to the person who rules on it, which is what the operator guide, glossary and quick setup already practise.
 
+**Fixes from the 2026-12-20 substrate survey.**
+
+- **Three hand-written lines are corrected.** AGENTS.md said the definition-surface refusal applied only where a harness projects the pre-commit moment; since 2 December it is git's own hook, for every hand. AGENTS.md still listed the map's counts as prose nothing checks; they have been checked since 3 December. The hook table in orchestration.md named the ritual prompts without saying they now ship inside the `orient`, `end-session` and `retrospective` skills.
+
 ## [3.60.0] - 2026-12-18
 
 **The framework ships its own operations as skills.** Every workspace is now born with eight framework skills, and `mdllm refresh` keeps them current: `orient`, `end-session` (including the reckoning close), `retrospective`, `board`, `done-flow`, `walk-cue`, `refresh` and `mdllm-a2a`. They are standard Agent Skills, unprefixed so they type as `/orient` or `/end-session`, projected by `mdllm skills sync` into every harness's own skill folder. The ruling is `the-framework-ships-skills-for-its-own-operations-2026-12-17`; it supersedes `the-substrate-carries-no-skills-2026-12-16`.

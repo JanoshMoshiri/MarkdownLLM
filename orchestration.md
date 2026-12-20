@@ -126,7 +126,7 @@ accepted state unverifiable. That is a recovery property, not proof it ran.
 | `session-start` reload (the active done file) | harness-session | ⚙️ the startup hook fires on start, `/clear` and compaction alike and emits the active done file first | Low — the digest still names it; the session reads the file |
 | `post-commit` | git/fs | ⚙️ git hook invokes `mdllm autopush`; a send occurs only under literal `git.autopush: true` | Low — publication debt, surfaced by `estate-sync --status` |
 | `on-create`, `on-status-change`, `on-error`, `retrospective` | interpretation (semantic) | interpretation — no mechanical detector possible | Moderate — downstream not cascaded |
-| reasoning prompts (`cascade-completion`, `evaluate-triggers`, `surface-attention`, `detect-conflicts`, `session-orientation`, `domain-velocity`, `review-schema-coherence`, `review-skill-coherence`, `session-end-continuity`) | interpretation | interpretation — they *are* reasoning | Low–Moderate |
+| reasoning prompts — `cascade-completion` (a prompt thing, in `templates/prompts/`) and the steps of the ritual skills, which since 2026-12-17 ship as each skill's `references/` under `templates/skills/`: `orient` (`session-orientation`, `domain-velocity`, `evaluate-triggers`, `surface-attention`), `end-session` (`session-end-continuity`), `retrospective` (`detect-conflicts`, `review-schema-coherence`, `review-skill-coherence`) | interpretation | interpretation — they *are* reasoning | Low–Moderate |
 
 Two consequences fall out:
 
