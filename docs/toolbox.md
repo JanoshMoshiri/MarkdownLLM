@@ -163,7 +163,7 @@ runs; the git gate below does not govern that earlier refusal (see
 | `pre-commit` | `mdllm index rebuild --staged` | always | could not regenerate the derived indexes for this merge |
 | `pre-commit` | `mdllm boundary --quiet` | always | staged content crosses the disclosure boundary |
 | `pre-commit` | `mdllm validate --quiet --view index` | always | validation Errors |
-| `pre-commit` | `mdllm coherence --quiet --view index` | always | coherence Errors — a generated artifact (kernel/index) or the spec catalog is stale |
+| `pre-commit` | `mdllm coherence --quiet --view index` | always | coherence Errors — a generated artifact (kernel/index) or the spec catalog is stale, or a release is cut with no walked set |
 | `pre-commit` | `mdllm cues --staged --view index` | per the git gate | a claim moved or a thing closed with no cue on record |
 | `pre-commit` | `mdllm candidates --view index` | never | — |
 | `commit-msg` | `mdllm boundary --message FILE --quiet` | always | the commit MESSAGE crosses the disclosure boundary |

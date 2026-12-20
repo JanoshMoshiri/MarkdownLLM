@@ -2,7 +2,7 @@
 id: git-workflow-specification
 type: specification
 status: evolving
-version: "1.20"
+version: "1.21"
 created: 2026-05-19
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -409,6 +409,19 @@ four beats (change-reconciliation.md) on itself before the version is cut:
    supersedes; the CHANGELOG entry **records the walked set** — surfaces
    changed, touchpoints found, outcomes — so the next release inherits an
    auditable trail instead of an organic habit.
+   **The seal is a gate** (since 2026-12-20): a commit that adds a
+   CHANGELOG version heading HEAD lacks is refused by `mdllm coherence`
+   unless that section carries a `### Walked set` naming every file of the
+   **walk perimeter** with a verdict (`- `path` — consistent | revised |
+   contradiction`). The perimeter is the prose no commit gate cues — the
+   front-door files that are not things, every top-level `docs/` page,
+   AGENTS.md and the manifesto — derived from the tree by
+   `tools/markdownllm/release_walk.py`, never listed here. Walk each with
+   two questions, not one: what does this release change that the file
+   contradicts, and **what does this release add that the file fails to
+   mention?** The per-commit gate cannot ask the second (an addition moves
+   no claim), and 3.60.0's stale README is what it costs. The gate checks
+   that a verdict was recorded, never that it is right.
 4. **Then publish.** The push to the public remote remains the deliberate
    act (`autopush: false` on release surfaces); the walk is what earns it.
 

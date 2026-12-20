@@ -3,10 +3,10 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-19
-generated: 2026-12-19T15:34:42
-generated_from: HEAD@9c73615
-coverage: 431
+created: 2026-12-20
+generated: 2026-12-20T00:07:01
+generated_from: HEAD@c93761b
+coverage: 432
 framework_version: 3.60.0
 ---
 
@@ -14,13 +14,13 @@ framework_version: 3.60.0
 
 | field | things using it |
 |---|---|
-| id | 431 |
-| type | 431 |
-| status | 431 |
-| created | 431 |
+| id | 432 |
+| type | 432 |
+| status | 432 |
+| created | 432 |
 | linked_things | 417 |
-| version | 367 |
-| tags | 337 |
+| version | 368 |
+| tags | 338 |
 | origin | 251 |
 | session | 231 |
 | confidence | 222 |
@@ -34,6 +34,11 @@ framework_version: 3.60.0
 | settles_when | 43 |
 | promoted_to | 37 |
 | authorship | 29 |
+| subject | 6 |
+| raised_at | 6 |
+| raised_by | 6 |
+| verdict | 6 |
+| verdict_reason | 6 |
 | completed | 6 |
 | period_start | 6 |
 | period_end | 6 |
@@ -43,11 +48,6 @@ framework_version: 3.60.0
 | generated_from | 5 |
 | coverage | 5 |
 | framework_version | 5 |
-| subject | 5 |
-| raised_at | 5 |
-| raised_by | 5 |
-| verdict | 5 |
-| verdict_reason | 5 |
 | verified | 4 |
 | verified_by | 4 |
 | definition | 4 |

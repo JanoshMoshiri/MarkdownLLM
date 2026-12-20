@@ -2,7 +2,7 @@
 id: llm-driven-systems-manifesto
 type: manifesto
 status: evolving
-version: 2.12
+version: 2.13
 created: 2026-05-13
 linked_things:
   - id: scalability-guide
@@ -152,7 +152,7 @@ The new pattern separates these behind explicit contracts:
 
 **Processing:** An LLM (Claude, GPT, or any capable model) becomes the reasoning engine. The LLM understands context, handles ambiguity, reasons about complexity. It's not rule-based logic—it's semantic understanding.
 
-**Interface:** Your phone, your voice, your preferred chat application. The interface is pure I/O. You talk to the LLM. The LLM sends you notifications and calendar updates. The interface is thin and replaceable.
+**Interface:** Whatever harness or chat surface you already work in. The interface is pure I/O: you talk to the LLM, and what it produces comes back through the route you chose. The interface is thin and replaceable — though which routes exist, and which have been tested, is a fact about the build, not a promise of this paragraph (`interface.md`).
 
 **Storage:** Git repositories containing markdown files with YAML frontmatter. Your data lives in plain text, versioned, human-readable, completely portable. Not in databases or proprietary formats. In git.
 
@@ -271,9 +271,9 @@ The schema evolves with your needs. You don't predict what you'll need; you disc
 
 ### 4. LLM-Centric Structure
 
-The data structure is optimized for the LLM to parse and reason with, not for humans to manually read and edit.
+The data structure is optimized for the LLM to parse and reason with first.
 
-This is a subtle but important inversion. Humans can read it (because markdown is human-readable), but the primary consumer is the LLM. Let that guide your choices.
+This is a subtle but important inversion: the primary consumer is the LLM, so let that guide your choices. It is not permission to make the record opaque to people. The human still rules on what the LLM may not settle, and a record they cannot read is one they cannot rule on — so the structure is built for the model and kept legible to the person who owns the decisions (`docs/operator-guide.md`).
 
 ### 5. Vendor Agnostic
 

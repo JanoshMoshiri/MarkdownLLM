@@ -59,8 +59,8 @@ _LEGS: tuple[tuple[str, tuple[str, ...], bool, str], ...] = (
      "is not bypassed."),
     ("coherence", ("--quiet", "--view", "index"), True,
      "mdllm: coherence Errors — a generated artifact (kernel/index) or the "
-     "spec catalog is stale. Regenerate and re-commit; the floor is not "
-     "bypassed."),
+     "spec catalog is stale, or a release is cut with no walked set. "
+     "Regenerate or walk, and re-commit; the floor is not bypassed."),
     # The cue gate (the-gate-is-git-the-harness-is-convenience-2026-12-02):
     # a definition surface staged with no staged cue refuses here, for every
     # hand and every vendor's agent. Exit 1 is the refusal; exit 2 is a gate

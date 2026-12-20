@@ -20,6 +20,10 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+**The release walk is a gate.** A commit that cuts a new CHANGELOG version is refused by `mdllm coherence` (so by every pre-commit) unless that section carries a `### Walked set` naming every file of the walk perimeter with a verdict: `consistent`, `revised` or `contradiction`. The perimeter is derived from the tree: the front-door files that are not things (README, CONTRIBUTING, CLAUDE.md), every top-level `docs/` page, AGENTS.md and the manifesto, 14 files today. The walk asks each file two questions: what this release changes that it contradicts, and what this release adds that it fails to mention. git-workflow.md had required the walked set since 3.33, but nothing checked it and no recent release recorded one. 3.60.0 shipped a README saying workspaces are born with no skills, the day after they began shipping with eight.
+
+**The manifesto stops promising what was never built** (2.13). The Interface paragraph no longer promises phone, notification and calendar output, which no route ever delivered. *LLM-Centric Structure* no longer says the record is "not for humans to manually read and edit": it is built for the model first and kept legible to the person who rules on it, which is what the operator guide, glossary and quick setup already practise.
+
 ## [3.60.0] - 2026-12-18
 
 **The framework ships its own operations as skills.** Every workspace is now born with eight framework skills, and `mdllm refresh` keeps them current: `orient`, `end-session` (including the reckoning close), `retrospective`, `board`, `done-flow`, `walk-cue`, `refresh` and `mdllm-a2a`. They are standard Agent Skills, unprefixed so they type as `/orient` or `/end-session`, projected by `mdllm skills sync` into every harness's own skill folder. The ruling is `the-framework-ships-skills-for-its-own-operations-2026-12-17`; it supersedes `the-substrate-carries-no-skills-2026-12-16`.

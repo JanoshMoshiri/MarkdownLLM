@@ -25,6 +25,7 @@ from .indexes import INDEX_FILES, index_drift_findings
 from .kernel_gen import build_kernel, normalize_newlines, token_counter
 from .model import (CORE_FIELDS, Finding, RESERVED_STATUSES, SEV_ERROR,
                     SEV_INFO, SEV_WARNING, parse_frontmatter, scan)
+from .release_walk import release_walk_findings
 from .repo import TIERS
 from .repository_view import RepositoryView, RepositoryViewError
 from .skill_vocabulary import skill_vocabulary_findings
@@ -837,6 +838,18 @@ def coherence_findings(root: Path, window: int,
         if fw_version:
             findings.extend(
                 _perimeter_currency_findings(root, specs, fw_version, view))
+
+        # The release walk, made a gate (release_walk.py): a candidate that
+        # cuts a new CHANGELOG version must record its walked set.
+        if view is not None:
+            cand_paths = [p.as_posix() for p in view.list_paths()]
+        else:
+            cand_paths = [p.relative_to(root).as_posix()
+                          for base in (root, root / "docs")
+                          for p in sorted(base.glob("*.md"))]
+        findings.extend(release_walk_findings(
+            root, _view_text(root / "CHANGELOG.md", view), cand_paths,
+            lambda rel: _view_text(root / rel, view)))
 
         # kernel drift, via the shared builder (cannot disagree with what
         # `mdllm kernel` would write — same source).

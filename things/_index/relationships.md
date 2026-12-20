@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-19
-generated: 2026-12-19T15:34:51
-generated_from: HEAD@9c73615
-coverage: 431
+created: 2026-12-20
+generated: 2026-12-20T00:07:13
+generated_from: HEAD@c93761b
+coverage: 432
 framework_version: 3.60.0
 ---
 
@@ -593,6 +593,7 @@ framework_version: 3.60.0
 - cue-first-hour-guide-2026-12-19 --subject--> first-hour-guide
 - cue-framework-map-2026-12-19 --subject--> framework-map
 - cue-glossary-2026-12-19 --subject--> glossary
+- cue-llm-driven-systems-manifesto-2026-12-20 --subject--> llm-driven-systems-manifesto
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality
