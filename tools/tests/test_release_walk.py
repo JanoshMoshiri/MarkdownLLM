@@ -4,11 +4,15 @@ Pinned here: a candidate CHANGELOG that cuts a version HEAD lacks must carry
 `### Walked set` naming every perimeter file with a verdict; the perimeter is
 derived from the tree (front-door files that are not things, top-level
 docs/*.md, AGENTS.md and the manifesto), and a commit that cuts no version is
-never asked. Pure functions — no git, no network.
+never asked. Pure functions — no git, no network — until the last section,
+which asks a real repository what HEAD holds: nothing before this commit is
+an empty previous CHANGELOG, and a git that cannot answer is an Error, never
+a pass.
 """
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -87,3 +91,119 @@ def test_a_complete_walked_set_passes():
 def test_the_first_verdict_on_a_line_is_taken():
     got = walked_set("### Walked set\n- `a.md` — revised, now consistent\n")
     assert got == {"a.md": "revised"}
+
+
+# ------------------------------------------------- what HEAD holds, asked of git
+# Until 2026-12-20 the gate passed whenever it could not read the previous
+# CHANGELOG: no HEAD, no CHANGELOG at HEAD and a failed git all read as
+# "nothing to compare". The first two are an empty previous CHANGELOG, so the
+# candidate's version headings are cuts; the third is "could not look".
+
+def _git(root: Path, *args: str) -> None:
+    subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *args],
+                   cwd=root, check=True, capture_output=True)
+
+
+def _asked_of_git(root: Path, candidate: str):
+    """The gate as coherence calls it: no `head_changelog` handed in."""
+    return release_walk_findings(root, candidate, list(FILES), FILES.get)
+
+
+def _repo(tmp_path: Path) -> Path:
+    root = tmp_path / "fw"
+    root.mkdir()
+    _git(root, "init", "-q")
+    return root
+
+
+def test_a_first_commit_counts_every_version_as_cut(tmp_path):
+    root = _repo(tmp_path)                       # no HEAD yet
+    out = _asked_of_git(root, HEAD)
+    assert len(out) == 1 and out[0].severity == "Error"
+    assert "release 1.0.0 is being cut" in out[0].message
+    assert len(_asked_of_git(root, _release(None))) == 2    # 1.1.0 and 1.0.0
+
+
+def test_a_head_without_a_changelog_counts_every_version_as_cut(tmp_path):
+    root = _repo(tmp_path)
+    (root / "README.md").write_text("# Readme\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "seed")
+    out = _asked_of_git(root, HEAD)
+    assert len(out) == 1 and "release 1.0.0 is being cut" in out[0].message
+
+
+def test_a_head_with_the_changelog_is_compared_as_before(tmp_path):
+    root = _repo(tmp_path)
+    (root / "CHANGELOG.md").write_text(HEAD, encoding="utf-8", newline="\n")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "seed")
+    assert _asked_of_git(root, HEAD + "\nAn unreleased note.\n") == []
+    out = _asked_of_git(root, _release(None))
+    assert len(out) == 1 and "release 1.1.0 is being cut" in out[0].message
+
+
+def _could_not_look(out) -> bool:
+    return (len(out) == 1 and out[0].severity == "Error"
+            and "previous CHANGELOG could not be read" in out[0].message
+            and "cannot tell whether a release is being cut" in out[0].message)
+
+
+def test_outside_a_repository_the_gate_says_it_could_not_look(tmp_path,
+                                                              monkeypatch):
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    assert _could_not_look(_asked_of_git(plain, _release(None)))
+    # ... and a candidate that cuts nothing is refused too: it cannot tell.
+    assert _could_not_look(_asked_of_git(plain, HEAD))
+
+
+def test_a_git_that_cannot_run_or_times_out_is_an_error_not_a_pass(
+        tmp_path, monkeypatch):
+    from markdownllm import release_walk
+
+    def no_git(*a, **kw):
+        raise FileNotFoundError("git")
+
+    def slow_git(*a, **kw):
+        raise subprocess.TimeoutExpired(cmd="git", timeout=20)
+
+    for broken in (no_git, slow_git):
+        monkeypatch.setattr(release_walk.subprocess, "run", broken)
+        assert _could_not_look(_asked_of_git(tmp_path, _release(None)))
+
+
+def test_a_git_that_fails_any_other_way_is_an_error_not_a_pass(
+        tmp_path, monkeypatch):
+    """HEAD resolves and holds a CHANGELOG, yet `git show` fails: the gate
+    must not read that as "no CHANGELOG at HEAD"."""
+    from markdownllm import release_walk
+    root = _repo(tmp_path)
+    (root / "CHANGELOG.md").write_text(HEAD, encoding="utf-8", newline="\n")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "seed")
+    real_run = subprocess.run
+
+    def show_fails(argv, *a, **kw):
+        if argv[:2] == ["git", "show"]:
+            return subprocess.CompletedProcess(argv, 128, "", "fatal: broken")
+        return real_run(argv, *a, **kw)
+
+    monkeypatch.setattr(release_walk.subprocess, "run", show_fails)
+    assert _could_not_look(_asked_of_git(root, _release(None)))
+
+    def rev_parse_fails(argv, *a, **kw):
+        if argv[:2] in (["git", "show"], ["git", "rev-parse"]):
+            return subprocess.CompletedProcess(argv, 128, "", "fatal: broken")
+        return real_run(argv, *a, **kw)
+
+    monkeypatch.setattr(release_walk.subprocess, "run", rev_parse_fails)
+    assert _could_not_look(_asked_of_git(root, _release(None)))
+
+
+def test_a_candidate_with_no_changelog_is_still_never_asked(tmp_path,
+                                                            monkeypatch):
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    assert release_walk_findings(tmp_path, None, list(FILES), FILES.get) == []
+    assert release_walk_findings(tmp_path, "", list(FILES), FILES.get) == []

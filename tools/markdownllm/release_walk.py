@@ -117,16 +117,44 @@ def walk_perimeter(root: Path, paths: list[str], read_text) -> list[str]:
     return sorted(out)
 
 
-def _head_changelog(root: Path) -> str | None:
-    """CHANGELOG.md at HEAD; None when there is no HEAD to compare with."""
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess | None:
+    """One git question; None when git could not be run or did not return."""
     try:
-        shown = subprocess.run(
-            ["git", "show", "HEAD:CHANGELOG.md"], cwd=root,
-            capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=20)
+        return subprocess.run(
+            ["git", *args], cwd=root, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=20)
     except (OSError, subprocess.SubprocessError):
         return None
-    return shown.stdout if shown.returncode == 0 else None
+
+
+def _head_changelog(root: Path) -> str | None:
+    """The previous CHANGELOG: CHANGELOG.md at HEAD.
+
+    Empty text when there is nothing before this commit to hold one: no HEAD
+    yet (the first commit), or a HEAD whose tree has no CHANGELOG.md. Against
+    empty text every version heading in the candidate is a cut. None only
+    when git could not answer (it could not be run, it timed out, or it
+    failed in any other way), and the caller refuses on that: "could not
+    look" is never "no release". Until 2026-12-20 all three read as None and
+    the gate passed on each."""
+    shown = _git(root, "show", "HEAD:CHANGELOG.md")
+    if shown is None:
+        return None
+    if shown.returncode == 0:
+        return shown.stdout
+    head = _git(root, "rev-parse", "--verify", "-q", "HEAD")
+    if head is None:
+        return None
+    if head.returncode == 1 and not head.stdout.strip():
+        return ""                   # no HEAD yet: nothing was released before
+    if head.returncode != 0:
+        return None
+    listed = _git(root, "ls-tree", "HEAD", "--", "CHANGELOG.md")
+    if listed is None or listed.returncode != 0:
+        return None
+    if not listed.stdout.strip():
+        return ""                   # HEAD's tree holds no CHANGELOG.md
+    return None                     # it is there, and git could not show it
 
 
 def release_walk_findings(root: Path, candidate_changelog: str | None,
@@ -135,14 +163,21 @@ def release_walk_findings(root: Path, candidate_changelog: str | None,
     """Errors for a release being cut without its walked set.
 
     A release is being cut when the candidate CHANGELOG has a version
-    heading HEAD's does not. No HEAD, or no CHANGELOG, means nothing to
-    compare and nothing is refused."""
+    heading HEAD's does not. A candidate with no CHANGELOG cuts nothing. No
+    HEAD yet, or a HEAD with no CHANGELOG, is an empty previous CHANGELOG:
+    every version heading in the candidate is a cut. When git cannot say
+    what HEAD holds the gate cannot tell, and says so as an Error."""
     if not candidate_changelog:
         return []
     if head_changelog is None:
         head_changelog = _head_changelog(root)
         if head_changelog is None:
-            return []
+            return [Finding(SEV_ERROR, "CHANGELOG.md",
+                "the previous CHANGELOG could not be read — git did not "
+                "answer for `HEAD:CHANGELOG.md` (not a repository, a "
+                "timeout, or a git error) — so the release gate cannot tell "
+                "whether a release is being cut. Run `git status` here, fix "
+                "what it reports, and run again")]
     cut = [v for v in released_versions(candidate_changelog)
            if v not in set(released_versions(head_changelog))]
     findings: list[Finding] = []
