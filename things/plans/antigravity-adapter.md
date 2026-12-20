@@ -2,7 +2,7 @@
 id: antigravity-adapter
 type: plan
 status: not-started
-version: 0.1
+version: 0.2
 created: 2026-12-20
 priority: high
 tags: [antigravity, gemini, agy, adapter, hooks, done-file, lifecycle]
@@ -55,36 +55,61 @@ nothing below is designed beyond what it measured.
 
 ## Done looks like
 
-1. `mdllm adapter-install --harness antigravity` (and `scaffold --harness
-   antigravity`) writes one managed fragment into `.agents/hooks.json`, and
-   leaves any hooks the operator already has there untouched.
-2. A new Antigravity session in that workspace gets the session-start digest
-   (estate-sync, then session-start) as injected context, through the shared
-   launcher, resolving the workspace from git.
-3. After a turn that wrote a `.md` file, the agent gets the post-write
-   reminder; a turn that wrote nothing gets nothing.
-4. An agent `git commit` that the commit gate would refuse is denied through
-   `PreToolUse`, with the gate's text as the reason. If the gate itself errors,
-   the answer is `deny`, never silence.
-5. `mdllm doctor` reports the Antigravity projection, and its line says the
-   gate is best-effort on this harness: it fails open on a timeout, and git
-   pre-commit is the backstop.
-6. Re-running install is a no-op; an edited managed fragment is reported, not
-   overwritten.
-7. One live run on this machine, recorded as evidence: install into a
-   disposable workspace, then one `agy -p` turn shows the digest arrived and a
-   refused commit was denied.
+In the operator's words (2026-12-20): the flow works as it is expected to
+work. Every mechanism that makes MarkdownLLM what it is works in an
+Antigravity session, and installing asks whether you will use Antigravity.
+
+1. **Install asks.** Creating a workspace (`mdllm scaffold`) offers
+   Antigravity among the harnesses it asks about, and adding it to an existing
+   workspace (`mdllm adapter-install --harness antigravity`) works. Either way
+   it adds MarkdownLLM's hooks to `.agents/hooks.json` and leaves the
+   operator's own hooks there alone; doing it twice changes nothing.
+2. **Session start and the digest.** A new session gets estate-sync and the
+   session-start digest without anyone asking.
+3. **The commit hooks.** After a turn that wrote a `.md` file, the agent is
+   reminded to commit. An agent commit the gate would refuse is refused with
+   the gate's text: a definition-surface change until its walk is recorded,
+   and a `session-end:` commit until the reckoning is closed. If the gate
+   itself errors, the commit is refused, not let through.
+4. **The skills.** The framework's skills (orient, end-session, walk-cue,
+   retrospective, refresh, board, done-flow, mdllm-a2a) are where Antigravity
+   finds them, and the `mdllm` commands they call run from Antigravity's
+   command tool.
+5. **Honest about its limits.** `mdllm doctor` reports the adapter and says
+   the in-session gate is best-effort here: a hook that times out lets the
+   commit through, and git's own pre-commit hook is the backstop.
+6. **Seen working once, for real.** One Antigravity session on a disposable
+   workspace with the adapter installed: orient, a commit refused and walked,
+   and end-session closing the reckoning. Recorded under `evidence/`.
+
+No item names a commit, a branch or a PR. The test checks behaviour, so it
+keeps passing as the repository moves on.
 
 ## Test of done
 
 `python -m pytest tools/tests/test_antigravity_adapter.py
-tools/tests/test_adapter_contract.py -q`, exit 0. The Antigravity test file
-covers items 1 to 6 hermetically: the rendered hook file and its shape, the
-injection envelope, the after-write handler's write and no-write cases, the
-gate's deny on a refusal and on its own error, the doctor line, and
-idempotent install. The contract suite proves the new adapter honours the same
-ports as the others. Item 7 is live and needs a signed-in `agy`, so it is
-evidence under `evidence/`, not part of the command.
+tools/tests/test_adapter_contract.py -q`, exit 0.
+
+The Antigravity test file covers items 1 to 5 without a signed-in
+Antigravity. It builds a throwaway workspace, installs the adapter, and feeds
+the rendered hooks payloads in the shape Antigravity actually sends (taken
+from the probe logs). Then it checks:
+
+- the digest comes back as injected context;
+- the reminder fires after a write and stays quiet otherwise;
+- an unwalked definition change is refused and an unclosed `session-end:` is
+  refused, while a clean commit passes;
+- a gate that errors answers `deny`;
+- install is repeatable and offered by scaffold;
+- the skills are in `.agents/skills/`;
+- the doctor line is honest.
+
+The contract suite proves the adapter keeps the same ports as the others.
+
+Item 6 needs a signed-in Antigravity and a model's judgement, so it is
+evidence, not part of the command. The agreed commit only freezes the test
+file's text so the agent cannot edit it to pass. It does not tie the test to
+any position in history.
 
 The test file is written to these items and agreed before any adapter code.
 
@@ -103,7 +128,7 @@ The test file is written to these items and agreed before any adapter code.
       internal error into `deny`.
 - [ ] 5. Doctor line and the toolbox and docs rows the coherence checks ask
       for.
-- [ ] 6. `mdllm done run`; live run (item 7) recorded under `evidence/`.
+- [ ] 6. `mdllm done run`; live session (item 6) recorded under `evidence/`.
 
 ## Fold-ins
 
