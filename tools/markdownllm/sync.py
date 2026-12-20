@@ -839,14 +839,22 @@ def dispatch_silence(repos: list, today=None) -> dict | None:
             "cadence": cadence, "silent": age > 2 * cadence}
 
 
-def dispatch_silence_line(info: dict | None) -> str | None:
-    """The attention line, or None when there is nothing to say."""
+def dispatch_silence_line(info: dict | None, launch: dict | None = None) -> str | None:
+    """The attention line, or None when there is nothing to say.
+
+    `launch` is the second source the line owed (closed-loop-operating-state,
+    Phase 4): the last launch's outcome as `dispatch_inbox.launch_outcome`
+    reads it from this clone's local dispatch directory. With it, a tick that
+    is failing at launch no longer reads as a tick that is dead."""
     if not info or not info["silent"]:
         return None
-    return (f"- dispatch: silent — last digest {info['age']}d ago "
+    line = (f"- dispatch: silent — last digest {info['age']}d ago "
             f"(`{info['repo']}`, {info['last']}; cadence observed {info['cadence']}d). "
             f"Silence is not health: the tick is dead, deregistered, or filing "
             f"elsewhere (closed-loop-operating-state -> dead-man)")
+    if launch:
+        line += f". Last launch in this clone {launch['stamp']}: {launch['text']}"
+    return line
 
 
 def _counts_line(results) -> str:
@@ -910,7 +918,14 @@ def cmd_estate_sync(args) -> int:
     silence = None
     if not status_only:
         silence = dispatch_silence(_estate_roots_for_digests(root, repos))
-        sline = dispatch_silence_line(silence)
+        launch = None
+        if silence and silence["silent"]:
+            try:
+                from .dispatch_inbox import inbox_dir, launch_outcome
+                launch = launch_outcome(inbox_dir(root))
+            except Exception:
+                launch = None
+        sline = dispatch_silence_line(silence, launch)
         if sline:
             attention.append(sline)
             if not runner_channel:

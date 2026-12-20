@@ -1012,6 +1012,19 @@ def cmd_session_start(args) -> int:
         except Exception:
             retrospective_due = []  # advisory only — session start never fails on it
 
+    # What the last unattended run left for the operator (the one reader of
+    # the clone's local dispatch directory, dispatch_inbox.py): results a
+    # background job addressed here, the newest scheduled check's fired
+    # lines, a launch that did not return, the newest digest's seat items.
+    # Session start is the one moment that fires every time, so it is where
+    # a background run's output is delivered. Bounded; quiet when empty;
+    # never fails startup.
+    try:
+        from .dispatch_inbox import section_lines as _inbox_lines
+        out.extend(_inbox_lines(domain))
+    except Exception:
+        pass
+
     out.extend(_orient_forward(domain, session_corpus))
     out.extend(_cue_lines(domain, session_corpus))
     out.extend(_archive_lines(session_corpus))

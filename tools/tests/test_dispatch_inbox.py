@@ -1,0 +1,251 @@
+"""The one reader of a clone's local dispatch directory (dispatch_inbox.py):
+what an unattended run left for the operator reaches the next session start,
+stays there until acknowledged, is bounded, and never breaks startup.
+
+Synthetic files in temporary repositories only.
+
+Run: python -m pytest tools/tests/test_dispatch_inbox.py -q
+"""
+
+import argparse
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import mdllm  # noqa: E402,F401
+from markdownllm import dispatch_inbox as di  # noqa: E402
+from markdownllm.session import cmd_session_start  # noqa: E402
+
+TODAY = "2026-12-20"
+HEAD = "From the last unattended run"
+
+
+def _repo(tmp_path: Path, monkeypatch) -> Path:
+    root = tmp_path / "ws"
+    root.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    monkeypatch.setenv("MDLLM_TODAY", TODAY)
+    return root
+
+
+def _start(root: Path, capsys) -> str:
+    capsys.readouterr()
+    rc = cmd_session_start(argparse.Namespace(path=str(root), contract=False))
+    assert rc == 0
+    return capsys.readouterr().out
+
+
+def _now(h=7, m=42):
+    return dt.datetime(2026, 12, 20, h, m, tzinfo=dt.timezone.utc)
+
+
+def _section(out: str) -> list[str]:
+    lines = out.splitlines()
+    if not any(HEAD in ln for ln in lines):
+        return []
+    i = next(i for i, ln in enumerate(lines) if HEAD in ln)
+    sec = [lines[i]]
+    for ln in lines[i + 1:]:
+        if not ln.startswith("    "):
+            break
+        sec.append(ln)
+    return sec
+
+
+def test_nothing_in_the_directory_means_no_section(tmp_path, monkeypatch, capsys):
+    root = _repo(tmp_path, monkeypatch)
+    assert HEAD not in _start(root, capsys)
+    (root / ".git" / "mdllm-dispatch" / "results").mkdir(parents=True)
+    assert HEAD not in _start(root, capsys)
+
+
+def test_a_result_is_shown_and_shown_again_until_acknowledged(tmp_path, monkeypatch, capsys):
+    root = _repo(tmp_path, monkeypatch)
+    path = di.write_result(root, "retrospective-14d", "partial",
+                           ["Drafted the look-back.", "Three items want a ruling."],
+                           draft="things/retrospectives/retro-2026-12-20.md",
+                           now=_now())
+    assert path.name == "retrospective-14d-20261220T074200Z.md"
+    for _ in range(2):  # (ii) a second session start lists it again
+        sec = "\n".join(_section(_start(root, capsys)))
+        assert "result `retrospective-14d` (partial, ran 2026-12-20 07:42 UTC)" in sec
+        assert "Drafted the look-back." in sec and "Three items want a ruling." in sec
+        assert "things/retrospectives/retro-2026-12-20.md" in sec
+        assert "--ack retrospective-14d-20261220T074200Z" in sec
+
+    # (iii) acknowledged: moved to seen/, gone from session start
+    rc = di.cmd_dispatch_inbox(argparse.Namespace(
+        path=str(root), ack="retrospective-14d-20261220T074200Z"))
+    assert rc == 0
+    assert (root / ".git" / "mdllm-dispatch" / "results" / "seen" / path.name).is_file()
+    assert HEAD not in _start(root, capsys)
+    assert di.cmd_dispatch_inbox(argparse.Namespace(path=str(root), ack="no-such-1")) == 1
+
+
+def test_a_result_older_than_thirty_days_is_not_emitted(tmp_path, monkeypatch, capsys):
+    root = _repo(tmp_path, monkeypatch)
+    di.write_result(root, "old-job", "ok", ["stale"],
+                    now=dt.datetime(2026, 11, 1, tzinfo=dt.timezone.utc))
+    assert HEAD not in _start(root, capsys)
+
+
+def test_the_newest_check_names_its_fired_lines(tmp_path, monkeypatch, capsys):
+    root = _repo(tmp_path, monkeypatch)
+    d = root / ".git" / "mdllm-dispatch"
+    d.mkdir(parents=True)
+    old = {"schema": "mdllm-triggers/1", "date": "2026-12-18", "repos": [
+        {"name": "other-ws", "path": str(tmp_path / "other-ws"), "fired": ["old-line"]}]}
+    (d / "check-old.json").write_text(json.dumps(old), encoding="utf-8")
+    os.utime(d / "check-old.json", (time.time() - 86400, time.time() - 86400))
+    new = {"schema": "mdllm-triggers/1", "date": TODAY, "fired_total": 3, "repos": [
+        {"name": "other-ws", "path": str(tmp_path / "other-ws"),
+         "fired": ["register-check: due 2026-12-19 -> review the register"]},
+        {"name": "ws", "path": str(root), "fired": ["own-line: shown by Triggers fired"]}]}
+    # PowerShell's Set-Content -Encoding utf8 writes a BOM; read it anyway.
+    (d / "check-latest.json").write_bytes(b"\xef\xbb\xbf" + json.dumps(new).encode())
+    sec = "\n".join(_section(_start(root, capsys)))
+    assert f"scheduled check {TODAY}: 1 trigger(s) fired elsewhere" in sec
+    assert "`other-ws`: register-check: due 2026-12-19" in sec
+    assert "old-line" not in sec and "own-line" not in sec
+
+
+def test_malformed_check_and_result_each_give_one_plain_line(tmp_path, monkeypatch, capsys):
+    root = _repo(tmp_path, monkeypatch)
+    d = root / ".git" / "mdllm-dispatch"
+    (d / "results").mkdir(parents=True)
+    (d / "check-latest.json").write_text("{not json", encoding="utf-8")
+    (d / "results" / "broken-20261220T070000Z.md").write_text(
+        "---\njob: [unclosed\n---\nbody\n", encoding="utf-8")
+    sec = _section(_start(root, capsys))   # exit 0 asserted inside
+    bad = [ln for ln in sec if "could not read" in ln]
+    assert len(bad) == 2
+    assert any("check-latest.json" in ln and "not readable JSON" in ln for ln in bad)
+    assert any("broken-20261220T070000Z.md" in ln and "not valid YAML" in ln for ln in bad)
+    # a missing `status` is malformed too, and says which field
+    (d / "results" / "broken-20261220T070000Z.md").write_text(
+        "---\njob: x\nran_at: 2026-12-20T07:00:00Z\n---\n", encoding="utf-8")
+    assert any("`status`" in ln for ln in _section(_start(root, capsys)))
+
+
+def test_forty_results_stay_under_the_cap_and_end_with_a_pointer(tmp_path, monkeypatch, capsys):
+    root = _repo(tmp_path, monkeypatch)
+    for i in range(40):
+        di.write_result(root, f"job-{i:02d}", "ok",
+                        [f"line {n} " + "x" * 120 for n in range(5)],
+                        draft=f"things/drafts/d-{i}.md",
+                        now=_now(h=i // 60, m=i % 60))
+    sec = _section(_start(root, capsys))
+    assert sum(len(ln) + 1 for ln in sec) <= di.SECTION_CAP_CHARS
+    assert sum(1 for ln in sec if "result `job-" in ln) <= di.MAX_RESULTS_SHOWN
+    assert "more result(s)" in sec[-1] and "mdllm dispatch-inbox ." in sec[-1]
+    assert "result `job-39`" in "\n".join(sec)   # newest first
+
+
+def test_write_result_round_trips_through_the_reader(tmp_path, monkeypatch):
+    root = _repo(tmp_path, monkeypatch)
+    path = di.write_result(root, "look-back", "failed", ["could not reach the register"],
+                           draft="things\\drafts\\x.md", body="Full notes.\n", now=_now())
+    waiting, expired, problems = di.read_results(di.dispatch_dir(root),
+                                                 dt.date(2026, 12, 20))
+    assert (expired, problems) == (0, [])
+    (r,) = waiting
+    assert (r.name, r.job, r.status, r.summary, r.draft) == (
+        path.name, "look-back", "failed", ["could not reach the register"],
+        "things/drafts/x.md")
+    assert r.ran_at == _now() and r.body.strip() == "Full notes."
+    # a second write in the same second does not overwrite the first
+    assert di.write_result(root, "look-back", "ok", [], now=_now()) != path
+
+
+def test_write_result_refuses_what_the_contract_does_not_carry(tmp_path, monkeypatch):
+    import pytest
+    root = _repo(tmp_path, monkeypatch)
+    with pytest.raises(ValueError):
+        di.write_result(root, "Bad Job", "ok", [])
+    with pytest.raises(ValueError):
+        di.write_result(root, "job", "done", [])
+    with pytest.raises(ValueError):
+        di.write_result(root, "job", "ok", ["l"] * 6)
+
+
+def _log(d: Path, name: str, lines: list[str], *, utf16=True, age=7200):
+    d.mkdir(parents=True, exist_ok=True)
+    text = "\r\n".join(lines) + "\r\n"
+    (d / name).write_bytes(b"\xff\xfe" + text.encode("utf-16-le") if utf16
+                           else text.encode("utf-8"))
+    t = time.time() - age
+    os.utime(d / name, (t, t))
+
+
+def test_launch_outcomes_are_classified(tmp_path, monkeypatch):
+    root = _repo(tmp_path, monkeypatch)
+    d = root / ".git" / "mdllm-dispatch"
+    head = ["tick 2026-12-20T07-30-00  context=x  scope=y", "launch: claude -p"]
+    cases = [
+        (head + ["Failed to authenticate: OAuth session expired",
+                 "tick ended: claude exited 1"], "sign-in"),
+        (head + ["report", "tick ended: claude exited 0"], "returned"),
+        (head + ["oops", "tick ended: claude exited 2"], "error"),
+        (head, "never-closed"),
+        (head + ["1. did a thing", "2. did another"], "died"),
+    ]
+    for i, (lines, state) in enumerate(cases):
+        name = f"2026-12-{10 + i:02d}T07-30-00.log"
+        _log(d, name, lines, utf16=bool(i % 2))
+        assert di.launch_outcome(d, dt.date(2026, 12, 20))["state"] == state, name
+    _log(d, "2026-12-19T07-30-00.log", head, age=60)   # newest, still young
+    assert di.launch_outcome(d, dt.date(2026, 12, 20))["state"] == "running"
+
+
+def test_a_failed_launch_is_one_line_in_the_section(tmp_path, monkeypatch, capsys):
+    root = _repo(tmp_path, monkeypatch)
+    _log(root / ".git" / "mdllm-dispatch", "2026-12-20T07-30-00.log",
+         ["tick x", "launch: y", "Failed to authenticate: OAuth session expired",
+          "tick ended: claude exited 1"])
+    sec = _section(_start(root, capsys))
+    assert len(sec) == 2 and "last launch 2026-12-20 07:30: failed sign-in" in sec[1]
+
+
+def test_the_newest_digest_names_its_seat_items(tmp_path, monkeypatch, capsys):
+    root = _repo(tmp_path, monkeypatch)
+    dd = root / "things" / "dispatch"
+    dd.mkdir(parents=True)
+    for created, items in (("2026-12-18", ["old item"]),
+                           ("2026-12-19", ["ruling on A", "ruling on B",
+                                           "ruling on C", "ruling on D"])):
+        body = "\n".join(f"- {it}\n  detail" for it in items)
+        (dd / f"dispatch-digest-{created}.md").write_text(
+            f"---\nid: dispatch-digest-{created}\ntype: dispatch-digest\n"
+            f"status: filed\ncreated: {created}\n---\n# D\n\n## Seat items (operator)\n\n"
+            f"{body}\n\n## Reckoning\n\n- not a seat item\n", encoding="utf-8")
+    sec = "\n".join(_section(_start(root, capsys)))
+    assert "digest `dispatch-digest-2026-12-19` (2026-12-19) left 4 seat item(s)" in sec
+    assert "ruling on A" in sec and "ruling on D" not in sec
+    assert "1 more seat item(s)" in sec
+    assert "old item" not in sec and "not a seat item" not in sec and "detail" not in sec
+
+
+def test_a_worktree_reads_the_clones_common_dispatch_directory(tmp_path, monkeypatch):
+    root = _repo(tmp_path, monkeypatch)
+    subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit",
+                    "-q", "--allow-empty", "-m", "init"], cwd=root, check=True)
+    wt = tmp_path / "wt"
+    subprocess.run(["git", "worktree", "add", "-q", str(wt)], cwd=root, check=True)
+    assert di.dispatch_dir(wt) == (root / ".git" / "mdllm-dispatch").resolve()
+
+
+def test_the_silence_line_carries_the_last_launch(tmp_path):
+    from markdownllm.sync import dispatch_silence_line
+    info = {"silent": True, "age": 9, "repo": "ws", "last": "2026-12-11", "cadence": 1}
+    plain = dispatch_silence_line(info)
+    joined = dispatch_silence_line(info, {"stamp": "2026-12-20 07:30",
+                                          "text": "failed sign-in (exit 1)"})
+    assert joined.startswith(plain)
+    assert "Last launch in this clone 2026-12-20 07:30: failed sign-in" in joined
+    assert dispatch_silence_line({**info, "silent": False}, {"stamp": "x", "text": "y"}) is None
