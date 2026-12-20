@@ -97,14 +97,22 @@ try {
     Push-Location $root
     try {
         $text = Get-Content $payload -Raw
+        # A harness may write to stderr and still finish well. Under 'Stop',
+        # Windows PowerShell 5.1 turns the first stderr line that crosses
+        # `2>&1` into a terminating error: the script died here, the closing
+        # line below was never written, and the task exited 1 after a run
+        # that had worked (every working run from 2026-11-06 to 2026-12-20).
+        # So stderr is plain text for the length of the launch, and the
+        # harness's own exit code is what the tick reports.
+        $ErrorActionPreference = 'Continue'
         if ($Harness -eq 'codex') {
-            & $Harness @HarnessArgs $text 2>&1 | Tee-Object -FilePath $log -Append
+            & $Harness @HarnessArgs $text 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
         } else {
-            $text | & $Harness @HarnessArgs 2>&1 | Tee-Object -FilePath $log -Append
+            $text | & $Harness @HarnessArgs 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
         }
         $code = $LASTEXITCODE
     }
-    finally { Pop-Location }
+    finally { $ErrorActionPreference = 'Stop'; Pop-Location }
     "tick ended: $Harness exited $code" | Tee-Object -FilePath $log -Append
     exit $code
 }
