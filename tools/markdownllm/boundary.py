@@ -13,6 +13,12 @@ where no terms file exists (every fresh clone, all CI), the check no-ops
 silently. Unlike every other floor check, this one must NOT be hardened
 rightward into CI: the knowledge it checks against is exactly the knowledge
 that must not be published.
+
+A linked git worktree is the same clone, not a fresh one. The terms file is
+gitignored, so `git worktree add` never copies it, and until 2026-12-20 the
+check was silently off in every worktree — the place parallel agent writers
+are sent to work. A worktree with no terms file of its own now reads the main
+checkout's (`terms_file`); one that has its own keeps it.
 """
 
 from __future__ import annotations
@@ -25,6 +31,48 @@ from .repository_view import RepositoryView, RepositoryViewError
 TERMS_FILE = ".boundary-terms"
 
 
+def _main_checkout(root: Path) -> Path | None:
+    """The main checkout's root when `root` is the top of a linked git
+    worktree; None anywhere else, and when git cannot say.
+
+    A linked worktree's `.git` is a file, and its git dir
+    (`<main>/.git/worktrees/<name>`) differs from the common dir
+    (`<main>/.git`), whose parent is the main checkout. A submodule's `.git`
+    is a file too, but its git dir is its common dir. A bare main repository
+    has no checkout to read from."""
+    if not (root / ".git").is_file():
+        return None
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "--git-dir", "--git-common-dir"], cwd=root,
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    lines = [ln.strip() for ln in out.stdout.splitlines() if ln.strip()]
+    if out.returncode != 0 or len(lines) != 2:
+        return None
+    git_dir, common = ((root / ln).resolve() for ln in lines)
+    if git_dir == common or common.name != ".git":
+        return None
+    return common.parent
+
+
+def terms_file(root: Path) -> Path | None:
+    """The local terms file this root is checked against, or None.
+
+    `<root>/.boundary-terms` where it exists. Where it does not and `root` is
+    a linked git worktree, the main checkout's: one clone, one vocabulary.
+    None when neither exists — every fresh clone, all CI."""
+    path = root / TERMS_FILE
+    if path.is_file():
+        return path
+    main = _main_checkout(root)
+    if main is not None and (main / TERMS_FILE).is_file():
+        return main / TERMS_FILE
+    return None
+
+
 def load_located_terms(
         root: Path) -> list[tuple[int, str, str | None]] | None:
     """`load_terms`, but each entry carries the 1-based line it was read from.
@@ -33,8 +81,8 @@ def load_located_terms(
     without printing it: the operator opens the local file at that line. See
     `term_audit_findings`.
     """
-    path = root / TERMS_FILE
-    if not path.is_file():
+    path = terms_file(root)
+    if path is None:
         return None
     terms: list[tuple[int, str, str | None]] = []
     for n, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -266,7 +314,11 @@ def cmd_boundary(args) -> int:
         print("boundary: BLOCKED — content crosses the disclosure boundary:")
         for f in findings:
             print(f"  - {f}")
-        print(f"  (false positive? edit {TERMS_FILE} — local, never committed)")
+        source = terms_file(root)
+        where = (TERMS_FILE if source is None or source.parent == root
+                 else f"{source} (the main checkout's; this is a linked "
+                      f"worktree)")
+        print(f"  (false positive? edit {where} — local, never committed)")
         return 1
     if not quiet:
         print("boundary: clean")
