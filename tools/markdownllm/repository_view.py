@@ -17,6 +17,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path, PurePosixPath
@@ -127,6 +128,10 @@ class RepositoryView:
     # stale within a view's lifetime. Excluded from repr/eq by design.
     _tree_blobs: dict = field(default_factory=dict, repr=False, compare=False)
     _blob_bytes: dict = field(default_factory=dict, repr=False, compare=False)
+    # A WORKTREE view's file listing, held for the length of one read-only
+    # run (``held_listing``). A worktree can change under a long-lived view,
+    # so the walk is cached only while a caller that writes nothing holds it.
+    _listing: dict = field(default_factory=dict, repr=False, compare=False)
 
     @classmethod
     def worktree(cls, root: Path) -> "RepositoryView":
@@ -207,41 +212,77 @@ class RepositoryView:
             ) from exc
         return resolved
 
+    @contextmanager
+    def held_listing(self):
+        """Walk a WORKTREE view's files once for the length of this block.
+
+        A read-only run (coherence) asks for the listing many times — 25
+        walks of the framework root in one run, 58% of its time (measured
+        2026-12-20). Inside the block the first walk is kept and reused; on
+        leaving it the cache is dropped, so a later read sees the worktree as
+        it then is. Immutable views already list from their tree map."""
+        depth = self._listing.get("depth", 0)
+        self._listing["depth"] = depth + 1
+        try:
+            yield self
+        finally:
+            if depth:
+                self._listing["depth"] = depth
+            else:
+                self._listing.clear()
+
     def list_paths(self, suffix: str | None = None) -> tuple[PurePosixPath, ...]:
         """List file paths in this view, sorted by logical POSIX path."""
         if self.mode is RepositoryViewMode.WORKTREE:
-            paths: list[PurePosixPath] = []
-            for dirpath, dirnames, filenames in os.walk(self.root):
-                # Prune infrastructure the COMMIT arm cannot see either: it
-                # lists `git ls-tree`, so `.git`, `.venv` and friends are
-                # absent there by construction. An unpruned rglob made the
-                # two modes disagree AND stat'd 37k files to find 172 things
-                # — 36s at the framework root, which pushed the session-start
-                # hook past its 60s budget (2026-08-20).
-                dirnames[:] = [d for d in dirnames if d not in _WALK_PRUNE]
-                # A nested directory holding `.git` (a directory for a nested
-                # repository, a file for a linked worktree) is another
-                # checkout: its files are not this repository's, and the
-                # COMMIT arm lists none of them. Agent worktrees of this same
-                # repository live inside it, each a full second corpus — they
-                # took worktree-view coherence from ~6s to ~45s
-                # (archive-into-git Phase 0).
-                dirnames[:] = [d for d in dirnames
-                               if not os.path.lexists(os.path.join(dirpath, d, ".git"))]
-                for name in filenames:
-                    if suffix is not None and not name.endswith(suffix):
-                        continue
-                    logical = PurePosixPath(
-                        Path(dirpath, name).relative_to(self.root).as_posix())
-                    paths.append(logical)
-            return tuple(sorted(paths, key=lambda p: p.as_posix()))
+            if self._listing.get("depth"):
+                walk = self._listing.get("walk")
+                if walk is None:
+                    walk = self._listing["walk"] = self._walk_worktree(None)
+                if suffix is None:
+                    return walk
+                return tuple(p for p in walk if p.name.endswith(suffix))
+            return self._walk_worktree(suffix)
 
         # The tree map already names every readable blob; deriving the listing
         # from it makes repeated list_paths calls free on an immutable view
         # (coherence alone called this ten times per run — ten ls-tree spawns
         # for one frozen tree).
-        paths = [PurePosixPath(name) for name in self._tree_blob_map()
-                 if suffix is None or name.endswith(suffix)]
+        # The sorted listing is kept too: the tree cannot change, and
+        # coherence's 25 calls re-sorted ~20k paths each (2026-12-20).
+        listing = self._tree_blobs.get("sorted")
+        if listing is None:
+            listing = self._tree_blobs["sorted"] = tuple(sorted(
+                (PurePosixPath(name) for name in self._tree_blob_map()),
+                key=lambda p: p.as_posix()))
+        if suffix is None:
+            return listing
+        return tuple(p for p in listing if p.as_posix().endswith(suffix))
+
+    def _walk_worktree(self, suffix: str | None) -> tuple[PurePosixPath, ...]:
+        paths: list[PurePosixPath] = []
+        for dirpath, dirnames, filenames in os.walk(self.root):
+            # Prune infrastructure the COMMIT arm cannot see either: it
+            # lists `git ls-tree`, so `.git`, `.venv` and friends are
+            # absent there by construction. An unpruned rglob made the
+            # two modes disagree AND stat'd 37k files to find 172 things
+            # — 36s at the framework root, which pushed the session-start
+            # hook past its 60s budget (2026-08-20).
+            dirnames[:] = [d for d in dirnames if d not in _WALK_PRUNE]
+            # A nested directory holding `.git` (a directory for a nested
+            # repository, a file for a linked worktree) is another
+            # checkout: its files are not this repository's, and the
+            # COMMIT arm lists none of them. Agent worktrees of this same
+            # repository live inside it, each a full second corpus — they
+            # took worktree-view coherence from ~6s to ~45s
+            # (archive-into-git Phase 0).
+            dirnames[:] = [d for d in dirnames
+                           if not os.path.lexists(os.path.join(dirpath, d, ".git"))]
+            for name in filenames:
+                if suffix is not None and not name.endswith(suffix):
+                    continue
+                logical = PurePosixPath(
+                    Path(dirpath, name).relative_to(self.root).as_posix())
+                paths.append(logical)
         return tuple(sorted(paths, key=lambda p: p.as_posix()))
 
     def iter_paths(self, suffix: str | None = None):

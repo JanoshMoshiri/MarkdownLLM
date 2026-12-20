@@ -1503,6 +1503,18 @@ def validation_reports(
     # (floor-sprint-1 F13). Report order stays deterministic: root first,
     # examples sorted, exactly as the serial composition printed.
     if view is not None:
+        # One walk of a worktree's files for the whole run: validate writes
+        # nothing, and the root, each example corpus and the prefetch each
+        # asked for the listing (five walks, 2026-12-20).
+        with view.held_listing():
+            return _validation_reports(root, view)
+    return _validation_reports(root, view)
+
+
+def _validation_reports(
+    root: Path, view: RepositoryView | None,
+) -> list[tuple[Path, Corpus, list[Finding]]]:
+    if view is not None:
         view.prefetch(view.list_paths(suffix=".md"))
 
     def _root_report() -> tuple[Path, Corpus, list[Finding]]:
@@ -1657,8 +1669,108 @@ def session_gate_findings(root: Path, corpus: Corpus) -> list[Finding]:
     return []
 
 
+# The focused check (a check's scope follows the change's scope): after one
+# file is written, check that file and the links into and out of it, not the
+# whole repository. Its findings are a subset of the whole-repository
+# validate's — it runs the same level 1-3 functions over the same scan and
+# keeps only what concerns the written file — and the commit keeps every
+# whole-repository check.
+FOCUSED_COMMIT_LINE = ("checked this file and its links only; the whole "
+                       "repository is checked at commit")
+
+
+def _committed_id(root: Path, target: Path) -> str | None:
+    """The id the written file carried at HEAD, or None (new file, no git,
+    no frontmatter) — what an incoming link may still point at."""
+    try:
+        rel = target.resolve().relative_to(Path(root).resolve())
+        text = _git_stdout(root, ["show", f"HEAD:./{rel.as_posix()}"])
+    except (ValueError, OSError):
+        return None
+    if not text:
+        return None
+    meta, _, err = parse_frontmatter(text)
+    if err or not isinstance(meta, dict) or not meta.get("id"):
+        return None
+    return str(meta["id"])
+
+
+def focused_corpus_root(root: Path, target: Path) -> Path:
+    """The corpus the written file belongs to: an example corpus under
+    ``examples/<name>/`` is its own id space, as the whole check treats it."""
+    rel = target.relative_to(root)
+    if (len(rel.parts) >= 3 and rel.parts[0] == "examples"
+            and (root / "examples" / rel.parts[1] / "AGENTS.md").is_file()):
+        return root / "examples" / rel.parts[1]
+    return root
+
+
+def focused_findings(root: Path, target: Path) -> tuple[Corpus, list[Finding]]:
+    """Level 1-3 findings for one written file: its own structure and schema,
+    its outgoing references, and the incoming references its edit broke (a
+    referrer still naming the id the file carried at HEAD)."""
+    root = Path(root).resolve()
+    target = Path(target).resolve()
+    corpus_root = focused_corpus_root(root, target)
+    view = RepositoryView.worktree(root)
+    corpus, scan_findings = scan(corpus_root, view)
+    rel = str(target.relative_to(corpus_root))
+    thing = next((t for t in corpus.things
+                  if t.path.resolve() == target), None)
+    names = {rel}
+    if thing is not None:
+        names.add(thing.id or str(thing.path.name))
+    old_id = _committed_id(root, target)
+    new_id = thing.id if thing is not None else None
+    broken = (f"references unknown id `{old_id}`"
+              if old_id and old_id != new_id else None)
+
+    findings = [x for x in scan_findings if x.thing in names]
+    if thing is not None:
+        findings.extend(validate_level1(thing, corpus.schema))
+    for x in validate_level2(corpus) + validate_level3(corpus):
+        if x.thing in names or (broken and broken in x.message):
+            findings.append(x)
+    return corpus, findings
+
+
+def _cmd_validate_file(root: Path, target_arg: str, quiet: bool) -> int:
+    target = Path(target_arg)
+    if not target.is_absolute():
+        target = root / target
+    target = target.resolve()
+    try:
+        target.relative_to(root)
+    except ValueError:
+        print(f"mdllm: {target} is outside {root}")
+        return 2
+    corpus, findings = focused_findings(root, target)
+    errors = [x for x in findings if x.severity == SEV_ERROR]
+    warnings = [x for x in findings if x.severity == SEV_WARNING]
+    infos = [x for x in findings if x.severity == SEV_INFO]
+    if not quiet or errors:
+        print(f"## Validation Report — {target.relative_to(root).as_posix()}")
+        print(FOCUSED_COMMIT_LINE + "\n")
+        for title, group in (("Errors (must fix)", errors),
+                             ("Warnings (should fix)", warnings),
+                             ("Info (worth knowing)", infos)):
+            if group:
+                print(f"### {title}")
+                for x in group:
+                    print(f"- **{x.thing}**: {x.message}")
+                print()
+        print("### Summary")
+        print(f"- Errors: {len(errors)}  Warnings: {len(warnings)}  "
+              f"Info: {len(infos)}")
+        print()
+    return 1 if errors else 0
+
+
 def cmd_validate(args) -> int:
     root = Path(args.path).resolve()
+    target_arg = getattr(args, "file", None)
+    if target_arg:
+        return _cmd_validate_file(root, target_arg, args.quiet)
     mode = getattr(args, "view", "worktree")
     try:
         view = (RepositoryView.index(root) if mode == "index"

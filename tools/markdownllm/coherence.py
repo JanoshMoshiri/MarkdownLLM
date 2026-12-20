@@ -624,6 +624,17 @@ def coherence_findings(root: Path, window: int,
     root (where `.markdownllm` is present). None of this is judgment — staleness
     and unused vocabulary are Info *proxies*; the semantic calls (is it *really*
     stable; is that empty type intended) stay the agent's."""
+    if view is None:
+        return _coherence_findings(root, window, view, cli_rows)
+    # One walk of the files per run: coherence writes nothing, and its checks
+    # asked a worktree view for the listing 25 times (2026-12-20).
+    with view.held_listing():
+        return _coherence_findings(root, window, view, cli_rows)
+
+
+def _coherence_findings(root: Path, window: int,
+                        view: RepositoryView | None,
+                        cli_rows) -> list[Finding]:
     corpus, _ = scan(root, view)
     findings: list[Finding] = []
 

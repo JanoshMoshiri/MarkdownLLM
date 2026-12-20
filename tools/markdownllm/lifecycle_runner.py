@@ -447,6 +447,68 @@ def write_gate_applies(hook_input: str) -> bool:
         tool_input.get("file_path"), str)
 
 
+# The post-write check's scope follows the write's scope: when the harness's
+# hook input names the written file, the check runs on that file and the
+# links into and out of it (`validate --file`); the commit keeps every
+# whole-repository check. The binding — and so every projected hook byte and
+# definition hash — is unchanged: the narrowing happens here, at run time.
+POST_WRITE_MOMENT = "post-write"
+NOT_A_THING = "not-a-thing"
+
+
+def written_file(hook_input: str, root: Path) -> Path | str | None:
+    """What a post-write hook input asks the check to cover.
+
+    None — the input is unreadable or names no file: check the whole
+    repository, as before (never silently skip). ``NOT_A_THING`` — the
+    written file is code, plain text, or outside the repository: no check,
+    nothing said. A Path — a markdown file with frontmatter inside the
+    repository: check that file."""
+    try:
+        data = json.loads(hook_input) if hook_input.strip() else None
+    except ValueError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    tool_input = data.get("tool_input")
+    if not isinstance(tool_input, dict):
+        return None
+    raw = tool_input.get("file_path") or tool_input.get("notebook_path")
+    if not isinstance(raw, str) or not raw:
+        return None
+    target = Path(raw)
+    if not target.is_absolute():
+        target = Path(str(data.get("cwd") or root)) / target
+    try:
+        target = target.resolve()
+        target.relative_to(Path(root).resolve())
+    except (OSError, ValueError):
+        return NOT_A_THING
+    if target.suffix.lower() != ".md":
+        return NOT_A_THING
+    if not target.is_file():
+        return None  # written and gone (or unreadable): the whole check decides
+    try:
+        with target.open(encoding="utf-8", errors="replace") as fh:
+            head = fh.read(8)
+    except OSError:
+        return None
+    if not head.lstrip("\ufeff").startswith("---"):
+        return NOT_A_THING
+    return target
+
+
+def focused_binding(binding: LifecycleBinding, target: Path) -> LifecycleBinding:
+    """The post-write binding narrowed to one written file, for this run
+    only — never projected, never hashed."""
+    from dataclasses import replace as _replace
+    steps = tuple(
+        _replace(step, argv=(*step.argv, "--file", str(target)))
+        if step.operation == "validate" else step
+        for step in binding.steps)
+    return _replace(binding, steps=steps)
+
+
 def gate_applies(hook_input: str) -> bool:
     """Does this hook input describe the tool call the gate guards?"""
     return _guarded_command(hook_input) is not None
@@ -585,6 +647,12 @@ def dispatch_lifecycle_event(root: Path, binding: LifecycleBinding, *,
         else:
             os.environ.pop(SESSION_END_ENV, None)
         exec_root = gate_root(guarded[0], guarded[1], root)
+    elif binding.moment == POST_WRITE_MOMENT:
+        target = written_file(read_hook_input(), root)
+        if target == NOT_A_THING:
+            return 0  # not a thing: no check, nothing said, no event ran
+        if isinstance(target, Path):
+            binding = focused_binding(binding, target)
 
     admission: LifecycleAdmission | None = None
     if isinstance(adapter, LifecycleAdmissionPort):
