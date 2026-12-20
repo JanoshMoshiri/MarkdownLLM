@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-20
-generated: 2026-12-20T13:33:55
-generated_from: HEAD@d551b92
-coverage: 435
+generated: 2026-12-20T16:02:15
+generated_from: HEAD@2a459fc
+coverage: 436
 framework_version: 3.60.0
 ---
 
@@ -142,6 +142,8 @@ framework_version: 3.60.0
 - a-promise-holds-only-where-an-independent-check-sees-its-behaviour --extends--> work-set-on-trust-has-nothing-to-check-against
 - a-promise-holds-only-where-an-independent-check-sees-its-behaviour --extends--> a-same-builder-check-is-blind-to-a-self-contradictory-builder
 - a-promise-holds-only-where-an-independent-check-sees-its-behaviour --extends--> a-check-is-only-as-trustworthy-as-who-controls-its-inputs
+- a-promise-holds-only-where-an-independent-check-sees-its-behaviour --derived-from--> verification-and-the-learning-loop-2026-12-20
+- a-promise-holds-only-where-an-independent-check-sees-its-behaviour --complements--> done-first-working-model
 - a-promise-holds-only-where-an-independent-check-sees-its-behaviour --supports--> emitted-content-is-read-instructed-content-is-economised
 - a-promise-holds-only-where-an-independent-check-sees-its-behaviour --informs--> llm-driven-systems-manifesto
 - a-record-that-only-accumulates-has-no-metabolism --informs--> thing-lifecycle-specification
@@ -1705,6 +1707,8 @@ framework_version: 3.60.0
 - the-harness-bound-path-is-the-least-tested-path --derived-from--> review-harness-guardrails-vs-the-floor-2026-12-01
 - the-harness-bound-path-is-the-least-tested-path --supports--> conformance-roadmap
 - the-learning-loop --implements--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- the-learning-loop --derived-from--> verification-and-the-learning-loop-2026-12-20
+- the-learning-loop --references--> done-first-working-model
 - the-learning-loop --references--> llm-driven-systems-manifesto
 - the-learning-loop --references--> session-memory-specification
 - the-learning-loop --references--> retrospective-specification
@@ -1889,6 +1893,8 @@ framework_version: 3.60.0
 - vendor-harness-adapter-foundation --references--> claude-no-adapter-entry-probe-2026-08-17
 - vendor-harness-adapter-foundation --references--> codex-phase6-post-6r-acceptance-2026-08-16
 - vendor-harness-adapter-foundation --references--> codex-gate-7-0b-qms-operator-acceptance-2026-08-18
+- verification-and-the-learning-loop-2026-12-20 --informs--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- verification-and-the-learning-loop-2026-12-20 --informs--> the-learning-loop
 - watertight-membrane-sprint-2026-08-30 --implements--> closed-loop-operating-state
 - watertight-membrane-sprint-2026-08-30 --derived-from--> operator-queue-2026-08-28
 - watertight-membrane-sprint-2026-08-30 --informs--> cross-domain-readiness-is-a-shared-signal-not-a-producer-push

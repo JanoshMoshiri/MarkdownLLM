@@ -3,10 +3,10 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-12-18
-generated: 2026-12-18T10:34:08
-generated_from: HEAD@9c9139d
-coverage: 157
+created: 2026-12-20
+generated: 2026-12-20T16:02:52
+generated_from: HEAD@2a459fc
+coverage: 158
 framework_version: 3.60.0
 ---
 
@@ -636,6 +636,10 @@ framework_version: 3.60.0
 - installation-is-not-activation (derived-from)
 - live-eval-scope-bounded-to-claude (pinned @c199002)
 - scaffold-harness-is-an-explicit-selection-2026-09-15 (pinned @81b34e80c4f53922776d7dd2ebab16f74241aee0)
+
+## verification-and-the-learning-loop-2026-12-20
+- a-promise-holds-only-where-an-independent-check-sees-its-behaviour (derived-from)
+- the-learning-loop (derived-from)
 
 ## watertight-membrane-sprint-2026-08-30
 - a-never-crossed-gate-hides-the-defects-behind-it (derived-from)
