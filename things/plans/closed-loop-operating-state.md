@@ -665,12 +665,21 @@ default exit 0 are unchanged.
   (`contents: read`); no push step. CI holds only the repositories it
   checks out, so the estate-wide walk is a local-scheduler job.
 
-**Next build (new mechanism, so not built here):** session start reads the
+**Built 2026-12-20 (was "Next build"):** session start reads the
 newest `.git/mdllm-dispatch/check-*.json` when one exists and names its
 fired lines in the digest, so a fired trigger in a workspace nobody opened
 reaches the next session in any harness. It joins the silence line's owed
 second source (the last launch's exit, Phase 4 above): one reader for the
-local dispatch directory, not two.
+local dispatch directory, not two. That reader is
+`tools/markdownllm/dispatch_inbox.py`, and it reads four things: the newest
+check, the last launch log's outcome (the silence line in `estate-sync` now
+carries it), result files a background job addresses to the operator, and
+the newest committed digest's seat items. Session start prints them as one
+bounded *From the last unattended run* section, only when there is
+something to say. The result file (`results/<job>-<UTC stamp>.md`, written
+through `write_result()`, re-listed until `mdllm dispatch-inbox . --ack`)
+is the return path the fortnightly look-back job will use. The tick itself
+was not changed: it does not write a result yet.
 
 **Owed rulings (the operator's):**
 

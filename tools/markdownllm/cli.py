@@ -49,6 +49,11 @@ unqualified heading — a hand list drifts; argparse does not):
                        whole, with an integrity trailer. Read-only — prints
                        and exits, so every host is one line:
                        `<runtime> --oneshot "$(mdllm dispatch-payload ...)"`.
+  dispatch-inbox [path] [--ack NAME]
+                       What the last unattended run left for the operator:
+                       results waiting, the newest scheduled check's fired
+                       lines, the last launch's outcome. --ack moves one
+                       result to results/seen/. Session start shows the same.
   tokens   [path]      Measure spec token costs by loading tier.
   doctor   [path]      Probe the environment: floor prerequisites, hook
                        execution (not just presence), framework version drift.
@@ -100,6 +105,7 @@ from .calc import cmd_calc
 from .cascade import cmd_cascade
 from .coherence import cmd_coherence
 from .dispatch_payload import cmd_dispatch_payload
+from .dispatch_inbox import cmd_dispatch_inbox
 from .doctor import cmd_doctor
 from .domain_kernel import cmd_domain_kernel
 from .skills import cmd_skills
@@ -459,6 +465,20 @@ def build_cli() -> argparse.ArgumentParser:
                     help="who ticked: scheduled job id and cadence, so the "
                          "digest can attribute the run; required")
     dp.set_defaults(fn=cmd_dispatch_payload)
+
+    di = sub.add_parser("dispatch-inbox",
+                        help="list what the last unattended run left for the "
+                             "operator in this clone's local dispatch directory "
+                             "(results waiting, the newest scheduled check's "
+                             "fired lines, the last launch's outcome); --ack "
+                             "moves one result to results/seen/. Read-only "
+                             "without --ack")
+    di.add_argument("path", nargs="?", default=".")
+    di.add_argument("--ack", metavar="NAME",
+                    help="acknowledge one result by its file name (with or "
+                         "without .md): it moves to results/seen/ and is no "
+                         "longer shown at session start")
+    di.set_defaults(fn=cmd_dispatch_inbox)
 
     co = sub.add_parser("coherence", help="dark-region checks: generated-artifact "
                                           "freshness, catalog/filesystem, stale labels")

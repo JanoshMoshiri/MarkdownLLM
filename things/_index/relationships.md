@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-20
-generated: 2026-12-20T22:38:12
-generated_from: HEAD@cff84bc
-coverage: 442
+generated: 2026-12-20T22:51:03
+generated_from: HEAD@b57fb26
+coverage: 443
 framework_version: 3.60.0
 ---
 
@@ -607,6 +607,7 @@ framework_version: 3.60.0
 - cue-estate-mechanics-guide-2026-12-19 --subject--> estate-mechanics-guide
 - cue-first-hour-guide-2026-12-19 --subject--> first-hour-guide
 - cue-framework-map-2026-12-19 --subject--> framework-map
+- cue-framework-map-2026-12-20 --subject--> framework-map
 - cue-glossary-2026-12-19 --subject--> glossary
 - cue-llm-driven-systems-manifesto-2026-12-20 --subject--> llm-driven-systems-manifesto
 - cue-orchestration-specification-2026-12-20 --subject--> orchestration-specification

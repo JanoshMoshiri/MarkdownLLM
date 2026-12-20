@@ -70,7 +70,7 @@ flowchart TD
         why, thing.md with the core operative specs, and the extension and guide
         specs. Below that, workspace memory in the things directory holds insights,
         decisions, conflicts, retrospectives and plans. Below that, the
-        deterministic floor is tools/mdllm.py, providing the mdllm CLI with 48
+        deterministic floor is tools/mdllm.py, providing the mdllm CLI with 49
         mechanical subcommands and a git pre-commit hook that, when current and
         runnable, blocks commits with mechanical Errors. At the base, git is
         the accepted-state machine, event stream and inspectable audit aid.
@@ -96,7 +96,7 @@ flowchart TD
         RETROS["retros & plans"]
     end
     subgraph floor ["deterministic floor — tools/mdllm.py"]
-        MDLLM["mdllm CLI<br/>48 mechanical subcommands"]
+        MDLLM["mdllm CLI<br/>49 mechanical subcommands"]
         HOOK["git pre-commit hook<br/>blocks mechanical Errors when active"]
     end
     GIT["git — accepted-state machine,<br/>event stream, inspectable history"]
@@ -297,7 +297,7 @@ edges enforce or measure a spec; dashed edges generate an artifact.
 flowchart LR
     accTitle: View 3 - each mdllm subcommand mapped to the one spec it mechanises
     accDescr {
-        A left column of 48 mdllm subcommands, each with a single edge to the
+        A left column of 49 mdllm subcommands, each with a single edge to the
         spec surface it serves in the right column. The tool is a mapping, not
         a monolith. Solid edges enforce or measure a spec, and dashed edges
         generate an artifact. Enforcing or measuring: validate, triggers,
@@ -312,7 +312,9 @@ flowchart LR
         emerging paths), seat (who sits in this clone), ticket (one turn of
         a ticket), assemble (explicit bootstrap), publish (guarded outbound
         publication), done (a done file's agreed test held to its agreed
-        commit, run with its output kept, and its cost per goal), and the
+        commit, run with its output kept, and its cost per goal),
+        dispatch-inbox (what the unattended run left for the operator, read
+        back at session start until acknowledged), and the
         harness-event dispatcher.
         Generating: kernel, changelog, install-hook, worklog, domain-kernel,
         session-start, mcp-serve, bundle, autopush, adapter-install, docs,
@@ -377,6 +379,7 @@ flowchart LR
         C46["archive"]
         C47["skills"]
         C48["done"]
+        C49["dispatch-inbox"]
     end
     subgraph target ["what it serves"]
         T1["validate.thing.md"]
@@ -474,6 +477,7 @@ flowchart LR
     C39 -.->|"assembles the input route defined by"| T31
     C47 -.->|"copies each skill folder to every harness's own skill folder, for"| T43
     C48 -->|"holds the agreed test to its agreed commit, keeps run output and reports cost per goal for"| T44
+    C49 -->|"reads back what the unattended run left for the operator, at session start, for"| T34
 ```
 
 Notes on this view:
