@@ -102,8 +102,8 @@ The record kept producing this conclusion and kept filing it as insights.
 days, cited by live work, and never promoted into doctrine. The retrospective,
 the ritual where the whole period is judged with fresh eyes, is 64 days
 overdue because a reminder is not a mechanism. Promoting this insight is the
-step from evidence back into the vision. The plan that carries it is
-`independent-verdicts`.
+step from evidence back into the vision. The plan that carries it, and
+the wider loop it belongs to, is `the-learning-loop`.
 
 ## In the Operator's Words
 

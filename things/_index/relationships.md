@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-20
-generated: 2026-12-20T13:16:26
-generated_from: HEAD@1dd1340
-coverage: 434
+generated: 2026-12-20T13:33:55
+generated_from: HEAD@d551b92
+coverage: 435
 framework_version: 3.60.0
 ---
 
@@ -575,6 +575,7 @@ framework_version: 3.60.0
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --references--> eval-cycle
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --informs--> evidence-and-eval-backlog
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --informs--> peer-loops
+- cue-a-promise-holds-only-where-an-independent-check-sees-its-behaviour-2026-12-20 --subject--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
 - cue-at-creation --extends--> change-reconciliation-specification
 - cue-at-creation --references--> unattended-cue-carrier-2026-09-12
 - cue-at-creation --implements--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
@@ -1026,10 +1027,6 @@ framework_version: 3.60.0
 - independent-substrate-review-2026-08-20-codex --informs--> session-start-hardening
 - independent-substrate-review-2026-08-20-codex --informs--> vendor-harness-adapter-foundation
 - independent-substrate-review-2026-08-20-codex --informs--> cowork-adapter
-- independent-verdicts --implements--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
-- independent-verdicts --references--> llm-driven-systems-manifesto
-- independent-verdicts --references--> git-workflow-specification
-- independent-verdicts --references--> change-reconciliation-specification
 - inflection-candidates-are-computable --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - inflection-candidates-are-computable --complements--> change-reconciliation-specification
 - inflection-candidates-are-computable --informs--> estate-cadence-cluster
@@ -1707,6 +1704,12 @@ framework_version: 3.60.0
 - the-harness-bound-path-is-the-least-tested-path --derived-from--> claude-gate-5r4-acceptance-2026-08-13
 - the-harness-bound-path-is-the-least-tested-path --derived-from--> review-harness-guardrails-vs-the-floor-2026-12-01
 - the-harness-bound-path-is-the-least-tested-path --supports--> conformance-roadmap
+- the-learning-loop --implements--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- the-learning-loop --references--> llm-driven-systems-manifesto
+- the-learning-loop --references--> session-memory-specification
+- the-learning-loop --references--> retrospective-specification
+- the-learning-loop --references--> operating-model-specification
+- the-learning-loop --references--> framework-upward-signal
 - the-notation-changed-not-the-primitives --extends--> llm-driven-systems-manifesto
 - the-notation-changed-not-the-primitives --references--> thing-specification
 - the-notation-changed-not-the-primitives --references--> orchestration-specification
