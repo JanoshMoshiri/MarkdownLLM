@@ -77,8 +77,10 @@ floor applies the mechanical band and prints what this close owes, in one queue:
 - If the dispatcher drafted decisions in a digest (the close names it), adopt by
   citation what still holds.
 
-Where the harness projects the commit gate, the `session-end:` commit in step 6 is
-refused until the close is met — the mechanical band applied, and ten decisions
+The `session-end:` commit in step 6 is refused until the close is met — git's
+own `commit-msg` hook asks the close of every `session-end:` commit, from any
+hand, and a harness that projects the commit gate refuses it earlier. Met means
+the mechanical band applied, and ten decisions
 recorded today while a backlog stands, or the band emptied. How to decide each
 kind — the same moves `validate`'s Info findings name:
 - *"active insight with no inbound edge from a live thing"* — force a disposition:
