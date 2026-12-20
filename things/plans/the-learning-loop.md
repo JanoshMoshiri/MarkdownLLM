@@ -152,18 +152,29 @@ look-back was a reminder that fired for 64 days.
 
 Each build has a test of done agreed with the operator before it starts.
 Builders run focused tests; the full suite runs once before a release and in
-the unattended run.
+the unattended run. A focused run always includes the architecture-fitness
+tests: the first one without them let an import cycle through, and the whole
+run caught it (`01a1ce8`).
 
 - [ ] **1. The return path.** Session start shows what a background run
   left: its results, the fired lines of the newest check, the items a digest
   addressed to the operator. Results persist until acknowledged. One reader
   of the local dispatch folder, named as the next build in
-  `closed-loop-operating-state` and never built. *Building 2026-12-20.*
+  `closed-loop-operating-state` and never built.
+  *Built and merged 2026-12-20 (`bee1fed`, `01a1ce8`). Run from a worktree
+  it reported that morning's launch as died before its closing line, which
+  led to the fix in `0e31b81`. Not yet shown with a real result: the
+  scheduled run writes none until step 3.*
 - [ ] **2. Checks sized to the change.** An edit validates the written file
   and what links to it; the commit's slowest leg stops repeating its own
   work. Whole-repository checks and the full test suite move to release and
   to the unattended run, and report through the return path.
-  *Building 2026-12-20.*
+*Built and merged 2026-12-20 (`ea79942`), in part. The check after an
+  edited record went from about 7.3 s to about 2.7 s, and to about 1.1 s
+  for code; the guard before each edit (about 2.4 s) is untouched, so a
+  record edit costs about 5 s against the 3 s predicted below. The commit
+  is no faster. The full suite is not yet run by the unattended run. A
+  second pass is owed.*
 - [ ] **3. The look-back as a job of the scheduled run.** Every 14 days, for
   the framework root and two or three workspaces the operator picks: read
   the record and the transcripts, propose a verdict on each open insight and
@@ -191,7 +202,7 @@ the unattended run.
 - The count of holds stops growing (372 across the estate on 2026-12-20, up
   50 in 60 days).
 - An agent's edit at the root costs under 3 seconds of checking (about 15
-  on 2026-12-20).
+  on 2026-12-20). *First reading, same day: about 5 s. Not met.*
 
 ## First Hypotheses for the Loop to Test
 
