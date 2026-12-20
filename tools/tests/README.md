@@ -37,6 +37,14 @@ real-clock age rule: one was green for 119 days and failed CI on the 120th
   `MDLLM_TODAY` (read by `markdownllm/clock.py`) to `FIXED_TODAY`, or pass
   `today=` where the function accepts it.
 
+`MDLLM_TODAY` is a test seam and the clock holds it there. It is honoured
+only while pytest is running a test (pytest exports `PYTEST_CURRENT_TEST`,
+and every process the test starts inherits it). Set anywhere else it is
+refused with an error naming the variable, because git hooks inherit the
+environment of `git commit` and an exported value used to move the day the
+real commit gate saw. A test that hands a child process a hand-built `env=`
+must carry `PYTEST_CURRENT_TEST` across along with the pin.
+
 To check the whole suite against a later calendar, run it with the clock
 shifted:
 

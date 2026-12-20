@@ -16,7 +16,7 @@ lives here.
 
 Every input is derived, none is copied in by hand:
 
-* today        -- ``markdownllm.clock.today()`` (``MDLLM_TODAY`` pins it)
+* today        -- ``markdownllm.clock.today()`` (a test pins it: ``MDLLM_TODAY``)
 * triggers     -- the floor's own ``triggers.evaluate_results`` per repository
 * open cues    -- the floor's own ``touchpoints.open_cues`` per repository
 * runs         -- explicit ``workflow-run`` things and carrier-bound things

@@ -761,6 +761,42 @@ def test_a_malformed_pin_is_refused_not_ignored(monkeypatch):
         clock.today()
 
 
+def test_a_pin_outside_a_test_run_is_refused_not_honoured(monkeypatch):
+    """The seam is for tests. Git hooks inherit the environment of `git
+    commit`, so an exported MDLLM_TODAY once moved the day the real gate saw.
+    Without pytest's own marker the pin raises, naming the variable."""
+    import pytest
+    from markdownllm import clock
+    monkeypatch.setenv(clock.TODAY_ENV, "2026-08-15")
+    monkeypatch.delenv(clock.TEST_RUN_ENV)      # pytest set it for this test
+    with pytest.raises(ValueError, match="MDLLM_TODAY.*test seam"):
+        clock.today()
+    monkeypatch.delenv(clock.TODAY_ENV)         # unset, the real clock answers
+    assert clock.today() == dt.date.today()
+
+
+def test_the_gate_refuses_a_pinned_day_outside_a_test_run(tmp_path):
+    """The same refusal on the path a git hook drives: the commit gate's
+    question, asked by the real CLI with the pin exported and no test marker,
+    exits non-zero and says why; it does not answer from a moved day."""
+    root = _repo(tmp_path)
+    tool = Path(__file__).resolve().parents[1] / "mdllm.py"
+    env = {k: v for k, v in os.environ.items() if k != "PYTEST_CURRENT_TEST"}
+    env["MDLLM_TODAY"] = "2020-01-01"
+    asked = subprocess.run(
+        [sys.executable, str(tool), "cues", str(root), "--staged"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        env=env, timeout=120)
+    assert asked.returncode != 0
+    assert "MDLLM_TODAY" in asked.stderr and "test seam" in asked.stderr
+    env["PYTEST_CURRENT_TEST"] = "marker"       # inside a test run it is honoured
+    asked = subprocess.run(
+        [sys.executable, str(tool), "cues", str(root), "--staged"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        env=env, timeout=120)
+    assert asked.returncode == 0, asked.stderr
+
+
 def test_the_reckoning_measures_ages_from_the_pinned_day(tmp_path, monkeypatch):
     """A cited insight dated 2026-08-01 owes a promotion item at 120 days by
     the pinned clock, and not before, whatever the calendar says."""
