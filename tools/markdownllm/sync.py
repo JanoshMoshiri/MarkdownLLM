@@ -38,6 +38,7 @@ from pathlib import Path
 import yaml
 
 from .clone_depth import UNSHALLOW_REMEDY, clone_depth
+from .dispatch_inbox import DIGEST_DATE_RE, DIGEST_GLOB, DIGEST_TYPE_RE
 from .git_transport import git_command, redact
 from .yaml_loader import load_yaml
 
@@ -748,9 +749,6 @@ _QUIET_STATES = frozenset({
     SyncState.UP_TO_DATE, SyncState.LOCAL_ONLY, SyncState.PINNED})
 
 
-_DIGEST_GLOB = "things/**/*digest*.md"
-_DATE_RE = re.compile(r"^\s*created:\s*['\"]?(\d{4}-\d{2}-\d{2})")
-_TYPE_RE = re.compile(r"^\s*type:\s*['\"]?dispatch-digest\b")
 
 
 def _digest_dates(repo: Path) -> list:
@@ -759,7 +757,7 @@ def _digest_dates(repo: Path) -> list:
     start pays for a handful of reads, never a corpus walk."""
     import datetime as _dt
     dates = []
-    for path in repo.glob(_DIGEST_GLOB):
+    for path in repo.glob(DIGEST_GLOB):
         try:
             head = path.read_text(encoding="utf-8", errors="replace")[:4000]
         except OSError:
@@ -769,9 +767,9 @@ def _digest_dates(repo: Path) -> list:
         front = head.split("\n---", 1)[0]
         is_digest = created = None
         for line in front.splitlines():
-            if _TYPE_RE.match(line):
+            if DIGEST_TYPE_RE.match(line):
                 is_digest = True
-            m = _DATE_RE.match(line)
+            m = DIGEST_DATE_RE.match(line)
             if m:
                 created = m.group(1)
         if is_digest and created:

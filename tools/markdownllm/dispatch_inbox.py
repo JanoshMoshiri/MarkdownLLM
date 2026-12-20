@@ -73,6 +73,13 @@ import yaml
 
 from . import clock
 
+# How a committed dispatch digest is recognised: a file whose NAME says
+# digest, whose frontmatter says `type: dispatch-digest`. Owned here, where
+# the dispatch record is read; `sync.py` imports them for the silence line.
+DIGEST_GLOB = "things/**/*digest*.md"
+DIGEST_DATE_RE = re.compile(r"^\s*created:\s*['\"]?(\d{4}-\d{2}-\d{2})")
+DIGEST_TYPE_RE = re.compile(r"^\s*type:\s*['\"]?dispatch-digest\b")
+
 DISPATCH_DIR = "mdllm-dispatch"
 RESULTS_DIR = "results"
 SEEN_DIR = "seen"
@@ -431,10 +438,9 @@ def digest_seat_items(repo: Path, today: dt.date | None = None):
     """(digest_id, created, items) from the newest committed dispatch digest
     in `repo`, or None. Items are the top-level list lines of its
     `## Seat items` section (dispatch-loop.md step 10), first line each."""
-    from .sync import _DATE_RE, _DIGEST_GLOB, _TYPE_RE
     today = today or clock.today()
     best = None
-    for path in Path(repo).glob(_DIGEST_GLOB):
+    for path in Path(repo).glob(DIGEST_GLOB):
         try:
             head = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -443,9 +449,9 @@ def digest_seat_items(repo: Path, today: dt.date | None = None):
             continue
         front = head.split("\n---", 1)[0]
         lines = front.splitlines()
-        if not any(_TYPE_RE.match(ln) for ln in lines):
+        if not any(DIGEST_TYPE_RE.match(ln) for ln in lines):
             continue
-        created = next((m.group(1) for m in map(_DATE_RE.match, lines) if m), "")
+        created = next((m.group(1) for m in map(DIGEST_DATE_RE.match, lines) if m), "")
         did = next((ln.split(":", 1)[1].strip().strip("'\"") for ln in lines
                     if ln.startswith("id:")), path.stem)
         key = (created, path.name)
