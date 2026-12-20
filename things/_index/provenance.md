@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-20
-generated: 2026-12-20T17:47:40
-generated_from: HEAD@a698563
-coverage: 159
+generated: 2026-12-20T22:38:14
+generated_from: HEAD@cff84bc
+coverage: 164
 framework_version: 3.60.0
 ---
 
@@ -20,6 +20,10 @@ framework_version: 3.60.0
 
 ## a-note-on-a-held-ticket-rings-its-addressee-2026-11-02
 - a-floor-rule-reads-the-need-it-forbids-as-a-slip (derived-from)
+
+## a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- checks-are-practical-by-default-2026-12-20 (pinned @cff84bc45af142a715d01f1491efd4c7c7faa2dd)
+- the-loop-is-driven-from-session-start-2026-12-20 (pinned @cff84bc45af142a715d01f1491efd4c7c7faa2dd)
 
 ## a-record-that-only-accumulates-has-no-metabolism
 - continuity-across-surfaces-is-the-purpose-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
@@ -108,6 +112,7 @@ framework_version: 3.60.0
 - gates-census-2026-08 (pinned @8f6d92c2b498ce18c2314fd7001c97a2ddcf5ca0)
 - gates-census-ratified-2026-08-28 (pinned @d818697185cdece9e50f8ad98fc93455ae81531c)
 - open-questions-arrive-as-a-prompt-2026-09-23 (pinned @446155b8936ef32de98af6d713d77a8700f4b4a2)
+- the-loop-is-driven-from-session-start-2026-12-20 (pinned @cff84bc45af142a715d01f1491efd4c7c7faa2dd)
 - the-reckoning-is-the-digestion-beat-2026-10-05 (pinned @68c83cee2b400b75c52f346c0506c01dfd273bb2)
 - the-record-holds-unattended (pinned @992bf04ddf69bc44bd8ef7d16985c7dc0e2cfe6d)
 - the-scheduled-run-is-vendor-neutral-2026-12-07 (pinned @0c783c7852229aeaf4fcde5c1647dae1c4731cdc)
@@ -183,6 +188,10 @@ framework_version: 3.60.0
 ## dispatch-loop
 - retrospective-cadence-is-a-dated-chase-2026-09-13 (pinned @43dc588d461076773ff3a65b66537d2610bb03d5)
 
+## dispatcher-record-survey-2026-12-20
+- the-learning-loop (derived-from)
+- the-loop-is-driven-from-session-start-2026-12-20 (derived-from)
+
 ## dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23
 - the-scheduled-run-is-vendor-neutral-2026-12-07 (pinned @0c783c7852229aeaf4fcde5c1647dae1c4731cdc)
 
@@ -191,6 +200,9 @@ framework_version: 3.60.0
 
 ## domain-specification-guide
 - substrate-reconciliation-2026-08-09 (pinned @d327309)
+
+## done-first-working-model
+- checks-are-practical-by-default-2026-12-20 (pinned @cff84bc45af142a715d01f1491efd4c7c7faa2dd)
 
 ## emitted-content-is-read-instructed-content-is-economised
 - retrospective-cadence-is-a-dated-chase-2026-09-13 (pinned @43dc588d461076773ff3a65b66537d2610bb03d5)
@@ -355,7 +367,9 @@ framework_version: 3.60.0
 - the-substrate-picks-no-surface-2026-11-10 (pinned @c502b0c599993ee43cf53681b4335f154e823727)
 
 ## learning-loop-substrate-survey-2026-12-20
+- checks-are-practical-by-default-2026-12-20 (pinned @cff84bc45af142a715d01f1491efd4c7c7faa2dd)
 - the-learning-loop (derived-from)
+- the-loop-is-driven-from-session-start-2026-12-20 (pinned @cff84bc45af142a715d01f1491efd4c7c7faa2dd)
 
 ## lifecycle-output-truncation-2026-08-14
 - claude-gate-6r-acceptance-2026-08-16 (derived-from)
@@ -440,6 +454,7 @@ framework_version: 3.60.0
 
 ## retrospective-cadence-is-a-dated-chase-2026-09-13
 - dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23 (pinned @446155b8936ef32de98af6d713d77a8700f4b4a2)
+- the-loop-is-driven-from-session-start-2026-12-20 (pinned @cff84bc45af142a715d01f1491efd4c7c7faa2dd)
 
 ## retrospective-specification
 - estate-retrospective-synthesis-2026-08 (pinned @3c1b449acf2c927cad3850d55c7b393f3a67f569)
@@ -557,6 +572,11 @@ framework_version: 3.60.0
 ## status-vocabulary-universal-vs-domain
 - decision-status-vocabulary-domain-owned (pinned @fa03c26)
 
+## substrate-bottlenecks-2026-12-20
+- checks-are-practical-by-default-2026-12-20 (derived-from)
+- the-learning-loop (derived-from)
+- the-loop-is-driven-from-session-start-2026-12-20 (derived-from)
+
 ## substrate-currency-sweep
 - cumulative-drift-is-invisible-to-per-change-walks (derived-from)
 
@@ -570,6 +590,10 @@ framework_version: 3.60.0
 ## substrate-review-consolidated-remedy-2026-08-20
 - floor-block-requirements-2026-08 (derived-from)
 - floor-sprint-1-scope-2026-08-21 (pinned @1209f646767c16dfff2a36c574095aca3f97a0a1)
+
+## the-learning-loop
+- checks-are-practical-by-default-2026-12-20 (pinned @cff84bc45af142a715d01f1491efd4c7c7faa2dd)
+- the-loop-is-driven-from-session-start-2026-12-20 (pinned @cff84bc45af142a715d01f1491efd4c7c7faa2dd)
 
 ## the-onramp-is-the-operators-own-sentence
 - harness-native-onramp-supersedes-desktop (pinned @64774c5b0ece07063b0354957b5009aa2d34fd0d)

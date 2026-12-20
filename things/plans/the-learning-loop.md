@@ -1,15 +1,30 @@
 ---
 id: the-learning-loop
 type: plan
-status: not-started
-version: 0.5
+status: in-progress
+version: 0.6
 created: 2026-12-20
 priority: high
-tags: [learning-loop, self-improvement, insights, evidence, independence, mechanism, vision, estate, floor, gates, witness, generated-surfaces]
+tags: [learning-loop, self-improvement, insights, evidence, independence, mechanism, vision, estate, floor, gates, witness, generated-surfaces, session-start, look-back, unattended-run, check-scope]
 linked_things:
   - id: a-promise-holds-only-where-an-independent-check-sees-its-behaviour
     relation: implements
     notes: "The principle every stage and every gate must meet: a mechanism, observing behaviour, with a check whose errors are not the author's, grounded in outcomes, out of the author's reach."
+  - id: the-loop-is-driven-from-session-start-2026-12-20
+    relation: implements
+    notes: "The ruling the build order rests on: session start is the trigger and the delivery point; a due look-back runs unbidden beside the session; transcripts may be read."
+  - id: checks-are-practical-by-default-2026-12-20
+    relation: implements
+    notes: "Trust by default, strict mode a choice, a check sized to the change, a plain bug fixed as a bug."
+  - id: dispatcher-record-survey-2026-12-20
+    relation: derived-from
+    notes: "The scheduled run is live and its output has no route home; its launch contract is reused and the return path is build 1."
+  - id: substrate-bottlenecks-2026-12-20
+    relation: derived-from
+    notes: "Where work waits and where checking costs: the queues nothing drives, and whole-repository checks on small changes."
+  - id: closed-loop-operating-state
+    relation: extends
+    notes: "Builds the one reader of the local dispatch folder that plan names as its next build, and gives its scheduled run the look-back job."
   - id: learning-loop-substrate-survey-2026-12-20
     relation: derived-from
     notes: "The blast-radius survey of floor, harness, rituals, insights and surfaces. Since v0.5 it is the backlog the loop draws from, and the operator's view of the system's details, not a build list."
@@ -75,88 +90,158 @@ a workspace opts into, never the only path.
 
 ## How This Plan Got Here (2026-12-20)
 
-Four rounds in one day, each wider than the last: six small checks; the
-learning loop; the loop amended by a literature test
-(`verification-and-the-learning-loop-2026-12-20`); a ten-phase rebuild from a
-survey of the whole substrate (`learning-loop-substrate-survey-2026-12-20`,
-plan v0.4 at commit `fd90b3a`). The operator's review of v0.4:
+Six rounds in one day. Six small checks; the learning loop; the loop amended
+by a literature test (`verification-and-the-learning-loop-2026-12-20`); a
+ten-phase rebuild from a survey of the whole substrate
+(`learning-loop-substrate-survey-2026-12-20`, plan v0.4 at commit `fd90b3a`);
+one build (v0.5); and this version, after the operator's rulings and two more
+reads (`dispatcher-record-survey-2026-12-20`,
+`substrate-bottlenecks-2026-12-20`).
 
-- it read the system through the one frame it was given, and called
-  deliberate, practical decisions holes;
+What the operator corrected along the way:
+
+- v0.4 read the system through the one frame it was given and called
+  deliberate, practical decisions holes
+  (`checks-are-practical-by-default-2026-12-20`);
 - it treated learning as something that happens to the framework, when the
   point is learning from use;
 - it stacked plans, each an untested hypothesis, without closing the loop
-  once — the failure the literature itself warns of (pilot one change,
-  measure, keep it only if it pays).
+  once;
+- v0.5 invented a look-back with its own hypotheses beside a loop that
+  already existed. The insight is the hypothesis, the retrospective is the
+  look-back, the disposition is the verdict. The work is to make that loop
+  run, with no new kind of record;
+- the only trigger that fires every time is session start
+  (`the-loop-is-driven-from-session-start-2026-12-20`).
 
-So v0.5 is one build, then use.
+## The Loop, as It Already Exists
 
-## The One Build: an Automatic Look-Back in Every Workspace
+1. **Capture.** A session's conclusions become insights. An insight is a
+   hypothesis.
+2. **Experience.** History collects by itself: commits, and the transcripts
+   of the sessions.
+3. **Look back.** A reader other than the author merges each hypothesis with
+   what happened since and proposes right, a little off, or wrong. The
+   operator rules.
+4. **Promote.** What held is written into the place sessions read from.
+5. **After-check.** A promotion states what should change. The next look-back
+   reads that against the record.
 
-- [ ] **1. It runs on a cadence, without being asked.** When a workspace's
-  look-back is due, the first session start launches it as a fresh reader,
-  alongside the operator's request rather than in front of it, and shows the
-  result when it is ready. A line in the digest is a reminder, and the
-  reminder has failed for 64 days at the framework root. The cadence gives
-  time for experience; the operator picks the first value and it is tuned by
-  use.
-- [ ] **2. It reads the workspace's own record and answers four questions.**
-  What jobs were attempted? What got done? What failed or took too long?
-  What did we change last time, and did it help? Evidence first, laid out
-  plainly, then conclusions.
-- [ ] **3. It checks old hypotheses before proposing new ones.** Each
-  look-back ends with at most a few hypotheses, each naming what should
-  improve and when to check. The next look-back reads them against the record
-  and marks each right, a little off, or wrong. That is the hindsight step.
-  Session insights feed in as candidate hypotheses.
-- [ ] **4. The operator rules from a phone.** A short summary, answered in
-  plain words in the chat. No terminal, no signature.
-- [ ] **5. Run it for real.** Two or three working workspaces, a few weeks.
-  Then the loop looks back at itself: did it produce learning worth having,
-  and what did it cost in tokens and in the operator's attention?
+So there are two tests, one before promotion and one after. What was missing
+is anything that drives the stages: capture and the reckoning run only at
+session end (9 session-end commits against 42 days with commits), and the
+look-back was a reminder that fired for 64 days.
 
-What exists to build on: the retrospective spec and skill (its chase is
-today "offered as the session's first item", and an unattended run may
-already write a draft), `health.py`'s outcome series, the reckoning, the
-session-start digest.
+## What Drives It
 
-**Prediction for this build, to be checked at step 5:** each pilot workspace
-produces a look-back on cadence with no operator prompt; by the second
-look-back every earlier hypothesis carries a verdict; the operator can rule
-on one from a phone in a few minutes; and at least one verdict changes what
-a workspace does next.
+- **Session start is the trigger and the delivery point.** Whatever a
+  background run produced is shown beside the operator's answer. A due
+  look-back runs without being asked, in a reader of its own, never in front
+  of the request.
+- **The scheduled run stays beside it.** The waiting queues sit in workspaces
+  that rarely get a session, and session start cannot fire where nobody
+  opens. The daily run covers dormant workspaces, session start covers
+  active ones: one job contract, one return path.
+- **Fourteen days** between look-backs to start, tuned by use.
+- **The reader may read transcripts, not only commits.** Conclusions that
+  were spoken and never written are part of what it reads.
+- **Practical by default.** The operator rules in plain words from a phone.
+  Strict verification is a workspace's choice.
+
+## Build Order
+
+Each build has a test of done agreed with the operator before it starts.
+Builders run focused tests; the full suite runs once before a release and in
+the unattended run.
+
+- [ ] **1. The return path.** Session start shows what a background run
+  left: its results, the fired lines of the newest check, the items a digest
+  addressed to the operator. Results persist until acknowledged. One reader
+  of the local dispatch folder, named as the next build in
+  `closed-loop-operating-state` and never built. *Building 2026-12-20.*
+- [ ] **2. Checks sized to the change.** An edit validates the written file
+  and what links to it; the commit's slowest leg stops repeating its own
+  work. Whole-repository checks and the full test suite move to release and
+  to the unattended run, and report through the return path.
+  *Building 2026-12-20.*
+- [ ] **3. The look-back as a job of the scheduled run.** Every 14 days, for
+  the framework root and two or three workspaces the operator picks: read
+  the record and the transcripts, propose a verdict on each open insight and
+  each past promotion, write a draft retrospective and a result file. It
+  never completes itself. Reuses the tick's launch contract and the
+  reckoning's unattended half. With it: why working runs have ended in an
+  error since 2026-11-06, and why about a quarter of launches fail at
+  sign-in.
+- [ ] **4. Capture without session end.** The same run picks up the
+  conclusions of sessions that never ran session end, from commits and
+  transcripts, as candidate insights for the operator to keep or drop.
+- [ ] **5. Launch from session start.** For a machine with no scheduled
+  task. Untested on every harness: the hook is synchronous and also fires on
+  clear and on compaction, so it is probed per harness before it is
+  promised. Same job, same return path, a different launcher.
+- [ ] **6. Use it.** A few weeks. Then the loop looks back at itself: what it
+  produced, and what it cost in tokens and in the operator's attention.
+
+## Predictions, to Be Checked at Step 6
+
+- Each pilot workspace gets a look-back on cadence with no operator prompt.
+- By the second look-back every earlier hypothesis carries a verdict.
+- The operator can rule on one from a phone in a few minutes.
+- At least one verdict changes what a workspace does next.
+- The count of holds stops growing (372 across the estate on 2026-12-20, up
+  50 in 60 days).
+- An agent's edit at the root costs under 3 seconds of checking (about 15
+  on 2026-12-20).
+
+## First Hypotheses for the Loop to Test
+
+- **A uniform answer is a dead judgement** (promoted 2026-10-17 with a
+  stated prediction). Holds rose from 63 to 75 at the root afterwards and
+  nothing read the prediction. This is the first after-check.
+- **Most cue walks find nothing.** 65% at the root and 71% in the workspaces
+  were ruled no change needed; the root raised 169 cues in twenty days of
+  December. Narrowing what raises a cue was ruled on 2026-10-20 and is still
+  open. The loop tests a narrowing before it is made.
+
+## Done Outside the Loop
+
+Plain bugs are fixed as bugs. On 2026-12-20: three wrong lines of prose
+(`e28cf63`), the disclosure check silent in a worktree (`cff84bc`), the
+release gate passing when it could not read the previous changelog
+(`77eba7f`), a test date moving the real gates' day (`088ebdb`).
 
 ## Parked: the Backlog the Loop Draws From
 
 Nothing below is scheduled. The loop pulls an item when use shows it
 matters; a workspace that needs it sooner opts into strict mode. The detail
-is in the survey and in v0.4 (`git show fd90b3a:things/plans/the-learning-loop.md`).
+is in the survey and in v0.4
+(`git show fd90b3a:things/plans/the-learning-loop.md`).
 
 - **Strict-mode options:** a pinned floor; rules read from the last commit;
-  floor code owing a walk; merge and rewrite covered; fail-closed gates; the
-  cue gate reading the walk; the operator's acts confirmed against the
-  harness transcript; an operator-only signature.
+  floor code owing a walk; merge and rewrite covered; the cue gate reading
+  the walk; the operator's acts confirmed against the harness transcript; an
+  operator-only signature.
 - **Verdicts from outside:** sampled cue walks, a fresh reader per release,
   high-stakes verdicts to the other seat, probes re-run at release.
-- **Generate what can be generated:** three copies wrong at HEAD, seven
-  candidates ranked (`a-generated-surface-collapses-its-walk`).
-- **The record made consistent:** the manifesto naming the loop; conflicts
-  with the two decisions that let an author mark its own verdict; a dozen
-  unlinked predecessor insights.
+- **Generate what can be generated:** seven candidates ranked
+  (`a-generated-surface-collapses-its-walk`).
+- **The record made consistent:** the manifesto naming the loop; a dozen
+  unlinked predecessor insights; `retrospective.md` and each workspace's
+  "attended only" trigger text, which change when step 3 lands.
+- **A commit that rebuilds its own generated indexes** where it now refuses
+  them as stale.
 
 ## Open Questions
 
-- **The cadence.** The operator picks the first value.
-- **What launches it.** Session start launching a fresh reader is the
-  intent; what each harness can actually do needs checking before it is
-  promised, and an unattended scheduled run is the alternative.
-- **Which workspaces pilot it.**
-- **A "job".** Workspaces record work differently; the look-back needs a
-  plain way to find what was attempted and what got done.
+- **Which workspaces pilot the look-back.** The operator's pick.
+- **What a "job" is.** Workspaces record work differently; the look-back
+  needs a plain way to find what was attempted and what got done.
+- **Where transcripts live on each harness,** and what a reader may carry
+  from one into a repository that is public.
+- **Three evidence files on desktop and cloud sessions** were not read by
+  the dispatcher survey; what is said about those surfaces is thin.
 
 ## Done Looks Like
 
-The test of done for the one build is agreed with the operator before it
-starts (`work-set-on-trust-has-nothing-to-check-against`). The loop as a
-whole is done when a lesson from one piece of real work provably changes how
-a later one goes, and the record shows it.
+The loop is done when a lesson from one piece of real work provably changes
+how a later one goes, and the record shows it.

@@ -47,6 +47,13 @@ external board. That remainder was waiting on how the run signs in. The two
 options on the table were both one vendor's: a long-lived harness token
 (`claude setup-token`) or that vendor's cloud scheduler (`/schedule`).
 
+**Correction, 2026-12-20.** The scheduled task was not retired. It was still
+registered on the substrate machine on 2026-12-20 and had launched at 07:30
+that day, as it has daily since 2026-09-23
+(`dispatcher-record-survey-2026-12-20`). What moved into session start in
+3.52.0 was the let-go question, not the run. The decision below is
+unaffected.
+
 ## Inputs Considered
 
 The closed-loop plan's account of the failures (sign-in expiry twice, one

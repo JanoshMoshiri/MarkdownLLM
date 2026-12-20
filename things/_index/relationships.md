@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-20
-generated: 2026-12-20T21:57:35
-generated_from: HEAD@950e14e
-coverage: 438
+generated: 2026-12-20T22:38:12
+generated_from: HEAD@cff84bc
+coverage: 442
 framework_version: 3.60.0
 ---
 
@@ -350,6 +350,10 @@ framework_version: 3.60.0
 - change-safety-is-defense-in-depth --supports--> mechanical-assimilation-is-blind-to-prose-dependencies
 - change-safety-is-defense-in-depth --supports--> consistency-is-maintained-at-change-not-by-sweeping
 - change-safety-is-defense-in-depth --supports--> retrospective-specification
+- checks-are-practical-by-default-2026-12-20 --extends--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- checks-are-practical-by-default-2026-12-20 --informs--> the-learning-loop
+- checks-are-practical-by-default-2026-12-20 --references--> done-first-working-model
+- checks-are-practical-by-default-2026-12-20 --derived-from--> substrate-bottlenecks-2026-12-20
 - circulation-is-not-disposition --informs--> belief-revision-specification
 - circulation-is-not-disposition --informs--> session-memory-specification
 - circulation-is-not-disposition --informs--> retrospective-specification
@@ -658,6 +662,8 @@ framework_version: 3.60.0
 - dispatch-host-design-2026-08-29 --references--> portability-claims-need-execution-tests
 - dispatch-host-design-2026-08-29 --implements--> coordination-claim-specification
 - dispatch-host-design-2026-08-29 --implements--> consequence-is-recoverable-only-in-retrospect
+- dispatcher-record-survey-2026-12-20 --informs--> the-learning-loop
+- dispatcher-record-survey-2026-12-20 --informs--> closed-loop-operating-state
 - dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23 --informs--> closed-loop-operating-state
 - dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23 --extends--> dispatch-design-2026-08
 - dispatcher-ticks-headless-on-the-substrate-machine-2026-09-23 --informs--> retrospective-cadence-is-a-dated-chase-2026-09-13
@@ -1606,6 +1612,8 @@ framework_version: 3.60.0
 - structure-decides-figures-scale-decides-convention --complements--> withholding-is-not-isolation
 - structure-decides-figures-scale-decides-convention --supports--> mis-keyed-links-pass-the-floor-silently
 - structure-decides-figures-scale-decides-convention --references--> llm-driven-systems-manifesto
+- substrate-bottlenecks-2026-12-20 --informs--> the-learning-loop
+- substrate-bottlenecks-2026-12-20 --informs--> scalability-guide
 - substrate-floor-development --implements--> workflow-state-specification
 - substrate-floor-development --implements--> universal-workflow-methodology
 - substrate-floor-development --implements--> prove-identity-before-you-change-bytes
@@ -1711,6 +1719,11 @@ framework_version: 3.60.0
 - the-harness-bound-path-is-the-least-tested-path --derived-from--> review-harness-guardrails-vs-the-floor-2026-12-01
 - the-harness-bound-path-is-the-least-tested-path --supports--> conformance-roadmap
 - the-learning-loop --implements--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- the-learning-loop --implements--> the-loop-is-driven-from-session-start-2026-12-20
+- the-learning-loop --implements--> checks-are-practical-by-default-2026-12-20
+- the-learning-loop --derived-from--> dispatcher-record-survey-2026-12-20
+- the-learning-loop --derived-from--> substrate-bottlenecks-2026-12-20
+- the-learning-loop --extends--> closed-loop-operating-state
 - the-learning-loop --derived-from--> learning-loop-substrate-survey-2026-12-20
 - the-learning-loop --derived-from--> verification-and-the-learning-loop-2026-12-20
 - the-learning-loop --references--> done-first-working-model
@@ -1723,6 +1736,11 @@ framework_version: 3.60.0
 - the-learning-loop --references--> change-reconciliation-specification
 - the-learning-loop --references--> operating-model-specification
 - the-learning-loop --references--> framework-upward-signal
+- the-loop-is-driven-from-session-start-2026-12-20 --informs--> the-learning-loop
+- the-loop-is-driven-from-session-start-2026-12-20 --extends--> retrospective-cadence-is-a-dated-chase-2026-09-13
+- the-loop-is-driven-from-session-start-2026-12-20 --derived-from--> dispatcher-record-survey-2026-12-20
+- the-loop-is-driven-from-session-start-2026-12-20 --derived-from--> substrate-bottlenecks-2026-12-20
+- the-loop-is-driven-from-session-start-2026-12-20 --informs--> retrospective-specification
 - the-notation-changed-not-the-primitives --extends--> llm-driven-systems-manifesto
 - the-notation-changed-not-the-primitives --references--> thing-specification
 - the-notation-changed-not-the-primitives --references--> orchestration-specification
