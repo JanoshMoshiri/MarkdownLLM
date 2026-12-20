@@ -557,3 +557,48 @@ def test_worktree_walk_prunes_nested_workspaces_and_agent_worktrees(
     _write(nested, "things/own.md", _validation_thing())
     assert [p.as_posix() for p in RepositoryView.worktree(nested).list_paths()] \
         == ["things/own.md"]
+
+
+def test_held_listing_walks_a_worktree_once_and_drops_on_leaving(
+        tmp_path: Path, monkeypatch) -> None:
+    root = tmp_path / "domain"
+    _init_repo(root)
+    _write(root, "a.md", "a\n")
+    _write(root, "sub/b.txt", "b\n")
+    view = RepositoryView.worktree(root)
+    unheld = (view.list_paths(), view.list_paths(suffix=".md"))
+    walks = []
+    original = RepositoryView._walk_worktree
+
+    def counting(self, suffix):
+        walks.append(suffix)
+        return original(self, suffix)
+
+    monkeypatch.setattr(RepositoryView, "_walk_worktree", counting)
+    with view.held_listing():
+        with view.held_listing():  # nested holds share the one walk
+            held = (view.list_paths(), view.list_paths(suffix=".md"))
+        assert [p.as_posix() for p in view.list_paths(suffix=".txt")] == [
+            "sub/b.txt"]
+    assert held == unheld
+    assert len(walks) == 1
+    # Leaving the hold drops the cache: a new file is seen again.
+    _write(root, "c.md", "c\n")
+    assert "c.md" in [p.as_posix() for p in view.list_paths(suffix=".md")]
+    assert len(walks) == 2
+
+
+def test_immutable_listing_is_sorted_once_and_filters_like_before(
+        tmp_path: Path) -> None:
+    root = tmp_path / "domain"
+    _init_repo(root)
+    _write(root, "z.md", "z\n")
+    _write(root, "a/b.yaml", "b\n")
+    _write(root, "a/c.md", "c\n")
+    _commit_all(root, "seed")
+    view = RepositoryView.commit(root)
+    every = view.list_paths()
+    assert [p.as_posix() for p in every] == ["a/b.yaml", "a/c.md", "z.md"]
+    assert view.list_paths() is every
+    assert [p.as_posix() for p in view.list_paths(suffix=".md")] == [
+        "a/c.md", "z.md"]

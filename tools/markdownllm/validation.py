@@ -1503,6 +1503,18 @@ def validation_reports(
     # (floor-sprint-1 F13). Report order stays deterministic: root first,
     # examples sorted, exactly as the serial composition printed.
     if view is not None:
+        # One walk of a worktree's files for the whole run: validate writes
+        # nothing, and the root, each example corpus and the prefetch each
+        # asked for the listing (five walks, 2026-12-20).
+        with view.held_listing():
+            return _validation_reports(root, view)
+    return _validation_reports(root, view)
+
+
+def _validation_reports(
+    root: Path, view: RepositoryView | None,
+) -> list[tuple[Path, Corpus, list[Finding]]]:
+    if view is not None:
         view.prefetch(view.list_paths(suffix=".md"))
 
     def _root_report() -> tuple[Path, Corpus, list[Finding]]:
