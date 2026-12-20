@@ -151,7 +151,13 @@ def _fire(root: Path, command: str, stdin: str, carrier: str,
     if carrier == "cmd":
         args: object = 'cmd.exe /d /s /c "' + command + '"'
     else:
-        args = [_sh(), "-c", command]
+        sh = _sh()
+        args = [sh, "-c", command]
+        # Where Antigravity runs the sh half, `sh` is on PATH (POSIX). The
+        # shell found here may not be (Git's sh.exe found by its install
+        # path from PowerShell), and the hook execs `sh` by name.
+        env = dict(os.environ if env is None else env)
+        env["PATH"] = os.path.dirname(sh) + os.pathsep + env.get("PATH", "")
     result = subprocess.run(args, cwd=cwd, input=stdin, capture_output=True,
                             encoding="utf-8", errors="replace", timeout=300,
                             env=env)
