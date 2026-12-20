@@ -176,6 +176,10 @@ def build_cli() -> argparse.ArgumentParser:
     v.add_argument("--view", choices=("worktree", "index"), default="worktree",
                    help="source of bytes to validate; the pre-commit hook uses "
                         "the exact staged index candidate")
+    v.add_argument("--file", metavar="PATH",
+                   help="check one written file and the links into and out "
+                        "of it, not the repository (the post-write hook's "
+                        "scope; the commit still checks everything)")
     v.set_defaults(fn=cmd_validate)
 
     t = sub.add_parser("triggers", help="evaluate trigger conditions; --estate "
