@@ -1,0 +1,11 @@
+done file: antigravity-adapter (things/plans/antigravity-adapter.md)
+run at: 20261220T130346Z
+HEAD: 69fc8c1b874403ccf0bfa9b62d891c369b95e0a0
+agreed: 6d7392b7b5ebedec6553d579af3a3cb7fafa9cab by Janosh
+command: python -m pytest tools/tests/test_antigravity_adapter.py tools/tests/test_adapter_contract.py -q
+exit: 0
+result: PASS
+
+--- output ---
+...................................                                      [100%]
+35 passed in 141.62s (0:02:21)

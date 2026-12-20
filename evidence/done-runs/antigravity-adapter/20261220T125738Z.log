@@ -1,0 +1,227 @@
+done file: antigravity-adapter (things/plans/antigravity-adapter.md)
+run at: 20261220T125738Z
+HEAD: 69fc8c1b874403ccf0bfa9b62d891c369b95e0a0
+agreed: 6d7392b7b5ebedec6553d579af3a3cb7fafa9cab by Janosh
+command: python -m pytest tools/tests/test_antigravity_adapter.py tools/tests/test_adapter_contract.py -q
+exit: 1
+result: FAIL
+
+--- output ---
+............F.F.F.F.F..............                                      [100%]
+================================== FAILURES ===================================
+___________________ test_a_new_session_gets_the_digest[sh] ____________________
+
+domain = WindowsPath('C:/Users/Jamos/AppData/Local/Temp/pytest-of-Jamos/pytest-360/test_a_new_session_gets_the_di1/scratch-domain')
+carrier = 'sh'
+
+    @pytest.mark.parametrize("carrier", _carriers())
+    def test_a_new_session_gets_the_digest(domain, carrier):
+>       out = _fire(domain, _command_for(domain, "session-start"),
+                    _payload("SessionStart", domain), carrier)
+
+tools\tests\test_antigravity_adapter.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/Jamos/AppData/Local/Temp/pytest-of-Jamos/pytest-360/test_a_new_session_gets_the_di1/scratch-domain')
+command = 'exec sh -c \'F="$(git rev-parse --show-toplevel)/../../../../../../../Projects/MarkdownLLM/tools/antigravity-hook.sh"...kAbAAgACQAXwAuAEUAeABjAGUAcAB0AGkAbwBuAC4ATQBlAHMAcwBhAGcAZQAgAH0AIABmAGkAbgBhAGwAbAB5ACAAewAgAGUAeABpAHQAIAAwACAAfQA='
+stdin = '{"conversationId": "00000000-0000-0000-0000-000000000000", "workspacePaths": ["C:\\\\Users\\\\Jamos\\\\AppData\\\\Loc...os\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-Jamos\\\\pytest-360\\\\test_a_new_session_gets_the_di1\\\\scratch-domain"}'
+carrier = 'sh', env = None
+
+    def _fire(root: Path, command: str, stdin: str, carrier: str,
+              env: dict | None = None) -> str:
+        """Run one rendered hook command the way Antigravity does: in the folder
+        holding hooks.json, through the platform shell, stdin in, stdout out."""
+        cwd = root / ".agents"
+        cwd.mkdir(exist_ok=True)
+        if carrier == "cmd":
+            args: object = 'cmd.exe /d /s /c "' + command + '"'
+        else:
+            args = [_sh(), "-c", command]
+        result = subprocess.run(args, cwd=cwd, input=stdin, capture_output=True,
+                                encoding="utf-8", errors="replace", timeout=300,
+                                env=env)
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', '/usr/bin/sh: line 1: exec: sh: not found
+E         ')
+E       assert 127 == 0
+E        +  where 127 = CompletedProcess(args=['C:\\Program Files\\Git\\usr\\bin\\sh.exe', '-c', 'exec sh -c \'F="$(git rev-parse --show-tople...bAB5ACAAewAgAGUAeABpAHQAIAAwACAAfQA='], returncode=127, stdout='', stderr='/usr/bin/sh: line 1: exec: sh: not found\n').returncode
+
+tools\tests\test_antigravity_adapter.py:158: AssertionError
+_____ test_a_definition_change_is_refused_until_its_walk_is_recorded[sh] ______
+
+domain = WindowsPath('C:/Users/Jamos/AppData/Local/Temp/pytest-of-Jamos/pytest-360/test_a_definition_change_is_re1/scratch-domain')
+carrier = 'sh'
+
+    @pytest.mark.parametrize("carrier", _carriers())
+    def test_a_definition_change_is_refused_until_its_walk_is_recorded(
+            domain, carrier):
+        gate = _command_for(domain, "pre-commit")
+>       assert _fire(domain, gate, _run_command(domain, "git commit -m x"),
+                     carrier) == ""
+
+tools\tests\test_antigravity_adapter.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/Jamos/AppData/Local/Temp/pytest-of-Jamos/pytest-360/test_a_definition_change_is_re1/scratch-domain')
+command = 'exec sh -c \'F="$(git rev-parse --show-toplevel)/../../../../../../../Projects/MarkdownLLM/tools/antigravity-hook.sh"...BpAGwAIAAkAF8ALgBFAHgAYwBlAHAAdABpAG8AbgAuAE0AZQBzAHMAYQBnAGUAIAB9ACAAZgBpAG4AYQBsAGwAeQAgAHsAIABlAHgAaQB0ACAAMAAgAH0A'
+stdin = '{"conversationId": "00000000-0000-0000-0000-000000000000", "workspacePaths": ["C:\\\\Users\\\\Jamos\\\\AppData\\\\Loc...Call": {"id": "call_1", "name": "run_command", "args": {"CommandLine": "git commit -m x", "WaitMsBeforeAsync": 5000}}}'
+carrier = 'sh', env = None
+
+    def _fire(root: Path, command: str, stdin: str, carrier: str,
+              env: dict | None = None) -> str:
+        """Run one rendered hook command the way Antigravity does: in the folder
+        holding hooks.json, through the platform shell, stdin in, stdout out."""
+        cwd = root / ".agents"
+        cwd.mkdir(exist_ok=True)
+        if carrier == "cmd":
+            args: object = 'cmd.exe /d /s /c "' + command + '"'
+        else:
+            args = [_sh(), "-c", command]
+        result = subprocess.run(args, cwd=cwd, input=stdin, capture_output=True,
+                                encoding="utf-8", errors="replace", timeout=300,
+                                env=env)
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', '/usr/bin/sh: line 1: exec: sh: not found
+E         ')
+E       assert 127 == 0
+E        +  where 127 = CompletedProcess(args=['C:\\Program Files\\Git\\usr\\bin\\sh.exe', '-c', 'exec sh -c \'F="$(git rev-parse --show-tople...AGwAeQAgAHsAIABlAHgAaQB0ACAAMAAgAH0A'], returncode=127, stdout='', stderr='/usr/bin/sh: line 1: exec: sh: not found\n').returncode
+
+tools\tests\test_antigravity_adapter.py:158: AssertionError
+_____ test_a_session_end_commit_is_refused_until_the_reckoning_closes[sh] _____
+
+domain = WindowsPath('C:/Users/Jamos/AppData/Local/Temp/pytest-of-Jamos/pytest-360/test_a_session_end_commit_is_r1/scratch-domain')
+carrier = 'sh'
+
+    @pytest.mark.parametrize("carrier", _carriers())
+    def test_a_session_end_commit_is_refused_until_the_reckoning_closes(
+            domain, carrier):
+        meta = {"id": PLAN_ID, "type": "plan", "status": "in-progress",
+                "created": "2026-12-01"}
+        write(domain, f"things/{PLAN_ID}.md", thing_text(
+            yaml.safe_dump(meta, sort_keys=False),
+            body="# A finished plan\n\n- [x] one\n- [x] two\n"))
+        _git(domain, "add", "-A")
+        _commit(domain, "create: a plan, all boxes ticked")
+        write(domain, NOTE_REL, _note("Seat A applies the rule, twice."))
+        _git(domain, "add", "-A")
+        gate = _command_for(domain, "pre-commit")
+>       assert _fire(domain, gate, _run_command(
+            domain, "git commit -m 'update: the note'"), carrier) == ""
+
+tools\tests\test_antigravity_adapter.py:385: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/Jamos/AppData/Local/Temp/pytest-of-Jamos/pytest-360/test_a_session_end_commit_is_r1/scratch-domain')
+command = 'exec sh -c \'F="$(git rev-parse --show-toplevel)/../../../../../../../Projects/MarkdownLLM/tools/antigravity-hook.sh"...BpAGwAIAAkAF8ALgBFAHgAYwBlAHAAdABpAG8AbgAuAE0AZQBzAHMAYQBnAGUAIAB9ACAAZgBpAG4AYQBsAGwAeQAgAHsAIABlAHgAaQB0ACAAMAAgAH0A'
+stdin = '{"conversationId": "00000000-0000-0000-0000-000000000000", "workspacePaths": ["C:\\\\Users\\\\Jamos\\\\AppData\\\\Loc..._1", "name": "run_command", "args": {"CommandLine": "git commit -m \'update: the note\'", "WaitMsBeforeAsync": 5000}}}'
+carrier = 'sh', env = None
+
+    def _fire(root: Path, command: str, stdin: str, carrier: str,
+              env: dict | None = None) -> str:
+        """Run one rendered hook command the way Antigravity does: in the folder
+        holding hooks.json, through the platform shell, stdin in, stdout out."""
+        cwd = root / ".agents"
+        cwd.mkdir(exist_ok=True)
+        if carrier == "cmd":
+            args: object = 'cmd.exe /d /s /c "' + command + '"'
+        else:
+            args = [_sh(), "-c", command]
+        result = subprocess.run(args, cwd=cwd, input=stdin, capture_output=True,
+                                encoding="utf-8", errors="replace", timeout=300,
+                                env=env)
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', '/usr/bin/sh: line 1: exec: sh: not found
+E         ')
+E       assert 127 == 0
+E        +  where 127 = CompletedProcess(args=['C:\\Program Files\\Git\\usr\\bin\\sh.exe', '-c', 'exec sh -c \'F="$(git rev-parse --show-tople...AGwAeQAgAHsAIABlAHgAaQB0ACAAMAAgAH0A'], returncode=127, stdout='', stderr='/usr/bin/sh: line 1: exec: sh: not found\n').returncode
+
+tools\tests\test_antigravity_adapter.py:158: AssertionError
+_____ test_a_write_that_breaks_the_floor_is_reported_after_the_write[sh] ______
+
+domain = WindowsPath('C:/Users/Jamos/AppData/Local/Temp/pytest-of-Jamos/pytest-360/test_a_write_that_breaks_the_f1/scratch-domain')
+carrier = 'sh'
+
+    @pytest.mark.parametrize("carrier", _carriers())
+    def test_a_write_that_breaks_the_floor_is_reported_after_the_write(
+            domain, carrier):
+        hook = _command_for(domain, "post-write")
+>       assert _fire(domain, hook, _write_file(domain, NOTE_REL), carrier) == ""
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tools\tests\test_antigravity_adapter.py:397: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/Jamos/AppData/Local/Temp/pytest-of-Jamos/pytest-360/test_a_write_that_breaks_the_f1/scratch-domain')
+command = 'exec sh -c \'F="$(git rev-parse --show-toplevel)/../../../../../../../Projects/MarkdownLLM/tools/antigravity-hook.sh"...kAbAAgACQAXwAuAEUAeABjAGUAcAB0AGkAbwBuAC4ATQBlAHMAcwBhAGcAZQAgAH0AIABmAGkAbgBhAGwAbAB5ACAAewAgAGUAeABpAHQAIAAwACAAfQA='
+stdin = '{"conversationId": "00000000-0000-0000-0000-000000000000", "workspacePaths": ["C:\\\\Users\\\\Jamos\\\\AppData\\\\Loc...stepIdx": 4, "toolCall": {"id": "call_2", "name": "write_file", "args": {"Path": "things/a-note.md", "Content": "x"}}}'
+carrier = 'sh', env = None
+
+    def _fire(root: Path, command: str, stdin: str, carrier: str,
+              env: dict | None = None) -> str:
+        """Run one rendered hook command the way Antigravity does: in the folder
+        holding hooks.json, through the platform shell, stdin in, stdout out."""
+        cwd = root / ".agents"
+        cwd.mkdir(exist_ok=True)
+        if carrier == "cmd":
+            args: object = 'cmd.exe /d /s /c "' + command + '"'
+        else:
+            args = [_sh(), "-c", command]
+        result = subprocess.run(args, cwd=cwd, input=stdin, capture_output=True,
+                                encoding="utf-8", errors="replace", timeout=300,
+                                env=env)
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', '/usr/bin/sh: line 1: exec: sh: not found
+E         ')
+E       assert 127 == 0
+E        +  where 127 = CompletedProcess(args=['C:\\Program Files\\Git\\usr\\bin\\sh.exe', '-c', 'exec sh -c \'F="$(git rev-parse --show-tople...bAB5ACAAewAgAGUAeABpAHQAIAAwACAAfQA='], returncode=127, stdout='', stderr='/usr/bin/sh: line 1: exec: sh: not found\n').returncode
+
+tools\tests\test_antigravity_adapter.py:158: AssertionError
+_____________ test_a_gate_that_cannot_run_refuses_the_commit[sh] ______________
+
+domain = WindowsPath('C:/Users/Jamos/AppData/Local/Temp/pytest-of-Jamos/pytest-360/test_a_gate_that_cannot_run_re1/scratch-domain')
+carrier = 'sh'
+
+    @pytest.mark.parametrize("carrier", _carriers())
+    def test_a_gate_that_cannot_run_refuses_the_commit(domain, carrier):
+        # The framework is not where the hook expects it: no runner, no floor.
+        command = _handler(_hooks(hp.HarnessContext("no-such-framework")),
+                           "pre-commit")["command"]
+>       refused = json.loads(_fire(domain, command,
+                                   _run_command(domain, "git commit -m x"),
+                                   carrier))
+
+tools\tests\test_antigravity_adapter.py:410: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/Jamos/AppData/Local/Temp/pytest-of-Jamos/pytest-360/test_a_gate_that_cannot_run_re1/scratch-domain')
+command = 'exec sh -c \'F="$(git rev-parse --show-toplevel)/no-such-framework/tools/antigravity-hook.sh"; if [ -f "$F" ]; then e...BpAGwAIAAkAF8ALgBFAHgAYwBlAHAAdABpAG8AbgAuAE0AZQBzAHMAYQBnAGUAIAB9ACAAZgBpAG4AYQBsAGwAeQAgAHsAIABlAHgAaQB0ACAAMAAgAH0A'
+stdin = '{"conversationId": "00000000-0000-0000-0000-000000000000", "workspacePaths": ["C:\\\\Users\\\\Jamos\\\\AppData\\\\Loc...Call": {"id": "call_1", "name": "run_command", "args": {"CommandLine": "git commit -m x", "WaitMsBeforeAsync": 5000}}}'
+carrier = 'sh', env = None
+
+    def _fire(root: Path, command: str, stdin: str, carrier: str,
+              env: dict | None = None) -> str:
+        """Run one rendered hook command the way Antigravity does: in the folder
+        holding hooks.json, through the platform shell, stdin in, stdout out."""
+        cwd = root / ".agents"
+        cwd.mkdir(exist_ok=True)
+        if carrier == "cmd":
+            args: object = 'cmd.exe /d /s /c "' + command + '"'
+        else:
+            args = [_sh(), "-c", command]
+        result = subprocess.run(args, cwd=cwd, input=stdin, capture_output=True,
+                                encoding="utf-8", errors="replace", timeout=300,
+                                env=env)
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', '/usr/bin/sh: line 1: exec: sh: not found
+E         ')
+E       assert 127 == 0
+E        +  where 127 = CompletedProcess(args=['C:\\Program Files\\Git\\usr\\bin\\sh.exe', '-c', 'exec sh -c \'F="$(git rev-parse --show-tople...AGwAeQAgAHsAIABlAHgAaQB0ACAAMAAgAH0A'], returncode=127, stdout='', stderr='/usr/bin/sh: line 1: exec: sh: not found\n').returncode
+
+tools\tests\test_antigravity_adapter.py:158: AssertionError
+=========================== short test summary info ===========================
+FAILED tools/tests/test_antigravity_adapter.py::test_a_new_session_gets_the_digest[sh]
+FAILED tools/tests/test_antigravity_adapter.py::test_a_definition_change_is_refused_until_its_walk_is_recorded[sh]
+FAILED tools/tests/test_antigravity_adapter.py::test_a_session_end_commit_is_refused_until_the_reckoning_closes[sh]
+FAILED tools/tests/test_antigravity_adapter.py::test_a_write_that_breaks_the_floor_is_reported_after_the_write[sh]
+FAILED tools/tests/test_antigravity_adapter.py::test_a_gate_that_cannot_run_refuses_the_commit[sh]
+5 failed, 30 passed in 155.64s (0:02:35)

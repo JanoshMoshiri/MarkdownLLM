@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-20
-generated: 2026-12-20T12:56:59
-generated_from: HEAD@de8b3b6
-coverage: 433
+generated: 2026-12-20T13:08:47
+generated_from: HEAD@69fc8c1
+coverage: 435
 framework_version: 3.60.0
 ---
 
@@ -270,6 +270,8 @@ framework_version: 3.60.0
 - antigravity-adapter --extends--> vendor-harness-adapter-foundation
 - antigravity-adapter --implements--> orchestration-specification
 - antigravity-adapter --implements--> the-gate-is-git-the-harness-is-convenience-2026-12-02
+- antigravity-adapter-live-session-2026-12-20 --references--> antigravity-adapter
+- antigravity-adapter-live-session-2026-12-20 --references--> antigravity-cli-hook-probes-2026-12-18
 - antigravity-cli-hook-probes-2026-12-18 --references--> vendor-harness-adapter-foundation
 - archive-into-git --derived-from--> archive-into-git-evidence-2026-12-10
 - archive-into-git --implements--> a-record-that-only-accumulates-has-no-metabolism
@@ -570,6 +572,7 @@ framework_version: 3.60.0
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --references--> eval-cycle
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --informs--> evidence-and-eval-backlog
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --informs--> peer-loops
+- cue-antigravity-adapter-2026-12-20 --subject--> antigravity-adapter
 - cue-at-creation --extends--> change-reconciliation-specification
 - cue-at-creation --references--> unattended-cue-carrier-2026-09-12
 - cue-at-creation --implements--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05

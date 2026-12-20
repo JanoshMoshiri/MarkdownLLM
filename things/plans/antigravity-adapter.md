@@ -1,8 +1,9 @@
 ---
 id: antigravity-adapter
 type: plan
-status: not-started
-version: 0.2
+status: completed
+closed_as: finished
+version: 0.3
 created: 2026-12-20
 priority: high
 tags: [antigravity, gemini, agy, adapter, hooks, done-file, lifecycle]
@@ -136,14 +137,31 @@ The test file is written to these items and agreed before any adapter code.
       cmd metacharacter; the cmd half is an encoded PowerShell program. A
       disposable repo proved the shape with `agy` 1.6.0: injection arrived,
       the commit was denied.
-- [ ] 3. `tools/markdownllm/adapters/antigravity.py` on the Codex model:
+- [x] 3. `tools/markdownllm/adapters/antigravity.py` on the Codex model:
       pure render, read-only inspect, install policy for `.agents/hooks.json`;
-      register it.
-- [ ] 4. Gate envelope: shared gate text inside a wrapper that turns any
-      internal error into `deny`.
-- [ ] 5. Doctor line and the toolbox and docs rows the coherence checks ask
-      for.
-- [ ] 6. `mdllm done run`; live session (item 6) recorded under `evidence/`.
+      register it. Landed in `69fc8c1`, with one new optional port,
+      `HookInputPort`: the runner asks the adapter to map
+      `toolCall.args.CommandLine` to the `tool_input.command` the neutral
+      gate reads. Claude Code and Codex are untouched.
+- [x] 4. Gate envelope: shared gate text inside a wrapper that turns any
+      internal error into `deny`. Both halves do it: the cmd half catches
+      and emits the deny; the sh half hands to `tools/antigravity-hook.sh`,
+      which denies when the runner cannot start or exits with an error.
+- [x] 5. Doctor line and the toolbox and docs rows the coherence checks ask
+      for. README compat row and evidence line, a toolbox paragraph, the
+      framework-map View 4 node (walk: `cue-framework-map-2026-12-20`).
+- [x] 6. `mdllm done run`; live session (item 6) recorded under `evidence/`.
+      PASS at `20261220T130346Z`; the live session is
+      `evidence/antigravity-adapter-live-session-2026-12-20.md`.
+
+**Closed 2026-12-20, finished.** All six done items hold. One honest wrinkle,
+kept on record: the first `done run` (`20261220T125738Z`) failed its 5
+sh-carrier cases when launched from PowerShell. The test found Git's `sh.exe`
+by its install path while `sh` was not on PATH, so the hook's own `exec sh`
+could not start. Launched from sh, where `sh` is on PATH (as it always is
+where Antigravity runs the sh half), it passes. Making the test helper put
+the found shell on PATH is a change to the agreed test, so it waits for the
+operator.
 
 ## Fold-ins
 
