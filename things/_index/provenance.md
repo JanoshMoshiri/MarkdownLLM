@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-20
-generated: 2026-12-20T16:02:52
-generated_from: HEAD@2a459fc
-coverage: 158
+generated: 2026-12-20T17:47:40
+generated_from: HEAD@a698563
+coverage: 159
 framework_version: 3.60.0
 ---
 
@@ -353,6 +353,9 @@ framework_version: 3.60.0
 ## interface-specification
 - review-holistic-substrate-2026-10-21-codex (pinned @796aa2346c57c8f774c7d14f98a7b1e673c94412)
 - the-substrate-picks-no-surface-2026-11-10 (pinned @c502b0c599993ee43cf53681b4335f154e823727)
+
+## learning-loop-substrate-survey-2026-12-20
+- the-learning-loop (derived-from)
 
 ## lifecycle-output-truncation-2026-08-14
 - claude-gate-6r-acceptance-2026-08-16 (derived-from)

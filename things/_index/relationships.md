@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-20
-generated: 2026-12-20T16:02:15
-generated_from: HEAD@2a459fc
-coverage: 436
+generated: 2026-12-20T17:47:30
+generated_from: HEAD@a698563
+coverage: 437
 framework_version: 3.60.0
 ---
 
@@ -1054,6 +1054,9 @@ framework_version: 3.60.0
 - judgement-checks-need-a-suppression-list-which-is-itself-drift --complements--> existence-is-not-currency
 - judgement-checks-need-a-suppression-list-which-is-itself-drift --informs--> change-reconciliation-specification
 - judgement-checks-need-a-suppression-list-which-is-itself-drift --complements--> repeated-drift-promotes-a-fact-into-the-floor
+- learning-loop-substrate-survey-2026-12-20 --informs--> the-learning-loop
+- learning-loop-substrate-survey-2026-12-20 --informs--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- learning-loop-substrate-survey-2026-12-20 --references--> verification-and-the-learning-loop-2026-12-20
 - lifecycle-budget-allocation-acceptance-2026-08-13 --documents--> vendor-harness-adapter-foundation
 - lifecycle-output-allocation-acceptance-2026-08-16 --implements--> lifecycle-output-truncation-2026-08-14
 - lifecycle-output-allocation-acceptance-2026-08-16 --documents--> vendor-harness-adapter-foundation
@@ -1707,11 +1710,16 @@ framework_version: 3.60.0
 - the-harness-bound-path-is-the-least-tested-path --derived-from--> review-harness-guardrails-vs-the-floor-2026-12-01
 - the-harness-bound-path-is-the-least-tested-path --supports--> conformance-roadmap
 - the-learning-loop --implements--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- the-learning-loop --derived-from--> learning-loop-substrate-survey-2026-12-20
 - the-learning-loop --derived-from--> verification-and-the-learning-loop-2026-12-20
 - the-learning-loop --references--> done-first-working-model
+- the-learning-loop --references--> execution-independence-is-not-judgement-independence
+- the-learning-loop --references--> a-uniform-answer-is-a-dead-judgment
+- the-learning-loop --references--> a-generated-surface-collapses-its-walk
 - the-learning-loop --references--> llm-driven-systems-manifesto
 - the-learning-loop --references--> session-memory-specification
 - the-learning-loop --references--> retrospective-specification
+- the-learning-loop --references--> change-reconciliation-specification
 - the-learning-loop --references--> operating-model-specification
 - the-learning-loop --references--> framework-upward-signal
 - the-notation-changed-not-the-primitives --extends--> llm-driven-systems-manifesto
