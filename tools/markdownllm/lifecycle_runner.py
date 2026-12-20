@@ -33,6 +33,7 @@ from .harness_diagnostics import record_execution_attestation
 from .harness_ports import (
     DOMAIN_ROOT_ARG,
     HarnessContext,
+    HookInputPort,
     LifecycleAdmission,
     LifecycleAdmissionPort,
     LifecycleBinding,
@@ -576,7 +577,10 @@ def dispatch_lifecycle_event(root: Path, binding: LifecycleBinding, *,
         if not write_gate_applies(hook_input):
             return 0  # not a file write: silence is allow, no event ran
     elif binding.delivery == "gate":
-        guarded = _guarded_command(read_hook_input())
+        raw = read_hook_input()
+        if isinstance(adapter, HookInputPort):
+            raw = adapter.normalize_hook_input(raw)
+        guarded = _guarded_command(raw)
         if guarded is None:
             return 0  # not the call the gate guards: silence is allow, no event ran
         from .reckon import SESSION_END_ENV

@@ -515,9 +515,9 @@ flowchart TB
     accDescr {
         The portable core contains the entry contract, neutral lifecycle
         bindings, and Git filesystem floor. An adapter registry reaches two
-        binding shapes through declared ports. Project-bound Claude Code and
-        Codex adapters render owned project artifacts reviewed by adapter
-        install, and real harness events enter the neutral runner. The
+        binding shapes through declared ports. Project-bound Claude Code,
+        Codex and Antigravity adapters render owned project artifacts reviewed
+        by adapter install, and real harness events enter the neutral runner. The
         run-time-bound Cowork, OpenClaw and Perplexity adapters render no
         project artifact; each binds when a session starts and enters the
         same lifecycle contract. Doctor reads capabilities, render or
@@ -540,10 +540,12 @@ flowchart TB
 
     subgraph PROJECT["project-bound adapters"]
         PC["Claude Code / Codex"]
+        AG["Antigravity<br/>(registered)"]
         RENDER["render + inspect<br/>definition hash"]
         ART["owned project artifact"]
         INSTALL["adapter-install<br/>dry-run → reviewed apply"]
         PC --> RENDER --> ART --> INSTALL
+        AG --> RENDER
     end
 
     subgraph RUNTIME["run-time-bound adapters"]
@@ -562,6 +564,7 @@ flowchart TB
     DOC["doctor<br/>independent facts"]
 
     REG --> PC
+    REG --> AG
     REG --> CW
     REG --> OC
     REG --> PX
@@ -582,8 +585,9 @@ Notes on this view:
 - Registration proves the adapter satisfies the build-time contracts. A public
   compatibility row requires its own live, graded evidence. Claude Code and
   Codex have named records; Cowork's remote/local records remain owned by its
-  plan. This map makes no compatibility claim for OpenClaw or Perplexity;
-  registration is not one.
+  plan. This map makes no compatibility claim for OpenClaw, Perplexity or
+  Antigravity; registration is not one (Antigravity's probe and live-session
+  evidence is owned by its plan).
 - **Gated:** every registered adapter must have a node here, inside the band
   for its binding shape, and be named in the accessible description. The
   shape is read from the adapter's render: one that owns no project artifact

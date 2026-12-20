@@ -38,30 +38,30 @@ Requires Python 3.10+ and PyYAML (`tiktoken` optional, for `tokens`).
 
 | Subcommand | Usage | The tool's own description |
 |---|---|---|
-| `adapter-install` | `mdllm adapter-install --harness {all,claude,claude-code,codex,cowork,openclaw,perplexity} [--dry-run] [--refresh-legacy] [path]` | show and safely apply a project-local harness adapter diff |
+| `adapter-install` | `mdllm adapter-install --harness {all,antigravity,claude,claude-code,codex,cowork,openclaw,perplexity} [--dry-run] [--refresh-legacy] [path]` | show and safely apply a project-local harness adapter diff |
 | `archive` | `mdllm archive [--apply] [--id ID] [--restore ID] [path]` | archive into git: list the finished things in `things/` that no live thing references; --apply removes them and stages a register row each (commit as `archive:`); --restore brings one back |
 | `assemble` | `mdllm assemble --config CONFIG [--root ROOT] [filters ...]` | config-driven estate assembly for an environment that started without one: clone the configured domains, resolve real default branches (never guessing), install floor hooks, set identity, leak-check, then per domain run sync + session-start --contract (the Tier-0 contract enters the transcript) + full triggers + imports coverage; closes with the BRANCH MAP and an honest handoff. Credentials: ambient, or GH_PAT/MDLLM_GIT_TOKEN command-scoped |
 | `autopush` | `mdllm autopush [--timeout TIMEOUT] [path]` | post-commit publication leg: push the current branch to its upstream only when AGENTS.md declares literal git.autopush: true (all other states are off); bounded, never forces, rejection surfaced as DIVERGED never resolved; exit 0 always |
 | `board` | `mdllm board [--root ROOT] [--include PATH] [--out OUT] [--title TITLE] [--cards] [--address \| --record-address SLUG] [--url URL]` | the seat's work board: regenerate one self-contained HTML page from the records of --root and each --include; writes only that file (outside the worktree), never publishes; the seat keeps only the published address, in local git config |
 | `boundary` | `mdllm boundary [--message FILE] [--history] [--audit-terms] [--quiet] [path]` | disclosure-boundary check: staged additions, filenames, or a commit message against the LOCAL .boundary-terms file (gitignored; absent => no-op) |
-| `bundle` | `mdllm bundle --harness {claude-code,codex,cowork,openclaw,perplexity} [--out OUT] [--hash]` | render a harness's estate-level distribution bundle from framework-owned templates — config derived from the local estate's remotes and git identity; output is PRIVATE (names your repos) and lands in a gitignored build directory |
+| `bundle` | `mdllm bundle --harness {antigravity,claude-code,codex,cowork,openclaw,perplexity} [--out OUT] [--hash]` | render a harness's estate-level distribution bundle from framework-owned templates — config derived from the local estate's remotes and git identity; output is PRIVATE (names your repos) and lands in a gitignored build directory |
 | `calc` | `mdllm calc [--thing ID] [--expr E] [path]` | evaluate declared derivations (`computed:` blocks) — the floor does every sum; reports, never writes |
 | `candidates` | `mdllm candidates [--view {worktree,index}] [path]` | pre-commit advisory: for staged MODIFIED things whose frontmatter appears, disappears or changes identity, surface the cue question (a modification's question is the gate's: `cues --staged`) and the serve-side notice (exposed => this change publishes); never blocks, exit 0 always |
 | `cascade` | `mdllm cascade id [path]` | post-completion cascade: what a thing's completion unblocks downstream (mirror of touchpoints) |
 | `changelog` | `mdllm changelog [--since SINCE] [path]` | draft a CHANGELOG entry from commits |
-| `cloud` | `mdllm cloud [--harness {claude-code,codex,cowork,openclaw,perplexity}] [--out OUT] [--config CONFIG] [--workspace-directory WORKSPACE_DIRECTORY] [--layout {nested,siblings}] [--primary-kind {domain,repository}] [--repository REPOSITORY] [--maintenance] [--preview] {configure,check,prepare,probe,status,start} [path]` | configure, prepare and inspect a multi-repository hosted workspace around the host's checkout |
+| `cloud` | `mdllm cloud [--harness {antigravity,claude-code,codex,cowork,openclaw,perplexity}] [--out OUT] [--config CONFIG] [--workspace-directory WORKSPACE_DIRECTORY] [--layout {nested,siblings}] [--primary-kind {domain,repository}] [--repository REPOSITORY] [--maintenance] [--preview] {configure,check,prepare,probe,status,start} [path]` | configure, prepare and inspect a multi-repository hosted workspace around the host's checkout |
 | `coherence` | `mdllm coherence [--window WINDOW] [--quiet] [--view {worktree,index}] [path]` | dark-region checks: generated-artifact freshness, catalog/filesystem, stale labels |
 | `cues` | `mdllm cues [--raise] [--staged] [--view {worktree,index}] [--message FILE] [path]` | the cue question, persisted: the open `type: cue` things the commit gate raised, each awaiting its walk; session-start emits the same line every session — reports; exit 0. --staged reads the commit in hand instead — the single point a cue is made: a definition surface that loses or replaces a body line (or gains one inside a kernel block), or any thing closed while live work still points at it, with no walk on record; exit 1 while one is owed — the git pre-commit hook refuses the commit on that (--view index), and the harness's gate refuses it earlier and tells the agent to walk the dependants now, asking the operator only for what it may not settle; --message asks the close of a session-end: commit (the git commit-msg hook). The git hooks' refusal follows the repository's git gate: undeclared, every repository blocks; a schema declaring `options: {git_gate: report}` reports and lets the commit through |
 | `dispatch-payload` | `mdllm dispatch-payload [--scope REPO] [--stop-condition TEXT] [--launch-context TEXT] [path]` | compose the dispatch launch TEXT for a scheduler tick: resolved inputs + the standing dispatch prompt emitted whole, with an integrity trailer. Read-only — prints and exits, writes nothing, so it is safe inside a shell substitution on any host |
 | `docs` | `mdllm docs [--check] [path]` | regenerate the derived blocks in docs/ (the toolbox page, what runs at every commit, the adapters, the operator guide's plan statuses, the framework-map edge list) from the live tool, the registry and frontmatter |
-| `doctor` | `mdllm doctor [--harness {all,claude,claude-code,codex,cowork,openclaw,perplexity}] [path]` | probe the environment: floor prerequisites, history completeness (shallow clones), hook execution, framework version drift |
+| `doctor` | `mdllm doctor [--harness {all,antigravity,claude,claude-code,codex,cowork,openclaw,perplexity}] [path]` | probe the environment: floor prerequisites, history completeness (shallow clones), hook execution, framework version drift |
 | `domain-kernel` | `mdllm domain-kernel [--check] [path]` | generate/refresh a domain AGENTS.md's managed operative blocks |
 | `done` | `mdllm done {show,use,check,run,flag,agree,guard,cost} ...` | done files: show or choose the active one, check and run its agreed test of done (output kept as evidence), stop and flag, record the agreement, and report cost per done file |
 | `estate-check` | `mdllm estate-check [--health] [paths ...]` | operator-axis batch of imports-check over consumer roots — named explicitly, or (no args) the local clones the estate-sync walk finds; ephemeral per-consumer reads, never an index |
 | `estate-sync` | `mdllm estate-sync [--silence-exit] [--status \| --require-fresh] [--timeout TIMEOUT] [paths ...]` | sync before orienting: fetch + ff-only pull across the estate's repos (root + domain(s)/*); completes a shallow clone's history; compares an upstream-less branch with its same-name remote ref; divergence reported, never resolved; never pushes; --status = publication debt from cached refs, no network; --require-fresh = fail if sync used cached or unresolved state |
 | `eval` | `mdllm eval [--fixture FIXTURE] [--run] [--model MODEL] [--trials TRIALS] [--bare] [--condition {framework,bare,bare-coached}] [--report] [--dry-run] [--timeout TIMEOUT] [path]` | check a golden-scenario fixture against domain state |
 | `external-trust` | `mdllm external-trust [--path PATH] [--hash EXPECTED_HASH] [--allow {command,network,headers,body-read} [{command,network,headers,body-read} ...]] {review,trust,revoke} [server]` | review, hash-confirm, or revoke clone-local authority for one .mcp.json server entry; repository content is inert by default |
-| `harness-event` | `mdllm harness-event {claude-code,codex,cowork,openclaw,perplexity} {session-start,post-write,pre-commit,pre-write} path definition_hash` | internal project-hook dispatch for one ordered lifecycle binding |
+| `harness-event` | `mdllm harness-event {antigravity,claude-code,codex,cowork,openclaw,perplexity} {session-start,post-write,pre-commit,pre-write} path definition_hash` | internal project-hook dispatch for one ordered lifecycle binding |
 | `imports-check` | `mdllm imports-check [path]` | re-quarantine-on-drift: check a domain's external imports against their sources' exposed faces (both directions: stale = source moved, diverged = mirror moved) |
 | `index` | `mdllm index [--signal {triggers,schema,relationships,provenance}] [--staged] [path] {check,rebuild}` | check or rebuild derived indexes |
 | `install-hook` | `mdllm install-hook [--no-test] [--uninstall] [path]` | install the three mdllm git hooks (pre-commit, commit-msg, post-commit) and execution-test pre-commit where git supports it |
@@ -73,7 +73,7 @@ Requires Python 3.10+ and PyYAML (`tiktoken` optional, for `tokens`).
 | `reckon` | `mdllm reckon [--imports] [--apply] [--rates] [--close] [--composition] [--keep ID] [--reason REASON] [--until YYYY-MM-DD] [path]` | the reckoning: every attention item's disposition candidate with its evidence — active insights, open conflicts, open cues, fired triggers, imported mirrors, stale work — in three bands: mechanical (derivable from a field or a git fact), settled (the agent decides by citing the record), residue (the operator rules). Read-only; exit 0; it proposes and never marks a verdict |
 | `refresh` | `mdllm refresh [--seal] [path]` | floor-only domain refresh: report version delta + unseen CHANGELOG; --seal bumps seen |
 | `runtime-probe` | `mdllm runtime-probe [path]` | report, per interpreter candidate, whether it exists and whether the floor's dependency loads — the reproducible runtime check for any harness's shell (framework root or a directly opened nested domain) |
-| `scaffold` | `mdllm scaffold [--harness {all,claude,claude-code,codex,cowork,none,openclaw,perplexity}] [--autopush {true,false}] path` | deterministic domain birth: templates, nested repo, .gitignore isolation, hook, first commit |
+| `scaffold` | `mdllm scaffold [--harness {all,antigravity,claude,claude-code,codex,cowork,none,openclaw,perplexity}] [--autopush {true,false}] path` | deterministic domain birth: templates, nested repo, .gitignore isolation, hook, first commit |
 | `seat` | `mdllm seat [--set ACTOR] [--agent AGENT] [--email EMAIL] [--clear] [--stall-exit] [--stall-hours STALL_HOURS] [--abandon-hours ABANDON_HOURS] [--turn-budget TURN_BUDGET] [path]` | the seat: which agent sits in this clone, under which git identity, and whether a turn it committed never left — read-only; `--set <actor>` declares the seat (clone-local config and the clone's git identity; nothing outside the clone changes), `--clear` withdraws it |
 | `session-start` | `mdllm session-start [--contract] [--kernel] [--digest] [--assert-head FULL_SHA] [path]` | emit the session-start ritual (version + velocity) for a harness startup hook to inject |
 | `skills` | `mdllm skills {sync,migrate,used} ...` | workspace skills as standard Agent Skills (`skills/<name>/SKILL.md`): `sync` copies each to every harness folder and removes the retired ritual commands it wrote; `migrate` converts the older `skills/*.skill.md` layout (dry run unless --apply); `used` reads the record of skill use back from git |
@@ -191,6 +191,7 @@ pre-commit coherence leg refuses a commit where this list has drifted:
 
 | Adapter | Also accepted as | Lifecycle moments it binds | Binding shape |
 |---|---|---|---|
+| `antigravity` | — | `session-start`, `post-write`, `pre-commit` | project-bound — renders `.agents/hooks.json` |
 | `claude-code` | `claude` | `session-start`, `post-write`, `pre-commit`, `pre-write` | project-bound — renders `.claude/settings.json` |
 | `codex` | — | `session-start`, `post-write`, `pre-commit` | project-bound — renders `.codex/hooks.json` |
 | `cowork` | — | `session-start` | run-time-bound — renders no project artifact |
@@ -250,6 +251,20 @@ probing PowerShell route and the restricted-then-approved strict sync across wor
 pre-commit, and publication path in the regulated deployment. Each fact keeps its own surface and
 build; none is relabelled as global Codex compatibility or machine-readable
 trust.
+
+Antigravity (the `agy` CLI and the 2.0 desktop app) reads one workspace hook
+file, `.agents/hooks.json`. `adapter-install --harness antigravity` adds one
+named hook, `markdownllm`, and leaves every other hook name alone; running it
+twice changes nothing. Session start arrives as an injected system message. A
+write that breaks the floor comes back with the write's result. A definition
+change whose walk is not recorded, or a `session-end:` commit before the
+reckoning closes, is denied. Each hook command serves both `cmd` and `sh`, and
+a gate that cannot run denies the commit rather than passing it. The gate is
+still best-effort: Antigravity lets a call through when a hook times out, and
+the git pre-commit hook asks the same question behind it. A question only you
+can settle comes to you in Antigravity's own way of asking, or in chat. The skills
+are read from `.agents/skills/`. Probe evidence:
+[hook probes](../evidence/antigravity-cli-hook-probes-2026-12-18.md).
 
 Claude Code's core framework path remains proven in use. Its current projection
 uses one handler per lifecycle moment and enters the ordered neutral runner.

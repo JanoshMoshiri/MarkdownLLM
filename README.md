@@ -149,6 +149,7 @@ assumed.
 
 | Adapter | Also spelled | Lifecycle moments it binds | Binding shape |
 |---|---|---|---|
+| `antigravity` | — | `session-start`, `post-write`, `pre-commit` | project-bound |
 | `claude-code` | `claude` | `session-start`, `post-write`, `pre-commit`, `pre-write` | project-bound |
 | `codex` | — | `session-start`, `post-write`, `pre-commit` | project-bound |
 | `cowork` | — | `session-start` | run-time-bound |
@@ -161,6 +162,12 @@ These are the adapters the tool registers, read from its registry. Registration 
 
 ### What each adapter has been shown to do
 
+- **`antigravity`** — Google Antigravity: the `agy` CLI 1.6.0 and the 2.0
+  desktop app, Windows 11. Probes showed both run the workspace
+  `.agents/hooks.json` on every event, inject session-start context, and obey
+  a commit denial; the adapter's command shape was proved live with `agy`. A
+  full recorded session is still owed.
+  [Hook probes](evidence/antigravity-cli-hook-probes-2026-12-18.md).
 - **`claude-code`** — Claude Code CLI and desktop. Verified: entry file,
   lifecycle hooks, adapter-free floor; `/orient` accepted on 2.1.283.
   [Root dispatch](evidence/claude-phase6-no-adapter-and-root-2026-08-16.md) ·

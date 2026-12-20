@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-20
-generated: 2026-12-20T00:04:52
-generated_from: HEAD@c93761b
-coverage: 432
+generated: 2026-12-20T12:56:59
+generated_from: HEAD@de8b3b6
+coverage: 433
 framework_version: 3.60.0
 ---
 
@@ -595,6 +595,7 @@ framework_version: 3.60.0
 - cue-estate-mechanics-guide-2026-12-19 --subject--> estate-mechanics-guide
 - cue-first-hour-guide-2026-12-19 --subject--> first-hour-guide
 - cue-framework-map-2026-12-19 --subject--> framework-map
+- cue-framework-map-2026-12-20 --subject--> framework-map
 - cue-glossary-2026-12-19 --subject--> glossary
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
