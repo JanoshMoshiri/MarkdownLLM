@@ -9,6 +9,8 @@ tags: [antigravity, gemini, agy, adapter, hooks, done-file, lifecycle]
 test_of_done:
   command: "python -m pytest tools/tests/test_antigravity_adapter.py tools/tests/test_adapter_contract.py -q"
   guards: [tools/tests/test_antigravity_adapter.py]
+  agreed: 6d7392b7b5ebedec6553d579af3a3cb7fafa9cab
+  agreed_by: "Janosh"
 linked_things:
   - id: vendor-harness-adapter-foundation
     relation: extends
@@ -115,12 +117,25 @@ The test file is written to these items and agreed before any adapter code.
 
 ## Plan
 
-- [ ] 1. Write `tools/tests/test_antigravity_adapter.py` to the Done looks
-      like items; get the operator's yes; `mdllm done agree`.
-- [ ] 2. Decide how the after-write handler knows the turn wrote: a
-      `PostToolUse` marker on `write_file|edit_file` read by `PostInvocation`,
-      or `PostInvocation` checking git for changed `.md` files. Record the
-      choice here.
+- [x] 1. Write `tools/tests/test_antigravity_adapter.py` to the Done looks
+      like items; get the operator's yes; `mdllm done agree`. (Agreed by
+      Janosh 2026-12-20: "I'm happy with that. Let's get building.")
+- [x] 2. Decide how the after-write handler knows the turn wrote. **Chosen:
+      neither of the two drafted.** `PostToolUse` on `write_file|edit_file`
+      runs the post-write validation, and a failure comes back as
+      `overwriteResult`: the write's own result, replaced by "the write
+      completed" plus the floor's findings. A pass prints nothing, so the
+      result stands untouched. One event, a matcher, no marker file, and the
+      model reads the finding on the very write that caused it. (The probes
+      showed `overwriteResult` reaches the model, 6b; `additionalContext`
+      does not, 6c.)
+      **Carrier, settled live 2026-12-20:** Antigravity runs one `command`
+      string through `cmd /c` on Windows and `sh -c` elsewhere. Each handler
+      is `<sh half> #& <cmd half>`: sh reads `#` as a comment, cmd fails the
+      sh half harmlessly and runs the half after `&`. The sh half carries no
+      cmd metacharacter; the cmd half is an encoded PowerShell program. A
+      disposable repo proved the shape with `agy` 1.6.0: injection arrived,
+      the commit was denied.
 - [ ] 3. `tools/markdownllm/adapters/antigravity.py` on the Codex model:
       pure render, read-only inspect, install policy for `.agents/hooks.json`;
       register it.
