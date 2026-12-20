@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-19
-generated: 2026-12-19T15:34:51
-generated_from: HEAD@9c73615
-coverage: 431
+created: 2026-12-20
+generated: 2026-12-20T00:04:52
+generated_from: HEAD@c93761b
+coverage: 432
 framework_version: 3.60.0
 ---
 
@@ -267,6 +267,9 @@ framework_version: 3.60.0
 - an-owed-act-is-not-a-false-fact --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - an-owed-act-is-not-a-false-fact --references--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
 - an-owed-act-is-not-a-false-fact --informs--> cue-carrier
+- antigravity-adapter --extends--> vendor-harness-adapter-foundation
+- antigravity-adapter --implements--> orchestration-specification
+- antigravity-adapter --implements--> the-gate-is-git-the-harness-is-convenience-2026-12-02
 - antigravity-cli-hook-probes-2026-12-18 --references--> vendor-harness-adapter-foundation
 - archive-into-git --derived-from--> archive-into-git-evidence-2026-12-10
 - archive-into-git --implements--> a-record-that-only-accumulates-has-no-metabolism

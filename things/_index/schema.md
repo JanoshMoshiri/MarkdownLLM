@@ -3,10 +3,10 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-19
-generated: 2026-12-19T15:34:42
-generated_from: HEAD@9c73615
-coverage: 431
+created: 2026-12-20
+generated: 2026-12-20T00:04:42
+generated_from: HEAD@c93761b
+coverage: 432
 framework_version: 3.60.0
 ---
 
@@ -14,13 +14,13 @@ framework_version: 3.60.0
 
 | field | things using it |
 |---|---|
-| id | 431 |
-| type | 431 |
-| status | 431 |
-| created | 431 |
-| linked_things | 417 |
-| version | 367 |
-| tags | 337 |
+| id | 432 |
+| type | 432 |
+| status | 432 |
+| created | 432 |
+| linked_things | 418 |
+| version | 368 |
+| tags | 338 |
 | origin | 251 |
 | session | 231 |
 | confidence | 222 |
@@ -30,7 +30,7 @@ framework_version: 3.60.0
 | disposition_reason | 73 |
 | exposed | 67 |
 | decided_by | 63 |
-| priority | 59 |
+| priority | 60 |
 | settles_when | 43 |
 | promoted_to | 37 |
 | authorship | 29 |
@@ -58,10 +58,10 @@ framework_version: 3.60.0
 | resolution | 2 |
 | resolved_by | 2 |
 | parties | 2 |
+| test_of_done | 2 |
 | pattern_type | 2 |
 | demonstrates | 2 |
 | applies_to | 2 |
 | source_domain | 1 |
 | source_id | 1 |
 | source_commit | 1 |
-| test_of_done | 1 |
