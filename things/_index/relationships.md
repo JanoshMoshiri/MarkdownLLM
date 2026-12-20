@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-20
-generated: 2026-12-20T00:07:13
-generated_from: HEAD@c93761b
-coverage: 432
+generated: 2026-12-20T13:16:26
+generated_from: HEAD@1dd1340
+coverage: 434
 framework_version: 3.60.0
 ---
 
@@ -136,6 +136,14 @@ framework_version: 3.60.0
 - a-probe-and-a-ruling-enter-the-corpus-in-the-same-shape --informs--> settled-reasoning-is-standing-authority
 - a-probe-and-a-ruling-enter-the-corpus-in-the-same-shape --complements--> existence-is-not-currency
 - a-probe-and-a-ruling-enter-the-corpus-in-the-same-shape --complements--> a-uniform-answer-is-a-dead-judgment
+- a-promise-holds-only-where-an-independent-check-sees-its-behaviour --extends--> a-boundary-defect-is-visible-only-from-the-seat-that-did-not-build-it
+- a-promise-holds-only-where-an-independent-check-sees-its-behaviour --extends--> the-harness-bound-path-is-the-least-tested-path
+- a-promise-holds-only-where-an-independent-check-sees-its-behaviour --extends--> a-trusted-foundation-step-hides-its-gap-under-what-is-built-on-it
+- a-promise-holds-only-where-an-independent-check-sees-its-behaviour --extends--> work-set-on-trust-has-nothing-to-check-against
+- a-promise-holds-only-where-an-independent-check-sees-its-behaviour --extends--> a-same-builder-check-is-blind-to-a-self-contradictory-builder
+- a-promise-holds-only-where-an-independent-check-sees-its-behaviour --extends--> a-check-is-only-as-trustworthy-as-who-controls-its-inputs
+- a-promise-holds-only-where-an-independent-check-sees-its-behaviour --supports--> emitted-content-is-read-instructed-content-is-economised
+- a-promise-holds-only-where-an-independent-check-sees-its-behaviour --informs--> llm-driven-systems-manifesto
 - a-record-that-only-accumulates-has-no-metabolism --informs--> thing-lifecycle-specification
 - a-record-that-only-accumulates-has-no-metabolism --references--> operating-model-specification
 - a-record-that-only-accumulates-has-no-metabolism --references--> session-memory-specification
@@ -1018,6 +1026,10 @@ framework_version: 3.60.0
 - independent-substrate-review-2026-08-20-codex --informs--> session-start-hardening
 - independent-substrate-review-2026-08-20-codex --informs--> vendor-harness-adapter-foundation
 - independent-substrate-review-2026-08-20-codex --informs--> cowork-adapter
+- independent-verdicts --implements--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- independent-verdicts --references--> llm-driven-systems-manifesto
+- independent-verdicts --references--> git-workflow-specification
+- independent-verdicts --references--> change-reconciliation-specification
 - inflection-candidates-are-computable --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - inflection-candidates-are-computable --complements--> change-reconciliation-specification
 - inflection-candidates-are-computable --informs--> estate-cadence-cluster
