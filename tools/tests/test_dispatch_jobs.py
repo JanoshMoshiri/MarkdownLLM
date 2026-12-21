@@ -276,7 +276,15 @@ def test_preflight_names_a_dirty_workspace_and_withdraws_when_clean(tmp_path, mo
     (ws / "things" / "insights" / "workspace-lesson.md").write_text("changed\n", encoding="utf-8")
     _git(ws, "add", "-A")                                      # staged and left, as on 18 Dec
     assert dj.preflight(root, ["domain/ws"])[0][0] == "domain/ws"
-    dj.preflight(root, ["domain/ws"])                          # the next day: replaced, not piled
+    # the same day, the look-back is due there too: one result says both
+    dj.run_lookbacks(root, ["domain/ws"], launcher=_good_draft(lambda i: "right"),
+                     transcripts_base=tmp_path / "none")
+    waiting, _, _ = di.read_results(di.dispatch_dir(root), DAY)
+    [same_day] = [w for w in waiting if w.job == "skipped-repo"]
+    assert "dispatch work did not run; and its look-back is due" in same_day.summary[0]
+    assert not any("every run since" in s for s in same_day.summary)
+    tomorrow = dt.datetime(2026, 12, 22, 7, 30, tzinfo=dt.timezone.utc)
+    dj.preflight(root, ["domain/ws"], now=tomorrow)            # the next day: replaced, not piled
     waiting, _, _ = di.read_results(di.dispatch_dir(root), DAY)
     skips = [w for w in waiting if w.job == "skipped-repo"]
     assert len(skips) == 1 and skips[0].repo == "domain/ws"
@@ -317,3 +325,16 @@ def test_a_draft_retrospective_does_not_quiet_the_cadence_net(tmp_path):
                  encoding="utf-8")
     corpus, _ = scan(repo)
     assert retrospective_findings(repo, corpus, dates) == []
+
+
+def test_a_scheduled_run_that_stopped_launching_is_named(tmp_path, monkeypatch):
+    root, _ = _estate(tmp_path, monkeypatch)
+    d = root / ".git" / "mdllm-dispatch"
+    d.mkdir(parents=True)
+    for day in ("2026-12-15", "2026-12-16", "2026-12-17"):
+        (d / f"{day}T07-30-04.log").write_text(
+            f"tick {day}\nlaunch: x\nout\ntick ended: claude exited 0\n", encoding="utf-8")
+    assert "no launch since 2026-12-17" in "\n".join(di.section_lines(root, DAY))
+    (d / "2026-12-20T07-30-04.log").write_text(
+        "tick\nlaunch: x\nout\ntick ended: claude exited 0\n", encoding="utf-8")
+    assert "no launch since" not in "\n".join(di.section_lines(root, DAY))

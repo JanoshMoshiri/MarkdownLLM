@@ -125,19 +125,27 @@ def note_skip(estate_root: Path, repo_rel: str, reasons: list[str], what: str,
     """Write today's skip result for one repository, replacing an earlier
     waiting one for the same repository (moved to results/seen/)."""
     earlier = _waiting_for(estate_root, SKIP_JOB, repo_rel)
+    when = (now or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
     since = min((r.ran_at for r in earlier), default=None)
+    # One result per repository per day: a second skip the same day (the
+    # look-back after the dispatch) adds to what was skipped, not replaces it.
+    whats = [w for r in earlier if r.ran_at.date() == when.date()
+             for w in re.findall(r"(?m)^What: (.+)$", r.body)]
+    whats = [w for w in whats if w != what] + [what]
     for r in earlier:
         ack(estate_root, r.name)
-    first = (f"`{repo_rel}` skipped by the scheduled run: {what}." if repo_rel != "."
-             else f"the framework root skipped by the scheduled run: {what}.")
+    said = "; and ".join(whats)
+    first = (f"`{repo_rel}` skipped by the scheduled run: {said}." if repo_rel != "."
+             else f"the framework root skipped by the scheduled run: {said}.")
     summary = [first] + [f"Why: {r}" for r in reasons[:2]]
-    if since is not None:
+    if since is not None and since.date() < when.date():
         summary.append(f"Skipped on every run since {since.strftime('%Y-%m-%d')}.")
     summary.append("Commit or clear what is waiting there; the next run works it.")
     body = ("A repository with uncommitted changes or diverged from its upstream "
             "is skipped, because another session may be live in it "
             "(dispatch-loop.md, step 2). This result is replaced by the next "
             "run's and withdrawn once the repository is clean.\n\n"
+            + "\n".join(f"What: {w}" for w in whats) + "\n\n"
             + "\n".join(f"- {r}" for r in reasons))
     return write_result(estate_root, SKIP_JOB, "partial", summary[:5], body=body,
                         now=now, repo=repo_rel)

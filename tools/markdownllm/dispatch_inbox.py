@@ -20,7 +20,9 @@ What it reads, for one clone:
     (another tick held the lock), never closed (launched and wrote nothing),
     or died before its closing ``tick ended:`` line. This is the silence
     line's second source: a dead tick and a tick failing at launch no longer
-    look alike;
+    look alike. And when a clone that launches on a schedule has written no
+    launch log today or yesterday, a line says so: a task that never started
+    leaves nothing else behind;
 (c) RESULT files addressed to the operator (the contract below);
 (d) the ``## Seat items`` section of the newest committed dispatch digest in
     the repository itself (templates/prompts/dispatch-loop.md, step 10).
@@ -446,6 +448,23 @@ def launch_outcome(d: Path | None, today: dt.date | None = None,
     return {"stamp": stamp, "state": state, "name": path.name, "text": clause}
 
 
+def launch_gap(d: Path | None, today: dt.date | None = None) -> str | None:
+    """A plain clause when a clone that launches on a schedule has stopped:
+    three or more launches in the window, and none today or yesterday. A
+    scheduled task that does not start (the machine off or asleep at its
+    time) writes no log at all, so without this a missed day says nothing."""
+    today = today or clock.today()
+    if d is None or not d.is_dir():
+        return None
+    days = sorted({dt.date.fromisoformat(m.group(1)) for p in d.glob("*.log")
+                   if (m := _LOG_NAME_RE.match(p.name))})
+    recent = [x for x in days if (today - x).days <= MAX_AGE_DAYS]
+    if len(recent) < 3 or (today - recent[-1]).days < 2:
+        return None
+    return (f"no launch since {recent[-1].isoformat()} — the scheduled task did not "
+            f"start (was the machine off or asleep at its time?)")
+
+
 # --- (d) the newest digest's seat items --------------------------------------
 
 def digest_seat_items(repo: Path, today: dt.date | None = None):
@@ -581,6 +600,9 @@ def _section_lines(domain: Path, today: dt.date, now: float | None) -> list[str]
         problems.append(launch["text"])
     elif launch and launch["state"] not in ("returned", "running"):
         blocks.append([f"    - last launch {launch['stamp']}: {launch['text']}."])
+    gap = launch_gap(d, today)
+    if gap:
+        blocks.append([f"    - {gap}."])
 
     digest = digest_seat_items(domain, today)
     if digest:
@@ -654,6 +676,9 @@ def cmd_dispatch_inbox(args) -> int:
     launch = launch_outcome(d, today)
     if launch:
         print(f"Last launch {launch['stamp']} (`{launch['name']}`): {launch['text']}.")
+    gap = launch_gap(d, today)
+    if gap:
+        print(gap[0].upper() + gap[1:] + ".")
     for p in problems + ([cproblem] if cproblem else []):
         print(f"Could not read {p}.")
     if waiting:
