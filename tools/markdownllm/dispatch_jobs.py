@@ -162,6 +162,7 @@ def preflight(estate_root: Path, scope: list[str] | None, now: dt.datetime | Non
               ) -> list[tuple[str, list[str]]]:
     """Skip results for the repositories in scope the dispatch run will
     skip. Returns (repo, reasons) for each skipped one."""
+    estate_root = Path(estate_root).resolve()
     skipped = []
     for repo in scope_repos(estate_root, scope):
         rel = _rel(estate_root, repo)
@@ -270,7 +271,27 @@ def usage_of(stdout: str) -> dict:
         if k in data:
             out[k] = data[k]
     out["reply"] = str(data.get("result") or "")[:400]
+    if data.get("credential_expires_at"):
+        out["credential_expires_at"] = str(data["credential_expires_at"])
     return out
+
+
+def credential_warning(usage: dict, today: dt.date, within_days: int = 5) -> str | None:
+    """The harness reports when its sign-in expires. Every sign-in failure
+    in the dispatch logs was an expired session nobody saw coming, so say
+    so while there is still time to renew it."""
+    raw = usage.get("credential_expires_at")
+    if not raw:
+        return None
+    try:
+        when = dt.datetime.fromisoformat(raw.replace("Z", "+00:00")).date()
+    except ValueError:
+        return None
+    left = (when - today).days
+    if left > within_days:
+        return None
+    return (f"The harness's sign-in expires {when.isoformat()} ({max(left, 0)} day(s)): "
+            "sign in again on this machine, or the scheduled run will fail at launch.")
 
 
 # --- after the run: check, commit, report -----------------------------------------
@@ -321,11 +342,15 @@ def commit_draft(repo: Path, rel: str, message: str, mdllm: list[str]) -> tuple[
             if attempt or not signals:
                 break
             for sig in signals:
-                subprocess.run([*mdllm, "index", str(repo), "rebuild", "--staged",
+                subprocess.run([*mdllm, "index", str(repo.resolve()), "rebuild", "--staged",
                                 "--signal", sig], cwd=repo, capture_output=True, env=env)
+            # `rebuild --staged` reads the staged view and writes the index
+            # files; staging what it wrote is the commit's to do.
+            _git(repo, "add", "-u", "--", "things/_index", env=env)
         _git(repo, "rm", "--cached", "-q", "--", rel)
-        line = next((ln for ln in last.splitlines() if ln.strip()), "commit refused")
-        return False, line[:300]
+        lines = [ln.strip() for ln in last.splitlines() if ln.strip()]
+        named = [ln for ln in lines if ln.startswith("- **")] or lines
+        return False, (named[0] if named else "commit refused")[:300]
     finally:
         try:
             msg_file.unlink()
@@ -438,21 +463,29 @@ def run_one(estate_root: Path, repo: Path, *, harness: str, model: str | None,
     est_draft = f"{rel_repo}/{rel}" if rel_repo != "." else rel
     tokens = usage.get("total_tokens")
     cost = usage.get("total_cost_usd")
-    cost_line = (f"Cost: {tokens:,} tokens" + (f", ${cost:.2f}" if isinstance(cost, (int, float)) else "")
-                 + ".") if tokens else "Cost: not reported by the harness."
+    if tokens:
+        fresh = usage.get("input_tokens", 0) + usage.get("cache_creation_input_tokens", 0)
+        cost_line = ((f"Cost: ${cost:.2f} — " if isinstance(cost, (int, float)) else "Cost: ")
+                     + f"{usage.get('output_tokens', 0):,} output, {fresh:,} new input, "
+                     f"{usage.get('cache_read_input_tokens', 0):,} cached input tokens.")
+    else:
+        cost_line = "Cost: not reported by the harness."
+    expiring = credential_warning(usage, today)
     if not problems:
         summary = [f"Look-back drafted for `{rel_repo}` ({since.isoformat()} → {today.isoformat()}): "
                    f"{len(ev.items)} items, each with a proposed verdict.",
                    f"Proposed: {_counts(verdicts)}.",
                    "Nothing applied: rule on the verdicts in chat; completing it is attended.",
                    cost_line]
+        if expiring:
+            summary.append(expiring)
     else:
         summary = [f"Look-back for `{rel_repo}` did not finish cleanly: {problems[0]}."]
         if len(problems) > 1:
             summary.append(f"Also: {problems[1]}.")
         summary.append(f"The draft is kept outside the tree at `{kept}`." if kept
                        else "Look at the repository before the next run works it.")
-        summary.append(cost_line)
+        summary.append(expiring or cost_line)
     body_lines = [f"- period: {since.isoformat()} → {today.isoformat()}",
                   f"- items: {len(ev.items)} ({sum(i.kind == 'promotion' for i in ev.items)} promotions)",
                   f"- commits in the period: {ev.commit_total}",
@@ -464,6 +497,11 @@ def run_one(estate_root: Path, repo: Path, *, harness: str, model: str | None,
     if usage:
         body_lines.append("- usage: " + ", ".join(f"{k} {v}" for k, v in usage.items() if k != "reply"))
     body_lines += [f"- problem: {p}" for p in problems]
+    if status == "ok":
+        # A look-back that landed makes an earlier one for the same repository
+        # that did not land moot; it moves to results/seen/ like an ack.
+        for r in _waiting_for(estate_root, LOOKBACK_JOB, rel_repo):
+            ack(estate_root, r.name)
     write_result(estate_root, LOOKBACK_JOB, status, summary[:5],
                  draft=est_draft if commit else None, repo=rel_repo,
                  body="\n".join(body_lines))
@@ -480,6 +518,7 @@ def run_lookbacks(estate_root: Path, scope: list[str] | None, *, harness: str = 
                   force: list[str] | None = None, transcripts_base: Path | None = None,
                   launcher=None) -> list[dict]:
     today = clock.today()
+    estate_root = Path(estate_root).resolve()
     repos = [estate_root] + scope_repos(estate_root, scope)
     forced = {_rel(estate_root, estate_root / f) for f in (force or [])}
     queue = []

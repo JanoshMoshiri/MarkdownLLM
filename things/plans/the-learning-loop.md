@@ -2,7 +2,7 @@
 id: the-learning-loop
 type: plan
 status: in-progress
-version: 0.6
+version: 0.7
 created: 2026-12-20
 priority: high
 tags: [learning-loop, self-improvement, insights, evidence, independence, mechanism, vision, estate, floor, gates, witness, generated-surfaces, session-start, look-back, unattended-run, check-scope]
@@ -199,6 +199,30 @@ run caught it (`01a1ce8`).
   before": items flagged as proposals, and retrospectives to run, that never
   get run. So the end state is a loop that closes itself, with the operator
   ruling only what it may not settle; see Open Questions.*
+  *Built 2026-12-21 on a branch (`be2cb4c` and after), not yet on `main`:
+  `mdllm dispatch-jobs --lookback`, called by the tick after its launch.
+  The marker lives under the tick clone's local dispatch directory; the
+  session may write one file, and the run checks it (draft status, a
+  verdict on every item, nothing else changed, nothing copied from a
+  transcript) before committing it through the repository's hooks. One live
+  session ran on a throwaway clone of this repository: 159 items (36
+  promotions), 387 commits and 13 transcripts read, every item given a
+  verdict (64 right, 7 a little off, 88 untested, none wrong), about six
+  minutes, $1.93 at list price (28k output, 135k new input, 1.4M cached
+  input tokens). Its first commit was refused by an index the retry did not
+  stage; fixed, and the same draft then landed and showed at session start.
+  Not yet seen: the scheduled task running it, and the operator ruling. The
+  verdicts lean on commit subjects; the session said so itself. The
+  "untested" verdict is an addition to right / a little off / wrong: most
+  items meet nothing in a fortnight, and a forced verdict would be faked.
+  The two questions: every run from 2026-11-06 ended in an error because
+  the tick died on the harness's first line of stderr (`0e31b81`, on `main`
+  since 2026-12-21 11:51; that morning's launch, which wrote nothing after
+  its launch line, ran the old script). Sign-in failed on 22 of 79 launches,
+  in four unbroken runs of days, every one "OAuth session expired and could
+  not be refreshed", each ended only by someone signing in on the machine.
+  The look-back now warns five days before the harness's sign-in expires; a
+  sign-in that does not expire is the operator's call.*
 - [ ] **4. Capture without session end.** The same run picks up the
   conclusions of sessions that never ran session end, from commits and
   transcripts, as candidate insights for the operator to keep or drop.

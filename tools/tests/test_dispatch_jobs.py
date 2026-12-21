@@ -188,7 +188,7 @@ def test_lookback_drafts_commits_and_reports_and_applies_nothing(tmp_path, monke
     assert byrepo["."].status == "ok" and byrepo["."].draft == rel
     assert byrepo["domain/ws"].draft == f"domain/ws/{rel}"
     assert any("proposed verdict" in s for s in byrepo["."].summary)
-    assert any("1,060 tokens" in s for s in byrepo["."].summary)
+    assert any("$0.12 — 50 output, 10 new input, 1,000 cached" in s for s in byrepo["."].summary)
     root_lines = "\n".join(di.section_lines(root, DAY))
     ws_lines = "\n".join(di.section_lines(ws, DAY))
     assert "for `.`" in root_lines and "for `domain/ws`" in root_lines
@@ -246,6 +246,11 @@ def test_a_sign_in_failure_is_reported_and_retried(tmp_path, monkeypatch):
     assert dj.read_marker(root, ".") is None                   # due again tomorrow
     waiting, _, _ = di.read_results(di.dispatch_dir(root), DAY)
     assert any(w.job == "look-back" and w.status == "failed" for w in waiting)
+    # the next run lands it, and the failed result gives way to the one that did
+    [res] = dj.run_lookbacks(root, [], launcher=_good_draft(lambda i: "right"),
+                             transcripts_base=tmp_path / "none")
+    waiting, _, _ = di.read_results(di.dispatch_dir(root), DAY)
+    assert [w.status for w in waiting if w.job == "look-back"] == ["ok"]
 
 
 def test_dry_run_launches_nothing_and_writes_no_result(tmp_path, monkeypatch):
@@ -338,3 +343,11 @@ def test_a_scheduled_run_that_stopped_launching_is_named(tmp_path, monkeypatch):
     (d / "2026-12-20T07-30-04.log").write_text(
         "tick\nlaunch: x\nout\ntick ended: claude exited 0\n", encoding="utf-8")
     assert "no launch since" not in "\n".join(di.section_lines(root, DAY))
+
+
+def test_a_sign_in_about_to_expire_is_said_ahead_of_time():
+    soon = {"credential_expires_at": "2026-12-24T20:01:25.223Z"}
+    later = {"credential_expires_at": "2027-01-30T20:01:25.223Z"}
+    assert "expires 2026-12-24 (3 day(s))" in dj.credential_warning(soon, DAY)
+    assert dj.credential_warning(later, DAY) is None
+    assert dj.credential_warning({}, DAY) is None
