@@ -183,6 +183,18 @@ run caught it (`01a1ce8`).
   reckoning's unattended half. With it: why working runs have ended in an
   error since 2026-11-06, and why about a quarter of launches fail at
   sign-in.
+  *Ruled 2026-12-21. Pilot: the framework root and the operator's busiest
+  workspaces, one engineering, one overview and one company workspace, with
+  an accounting workspace to confirm; the names live in the dispatcher's
+  local scope, never in this repository. Test of done for the pilot: the
+  scheduled run drafts the retrospective with a proposed verdict on each
+  item, session start shows it, the operator rules in chat, and nothing
+  completes without the operator. That is the first instance only. In the
+  operator's words, if
+  it is never fully automated "we're going to have the same problems
+  before": items flagged as proposals, and retrospectives to run, that never
+  get run. So the end state is a loop that closes itself, with the operator
+  ruling only what it may not settle; see Open Questions.*
 - [ ] **4. Capture without session end.** The same run picks up the
   conclusions of sessions that never ran session end, from commits and
   transcripts, as candidate insights for the operator to keep or drop.
@@ -219,7 +231,14 @@ run caught it (`01a1ce8`).
 Plain bugs are fixed as bugs. On 2026-12-20: three wrong lines of prose
 (`e28cf63`), the disclosure check silent in a worktree (`cff84bc`), the
 release gate passing when it could not read the previous changelog
-(`77eba7f`), a test date moving the real gates' day (`088ebdb`).
+(`77eba7f`), a test date moving the real gates' day (`088ebdb`). On
+2026-12-21 a fresh reviewer, given the code and each fix's goal but not the
+builder's conclusions, found all four hold on the main path and that each
+new test fails on the old code; it found five gaps (a worktree's own terms
+file hiding the main checkout's, `scaffold` creating one, the gate passing
+an unreadable or deleted candidate changelog, a first commit that can never
+pass, and session start misnaming the date refusal). They are being fixed
+as bugs, and the same reviewer re-checks before the merge to `main`.
 
 ## Parked: the Backlog the Loop Draws From
 
@@ -244,7 +263,11 @@ is in the survey and in v0.4
 
 ## Open Questions
 
-- **Which workspaces pilot the look-back.** The operator's pick.
+- **How the loop closes itself.** The pilot waits on the operator's ruling
+  by design; the end state cannot, or it becomes one more list nobody
+  works. What may the look-back settle alone (a verdict of "right" on an
+  insight the record bears out, a hold whose reason has expired), and what
+  stays the operator's? The pilot's rulings are the evidence for drawing that line.
 - **What a "job" is.** Workspaces record work differently; the look-back
   needs a plain way to find what was attempted and what got done.
 - **Where transcripts live on each harness,** and what a reader may carry
