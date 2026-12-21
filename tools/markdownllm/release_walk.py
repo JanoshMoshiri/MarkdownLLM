@@ -127,34 +127,58 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess | None:
         return None
 
 
-def _head_changelog(root: Path) -> str | None:
-    """The previous CHANGELOG: CHANGELOG.md at HEAD.
+ABSENT, PRESENT, UNKNOWN = "absent", "present", "unknown"
 
-    Empty text when there is nothing before this commit to hold one: no HEAD
-    yet (the first commit), or a HEAD whose tree has no CHANGELOG.md. Against
-    empty text every version heading in the candidate is a cut. None only
-    when git could not answer (it could not be run, it timed out, or it
-    failed in any other way), and the caller refuses on that: "could not
-    look" is never "no release". Until 2026-12-20 all three read as None and
-    the gate passed on each."""
+
+def head_changelog_state(root: Path) -> tuple[str, str | None]:
+    """What HEAD holds for CHANGELOG.md: `(state, text)`.
+
+    `(PRESENT, text)` when HEAD's tree has it. `(ABSENT, None)` when there is
+    nothing before this commit to hold one: no HEAD yet (the first commit, an
+    orphan branch), or a HEAD whose tree has no CHANGELOG.md. `(UNKNOWN,
+    None)` when git could not answer (it could not be run, it timed out, or
+    it failed in any other way): "could not look" is never "no release".
+    Until 2026-12-20 all three read as one None and the gate passed on each."""
     shown = _git(root, "show", "HEAD:CHANGELOG.md")
     if shown is None:
-        return None
+        return UNKNOWN, None
     if shown.returncode == 0:
-        return shown.stdout
+        return PRESENT, shown.stdout
     head = _git(root, "rev-parse", "--verify", "-q", "HEAD")
     if head is None:
-        return None
+        return UNKNOWN, None
     if head.returncode == 1 and not head.stdout.strip():
-        return ""                   # no HEAD yet: nothing was released before
+        return ABSENT, None         # no HEAD yet: nothing was released before
     if head.returncode != 0:
-        return None
+        return UNKNOWN, None
     listed = _git(root, "ls-tree", "HEAD", "--", "CHANGELOG.md")
     if listed is None or listed.returncode != 0:
-        return None
+        return UNKNOWN, None
     if not listed.stdout.strip():
-        return ""                   # HEAD's tree holds no CHANGELOG.md
-    return None                     # it is there, and git could not show it
+        return ABSENT, None         # HEAD's tree holds no CHANGELOG.md
+    return UNKNOWN, None            # it is there, and git could not show it
+
+
+def _head_changelog(root: Path) -> str | None:
+    """The previous CHANGELOG's text: empty when HEAD holds none, None when
+    git could not answer. `head_changelog_state` keeps the two apart from an
+    empty file at HEAD."""
+    state, text = head_changelog_state(root)
+    if state == UNKNOWN:
+        return None
+    return text if state == PRESENT else ""
+
+
+def _version_key(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split("."))
+
+
+def _could_not_look(what: str) -> Finding:
+    return Finding(SEV_ERROR, "CHANGELOG.md",
+        f"the previous CHANGELOG could not be read — git did not answer for "
+        f"`HEAD:CHANGELOG.md` (not a repository, a timeout, or a git error) "
+        f"— so the release gate cannot tell {what}. Run `git status` here, "
+        f"fix what it reports, and run again")
 
 
 def release_walk_findings(root: Path, candidate_changelog: str | None,
@@ -163,23 +187,56 @@ def release_walk_findings(root: Path, candidate_changelog: str | None,
     """Errors for a release being cut without its walked set.
 
     A release is being cut when the candidate CHANGELOG has a version
-    heading HEAD's does not. A candidate with no CHANGELOG cuts nothing. No
-    HEAD yet, or a HEAD with no CHANGELOG, is an empty previous CHANGELOG:
-    every version heading in the candidate is a cut. When git cannot say
-    what HEAD holds the gate cannot tell, and says so as an Error."""
-    if not candidate_changelog:
-        return []
-    if head_changelog is None:
-        head_changelog = _head_changelog(root)
-        if head_changelog is None:
+    heading HEAD's does not. Where HEAD holds no previous CHANGELOG (no HEAD
+    yet, an orphan or rewritten history, a HEAD whose tree has none) only the
+    candidate's newest heading is a cut: it still fails closed for a real new
+    release, but counting every historical heading made a first commit of a
+    real tree a gate nobody could pass. When git cannot say what HEAD holds
+    the gate cannot tell, and says so as an Error.
+
+    The candidate side fails closed too. `candidate_changelog` is None when
+    the candidate holds no readable CHANGELOG; `paths` says which: a
+    CHANGELOG.md that is in the candidate's paths but could not be read is
+    an Error, and so is a candidate without one when HEAD has one (the
+    commit deletes it). Only a candidate and a HEAD that both lack one — a
+    tree that never had a CHANGELOG — cut nothing.
+
+    `head_changelog`, when handed in, is HEAD's text; empty text means HEAD
+    holds none."""
+    if candidate_changelog is None and "CHANGELOG.md" in paths:
+        return [Finding(SEV_ERROR, "CHANGELOG.md",
+            "the candidate's CHANGELOG.md is in the tree but could not be "
+            "read, so the release gate cannot tell whether a release is "
+            "being cut. Make it readable UTF-8 text and run again")]
+    if candidate_changelog is not None and not released_versions(
+            candidate_changelog):
+        return []                   # no version heading: nothing can be cut
+    if head_changelog is not None:
+        state = PRESENT if head_changelog else ABSENT
+        head_text = head_changelog or None
+    else:
+        state, head_text = head_changelog_state(root)
+    if candidate_changelog is None:
+        if state == UNKNOWN:
+            return [_could_not_look("whether this commit deletes it")]
+        if state == PRESENT:
             return [Finding(SEV_ERROR, "CHANGELOG.md",
-                "the previous CHANGELOG could not be read — git did not "
-                "answer for `HEAD:CHANGELOG.md` (not a repository, a "
-                "timeout, or a git error) — so the release gate cannot tell "
-                "whether a release is being cut. Run `git status` here, fix "
-                "what it reports, and run again")]
-    cut = [v for v in released_versions(candidate_changelog)
-           if v not in set(released_versions(head_changelog))]
+                "this commit deletes CHANGELOG.md, which HEAD has — the "
+                "release record is not removed by a commit. Restore it "
+                "(`git restore --staged --worktree CHANGELOG.md`)")]
+        return []                   # never had one: nothing to cut or delete
+    if state == UNKNOWN:
+        return [_could_not_look("whether a release is being cut")]
+    candidate_versions = released_versions(candidate_changelog)
+    if state == ABSENT:
+        # Nothing before this commit to compare with: a first commit, an
+        # orphan or rewritten history. Only the newest heading can be the
+        # release this commit cuts; the rest is history it carries. Counting
+        # all of them asked a real tree's first commit for 86 walked sets.
+        cut = [max(candidate_versions, key=_version_key)]
+    else:
+        previous = set(released_versions(head_text or ""))
+        cut = [v for v in candidate_versions if v not in previous]
     findings: list[Finding] = []
     perimeter = walk_perimeter(root, paths, read_text)
     for version in cut:

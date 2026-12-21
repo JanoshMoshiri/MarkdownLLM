@@ -21,6 +21,7 @@ from pathlib import Path
 
 import yaml
 
+from . import clock
 from .yaml_loader import load_version_sentinel
 
 from .clone_depth import clone_depth, shallow_warning_text
@@ -288,6 +289,8 @@ def _archive_lines(corpus) -> list[str]:
         from .archive import archive_baseline, archived_since
         since, why = archive_baseline(corpus)
         rows = archived_since(corpus, since)
+    except clock.PinRefused as exc:     # name the cause; do not drop silently
+        return [clock.refused_section("Archived", exc)]
     except Exception:
         return []
     if not rows:
@@ -1039,6 +1042,8 @@ def cmd_session_start(args) -> int:
                 domain, session_corpus, triggers=False,
                 touch=(things_hist.touch if things_hist is not None else {}))
             out.extend(let_go_lines(_rep))
+        except clock.PinRefused as exc:  # name the cause; do not drop silently
+            out.append(clock.refused_section("Let go?", exc))
         except Exception:
             pass
 

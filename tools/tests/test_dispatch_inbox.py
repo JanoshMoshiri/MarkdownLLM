@@ -249,3 +249,44 @@ def test_the_silence_line_carries_the_last_launch(tmp_path):
     assert joined.startswith(plain)
     assert "Last launch in this clone 2026-12-20 07:30: failed sign-in" in joined
     assert dispatch_silence_line({**info, "silent": False}, {"stamp": "x", "text": "y"}) is None
+
+
+# ------------------------------------------- MDLLM_TODAY outside a test run
+# Session start's sections catch broadly so startup never fails. The clock's
+# refusal of a pin set outside a test run then read as "could not read the
+# dispatch directory (ValueError)", and the let-go and archived sections
+# vanished without a word. Each now names the cause.
+
+def _outside_a_test_run(monkeypatch) -> None:
+    monkeypatch.setenv("MDLLM_TODAY", "2020-01-01")
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+
+
+def test_a_refused_pin_is_named_not_reported_as_a_dispatch_read_failure(
+        tmp_path, monkeypatch, capsys):
+    root = _repo(tmp_path, monkeypatch)
+    _outside_a_test_run(monkeypatch)
+    sec = "\n".join(_section(_start(root, capsys)))
+    assert "MDLLM_TODAY='2020-01-01' is set, but this is not a test run" in sec
+    assert "could not read the dispatch directory" not in sec
+    assert len(sec.splitlines()) == 1
+
+
+def test_the_archived_section_names_a_refused_pin(monkeypatch):
+    from types import SimpleNamespace
+    from markdownllm.session import _archive_lines
+    _outside_a_test_run(monkeypatch)
+    lines = _archive_lines(SimpleNamespace(archived=[object()], things=[]))
+    assert len(lines) == 1 and lines[0].startswith("- **Archived:** not computed")
+    assert "MDLLM_TODAY" in lines[0]
+
+
+def test_the_let_go_section_names_a_refused_pin(tmp_path, monkeypatch, capsys):
+    root = _repo(tmp_path, monkeypatch)
+    (root / "things").mkdir()
+    (root / "things" / "a.md").write_text(
+        "---\nid: a\ntype: insight\nstatus: active\ncreated: 2026-08-01\n---\n"
+        "# A\n", encoding="utf-8")
+    _outside_a_test_run(monkeypatch)
+    out = _start(root, capsys)
+    assert "- **Let go?:** not computed — MDLLM_TODAY='2020-01-01'" in out

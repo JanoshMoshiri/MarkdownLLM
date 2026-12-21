@@ -32,18 +32,33 @@ TODAY_ENV = "MDLLM_TODAY"
 TEST_RUN_ENV = "PYTEST_CURRENT_TEST"   # set by pytest for the test in hand
 
 
+class PinRefused(ValueError):
+    """The clock refused ``MDLLM_TODAY``: set outside a test run, or not a
+    date. A ValueError, so existing callers that expect one still see one;
+    its own class so an advisory caller that catches broadly (session start's
+    sections) can name the cause instead of reporting an unrelated failure —
+    a refusal that reads as "could not read the dispatch directory
+    (ValueError)" sends the operator to look in the wrong place."""
+
+
+def refused_section(label: str, exc: PinRefused) -> str:
+    """One digest line saying a section was not computed, and why."""
+    return f"- **{label}:** not computed — {exc}"
+
+
 def today() -> dt.date:
     """``MDLLM_TODAY`` when set inside a test run, else the system date.
-    Set outside one, or malformed, it raises: the day never moves silently."""
+    Set outside one, or malformed, it raises PinRefused: the day never moves
+    silently."""
     pinned = os.environ.get(TODAY_ENV, "").strip()
     if not pinned:
         return dt.date.today()
     if not os.environ.get(TEST_RUN_ENV):
-        raise ValueError(
+        raise PinRefused(
             f"{TODAY_ENV}={pinned!r} is set, but this is not a test run "
             f"({TEST_RUN_ENV} is unset). {TODAY_ENV} is a test seam: it never "
             f"moves the day a real gate sees. Unset it and run again.")
     try:
         return dt.date.fromisoformat(pinned)
     except ValueError:
-        raise ValueError(f"{TODAY_ENV}={pinned!r} is not a YYYY-MM-DD date") from None
+        raise PinRefused(f"{TODAY_ENV}={pinned!r} is not a YYYY-MM-DD date") from None

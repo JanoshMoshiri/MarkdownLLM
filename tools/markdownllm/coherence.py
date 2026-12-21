@@ -858,8 +858,15 @@ def _coherence_findings(root: Path, window: int,
             cand_paths = [p.relative_to(root).as_posix()
                           for base in (root, root / "docs")
                           for p in sorted(base.glob("*.md"))]
+        # An unreadable candidate CHANGELOG is None here as well as an absent
+        # one; the gate tells them apart by `cand_paths`, and refuses both a
+        # CHANGELOG it cannot read and one this commit deletes.
+        try:
+            cand_changelog = _view_text(root / "CHANGELOG.md", view)
+        except (OSError, UnicodeError, RepositoryViewError):
+            cand_changelog = None
         findings.extend(release_walk_findings(
-            root, _view_text(root / "CHANGELOG.md", view), cand_paths,
+            root, cand_changelog, cand_paths,
             lambda rel: _view_text(root / rel, view)))
 
         # kernel drift, via the shared builder (cannot disagree with what

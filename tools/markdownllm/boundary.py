@@ -17,8 +17,11 @@ that must not be published.
 A linked git worktree is the same clone, not a fresh one. The terms file is
 gitignored, so `git worktree add` never copies it, and until 2026-12-20 the
 check was silently off in every worktree — the place parallel agent writers
-are sent to work. A worktree with no terms file of its own now reads the main
-checkout's (`terms_file`); one that has its own keeps it.
+are sent to work. A worktree now reads the main checkout's terms file
+(`terms_files`), and a file of its own is read in addition, never instead:
+an empty one in a worktree once made the check pass against nothing. Where
+`.git` is a file but the main checkout cannot be found, the check says so in
+one line rather than skipping silently.
 """
 
 from __future__ import annotations
@@ -31,59 +34,120 @@ from .repository_view import RepositoryView, RepositoryViewError
 TERMS_FILE = ".boundary-terms"
 
 
-def _main_checkout(root: Path) -> Path | None:
-    """The main checkout's root when `root` is the top of a linked git
-    worktree; None anywhere else, and when git cannot say.
-
-    A linked worktree's `.git` is a file, and its git dir
-    (`<main>/.git/worktrees/<name>`) differs from the common dir
-    (`<main>/.git`), whose parent is the main checkout. A submodule's `.git`
-    is a file too, but its git dir is its common dir. A bare main repository
-    has no checkout to read from."""
-    if not (root / ".git").is_file():
-        return None
+def _git_lines(root: Path, args: list[str]) -> list[str] | None:
+    """Non-empty stdout lines of a git command, or None when git could not
+    run or exited non-zero."""
     try:
         out = subprocess.run(
-            ["git", "rev-parse", "--git-dir", "--git-common-dir"], cwd=root,
-            capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=20)
+            ["git", *args], cwd=root, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=20)
     except (OSError, subprocess.SubprocessError):
         return None
-    lines = [ln.strip() for ln in out.stdout.splitlines() if ln.strip()]
-    if out.returncode != 0 or len(lines) != 2:
+    if out.returncode != 0:
         return None
-    git_dir, common = ((root / ln).resolve() for ln in lines)
-    if git_dir == common or common.name != ".git":
-        return None
-    return common.parent
+    return [ln.strip() for ln in out.stdout.splitlines() if ln.strip()]
+
+
+def locate_main_checkout(root: Path) -> tuple[Path | None, str | None]:
+    """`(main checkout, note)` for `root`.
+
+    The main checkout is returned when `root` is the top of a linked git
+    worktree whose main checkout git can name. The note is a one-line,
+    console-ready explanation for the one case that used to be silent: `.git`
+    is a file — so this is a linked worktree or a submodule — and yet the
+    main checkout could not be found (git cannot resolve the link, the main
+    checkout was moved or deleted). Both are None everywhere else: a main
+    checkout, a plain clone, a submodule's own working tree (its git dir is
+    its common dir: no other checkout shares it), a worktree of a bare
+    repository (it has no checkout to read from).
+
+    The main checkout is read from `git worktree list --porcelain` — its
+    first entry is the main worktree — rather than derived from the common
+    dir's name, so a main checkout that is itself a submodule (its common dir
+    sits under `.git/modules/…`) is still found. A main checkout made with
+    `--separate-git-dir` leaves git no path back to it; that case gets the
+    note."""
+    if not (root / ".git").is_file():
+        return None, None
+    note = (f"boundary: NOTE — {root} is a linked checkout (its .git is a "
+            f"file) but its main checkout could not be found; only a "
+            f"{TERMS_FILE} in this checkout itself is read")
+    dirs = _git_lines(root, ["rev-parse", "--git-dir", "--git-common-dir"])
+    if dirs is None or len(dirs) != 2:
+        return None, note
+    git_dir, common = ((root / ln).resolve() for ln in dirs)
+    if git_dir == common:
+        return None, None
+    listing = _git_lines(root, ["worktree", "list", "--porcelain"])
+    if not listing or not listing[0].startswith("worktree "):
+        return None, note
+    if len(listing) > 1 and listing[1] == "bare":
+        return None, None
+    main = Path(listing[0][len("worktree "):]).resolve()
+    if main == root.resolve():
+        return None, None
+    # A main checkout made with `--separate-git-dir` records no path back to
+    # itself, and git then lists the git dir as the main worktree: that is
+    # not a checkout, so it cannot be read from — say so.
+    if main == common or not main.is_dir():
+        return None, note
+    return main, None
+
+
+def _main_checkout(root: Path) -> Path | None:
+    """The main checkout's root when `root` is the top of a linked git
+    worktree; None anywhere else, and when git cannot say."""
+    return locate_main_checkout(root)[0]
+
+
+def terms_files(root: Path) -> list[Path]:
+    """Every local terms file this root is checked against, in reading order.
+
+    `<root>/.boundary-terms` where it exists, and — where `root` is a linked
+    git worktree — the main checkout's as well. A worktree's own file is read
+    IN ADDITION to the main checkout's, never instead of it: a worktree is
+    never checked against fewer terms than the main checkout holds (an empty
+    file in a worktree once made the check pass with nothing to check
+    against). Empty when neither exists — every fresh clone, all CI."""
+    found: list[Path] = []
+    own = root / TERMS_FILE
+    if own.is_file():
+        found.append(own)
+    main = _main_checkout(root)
+    if main is not None:
+        shared = main / TERMS_FILE
+        if shared.is_file() and all(
+                shared.resolve() != p.resolve() for p in found):
+            found.append(shared)
+    return found
 
 
 def terms_file(root: Path) -> Path | None:
-    """The local terms file this root is checked against, or None.
+    """The first terms file `terms_files` reads, or None when there is none.
+    Kept for callers that need one path to name; checking reads them all."""
+    found = terms_files(root)
+    return found[0] if found else None
 
-    `<root>/.boundary-terms` where it exists. Where it does not and `root` is
-    a linked git worktree, the main checkout's: one clone, one vocabulary.
-    None when neither exists — every fresh clone, all CI."""
-    path = root / TERMS_FILE
-    if path.is_file():
-        return path
-    main = _main_checkout(root)
-    if main is not None and (main / TERMS_FILE).is_file():
+
+def terms_write_target(root: Path) -> Path | None:
+    """The one terms file a writer (scaffold) adds a new name to.
+
+    In a linked worktree that is the main checkout's file — created there if
+    it does not exist yet — never a worktree-local copy, which would shadow
+    nothing now but would split one clone's vocabulary in two. None when
+    `root` is a linked checkout whose main checkout cannot be found: the
+    caller must say so rather than write a file nobody else reads."""
+    if not (root / ".git").is_file():
+        return root / TERMS_FILE
+    main, note = locate_main_checkout(root)
+    if main is not None:
         return main / TERMS_FILE
-    return None
-
-
-def load_located_terms(
-        root: Path) -> list[tuple[int, str, str | None]] | None:
-    """`load_terms`, but each entry carries the 1-based line it was read from.
-
-    The line number is what lets `--audit-terms` name an offending entry
-    without printing it: the operator opens the local file at that line. See
-    `term_audit_findings`.
-    """
-    path = terms_file(root)
-    if path is None:
+    if note is not None:
         return None
+    return root / TERMS_FILE
+
+
+def _parse_terms(path: Path) -> list[tuple[int, str, str | None]]:
     terms: list[tuple[int, str, str | None]] = []
     for n, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         line = raw.strip()
@@ -95,6 +159,32 @@ def load_located_terms(
         else:
             terms.append((n, line, None))
     return terms
+
+
+def load_sourced_terms(
+        root: Path) -> list[tuple[Path, int, str, str | None]] | None:
+    """Every entry of every file `terms_files` reads, each carrying the file
+    and the 1-based line it was read from. None when no file exists."""
+    paths = terms_files(root)
+    if not paths:
+        return None
+    return [(path, n, term, repl)
+            for path in paths for n, term, repl in _parse_terms(path)]
+
+
+def load_located_terms(
+        root: Path) -> list[tuple[int, str, str | None]] | None:
+    """`load_terms`, but each entry carries the 1-based line it was read from.
+
+    The line number is what lets `--audit-terms` name an offending entry
+    without printing it: the operator opens the local file at that line. See
+    `term_audit_findings`. Where more than one file is read (a worktree's own
+    plus the main checkout's), `load_sourced_terms` also names the file.
+    """
+    sourced = load_sourced_terms(root)
+    if sourced is None:
+        return None
+    return [(n, term, repl) for _p, n, term, repl in sourced]
 
 
 def load_terms(root: Path) -> list[tuple[str, str | None]] | None:
@@ -232,14 +322,21 @@ def term_audit_findings(root: Path,
     file at the line named.
     """
     findings: list[str] = []
-    for lineno, term, _repl in located:
+    for entry in located:
+        if len(entry) == 4:           # (file, line, term, repl) — sourced
+            source, lineno, term, _repl = entry
+            label = (TERMS_FILE if Path(source).parent.resolve() == root.resolve()
+                     else str(source))
+        else:
+            lineno, term, _repl = entry
+            label = TERMS_FILE
         hits = subprocess.run(
             ["git", "grep", "-I", "-l", "-i", "-F", "-e", term, "HEAD"],
             cwd=root, capture_output=True, text=True,
             encoding="utf-8", errors="replace")
         if hits.returncode not in (0, 1):
             findings.append(
-                f"{TERMS_FILE}:{lineno}: could not be audited — `git grep` "
+                f"{label}:{lineno}: could not be audited — `git grep` "
                 f"failed (rc {hits.returncode}); this is 'could not look', "
                 f"not 'clean'")
             continue
@@ -247,7 +344,7 @@ def term_audit_findings(root: Path,
                  if ":" in l]
         if paths:
             findings.append(
-                f"{TERMS_FILE}:{lineno}: this entry occurs in "
+                f"{label}:{lineno}: this entry occurs in "
                 f"{len(paths)} tracked file(s) — first: {paths[0]}. Either "
                 f"noise (remove it) or an already-committed leak (act on it). "
                 f"The term is deliberately not printed.")
@@ -256,9 +353,14 @@ def term_audit_findings(root: Path,
 
 def cmd_boundary(args) -> int:
     root = Path(args.path).resolve()
-    located = load_located_terms(root)
-    terms = None if located is None else [(t, r) for _n, t, r in located]
+    located = load_sourced_terms(root)
+    terms = None if located is None else [(t, r) for _p, _n, t, r in located]
     quiet = getattr(args, "quiet", False)
+    _main, note = locate_main_checkout(root)
+    if note is not None:
+        # Printed even under --quiet: the hook runs quiet, and the point is
+        # that this case is no longer silent.
+        print(note)
     if terms is None:
         if not quiet:
             print(f"boundary: no {TERMS_FILE} — skipped (capability present, "
@@ -314,11 +416,12 @@ def cmd_boundary(args) -> int:
         print("boundary: BLOCKED — content crosses the disclosure boundary:")
         for f in findings:
             print(f"  - {f}")
-        source = terms_file(root)
-        where = (TERMS_FILE if source is None or source.parent == root
-                 else f"{source} (the main checkout's; this is a linked "
-                      f"worktree)")
-        print(f"  (false positive? edit {where} — local, never committed)")
+        wheres = [TERMS_FILE if source.parent == root
+                  else f"{source} (the main checkout's; this is a linked "
+                       f"worktree)"
+                  for source in terms_files(root)] or [TERMS_FILE]
+        print(f"  (false positive? edit {' or '.join(wheres)} — local, "
+              f"never committed)")
         return 1
     if not quiet:
         print("boundary: clean")

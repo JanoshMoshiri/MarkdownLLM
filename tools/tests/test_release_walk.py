@@ -7,7 +7,8 @@ docs/*.md, AGENTS.md and the manifesto), and a commit that cuts no version is
 never asked. Pure functions — no git, no network — until the last section,
 which asks a real repository what HEAD holds: nothing before this commit is
 an empty previous CHANGELOG, and a git that cannot answer is an Error, never
-a pass.
+a pass. The candidate side is closed too: a CHANGELOG in the tree that could
+not be read, and a commit deleting the one HEAD has, are Errors.
 """
 
 from __future__ import annotations
@@ -116,21 +117,49 @@ def _repo(tmp_path: Path) -> Path:
     return root
 
 
-def test_a_first_commit_counts_every_version_as_cut(tmp_path):
+def _complete(walked_for: str) -> str:
+    """A CHANGELOG whose newest release, `walked_for`, records a complete
+    walked set and whose older release records none — as every historical
+    entry in the real CHANGELOG does."""
+    walked = "\n".join(f"- `{p}` — consistent" for p in PERIMETER)
+    assert walked_for == "1.1.0"
+    return _release(walked)
+
+
+def test_a_first_commit_counts_only_the_newest_version_as_cut(tmp_path):
+    """With no previous CHANGELOG only the newest heading is a cut: it still
+    must be walked, but the history the commit carries is not asked for
+    walked sets it never had (86 of them, on the real tree)."""
     root = _repo(tmp_path)                       # no HEAD yet
     out = _asked_of_git(root, HEAD)
     assert len(out) == 1 and out[0].severity == "Error"
     assert "release 1.0.0 is being cut" in out[0].message
-    assert len(_asked_of_git(root, _release(None))) == 2    # 1.1.0 and 1.0.0
+    out = _asked_of_git(root, _release(None))
+    assert len(out) == 1 and "release 1.1.0 is being cut" in out[0].message
+    assert _asked_of_git(root, _complete("1.1.0")) == []
 
 
-def test_a_head_without_a_changelog_counts_every_version_as_cut(tmp_path):
+def test_a_head_without_a_changelog_counts_only_the_newest_as_cut(tmp_path):
     root = _repo(tmp_path)
     (root / "README.md").write_text("# Readme\n", encoding="utf-8")
     _git(root, "add", "-A")
     _git(root, "commit", "-q", "-m", "seed")
     out = _asked_of_git(root, HEAD)
     assert len(out) == 1 and "release 1.0.0 is being cut" in out[0].message
+    assert _asked_of_git(root, _complete("1.1.0")) == []
+
+
+def test_an_orphan_branch_can_pass_the_gate(tmp_path):
+    """A rewritten or squashed history starts on an orphan branch: no HEAD
+    commit, the whole CHANGELOG at once. The newest release's walked set is
+    all it is asked for."""
+    root = _repo(tmp_path)
+    (root / "CHANGELOG.md").write_text(HEAD, encoding="utf-8", newline="\n")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "seed")
+    _git(root, "checkout", "-q", "--orphan", "rewritten")
+    assert _asked_of_git(root, _complete("1.1.0")) == []
+    assert len(_asked_of_git(root, _release(None))) == 1
 
 
 def test_a_head_with_the_changelog_is_compared_as_before(tmp_path):
@@ -202,8 +231,84 @@ def test_a_git_that_fails_any_other_way_is_an_error_not_a_pass(
     assert _could_not_look(_asked_of_git(root, _release(None)))
 
 
-def test_a_candidate_with_no_changelog_is_still_never_asked(tmp_path,
-                                                            monkeypatch):
-    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
-    assert release_walk_findings(tmp_path, None, list(FILES), FILES.get) == []
+NO_CHANGELOG = [p for p in FILES if p != "CHANGELOG.md"]
+
+
+def test_a_tree_that_never_had_a_changelog_is_never_asked(tmp_path):
+    """Neither the candidate nor HEAD holds one: nothing to cut or delete."""
+    root = _repo(tmp_path)
+    (root / "README.md").write_text("# Readme\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "seed")
+    assert release_walk_findings(root, None, NO_CHANGELOG, FILES.get) == []
+    (tmp_path / "unborn").mkdir()
+    assert release_walk_findings(_repo(tmp_path / "unborn"), None,
+                                 NO_CHANGELOG, FILES.get) == []
+    # an empty CHANGELOG has no version heading, so it cuts nothing
     assert release_walk_findings(tmp_path, "", list(FILES), FILES.get) == []
+
+
+# ------------------------------------------------- the candidate side, closed
+# Until 2026-12-21 a candidate CHANGELOG that could not be read, or that the
+# commit deleted, reached the gate as None, and None passed.
+
+def test_a_candidate_changelog_that_cannot_be_read_is_refused():
+    """The candidate's paths hold CHANGELOG.md, yet no text came back."""
+    out = release_walk_findings(ROOT, None, list(FILES), FILES.get,
+                                head_changelog=HEAD)
+    assert len(out) == 1 and out[0].severity == "Error"
+    assert "is in the tree but could not be read" in out[0].message
+
+
+def test_a_commit_that_deletes_the_changelog_is_refused(tmp_path):
+    root = _repo(tmp_path)
+    (root / "CHANGELOG.md").write_text(HEAD, encoding="utf-8", newline="\n")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "seed")
+    out = release_walk_findings(root, None, NO_CHANGELOG, FILES.get)
+    assert len(out) == 1 and out[0].severity == "Error"
+    assert "this commit deletes CHANGELOG.md, which HEAD has" in out[0].message
+    # the pure form: HEAD's text handed in
+    out = release_walk_findings(ROOT, None, NO_CHANGELOG, FILES.get,
+                                head_changelog=HEAD)
+    assert len(out) == 1 and "deletes CHANGELOG.md" in out[0].message
+
+
+def test_a_missing_candidate_where_git_cannot_answer_is_refused(tmp_path,
+                                                                monkeypatch):
+    """No candidate CHANGELOG and no answer from git: it cannot tell
+    "never had one" from "deleted it", so it does not pass."""
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    out = release_walk_findings(tmp_path, None, NO_CHANGELOG, FILES.get)
+    assert len(out) == 1 and "previous CHANGELOG could not be read" in (
+        out[0].message)
+    assert "whether this commit deletes it" in out[0].message
+
+
+def _framework(tmp_path: Path) -> Path:
+    """The smallest framework root coherence runs its framework checks on,
+    with a CHANGELOG committed at HEAD."""
+    root = _repo(tmp_path)
+    (root / ".markdownllm").write_text(
+        "framework: MarkdownLLM\nversion: 1.0.0\nfoundational_specs: []\n",
+        encoding="utf-8")
+    (root / "CHANGELOG.md").write_text(HEAD, encoding="utf-8", newline="\n")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "seed")
+    return root
+
+
+def _changelog_errors(root: Path) -> list[str]:
+    from markdownllm.coherence import coherence_findings
+    from markdownllm.repository_view import RepositoryView
+    return [f.message for f in coherence_findings(
+                root, 15, RepositoryView.index(root))
+            if f.thing == "CHANGELOG.md" and f.severity == "Error"]
+
+
+def test_coherence_refuses_a_commit_that_deletes_the_changelog(tmp_path):
+    root = _framework(tmp_path)
+    assert _changelog_errors(root) == []
+    _git(root, "rm", "-q", "--cached", "CHANGELOG.md")
+    errors = _changelog_errors(root)
+    assert len(errors) == 1 and "deletes CHANGELOG.md" in errors[0]
