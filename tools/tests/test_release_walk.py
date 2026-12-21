@@ -117,21 +117,49 @@ def _repo(tmp_path: Path) -> Path:
     return root
 
 
-def test_a_first_commit_counts_every_version_as_cut(tmp_path):
+def _complete(walked_for: str) -> str:
+    """A CHANGELOG whose newest release, `walked_for`, records a complete
+    walked set and whose older release records none — as every historical
+    entry in the real CHANGELOG does."""
+    walked = "\n".join(f"- `{p}` — consistent" for p in PERIMETER)
+    assert walked_for == "1.1.0"
+    return _release(walked)
+
+
+def test_a_first_commit_counts_only_the_newest_version_as_cut(tmp_path):
+    """With no previous CHANGELOG only the newest heading is a cut: it still
+    must be walked, but the history the commit carries is not asked for
+    walked sets it never had (86 of them, on the real tree)."""
     root = _repo(tmp_path)                       # no HEAD yet
     out = _asked_of_git(root, HEAD)
     assert len(out) == 1 and out[0].severity == "Error"
     assert "release 1.0.0 is being cut" in out[0].message
-    assert len(_asked_of_git(root, _release(None))) == 2    # 1.1.0 and 1.0.0
+    out = _asked_of_git(root, _release(None))
+    assert len(out) == 1 and "release 1.1.0 is being cut" in out[0].message
+    assert _asked_of_git(root, _complete("1.1.0")) == []
 
 
-def test_a_head_without_a_changelog_counts_every_version_as_cut(tmp_path):
+def test_a_head_without_a_changelog_counts_only_the_newest_as_cut(tmp_path):
     root = _repo(tmp_path)
     (root / "README.md").write_text("# Readme\n", encoding="utf-8")
     _git(root, "add", "-A")
     _git(root, "commit", "-q", "-m", "seed")
     out = _asked_of_git(root, HEAD)
     assert len(out) == 1 and "release 1.0.0 is being cut" in out[0].message
+    assert _asked_of_git(root, _complete("1.1.0")) == []
+
+
+def test_an_orphan_branch_can_pass_the_gate(tmp_path):
+    """A rewritten or squashed history starts on an orphan branch: no HEAD
+    commit, the whole CHANGELOG at once. The newest release's walked set is
+    all it is asked for."""
+    root = _repo(tmp_path)
+    (root / "CHANGELOG.md").write_text(HEAD, encoding="utf-8", newline="\n")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "seed")
+    _git(root, "checkout", "-q", "--orphan", "rewritten")
+    assert _asked_of_git(root, _complete("1.1.0")) == []
+    assert len(_asked_of_git(root, _release(None))) == 1
 
 
 def test_a_head_with_the_changelog_is_compared_as_before(tmp_path):

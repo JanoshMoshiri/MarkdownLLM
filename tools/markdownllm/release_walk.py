@@ -169,6 +169,10 @@ def _head_changelog(root: Path) -> str | None:
     return text if state == PRESENT else ""
 
 
+def _version_key(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split("."))
+
+
 def _could_not_look(what: str) -> Finding:
     return Finding(SEV_ERROR, "CHANGELOG.md",
         f"the previous CHANGELOG could not be read — git did not answer for "
@@ -183,10 +187,12 @@ def release_walk_findings(root: Path, candidate_changelog: str | None,
     """Errors for a release being cut without its walked set.
 
     A release is being cut when the candidate CHANGELOG has a version
-    heading HEAD's does not. No HEAD yet, or a HEAD with no CHANGELOG, is an
-    empty previous CHANGELOG: every version heading in the candidate is a
-    cut. When git cannot say what HEAD holds the gate cannot tell, and says
-    so as an Error.
+    heading HEAD's does not. Where HEAD holds no previous CHANGELOG (no HEAD
+    yet, an orphan or rewritten history, a HEAD whose tree has none) only the
+    candidate's newest heading is a cut: it still fails closed for a real new
+    release, but counting every historical heading made a first commit of a
+    real tree a gate nobody could pass. When git cannot say what HEAD holds
+    the gate cannot tell, and says so as an Error.
 
     The candidate side fails closed too. `candidate_changelog` is None when
     the candidate holds no readable CHANGELOG; `paths` says which: a
@@ -222,8 +228,15 @@ def release_walk_findings(root: Path, candidate_changelog: str | None,
     if state == UNKNOWN:
         return [_could_not_look("whether a release is being cut")]
     candidate_versions = released_versions(candidate_changelog)
-    previous = set(released_versions(head_text or ""))
-    cut = [v for v in candidate_versions if v not in previous]
+    if state == ABSENT:
+        # Nothing before this commit to compare with: a first commit, an
+        # orphan or rewritten history. Only the newest heading can be the
+        # release this commit cuts; the rest is history it carries. Counting
+        # all of them asked a real tree's first commit for 86 walked sets.
+        cut = [max(candidate_versions, key=_version_key)]
+    else:
+        previous = set(released_versions(head_text or ""))
+        cut = [v for v in candidate_versions if v not in previous]
     findings: list[Finding] = []
     perimeter = walk_perimeter(root, paths, read_text)
     for version in cut:
