@@ -501,6 +501,8 @@ def section_lines(domain: Path, today: dt.date | None = None,
     is nothing to say. Never raises."""
     try:
         return _section_lines(Path(domain), today or clock.today(), now)
+    except clock.PinRefused as exc:   # name the cause, not the directory
+        return [clock.refused_section("From the last unattended run", exc)]
     except Exception as exc:  # the floor's promise: session start never fails here
         return [f"- **From the last unattended run:** could not read the dispatch "
                 f"directory ({exc.__class__.__name__})."]
