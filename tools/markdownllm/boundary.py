@@ -129,6 +129,24 @@ def terms_file(root: Path) -> Path | None:
     return found[0] if found else None
 
 
+def terms_write_target(root: Path) -> Path | None:
+    """The one terms file a writer (scaffold) adds a new name to.
+
+    In a linked worktree that is the main checkout's file — created there if
+    it does not exist yet — never a worktree-local copy, which would shadow
+    nothing now but would split one clone's vocabulary in two. None when
+    `root` is a linked checkout whose main checkout cannot be found: the
+    caller must say so rather than write a file nobody else reads."""
+    if not (root / ".git").is_file():
+        return root / TERMS_FILE
+    main, note = locate_main_checkout(root)
+    if main is not None:
+        return main / TERMS_FILE
+    if note is not None:
+        return None
+    return root / TERMS_FILE
+
+
 def _parse_terms(path: Path) -> list[tuple[int, str, str | None]]:
     terms: list[tuple[int, str, str | None]] = []
     for n, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

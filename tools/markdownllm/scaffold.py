@@ -22,7 +22,7 @@ import yaml
 
 from . import adapters as harness_adapters
 from .adapter_install import portable_artifact_parts
-from .boundary import TERMS_FILE
+from .boundary import TERMS_FILE, terms_write_target
 from .harness_ports import (
     HarnessContext, RenderPort, ScaffoldNoticePort, ShortcutPort,
 )
@@ -1055,9 +1055,22 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
     # The justification above is what bounds it: a domain OUTSIDE this root
     # can never be mentioned by this repo's commits, so registering it buys
     # no privacy and costs a permanent false positive.
-    fw_terms = fw_root / TERMS_FILE
+    #
+    # Where the name is written is the boundary check's own resolution
+    # (`terms_write_target`): in a linked worktree that is the MAIN
+    # checkout's file. Writing `fw_root / TERMS_FILE` directly once created a
+    # worktree-local file from the template — the new name never reached the
+    # main checkout's file, and the worktree's copy then stood in for it.
     in_estate = target.resolve().is_relative_to(fw_root.resolve())
-    if in_estate:
+    fw_terms = terms_write_target(fw_root) if in_estate else None
+    terms_note = None
+    if in_estate and fw_terms is None:
+        terms_note = (
+            f"{name} was not added to a {TERMS_FILE}: this framework "
+            f"checkout is a linked checkout whose main checkout could not be "
+            f"found, and a file written here would be read by nothing else — "
+            f"add the name to the main checkout's {TERMS_FILE} by hand")
+    if fw_terms is not None:
         fw_existing = (fw_terms.read_text(encoding="utf-8")
                        if fw_terms.is_file() else "")
         fw_terms_present = {ln.split("==>")[0].strip().lower()
@@ -1097,6 +1110,8 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
         print(f"  first commit made (framework_version_seen: {fw_version})")
         if first.post_commit_detail:
             print(f"  NOTE  {first.post_commit_detail}")
+    if terms_note:
+        print(f"  NOTE  {terms_note}")
     for b in broken:
         print(f"  FAIL  {b}")
     print("\nStill yours (and your agent's) — the semantic half:")
