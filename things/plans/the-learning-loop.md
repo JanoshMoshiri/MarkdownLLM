@@ -183,10 +183,12 @@ run caught it (`01a1ce8`).
   reckoning's unattended half. With it: why working runs have ended in an
   error since 2026-11-06, and why about a quarter of launches fail at
   sign-in.
-  *Ruled 2026-12-21. Pilot: the framework root and the operator's busiest
-  workspaces, one engineering, one overview and one company workspace, with
-  an accounting workspace to confirm; the names live in the dispatcher's
-  local scope, never in this repository. Test of done for the pilot: the
+  *Ruled 2026-12-21. Pilot: the framework root and six of the operator's
+  workspaces (engineering, overview, a company, accounting, quality and
+  regulatory), which are exactly the daily run's scope: the scheduled task
+  was widened from four to six the same day, so the look-back rides the run
+  that already exists rather than a list of its own. The names live in the
+  task's local scope, never in this repository. Test of done for the pilot: the
   scheduled run drafts the retrospective with a proposed verdict on each
   item, session start shows it, the operator rules in chat, and nothing
   completes without the operator. That is the first instance only. In the
