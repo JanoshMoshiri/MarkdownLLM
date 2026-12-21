@@ -81,6 +81,9 @@ pre-commit.
 
 ## What this does not show
 
+The desktop app, a live post-write refusal and an attended choice were shown
+the next day: `antigravity-adapter-desktop-session-2026-12-21`.
+
 - **Post-write refusal, live.** Every write in the session was clean, so the
   `overwriteResult` path (a write that breaks the floor coming back with its
   findings) ran only in the test of done, not live. Doctor shows the

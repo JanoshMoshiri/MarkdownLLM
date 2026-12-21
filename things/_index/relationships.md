@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-21
-generated: 2026-12-21T11:41:06
-generated_from: HEAD@43bc9bd
-coverage: 447
+generated: 2026-12-21T13:18:47
+generated_from: HEAD@ec761ad
+coverage: 448
 framework_version: 3.60.0
 ---
 
@@ -280,6 +280,8 @@ framework_version: 3.60.0
 - antigravity-adapter --extends--> vendor-harness-adapter-foundation
 - antigravity-adapter --implements--> orchestration-specification
 - antigravity-adapter --implements--> the-gate-is-git-the-harness-is-convenience-2026-12-02
+- antigravity-adapter-desktop-session-2026-12-21 --references--> antigravity-adapter
+- antigravity-adapter-desktop-session-2026-12-21 --references--> antigravity-adapter-live-session-2026-12-20
 - antigravity-adapter-live-session-2026-12-20 --references--> antigravity-adapter
 - antigravity-adapter-live-session-2026-12-20 --references--> antigravity-cli-hook-probes-2026-12-18
 - antigravity-cli-hook-probes-2026-12-18 --references--> vendor-harness-adapter-foundation
