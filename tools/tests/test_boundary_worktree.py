@@ -3,8 +3,9 @@
 The terms file is local and gitignored, so `git worktree add` never copies
 it. Until 2026-12-20 that made the check a silent no-op in every worktree —
 the place parallel agent writers are sent to work. Pinned here: a worktree
-with no terms file of its own is checked against the main checkout's; one
-with its own keeps it; and where no terms file exists anywhere the check is
+is checked against the main checkout's terms file; a file of its own is read
+in addition, never instead; a worktree whose main checkout cannot be found
+says so in one line; and where no terms file exists anywhere the check is
 the same quiet no-op it is in every fresh clone. All fixture terms are
 synthetic.
 
@@ -21,7 +22,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from markdownllm.boundary import (  # noqa: E402
-    TERMS_FILE, cmd_boundary, load_located_terms, load_terms, terms_file)
+    TERMS_FILE, cmd_boundary, load_located_terms, load_terms, terms_file,
+    terms_files)
 from markdownllm.precommit import cmd_precommit  # noqa: E402
 
 TERMS = "# synthetic fixture vocabulary\nsecretco ==> the client\ncodename-x\n"
@@ -112,12 +114,62 @@ def test_the_worktree_reads_the_main_checkouts_file_line_for_line(tmp_path):
     assert load_terms(wt) == [("secretco", "the client"), ("codename-x", None)]
 
 
-def test_a_worktrees_own_terms_file_is_the_one_read(tmp_path):
+def test_a_worktrees_own_terms_file_is_read_with_the_main_checkouts(tmp_path):
+    """Union, never replacement: the worktree's own entries come first, and
+    the main checkout's are still read."""
     main = _main(tmp_path)
     wt = _worktree(main)
     (wt / TERMS_FILE).write_text("only-here\n", encoding="utf-8")
     assert terms_file(wt) == wt / TERMS_FILE
-    assert load_terms(wt) == [("only-here", None)]
+    assert terms_files(wt) == [wt / TERMS_FILE, (main / TERMS_FILE).resolve()]
+    assert load_terms(wt) == [("only-here", None), ("secretco", "the client"),
+                              ("codename-x", None)]
+
+
+def test_an_empty_worktree_terms_file_does_not_hide_the_main_checkouts(
+        tmp_path, capsys):
+    """An empty (or partial) terms file in a worktree once replaced the main
+    checkout's, so a staged term passed with nothing to check it against."""
+    main = _main(tmp_path)
+    wt = _worktree(main)
+    (wt / TERMS_FILE).write_text("", encoding="utf-8")
+    (wt / "doc.md").write_text("work for SecretCo this week\n", encoding="utf-8")
+    _git(wt, "add", "doc.md")
+    rc = cmd_boundary(_staged(wt))
+    out = capsys.readouterr().out
+    assert rc == 1 and "BLOCKED" in out and "the client" in out
+
+
+def test_a_main_checkout_with_a_separate_git_dir_is_named_not_skipped(
+        tmp_path, capsys):
+    """A `--separate-git-dir` main checkout leaves git no path back to it
+    (git lists the git dir as the main worktree). Its terms cannot be read,
+    but the check now says so in one line instead of skipping silently."""
+    main = tmp_path / "main"
+    main.mkdir()
+    _git(main, "init", "-q", "--separate-git-dir", str(tmp_path / "store"))
+    (main / ".gitignore").write_text(TERMS_FILE + "\n", encoding="utf-8")
+    _git(main, "add", "-A")
+    _git(main, "commit", "-q", "-m", "seed")
+    (main / TERMS_FILE).write_text(TERMS, encoding="utf-8")
+    wt = _worktree(main)
+    (wt / "doc.md").write_text("codename-x\n", encoding="utf-8")
+    _git(wt, "add", "doc.md")
+    assert cmd_boundary(_staged(wt)) == 0
+    assert "main checkout could not be found" in capsys.readouterr().out
+
+
+def test_a_worktree_whose_main_checkout_is_gone_says_so(tmp_path, capsys):
+    """`.git` is a file but the main checkout cannot be found: the check
+    still cannot read terms it cannot reach, but it no longer says nothing —
+    not even under --quiet, which is how the hook runs it."""
+    main = _main(tmp_path)
+    wt = _worktree(main)
+    main.rename(tmp_path / "moved-away")
+    assert cmd_boundary(_staged(wt)) == 0
+    out = capsys.readouterr().out
+    assert "main checkout could not be found" in out
+    assert out.count("\n") == 1                 # one line
 
 
 def test_no_terms_file_anywhere_is_the_same_quiet_no_op(tmp_path, capsys):
