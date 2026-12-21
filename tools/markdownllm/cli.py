@@ -54,6 +54,12 @@ unqualified heading — a hand list drifts; argparse does not):
                        results waiting, the newest scheduled check's fired
                        lines, the last launch's outcome. --ack moves one
                        result to results/seen/. Session start shows the same.
+  dispatch-jobs [path] [--preflight] [--lookback] [--scope REPO] [--dry-run]
+                       The scheduled run's jobs beside its dispatch launch:
+                       --preflight writes a result for each repo in scope the
+                       run will skip (dirty or diverged); --lookback runs the
+                       fortnightly look-back (draft retrospective, verdicts
+                       proposed, nothing applied) for the root and the scope.
   tokens   [path]      Measure spec token costs by loading tier.
   doctor   [path]      Probe the environment: floor prerequisites, hook
                        execution (not just presence), framework version drift.
@@ -106,6 +112,7 @@ from .cascade import cmd_cascade
 from .coherence import cmd_coherence
 from .dispatch_payload import cmd_dispatch_payload
 from .dispatch_inbox import cmd_dispatch_inbox
+from .dispatch_jobs import cmd_dispatch_jobs
 from .doctor import cmd_doctor
 from .domain_kernel import cmd_domain_kernel
 from .skills import cmd_skills
@@ -483,6 +490,38 @@ def build_cli() -> argparse.ArgumentParser:
                          "without .md): it moves to results/seen/ and is no "
                          "longer shown at session start")
     di.set_defaults(fn=cmd_dispatch_inbox)
+
+    dj = sub.add_parser("dispatch-jobs",
+                        help="the scheduled run's jobs beside its dispatch launch: "
+                             "--preflight writes a result for each repository in "
+                             "scope the run will skip (uncommitted or diverged); "
+                             "--lookback runs the fortnightly look-back for the "
+                             "root and the scope (a draft retrospective with a "
+                             "proposed verdict on every open insight and past "
+                             "promotion, committed; nothing applied)")
+    dj.add_argument("path", nargs="?", default=".")
+    dj.add_argument("--scope", action="append", metavar="REPO",
+                    help="a repository in the run's scope, relative to the "
+                         "estate root; repeatable (the tick passes its own)")
+    dj.add_argument("--preflight", action="store_true",
+                    help="write a skipped-repo result for each repository in "
+                         "scope that the dispatch run will skip")
+    dj.add_argument("--lookback", action="store_true",
+                    help="run each due look-back (every 14 days per repository)")
+    dj.add_argument("--harness", metavar="NAME",
+                    help="the headless harness the tick launches (the tick passes its own)")
+    dj.add_argument("--model", metavar="NAME", help="the harness model, if any")
+    dj.add_argument("--max-lookbacks", type=int, default=2, metavar="N",
+                    help="at most N look-back launches per run (default 2), "
+                         "oldest first, so a first round spreads over days")
+    dj.add_argument("--timeout-minutes", type=int, default=30, metavar="M",
+                    help="stop a look-back session after M minutes (default 30)")
+    dj.add_argument("--force", action="append", metavar="REPO",
+                    help="run this repository's look-back even if not due")
+    dj.add_argument("--dry-run", action="store_true",
+                    help="compose and save each due look-back's launch text, "
+                         "launch nothing, write no result or marker")
+    dj.set_defaults(fn=cmd_dispatch_jobs)
 
     co = sub.add_parser("coherence", help="dark-region checks: generated-artifact "
                                           "freshness, catalog/filesystem, stale labels")

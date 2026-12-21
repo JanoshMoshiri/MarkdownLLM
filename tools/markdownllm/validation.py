@@ -1271,6 +1271,12 @@ def retrospective_findings(root: Path, corpus: Corpus,
     for t in corpus.things:
         if str(t.meta.get("type")) != "retrospective":
             continue
+        # A draft is not a reflection that ran: the scheduled look-back writes
+        # one every fortnight, unattended, and completing it is an attended
+        # act (retrospective.md). Counting it would quiet this late net while
+        # nobody had ruled on anything.
+        if str(t.meta.get("status")) == "draft":
+            continue
         for fld in ("period_end", "created"):
             v = t.meta.get(fld)
             if isinstance(v, dt.datetime):

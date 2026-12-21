@@ -23,6 +23,14 @@ Every launch is marked unattended (MDLLM_UNATTENDED=1): the commit gate then
 tells the run to raise and file the cue question, never to ask a human who is
 not there (the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05).
 
+Beside the launch, two jobs (`mdllm dispatch-jobs`, tools/markdownllm/dispatch_jobs.py),
+each reporting through the return path session start reads:
+  before it, --preflight writes a result naming each repo in scope the run will
+  skip (uncommitted or diverged), so a skip is never only a line in this log;
+  after it, --lookback runs each due fortnightly look-back (the root and the
+  scope): a draft retrospective with a proposed verdict on every open insight
+  and past promotion, committed, nothing applied. -SkipLookback turns it off.
+
 Guards, in order: one tick at a time per clone (a pid lock under .git/, a
 stale lock is taken); every launch carries a stop condition (the prompt
 refuses one without); the run's output is logged under .git/mdllm-dispatch/,
@@ -37,6 +45,7 @@ param(
     [string]$Model,       # Claude only — an alias ('opus') or full name ('claude-opus-5-5');
                           # ignored if -HarnessArgs overrides the default launch outright.
     [string[]]$HarnessArgs,
+    [switch]$SkipLookback,
     [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
@@ -91,6 +100,12 @@ try {
     "launch: $cmdline" | Tee-Object -FilePath $log -Append
     if ($DryRun) { "dry run — payload at $payload, nothing launched" | Tee-Object -FilePath $log -Append; exit 0 }
 
+    # A repo the run will skip is named through the return path, not only here.
+    $ErrorActionPreference = 'Continue'
+    & (Join-Path $root 'tools\mdllm.ps1') dispatch-jobs $root --preflight @scopeArgs 2>&1 |
+        ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
+    $ErrorActionPreference = 'Stop'
+
     # No human at this seat: the commit gate (`mdllm cues --staged`) reads
     # this and says raise-and-file instead of ask.
     $env:MDLLM_UNATTENDED = '1'
@@ -114,6 +129,25 @@ try {
     }
     finally { $ErrorActionPreference = 'Stop'; Pop-Location }
     "tick ended: $Harness exited $code" | Tee-Object -FilePath $log -Append
+
+    # The fortnightly look-back, after the dispatch run has committed its own
+    # work. Its outcome reaches session start as a result file; the tick's
+    # exit stays the dispatch harness's.
+    if (-not $SkipLookback) {
+        $lbModel = $Model
+        if (-not $lbModel -and $HarnessArgs) {
+            $i = [array]::IndexOf($HarnessArgs, '--model')
+            if ($i -ge 0 -and $i + 1 -lt $HarnessArgs.Count) { $lbModel = $HarnessArgs[$i + 1] }
+        }
+        $lbArgs = @('--lookback', '--harness', $Harness)
+        if ($lbModel) { $lbArgs += @('--model', $lbModel) }
+        $env:MDLLM_UNATTENDED = '1'
+        $ErrorActionPreference = 'Continue'
+        & (Join-Path $root 'tools\mdllm.ps1') dispatch-jobs $root @lbArgs @scopeArgs 2>&1 |
+            ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
+        "look-back jobs ended: exit $LASTEXITCODE" | Tee-Object -FilePath $log -Append
+        $ErrorActionPreference = 'Stop'
+    }
     exit $code
 }
 finally {

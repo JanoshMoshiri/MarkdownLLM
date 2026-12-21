@@ -57,6 +57,12 @@ VENDOR_VOCABULARY_EXCEPTIONS = {
         "`done cost` reads the vendor's session transcripts as its measurement "
         "subject, and `done agree` refuses inside a vendor agent shell by its "
         "environment markers; the vocabulary is the measurement, not leaked policy",
+    "dispatch_jobs.py":
+        "the scheduled run's look-back launches the vendor CLI headless, as the "
+        "dispatch tick does; the vocabulary is the launch, not leaked policy",
+    "lookback.py":
+        "the look-back reads the vendor's session transcripts as its evidence, "
+        "as `done cost` does; the vocabulary is the measurement subject",
     "cloud_service.py":
         "hosted-workspace command entry reads the selected adapter's checked-in "
         "configuration path; the path is transport configuration, not domain policy",

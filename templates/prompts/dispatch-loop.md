@@ -2,7 +2,7 @@
 id: dispatch-loop
 type: prompt
 status: evolving
-version: 1.8
+version: 1.9
 created: 2026-08-27
 dispatch_guards:
   depth_limit: 1
@@ -98,7 +98,12 @@ schedule — the repos do. You make no rulings — the seats do.
    repo. The fired set is your work list; triggers the floor cannot
    evaluate mechanically are listed for the digest, not judged in bulk.
 5. **One repo at a time, and claim it before you work it.** Serialize
-   strictly. On entering a repo, open its dispatch digest thing with
+   strictly. On entering a repo, first run `mdllm session-start .` in it,
+   through the launch route its `AGENTS.md` names, and read what it emits:
+   that is the repo's own contract, and it renews the repo's session check,
+   which a repo declaring `session_gate: strict` requires fresher than 24
+   hours before it accepts a commit. This is the legitimate renewal; never
+   work round the check. Then open its dispatch digest thing with
    `held_by` naming this run and `held_until` set to a lease shorter than
    the gap to the next tick — long enough to cover this run, short enough
    that a run that dies does not block tomorrow's — and commit that before

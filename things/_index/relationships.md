@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-21
-generated: 2026-12-21T13:18:47
-generated_from: HEAD@ec761ad
-coverage: 448
+generated: 2026-12-21T15:28:18
+generated_from: HEAD@2920cdd
+coverage: 449
 framework_version: 3.60.0
 ---
 
@@ -616,6 +616,7 @@ framework_version: 3.60.0
 - cue-first-hour-guide-2026-12-19 --subject--> first-hour-guide
 - cue-framework-map-2026-12-19 --subject--> framework-map
 - cue-framework-map-2026-12-20 --subject--> framework-map
+- cue-framework-map-2026-12-21 --subject--> framework-map
 - cue-framework-map-dispatch-inbox-2026-12-20 --subject--> framework-map
 - cue-glossary-2026-12-19 --subject--> glossary
 - cue-llm-driven-systems-manifesto-2026-12-20 --subject--> llm-driven-systems-manifesto

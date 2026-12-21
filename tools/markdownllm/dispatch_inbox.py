@@ -37,7 +37,9 @@ stamp: ``YYYYMMDDTHHMMSSZ``). It opens with a tiny YAML header:
     status: ok                      # ok | partial | failed
     summary:                        # at most 5 short lines, what the operator reads
       - Drafted the fortnightly look-back; 3 items want a ruling.
-    draft: things/retrospectives/retro-2026-12-20.md   # optional, repo-relative
+    draft: things/retrospectives/retro-2026-12-20.md   # optional, estate-relative
+    repo: domain/<name>             # optional: the repository the result is about,
+                                    # relative to the clone that holds this directory
     ---
     Free body: anything the job wants kept beside it.
 
@@ -45,6 +47,12 @@ stamp: ``YYYYMMDDTHHMMSSZ``). It opens with a tiny YAML header:
 the format. A result is re-listed at every session start until it is
 acknowledged (`mdllm dispatch-inbox . --ack <name>` moves it to
 ``results/seen/``) or is older than 30 days. Nothing here deletes anything.
+
+A result that names a `repo` is shown at that repository's session start and
+at the session start of the clone that holds the directory (the framework
+root, where the tick runs: its operator sees the whole estate); a workspace
+reading its framework root's directory does not see another workspace's.
+A result with no `repo` is shown everywhere the directory is read.
 
 Session start never fails on this directory: an unreadable check, a
 malformed header or a missing directory produces one plain line saying what
@@ -185,6 +193,7 @@ class Result:
     summary: list[str]
     draft: str | None = None
     body: str = ""
+    repo: str | None = None
 
 
 def _utc(value) -> dt.datetime | None:
@@ -205,7 +214,8 @@ def _utc(value) -> dt.datetime | None:
 
 
 def write_result(root: Path, job: str, status: str, summary, draft: str | None = None,
-                 body: str = "", *, now: dt.datetime | None = None) -> Path:
+                 body: str = "", *, now: dt.datetime | None = None,
+                 repo: str | None = None) -> Path:
     """Write one result file in the contract's format and return its path.
 
     The format's one owner: the tick and every future launcher call this
@@ -240,6 +250,8 @@ def write_result(root: Path, job: str, status: str, summary, draft: str | None =
               "status": status, "summary": summary}
     if draft:
         header["draft"] = str(draft).replace("\\", "/")
+    if repo:
+        header["repo"] = str(repo).replace("\\", "/")
     text = ("---\n" + yaml.safe_dump(header, sort_keys=False, allow_unicode=True)
             + "---\n" + (body.rstrip() + "\n" if body else ""))
     path.write_text(text, encoding="utf-8")
@@ -278,11 +290,13 @@ def parse_result(path: Path) -> Result:
     if not isinstance(summary, list):
         raise ValueError("`summary` is not a list")
     draft = meta.get("draft")
+    repo = meta.get("repo")
     body = parts[1].split("\n", 1)[1] if "\n" in parts[1] else ""
     return Result(name=path.name, path=path, job=job.strip(), ran_at=ran_at,
                   status=status,
                   summary=[str(s).strip() for s in summary if str(s).strip()][:MAX_SUMMARY_LINES],
-                  draft=str(draft) if draft else None, body=body)
+                  draft=str(draft) if draft else None, body=body,
+                  repo=str(repo).strip() if repo else None)
 
 
 def read_results(d: Path | None, today: dt.date | None = None):
@@ -508,6 +522,23 @@ def section_lines(domain: Path, today: dt.date | None = None,
                 f"directory ({exc.__class__.__name__})."]
 
 
+def result_is_for(domain: Path, d: Path, r: Result) -> bool:
+    """Whether result `r`, read from dispatch directory `d`, belongs at
+    `domain`'s session start: the clone holding the directory sees every
+    result; another clone sees those with no `repo` and its own."""
+    holder = d.parent.parent if d.parent.name == ".git" else None
+    own = dispatch_dir(domain)
+    if own is not None and own.resolve() == d.resolve():
+        return True
+    if not r.repo:
+        return True
+    base = holder if holder is not None else Path(domain)
+    try:
+        return (base / r.repo).resolve() == Path(domain).resolve()
+    except OSError:
+        return False
+
+
 def _section_lines(domain: Path, today: dt.date, now: float | None) -> list[str]:
     d = inbox_dir(domain)
     blocks: list[list[str]] = []   # each block is emitted whole or not at all
@@ -515,9 +546,11 @@ def _section_lines(domain: Path, today: dt.date, now: float | None) -> list[str]
     more: list[str] = []
 
     waiting, _expired, rproblems = read_results(d, today)
+    waiting = [r for r in waiting if result_is_for(domain, d, r)]
     problems += rproblems
     for r in waiting[:MAX_RESULTS_SHOWN]:
-        block = [f"    - result `{r.job}` ({r.status}, ran "
+        about = f" for `{r.repo}`" if r.repo else ""
+        block = [f"    - result `{r.job}`{about} ({r.status}, ran "
                  f"{r.ran_at.strftime('%Y-%m-%d %H:%M')} UTC):"]
         block += [f"        - {_clip(s)}" for s in r.summary]
         tail = f"ack: `mdllm dispatch-inbox . --ack {r.name[:-3]}`"
@@ -598,11 +631,13 @@ def cmd_dispatch_inbox(args) -> int:
         return 0
     today = clock.today()
     waiting, expired, problems = read_results(d, today)
+    waiting = [r for r in waiting if result_is_for(root, d, r)]
     print(f"## Dispatch inbox — {d}")
     if not waiting:
         print("No result waiting.")
     for r in waiting:
-        print(f"- `{r.name[:-3]}` — {r.job}, {r.status}, ran "
+        about = f" for `{r.repo}`" if r.repo else ""
+        print(f"- `{r.name[:-3]}` — {r.job}{about}, {r.status}, ran "
               f"{r.ran_at.strftime('%Y-%m-%d %H:%M')} UTC")
         for s in r.summary:
             print(f"    - {s}")
