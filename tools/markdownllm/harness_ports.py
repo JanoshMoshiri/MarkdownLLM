@@ -473,3 +473,17 @@ class LifecycleOutputPort(Protocol):
 
     def format_lifecycle_output(
             self, moment: str, text: str, passed: bool) -> str: ...
+
+
+@runtime_checkable
+class HookInputPort(Protocol):
+    """Translate a harness's own gate hook input into the shape the neutral
+    gate reads: ``{"tool_input": {"command": ...}, "cwd": ...}``.
+
+    Optional. A harness whose shell hook already sends ``tool_input.command``
+    (Claude Code, Codex) needs no translation. One that names the call
+    differently (Antigravity: ``toolCall.args.CommandLine``) maps it here, and
+    maps every other tool to an input the gate does not guard.
+    """
+
+    def normalize_hook_input(self, raw: str) -> str: ...

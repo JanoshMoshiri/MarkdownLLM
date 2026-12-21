@@ -3,9 +3,9 @@ id: framework-kernel
 type: index
 status: live
 index_of: kernel
-created: 2026-12-18
-generated: 2026-12-18T10:18:14
-generated_from: HEAD@cb5a43f
+created: 2026-12-21
+generated: 2026-12-21T11:41:12
+generated_from: HEAD@43bc9bd
 coverage: 6
 framework_version: 3.60.0
 ---

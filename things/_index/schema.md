@@ -3,10 +3,10 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-20
-generated: 2026-12-20T22:51:00
-generated_from: HEAD@b57fb26
-coverage: 443
+created: 2026-12-21
+generated: 2026-12-21T11:41:03
+generated_from: HEAD@43bc9bd
+coverage: 447
 framework_version: 3.60.0
 ---
 
@@ -14,14 +14,14 @@ framework_version: 3.60.0
 
 | field | things using it |
 |---|---|
-| id | 443 |
-| type | 443 |
-| status | 443 |
-| created | 443 |
-| linked_things | 425 |
-| version | 379 |
-| tags | 349 |
-| origin | 258 |
+| id | 447 |
+| type | 447 |
+| status | 447 |
+| created | 447 |
+| linked_things | 427 |
+| version | 383 |
+| tags | 353 |
+| origin | 259 |
 | session | 234 |
 | confidence | 225 |
 | source | 153 |
@@ -30,15 +30,15 @@ framework_version: 3.60.0
 | disposition_reason | 73 |
 | exposed | 67 |
 | decided_by | 65 |
-| priority | 60 |
+| priority | 61 |
 | settles_when | 43 |
 | promoted_to | 37 |
 | authorship | 29 |
-| subject | 9 |
-| raised_at | 9 |
-| raised_by | 9 |
-| verdict | 9 |
-| verdict_reason | 9 |
+| subject | 11 |
+| raised_at | 11 |
+| raised_by | 11 |
+| verdict | 11 |
+| verdict_reason | 11 |
 | completed | 6 |
 | period_start | 6 |
 | period_end | 6 |
@@ -58,10 +58,11 @@ framework_version: 3.60.0
 | resolution | 2 |
 | resolved_by | 2 |
 | parties | 2 |
+| test_of_done | 2 |
 | pattern_type | 2 |
 | demonstrates | 2 |
 | applies_to | 2 |
 | source_domain | 1 |
 | source_id | 1 |
 | source_commit | 1 |
-| test_of_done | 1 |
+| closed_as | 1 |

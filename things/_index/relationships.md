@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-20
-generated: 2026-12-20T22:51:03
-generated_from: HEAD@b57fb26
-coverage: 443
+created: 2026-12-21
+generated: 2026-12-21T11:41:06
+generated_from: HEAD@43bc9bd
+coverage: 447
 framework_version: 3.60.0
 ---
 
@@ -277,6 +277,11 @@ framework_version: 3.60.0
 - an-owed-act-is-not-a-false-fact --references--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
 - an-owed-act-is-not-a-false-fact --references--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
 - an-owed-act-is-not-a-false-fact --informs--> cue-carrier
+- antigravity-adapter --extends--> vendor-harness-adapter-foundation
+- antigravity-adapter --implements--> orchestration-specification
+- antigravity-adapter --implements--> the-gate-is-git-the-harness-is-convenience-2026-12-02
+- antigravity-adapter-live-session-2026-12-20 --references--> antigravity-adapter
+- antigravity-adapter-live-session-2026-12-20 --references--> antigravity-cli-hook-probes-2026-12-18
 - antigravity-cli-hook-probes-2026-12-18 --references--> vendor-harness-adapter-foundation
 - archive-into-git --derived-from--> archive-into-git-evidence-2026-12-10
 - archive-into-git --implements--> a-record-that-only-accumulates-has-no-metabolism
@@ -582,6 +587,7 @@ framework_version: 3.60.0
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --informs--> evidence-and-eval-backlog
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --informs--> peer-loops
 - cue-a-promise-holds-only-where-an-independent-check-sees-its-behaviour-2026-12-20 --subject--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- cue-antigravity-adapter-2026-12-20 --subject--> antigravity-adapter
 - cue-at-creation --extends--> change-reconciliation-specification
 - cue-at-creation --references--> unattended-cue-carrier-2026-09-12
 - cue-at-creation --implements--> the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05
@@ -608,6 +614,7 @@ framework_version: 3.60.0
 - cue-first-hour-guide-2026-12-19 --subject--> first-hour-guide
 - cue-framework-map-2026-12-19 --subject--> framework-map
 - cue-framework-map-2026-12-20 --subject--> framework-map
+- cue-framework-map-dispatch-inbox-2026-12-20 --subject--> framework-map
 - cue-glossary-2026-12-19 --subject--> glossary
 - cue-llm-driven-systems-manifesto-2026-12-20 --subject--> llm-driven-systems-manifesto
 - cue-orchestration-specification-2026-12-20 --subject--> orchestration-specification

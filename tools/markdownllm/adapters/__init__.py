@@ -17,6 +17,7 @@ which harness to *report on*, never which to render.
 
 from __future__ import annotations
 
+from .antigravity import ANTIGRAVITY
 from .claude_code import CLAUDE_CODE
 from .codex import CODEX
 from .cowork import COWORK
@@ -41,6 +42,7 @@ class HarnessSelectionRequired(LookupError):
             "no harness selected; choose one of: " + ", ".join(choices))
 
 _REGISTRY = {
+    ANTIGRAVITY.name: ANTIGRAVITY,
     CLAUDE_CODE.name: CLAUDE_CODE,
     CODEX.name: CODEX,
     COWORK.name: COWORK,
