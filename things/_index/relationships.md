@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-22
-generated: 2026-12-22T03:10:50
-generated_from: HEAD@7074a2c
-coverage: 455
+generated: 2026-12-22T15:40:23
+generated_from: HEAD@27b36be
+coverage: 456
 framework_version: 3.61.0
 ---
 
@@ -1903,6 +1903,9 @@ framework_version: 3.61.0
 - trigger-specification --complements--> derived-index-specification
 - trigger-specification --informs--> membrane-attention-cluster
 - trigger-specification --references--> provenance-specification
+- trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing --extends--> the-substrate-is-how-a-field-grows-its-own-compiler
+- trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing --complements--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing --references--> the-learning-loop
 - unattended-cue-carrier-2026-09-12 --references--> review-external-conflict-lifecycle-2026-09-08
 - unattended-cue-carrier-2026-09-12 --implements--> inflection-candidates-are-computable
 - unattended-cue-carrier-2026-09-12 --implements--> closed-loop-operating-state
