@@ -2,7 +2,7 @@
 id: autonomous-engineering-environment
 type: plan
 status: in-progress
-version: 1.0
+version: 1.1
 created: 2026-12-22
 priority: high
 origin: synthesised
@@ -89,21 +89,27 @@ flowchart TD
 |---|---|---|
 | Pioneer research · agent | Compared Tan's tooling with two engineering reports | For each practice, name a local failure it could address, its cost, and an observation that would count against it. |
 | Engineering operations · agent | Read an exploratory build, a guarded build and the existing cost baseline | Trace both from request through review. Identify who intervened, what was waiting and which checks actually ran. Record missing observations. |
-| Experience · Janosh with agent | Captured the account of the overnight build and this kickoff | Replay the first moment the operator stepped in. Ask what proof would have changed that decision, what would collide at ten, and what the eleventh should inherit. |
+| Experience · Janosh with agent | Separated [two overnight outcomes](../../evidence/autonomous-engineering-kickoff-2026-12-22.md#two-outcomes-from-the-same-evening) and traced when the operator stepped in | Establish what the reviewer could decide, what would collide at ten, and what the eleventh should inherit. |
 | Substrate · agent | Traced agreement, workflow transitions, promotion and outcome evidence | For each observed obstacle name the existing mechanism, the missing behaviour and the cheapest way to test it. |
 | Execution infrastructure · agent | Read the adapter, live evidence and local result reader | Document what a fresh and resumed cloud worker can receive, run and return. Mark anything still unobserved and give it a specific probe. |
 
 ## Define and prioritise
 
 - [x] Open the five streams and record the first comparison.
-- [ ] Reconcile the operator's account with the delivery traces. Distinguish
-      decisions about the product from time spent relaying state, fixing
-      setup, rerunning checks or recovering a stalled job.
+- [x] Reconcile the operator's account with the delivery traces. Separate
+      product decisions from setup, handoffs and reruns. Operator time
+      remains unmeasured.
 - [ ] Rank by repeated operator effort, consequence of a missed defect and
       the cost of getting an answer. Start with the weakest link that
       prevents one useful outcome. Reconsider the ranking after each trial.
 
 ## Set the minimum target
+
+Identify the outcome from the conversation. For a defined behaviour,
+demonstrate it against the brief and surface any differences before release.
+For an open product question, name the choice a working example should help
+someone make. Show the example with fictional data and record their response.
+Keep release authority separate in both cases.
 
 **First candidate.** A fresh agent can run one agreed user journey with
 fictional data, demonstrate a known failure and a success, and leave evidence
@@ -127,6 +133,8 @@ is a proposal.
 - [ ] **Learn.** Preserve one correction in the architecture, a check, a
       verification tool or a skill. State a prediction before changing it.
       Test it on a different job with a fresh agent and no reminder.
+      [First candidate](../../evidence/autonomous-engineering-kickoff-2026-12-22.md#did-a-previous-decision-reach-the-next-build)
+      tests whether an existing decision reaches the next build across branches.
 - [ ] **Scale.** Increase concurrency only while useful throughput grows
       within the agreed quality and cost limits. Stop at the first regression,
       diagnose it and retest. Test ten independent jobs and a comparable

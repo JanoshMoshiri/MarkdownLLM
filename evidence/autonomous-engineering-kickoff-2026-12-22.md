@@ -2,7 +2,7 @@
 id: autonomous-engineering-kickoff-2026-12-22
 type: artifact
 status: evolving
-version: 1.0
+version: 1.1
 created: 2026-12-22
 origin: synthesised
 exposed: false
@@ -19,7 +19,7 @@ linked_things:
     relation: references
 ---
 
-# What would let an engineer leave a job running overnight?
+# What should an engineer wake up to?
 
 Opening assessment for [The Autonomous Engineering Environment](../things/plans/autonomous-engineering-environment.md).
 Framework read at commit 9065de393dfdccc334ff1cdc5bcaf718027896eb. The observations below
@@ -28,12 +28,59 @@ place in this assessment.
 
 ## The kickoff is the first observation
 
-**Operator account.** For a recent exploratory build the operator supplied
-requirements, left the interface design to the agent and asked for design
-material afterwards to communicate the result. That reversed the usual order
-of design and implementation. The operator valued how quickly an idea became
-something people could discuss. The account alone cannot establish delivery
-quality, effort saved or what a different process would have produced.
+**Correction after the interview.** The operator did leave work running.
+The opening question combined two jobs from the same evening. In one, the
+operator wanted a working feature from an existing brief. In the other, he
+wanted to show someone a working example so they could decide what the
+feature should be. A trace of the conversations, changes and checks
+separates the two. The private records stay in their owning workspaces.
+
+### Two outcomes from the same evening
+
+**Deliver a known behaviour.** The first handoff supplied a specification and
+examples with expected results. Someone expecting to use the feature could
+not yet do so. Those same examples then gave the implementer a way to check
+the work independently of its own answers. The agent reused the host's
+existing structure, kept the central calculation portable and prepared
+design material from the result. A later increment changed which actions
+people could take. The tests passed against the implemented scope while a
+distinction in the brief remained unresolved. A handoff should say which
+behaviours someone can exercise, which checks demonstrate them, and which
+proposed behaviours still need a decision.
+
+**Get a decision through a demonstration.** The second job deliberately
+left choices open. The operator settled enough to let the agent build, then
+left it running. A review candidate existed by morning. Later, getting from
+a running application to a demonstration still needed a suitable environment
+and a way to act as a fictional user. The intended walkthrough remained
+unverified at the last observation. For this job, measure time to a demonstration
+the intended reviewer can use, then time to the decision it changes. Record
+which assumptions the reviewer accepts, changes or leaves open.
+
+**What the comparison can tell us.** The two jobs differed in scope, available
+examples, environment and model. On one, the brief narrowed at the same point
+the model changed. To estimate a model effect, replay the same brief from the
+same revision with the same tools, fixtures, time budget and independent
+acceptance check. Repeat each condition and retain failures. To test the
+effect of planning, hold the model fixed and vary the planning step separately.
+
+### Did a previous decision reach the next build?
+
+An earlier engineering decision had become an executable architecture rule
+on one branch. A later build started on another branch that lacked it. Both
+revisions passed their local checks. The first recorded exceptions that the
+integration branch's rule made unnecessary. Moving the work across preserved
+the core behaviour in the code while changing how it connected to the host.
+
+**Prediction.** A fresh worker given the intended integration target can
+discover the relevant decision before writing code, apply it on a compatible
+base and pass the target's check without a new exception or an operator
+reminder. Try it on a different change. Record any redirection, integration
+repair or valid work the rule blocks. Count a decision found only after a
+reviewer points it out as a missed pickup. Branch selection remains an
+engineering judgement when the target and starting point differ.
+
+### The project itself
 
 **Change in how this project started.** The operator usually commissions a
 plan, reviews it and decides how to execute it. Here he delegated that choice
@@ -120,7 +167,7 @@ thing to test is whether the environment can show a failure reliably.
    Try a comparable second job without reminding the next agent. If the
    correction recurs or the new check blocks valid work, reopen the lesson.
 
-**Next interview.** Start at the first interruption in the overnight build.
-What did the operator know or do there? What evidence would have let work
-continue? Then ask which resources ten such jobs would share and what a
-fresh agent should already know or be able to do on the eleventh.
+**Next interview.** Which decision could the reviewer make after seeing the
+demonstration? What did the operator still have to do to make it possible?
+Then ask which resources ten such jobs would share and what a fresh agent
+should already know or be able to do on the eleventh.
