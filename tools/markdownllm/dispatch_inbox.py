@@ -56,6 +56,9 @@ root, where the tick runs: its operator sees the whole estate); a workspace
 reading its framework root's directory does not see another workspace's.
 A result with no `repo` is shown everywhere the directory is read.
 
+One subfolder has a reader of its own: ``proposals/``, the questions the
+operator is asked at session start (proposals.py), found through this module.
+
 Session start never fails on this directory: an unreadable check, a
 malformed header or a missing directory produces one plain line saying what
 could not be read — never silence, never an exception. Nothing to say means

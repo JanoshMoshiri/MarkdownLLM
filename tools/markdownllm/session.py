@@ -875,6 +875,19 @@ def cmd_session_start(args) -> int:
            "3. Surface the fired triggers below to the user; judge the ones the "
            "floor could not evaluate.", ""]
 
+    # The one question the operator is owed (proposals.py): above every
+    # status line, because the hook channel cuts the digest's tail and a line
+    # among many is the form the record shows being skipped. Nothing in an
+    # unattended session; never fails startup.
+    try:
+        from .proposals import session_lines as _question
+        out += _question(domain)
+    except clock.PinRefused as exc:
+        out.append(clock.refused_section("Question for the operator", exc))
+    except Exception as exc:
+        out.append(f"- **Question for the operator:** could not be read "
+                   f"({exc.__class__.__name__}) — `mdllm proposals .`")
+
     if long_read_view is not None and long_read_view.commit_sha is not None:
         base = long_read_view.commit_sha
         out += [

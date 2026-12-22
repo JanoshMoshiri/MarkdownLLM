@@ -218,12 +218,18 @@ def is_due(marker: dict | None, today: dt.date) -> bool:
 
 # --- the launch ----------------------------------------------------------------
 
-def harness_command(harness: str, model: str | None, repo: Path) -> list[str]:
+def harness_command(harness: str, model: str | None, repo: Path, *,
+                    tools: tuple[str, ...] = LOOKBACK_TOOLS,
+                    read_only: bool = False) -> list[str]:
     exe = shutil.which(harness) or harness
     if harness == "codex":
-        return [exe, "exec", "--cd", str(repo), "--full-auto"]
-    cmd = [exe, "-p", "--output-format", "json", "--permission-mode", "acceptEdits",
-           "--allowedTools", *LOOKBACK_TOOLS]
+        return [exe, "exec", "--cd", str(repo),
+                *(("--sandbox", "read-only") if read_only else ("--full-auto",))]
+    cmd = [exe, "-p", "--output-format", "json", "--permission-mode",
+           "default" if read_only else "acceptEdits", "--allowedTools", *tools]
+    if read_only:   # a machine's own settings may allow more than the list above
+        cmd += ["--disallowedTools", "Write", "Edit", "NotebookEdit",
+                "Bash(*--ou*)"]   # `git log --output=FILE` writes a file
     if model:
         cmd += ["--model", model]
     return cmd

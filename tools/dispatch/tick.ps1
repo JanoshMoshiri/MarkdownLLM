@@ -30,6 +30,10 @@ each reporting through the return path session start reads:
   after it, --lookback runs each due fortnightly look-back (the root and the
   scope): a draft retrospective with a proposed verdict on every open insight
   and past promotion, committed, nothing applied. -SkipLookback turns it off.
+A third, `mdllm proposals --capture` (tools/markdownllm/capture.py), runs last so it
+can read the look-back's verdicts: every 7 days per repo it looks for conclusions
+nobody wrote down and files proposals the operator is asked about at session start.
+It writes to no repository. -SkipCapture turns it off.
 
 Guards, in order: one tick at a time per clone (a pid lock under .git/, a
 stale lock is taken); every launch carries a stop condition (the prompt
@@ -46,6 +50,7 @@ param(
                           # ignored if -HarnessArgs overrides the default launch outright.
     [string[]]$HarnessArgs,
     [switch]$SkipLookback,
+    [switch]$SkipCapture,
     [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
@@ -133,19 +138,26 @@ try {
     # The fortnightly look-back, after the dispatch run has committed its own
     # work. Its outcome reaches session start as a result file; the tick's
     # exit stays the dispatch harness's.
-    if (-not $SkipLookback) {
+    if (-not ($SkipLookback -and $SkipCapture)) {
         $lbModel = $Model
         if (-not $lbModel -and $HarnessArgs) {
             $i = [array]::IndexOf($HarnessArgs, '--model')
             if ($i -ge 0 -and $i + 1 -lt $HarnessArgs.Count) { $lbModel = $HarnessArgs[$i + 1] }
         }
-        $lbArgs = @('--lookback', '--harness', $Harness)
+        $lbArgs = @('--harness', $Harness)
         if ($lbModel) { $lbArgs += @('--model', $lbModel) }
         $env:MDLLM_UNATTENDED = '1'
         $ErrorActionPreference = 'Continue'
-        & (Join-Path $root 'tools\mdllm.ps1') dispatch-jobs $root @lbArgs @scopeArgs 2>&1 |
-            ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
-        "look-back jobs ended: exit $LASTEXITCODE" | Tee-Object -FilePath $log -Append
+        if (-not $SkipLookback) {
+            & (Join-Path $root 'tools\mdllm.ps1') dispatch-jobs $root --lookback @lbArgs @scopeArgs 2>&1 |
+                ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
+            "look-back jobs ended: exit $LASTEXITCODE" | Tee-Object -FilePath $log -Append
+        }
+        if (-not $SkipCapture) {
+            & (Join-Path $root 'tools\mdllm.ps1') proposals $root --capture @lbArgs @scopeArgs 2>&1 |
+                ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
+            "capture jobs ended: exit $LASTEXITCODE" | Tee-Object -FilePath $log -Append
+        }
         $ErrorActionPreference = 'Stop'
     }
     exit $code

@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-21
-generated: 2026-12-21T15:28:18
-generated_from: HEAD@2920cdd
-coverage: 449
+created: 2026-12-22
+generated: 2026-12-22T00:45:00
+generated_from: HEAD@646985d
+coverage: 451
 framework_version: 3.60.0
 ---
 
@@ -617,6 +617,7 @@ framework_version: 3.60.0
 - cue-framework-map-2026-12-19 --subject--> framework-map
 - cue-framework-map-2026-12-20 --subject--> framework-map
 - cue-framework-map-2026-12-21 --subject--> framework-map
+- cue-framework-map-2026-12-22 --subject--> framework-map
 - cue-framework-map-dispatch-inbox-2026-12-20 --subject--> framework-map
 - cue-glossary-2026-12-19 --subject--> glossary
 - cue-llm-driven-systems-manifesto-2026-12-20 --subject--> llm-driven-systems-manifesto
@@ -1731,6 +1732,7 @@ framework_version: 3.60.0
 - the-harness-bound-path-is-the-least-tested-path --supports--> conformance-roadmap
 - the-learning-loop --implements--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
 - the-learning-loop --implements--> the-loop-is-driven-from-session-start-2026-12-20
+- the-learning-loop --implements--> the-operator-rules-on-every-proposal-for-now-2026-12-22
 - the-learning-loop --implements--> checks-are-practical-by-default-2026-12-20
 - the-learning-loop --derived-from--> dispatcher-record-survey-2026-12-20
 - the-learning-loop --derived-from--> substrate-bottlenecks-2026-12-20
@@ -1768,6 +1770,8 @@ framework_version: 3.60.0
 - the-operating-layer-has-no-quality-loop --references--> session-memory-specification
 - the-operating-layer-has-no-quality-loop --references--> workflow-run-is-the-decomposition-principle-applied-to-processes
 - the-operating-layer-has-no-quality-loop --references--> reflexive-behaviors-are-indexes-plus-prompts
+- the-operator-rules-on-every-proposal-for-now-2026-12-22 --informs--> the-learning-loop
+- the-operator-rules-on-every-proposal-for-now-2026-12-22 --extends--> the-loop-is-driven-from-session-start-2026-12-20
 - the-orchestrators-premises-are-the-least-reliable-input --implements--> existence-is-not-currency
 - the-orchestrators-premises-are-the-least-reliable-input --extends--> a-boundary-defect-is-visible-only-from-the-seat-that-did-not-build-it
 - the-orchestrators-premises-are-the-least-reliable-input --complements--> the-root-is-not-a-representative-domain

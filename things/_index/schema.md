@@ -3,10 +3,10 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-21
-generated: 2026-12-21T15:28:12
-generated_from: HEAD@2920cdd
-coverage: 449
+created: 2026-12-22
+generated: 2026-12-22T00:44:50
+generated_from: HEAD@646985d
+coverage: 451
 framework_version: 3.60.0
 ---
 
@@ -14,31 +14,31 @@ framework_version: 3.60.0
 
 | field | things using it |
 |---|---|
-| id | 449 |
-| type | 449 |
-| status | 449 |
-| created | 449 |
-| linked_things | 428 |
-| version | 385 |
-| tags | 355 |
-| origin | 260 |
-| session | 234 |
-| confidence | 225 |
+| id | 451 |
+| type | 451 |
+| status | 451 |
+| created | 451 |
+| linked_things | 429 |
+| version | 387 |
+| tags | 357 |
+| origin | 261 |
+| session | 235 |
+| confidence | 226 |
 | source | 153 |
-| informed_by | 77 |
+| informed_by | 78 |
 | disposition | 73 |
 | disposition_reason | 73 |
 | exposed | 67 |
-| decided_by | 65 |
+| decided_by | 66 |
 | priority | 61 |
 | settles_when | 43 |
 | promoted_to | 37 |
 | authorship | 29 |
-| subject | 12 |
-| raised_at | 12 |
-| raised_by | 12 |
-| verdict | 12 |
-| verdict_reason | 12 |
+| subject | 13 |
+| raised_at | 13 |
+| raised_by | 13 |
+| verdict | 13 |
+| verdict_reason | 13 |
 | completed | 6 |
 | period_start | 6 |
 | period_end | 6 |

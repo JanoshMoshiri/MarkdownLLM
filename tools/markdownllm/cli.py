@@ -60,6 +60,13 @@ unqualified heading — a hand list drifts; argparse does not):
                        run will skip (dirty or diverged); --lookback runs the
                        fortnightly look-back (draft retrospective, verdicts
                        proposed, nothing applied) for the root and the scope.
+  proposals [path] [--rule ID --as RULING --words T] [--tally] [--capture]
+                       What the scheduled run suggests and the operator decides:
+                       bare lists what waits, with its evidence and the score;
+                       --rule records one answer (do-it, change-it, not-now,
+                       drop-it) in the operator's words; --tally prints agreed /
+                       changed / dropped by model; --capture is the scheduled
+                       run's own half (each repo in scope, every 7 days).
   tokens   [path]      Measure spec token costs by loading tier.
   doctor   [path]      Probe the environment: floor prerequisites, hook
                        execution (not just presence), framework version drift.
@@ -113,6 +120,7 @@ from .coherence import cmd_coherence
 from .dispatch_payload import cmd_dispatch_payload
 from .dispatch_inbox import cmd_dispatch_inbox
 from .dispatch_jobs import cmd_dispatch_jobs
+from .capture import cmd_proposals
 from .doctor import cmd_doctor
 from .domain_kernel import cmd_domain_kernel
 from .skills import cmd_skills
@@ -522,6 +530,34 @@ def build_cli() -> argparse.ArgumentParser:
                     help="compose and save each due look-back's launch text, "
                          "launch nothing, write no result or marker")
     dj.set_defaults(fn=cmd_dispatch_jobs)
+
+    pp = sub.add_parser("proposals",
+                        help="what the scheduled run suggests and the operator "
+                             "decides: list what waits with its evidence and the "
+                             "score by model; --rule records one answer; "
+                             "--capture is the scheduled run's half")
+    pp.add_argument("path", nargs="?", default=".")
+    pp.add_argument("--rule", metavar="ID", help="record the operator's answer to one proposal")
+    pp.add_argument("--as", dest="ruling", metavar="RULING",
+                    help="do-it, change-it, not-now or drop-it")
+    pp.add_argument("--words", metavar="TEXT", help="what the operator said; required with --rule")
+    pp.add_argument("--until", metavar="YYYY-MM-DD",
+                    help="with not-now: when it comes back (default 14 days)")
+    pp.add_argument("--tally", action="store_true",
+                    help="only the score: agreed / changed / dropped, by model")
+    pp.add_argument("--capture", action="store_true",
+                    help="read each repository due (the root and the scope, every 7 "
+                         "days) for conclusions nobody wrote down, and file proposals")
+    pp.add_argument("--scope", action="append", metavar="REPO",
+                    help="with --capture: a repository in the run's scope; repeatable")
+    pp.add_argument("--harness", metavar="NAME",
+                    help="with --capture: the headless harness (the tick passes its own)")
+    pp.add_argument("--model", metavar="NAME", help="with --capture: the harness model, if any")
+    pp.add_argument("--force", action="append", metavar="REPO",
+                    help="with --capture: read this repository even if not due")
+    pp.add_argument("--dry-run", action="store_true",
+                    help="with --capture: save the launch text, launch nothing")
+    pp.set_defaults(fn=cmd_proposals)
 
     co = sub.add_parser("coherence", help="dark-region checks: generated-artifact "
                                           "freshness, catalog/filesystem, stale labels")

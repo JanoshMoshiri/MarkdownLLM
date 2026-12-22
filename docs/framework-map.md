@@ -70,7 +70,7 @@ flowchart TD
         why, thing.md with the core operative specs, and the extension and guide
         specs. Below that, workspace memory in the things directory holds insights,
         decisions, conflicts, retrospectives and plans. Below that, the
-        deterministic floor is tools/mdllm.py, providing the mdllm CLI with 50
+        deterministic floor is tools/mdllm.py, providing the mdllm CLI with 51
         mechanical subcommands and a git pre-commit hook that, when current and
         runnable, blocks commits with mechanical Errors. At the base, git is
         the accepted-state machine, event stream and inspectable audit aid.
@@ -96,7 +96,7 @@ flowchart TD
         RETROS["retros & plans"]
     end
     subgraph floor ["deterministic floor — tools/mdllm.py"]
-        MDLLM["mdllm CLI<br/>50 mechanical subcommands"]
+        MDLLM["mdllm CLI<br/>51 mechanical subcommands"]
         HOOK["git pre-commit hook<br/>blocks mechanical Errors when active"]
     end
     GIT["git — accepted-state machine,<br/>event stream, inspectable history"]
@@ -297,7 +297,7 @@ edges enforce or measure a spec; dashed edges generate an artifact.
 flowchart LR
     accTitle: View 3 - each mdllm subcommand mapped to the one spec it mechanises
     accDescr {
-        A left column of 50 mdllm subcommands, each with a single edge to the
+        A left column of 51 mdllm subcommands, each with a single edge to the
         spec surface it serves in the right column. The tool is a mapping, not
         a monolith. Solid edges enforce or measure a spec, and dashed edges
         generate an artifact. Enforcing or measuring: validate, triggers,
@@ -316,7 +316,9 @@ flowchart LR
         dispatch-inbox (what the unattended run left for the operator, read
         back at session start until acknowledged), dispatch-jobs (the
         scheduled run's fortnightly look-back, drafted and never completed,
-        and the repositories it skips, named), and the
+        and the repositories it skips, named), proposals (what the
+        scheduled run suggests, asked at session start and ruled by the
+        operator), and the
         harness-event dispatcher.
         Generating: kernel, changelog, install-hook, worklog, domain-kernel,
         session-start, mcp-serve, bundle, autopush, adapter-install, docs,
@@ -383,6 +385,7 @@ flowchart LR
         C48["done"]
         C49["dispatch-inbox"]
         C50["dispatch-jobs"]
+        C51["proposals"]
     end
     subgraph target ["what it serves"]
         T1["validate.thing.md"]
@@ -430,6 +433,7 @@ flowchart LR
         T43["thing.md<br/>skill — a standard Agent Skill each harness finds by itself"]
         T44["thing.md<br/>Done Files — one goal, an agreed test, guarded"]
         T45["retrospective.md<br/>When To Write One — the unattended run drafts, the operator completes"]
+        T46["session-memory.md<br/>Capture Without Session End — the run proposes, the operator rules"]
     end
 
     C1 -->|"enforces (levels 1–3)"| T1
@@ -483,6 +487,7 @@ flowchart LR
     C48 -->|"holds the agreed test to its agreed commit, keeps run output and reports cost per goal for"| T44
     C49 -->|"reads back what the unattended run left for the operator, at session start, for"| T34
     C50 -->|"runs the fortnightly look-back as a draft retrospective, and names each repository the scheduled run skips, for"| T45
+    C51 -->|"files proposals from dated evidence, and records and scores each ruling, for"| T46
 ```
 
 Notes on this view:

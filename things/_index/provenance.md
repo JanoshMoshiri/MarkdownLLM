@@ -3,10 +3,10 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-12-20
-generated: 2026-12-20T22:38:14
-generated_from: HEAD@cff84bc
-coverage: 164
+created: 2026-12-22
+generated: 2026-12-22T00:45:09
+generated_from: HEAD@646985d
+coverage: 165
 framework_version: 3.60.0
 ---
 
@@ -547,6 +547,7 @@ framework_version: 3.60.0
 - estate-retrospective-synthesis-2026-08 (derived-from)
 
 ## session-memory-specification
+- the-operator-rules-on-every-proposal-for-now-2026-12-22 (pinned @646985dcc0fe6b931c6e7439f0f757bdf2f38168)
 - the-reckoning-is-the-digestion-beat-2026-10-05 (pinned @214770d5a267aa102c8c2a0eb36fd7a0e571bbea)
 
 ## settled-reasoning-is-standing-authority
@@ -594,6 +595,10 @@ framework_version: 3.60.0
 ## the-learning-loop
 - checks-are-practical-by-default-2026-12-20 (pinned @cff84bc45af142a715d01f1491efd4c7c7faa2dd)
 - the-loop-is-driven-from-session-start-2026-12-20 (pinned @cff84bc45af142a715d01f1491efd4c7c7faa2dd)
+- the-operator-rules-on-every-proposal-for-now-2026-12-22 (pinned @646985dcc0fe6b931c6e7439f0f757bdf2f38168)
+
+## the-loop-is-driven-from-session-start-2026-12-20
+- the-operator-rules-on-every-proposal-for-now-2026-12-22 (pinned @646985dcc0fe6b931c6e7439f0f757bdf2f38168)
 
 ## the-onramp-is-the-operators-own-sentence
 - harness-native-onramp-supersedes-desktop (pinned @64774c5b0ece07063b0354957b5009aa2d34fd0d)

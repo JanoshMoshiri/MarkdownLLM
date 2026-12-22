@@ -2,7 +2,7 @@
 id: the-learning-loop
 type: plan
 status: in-progress
-version: 0.7
+version: 0.8
 created: 2026-12-20
 priority: high
 tags: [learning-loop, self-improvement, insights, evidence, independence, mechanism, vision, estate, floor, gates, witness, generated-surfaces, session-start, look-back, unattended-run, check-scope]
@@ -13,6 +13,9 @@ linked_things:
   - id: the-loop-is-driven-from-session-start-2026-12-20
     relation: implements
     notes: "The ruling the build order rests on: session start is the trigger and the delivery point; a due look-back runs unbidden beside the session; transcripts may be read."
+  - id: the-operator-rules-on-every-proposal-for-now-2026-12-22
+    relation: implements
+    notes: "The agent proposes and the operator rules on every one, until the score by model supports automating."
   - id: checks-are-practical-by-default-2026-12-20
     relation: implements
     notes: "Trust by default, strict mode a choice, a check sized to the change, a plain bug fixed as a bug."
@@ -226,6 +229,24 @@ run caught it (`01a1ce8`).
 - [ ] **4. Capture without session end.** The same run picks up the
   conclusions of sessions that never ran session end, from commits and
   transcripts, as candidate insights for the operator to keep or drop.
+  *Ruled 2026-12-22: the agent proposes and the operator is asked about every
+  one at session start (`the-operator-rules-on-every-proposal-for-now-2026-12-22`).
+  Built the same day on a branch, not yet on `main`: `mdllm proposals`,
+  specified in `session-memory.md` → Capture Without Session End. Candidates
+  wait in the clone's local dispatch folder, not in the tree: they are unruled,
+  drawn partly from private transcripts, and would otherwise need a new record
+  type. The cost is that they and the score live on one machine. Every 7 days
+  per repository, not 14: something must have come up on two separate days to
+  be asked, and a fortnight's gap would leave most of the trial week with no
+  question. One real run on a throwaway clone of this repository read 300
+  commits and 6 transcripts over 30 days and proposed two changes, both with
+  citations that hold when read: about three and a half minutes, $1.21 at list
+  price (5k output, 125k new input, 534k cached input tokens). Six repositories
+  at that rate would be about $7 a week; that run read a month, so it is
+  expected to be high. Nothing is launched where nothing happened or five
+  proposals already wait. Not yet seen: the scheduled task running it, an
+  agent asking the operator, a proposal drawn from look-back verdicts by a
+  real model (no look-back draft is committed here yet), and a ruling.*
 - [ ] **5. Launch from session start.** For a machine with no scheduled
   task. Untested on every harness: the hook is synchronous and also fires on
   clear and on compaction, so it is probed per harness before it is
@@ -291,7 +312,12 @@ is in the survey and in v0.4
 
 ## Open Questions
 
-- **How the loop closes itself.** The pilot waits on the operator's ruling
+- **How the loop closes itself.** *Ruled for now, 2026-12-22: the operator
+  decides every proposal, asked at session start, "and then after a week or so
+  I can decide to automate it completely"
+  (`the-operator-rules-on-every-proposal-for-now-2026-12-22`). The evidence for
+  that later ruling is `mdllm proposals --tally`. A week yields few rulings at
+  one question a session, so read the count beside the split.* The pilot waits on the operator's ruling
   by design; the end state cannot, or it becomes one more list nobody
   works. What may the look-back settle alone (a verdict of "right" on an
   insight the record bears out, a hold whose reason has expired), and what

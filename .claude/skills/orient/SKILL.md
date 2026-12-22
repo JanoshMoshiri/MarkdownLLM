@@ -7,7 +7,7 @@ description: >-
 id: orient
 type: skill
 status: draft
-version: 1.0
+version: 1.1
 created: 2026-12-17
 ---
 
@@ -42,6 +42,15 @@ recompute them.
 3. `evaluate-triggers.md` — the triggers the floor could not evaluate.
 4. `surface-attention.md` — order what the steps found; the digest's cues,
    let-go list and seat line are inputs.
+
+## The question owed
+
+When the digest opens with *QUESTION FOR THE OPERATOR*, ask it this session:
+after their first request is answered, through the harness's own choice prompt
+(plain chat where there is none), with its four options. Record the answer
+with the command the line gives, in their words. Never answer it yourself, and
+change nothing it suggests before they rule. A yes is made in this session,
+through the normal commit gates.
 
 ## Let go
 

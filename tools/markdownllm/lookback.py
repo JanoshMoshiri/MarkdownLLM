@@ -50,7 +50,7 @@ TRANSCRIPT_BUDGET_CHARS = 30_000
 MAX_MESSAGES_PER_SESSION = 10
 MAX_MESSAGE_CHARS = 300
 SHINGLE_WORDS = 12                  # a run of this many words copied = verbatim
-LAUNCH_HEADINGS = ("# dispatch launch", "# look-back launch")
+LAUNCH_HEADINGS = ("# dispatch launch", "# look-back launch", "# capture launch")
 
 _EXPECT_RE = re.compile(r"\b(predict|prediction|expect|expected|should (?:now )?"
                         r"(?:change|drop|fall|rise|stop|start|fire|go))", re.I)
@@ -215,7 +215,8 @@ def _ts(value) -> dt.datetime | None:
 
 
 def read_transcripts(repo: Path, since: dt.date, base: Path | None = None,
-                     budget: int = TRANSCRIPT_BUDGET_CHARS) -> tuple[list[dict], int]:
+                     budget: int = TRANSCRIPT_BUDGET_CHARS,
+                     per_session: int = MAX_MESSAGES_PER_SESSION) -> tuple[list[dict], int]:
     """The operator's own messages from sessions in this repository since
     `since`, newest session first, bounded. (sessions, sessions_seen).
     Launches by the unattended run itself are left out."""
@@ -254,7 +255,7 @@ def read_transcripts(repo: Path, since: dt.date, base: Path | None = None,
                         if launched:
                             break
                         first_day = first_day or t.date().isoformat()
-                        if len(messages) < MAX_MESSAGES_PER_SESSION:
+                        if len(messages) < per_session:
                             clipped = " ".join(text.split())
                             if len(clipped) > MAX_MESSAGE_CHARS:
                                 clipped = clipped[:MAX_MESSAGE_CHARS - 1] + "…"

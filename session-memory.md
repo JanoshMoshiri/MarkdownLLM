@@ -2,7 +2,7 @@
 id: session-memory-specification
 type: specification
 status: evolving
-version: 1.18
+version: 1.19
 created: 2026-05-27
 linked_things:
   - id: thing-specification
@@ -303,6 +303,50 @@ harvested. *(A review-loop finding: every other session-end surface — the
 git-workflow kernel, orchestration's hook 4, the bound prompt's declared
 outputs, the command template — carried this step while the owning spec's
 ritual stopped one step early.)*
+
+---
+
+## Capture Without Session End
+
+The ritual above is the richer route and nothing depends on it: it ran on at
+most 9 of 42 working days. So the scheduled run captures too
+(the-learning-loop step 4). Every seven days, for the framework root and each
+repository in its scope, `mdllm proposals --capture` reads the commits, the
+operator's own messages from the session transcripts, the insights already
+written and the newest look-back's verdicts, and one headless session drafts
+at most three **proposals**. None is a good answer.
+
+A proposal is a pain in plain words, its evidence, and one suggested change
+with a destination: a skill, `AGENTS.md`, a spec, a plain fix, or keep
+watching. A match with a known insight is evidence for that insight, never a
+second one. The floor computes how many days the evidence spans and on how
+many separate days it came up, from the dates of the commits, sessions and
+insight files cited; what was seen on one day only waits until it is seen
+again.
+
+**A proposal is not an insight.** It waits in the clone's local dispatch
+folder, not in the tree, because it is unruled and drawn partly from private
+transcripts. It enters the record only as the change the operator agrees to.
+
+**The operator rules on every one, for now**
+(`the-operator-rules-on-every-proposal-for-now-2026-12-22`). An attended
+session start carries one question, strongest first, until it is ruled. The
+agent answers the operator's own request first, then asks through the
+harness's choice prompt, and records the answer in the operator's words:
+`mdllm proposals . --rule <id> --as <ruling> --words "…"`.
+
+| Ruling | Effect |
+|---|---|
+| `do-it` | the live session makes the change through the normal gates, naming the proposal in the commit; session start lists it as agreed and not made until a commit does |
+| `change-it` | the same, as the operator put it |
+| `not-now` | it returns after 14 days, or on `--until` |
+| `drop-it` | final: neither the id nor half the same evidence is proposed again |
+
+An unattended session is shown no question, and the command refuses its
+ruling. Asking is the agent's to do: a hook can put the line in front of it
+and cannot open a prompt, so the line counts the session starts that carried
+it unruled. `--tally` prints agreed, changed and dropped by the exact model
+that proposed, which is the evidence for automating or not.
 
 ---
 
