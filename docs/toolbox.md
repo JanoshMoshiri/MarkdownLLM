@@ -2,7 +2,7 @@
 id: toolbox
 type: guide
 status: draft
-version: 1.1
+version: 1.2
 created: 2026-12-05
 tags: [toolbox, cli, reference, hooks, adapters, operator]
 linked_things:
@@ -108,7 +108,7 @@ line, or a line for a subcommand that no longer exists, is a coherence Error.
 - **`calc`** — Ingesting a statement or preparing a return: the tool does every sum over the `computed:` derivations a thing declares — a body table, a frontmatter list, a field across selected things — and `validate` re-checks the same blocks at every commit. Exit 1 on disagreement; `--expr` for an ad-hoc pivot. Grammar: `docs/calculation-reference.md`.
 - **`candidates`** — When a pre-commit cue line surprises you: which staged things are reconciliation-cue candidates, and why.
 - **`cascade`** — After completing a thing with dependants: "what did I just unblock?"
-- **`changelog`** — Framework release prep: drafts the entry from the commit stream since a ref; you set the version and write the one-paragraph summary.
+- **`changelog`** — Framework release prep: drafts the entry from the commit stream since a ref; you set the version, write the one-paragraph summary, and add the `### Walked set` the floor asks of every release (`git-workflow.md` → The Release Walk).
 - **`cloud`** — When Codex Cloud selects one GitHub repository but the task needs a framework and several workspace or code repositories. Configure and check the versioned bootstrap, prepare the host checkout, probe each remote, emit a selected workspace's contract and inspect per-repo state. See [Codex Cloud setup](../adapters/codex-cloud.md).
 - **`coherence`** — After adding or removing a spec, or on suspected drift between a generated surface and its source. Corpus-general (generated artifacts, a workspace's managed blocks, stale `stable` labels, dead vocabulary); the framework-only checks — this page's blocks among them — switch on at a `.markdownllm` root. Runs in the pre-commit hook, so you rarely type it.
 - **`cues`** — To see every open cue in full, when the digest's *Reconciliation cues* line is long, or before a retrospective (it is scan 4's work list). `--staged` is the commit gate, and `--staged --raise` writes the cue it asks for; you rarely type it — when it refuses an agent's commit, the agent walks the dependants of what it changed, revises what no longer holds, and asks you through the harness's own prompt only for a touchpoint it may not settle. Most walks never reach you.
@@ -265,7 +265,9 @@ a gate that cannot run denies the commit rather than passing it. The gate is
 still best-effort: Antigravity lets a call through when a hook times out, and
 the git pre-commit hook asks the same question behind it. A question only you
 can settle comes to you in Antigravity's own way of asking, or in chat. The skills
-are read from `.agents/skills/`. Probe evidence:
+are read from `.agents/skills/`. Evidence:
+[CLI session](../evidence/antigravity-adapter-live-session-2026-12-20.md),
+[desktop session](../evidence/antigravity-adapter-desktop-session-2026-12-21.md),
 [hook probes](../evidence/antigravity-cli-hook-probes-2026-12-18.md).
 
 Claude Code's core framework path remains proven in use. Its current projection

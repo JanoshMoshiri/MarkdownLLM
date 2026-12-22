@@ -2,7 +2,7 @@
 id: first-hour-guide
 type: guide
 status: evolving
-version: 3.1
+version: 3.2
 created: 2026-06-12
 linked_things:
   - id: operator-guide
@@ -47,8 +47,9 @@ researching as it went, took about 75 minutes with nobody at the keyboard.
 
 Git, Python 3.10 or later, and an agent that can read and write files on your
 computer. It works with any agent that reads `AGENTS.md` — for example Claude,
-Codex (OpenAI), GLM, Gemini or Kimi. Claude (in Claude Code), Codex and GLM
-are tested; Gemini and Kimi are expected to work and not yet tested.
+Codex (OpenAI), GLM, Gemini or Kimi. Claude (in Claude Code), Codex, GLM and
+Gemini (in Google Antigravity) are tested; Kimi is expected to work and not yet
+tested.
 
 ## 1. Install (10–15 minutes)
 
@@ -57,8 +58,8 @@ check that should read **FLOOR ACTIVE**.
 
 ## 2. Open the Folder (a minute)
 
-Open the `MarkdownLLM` folder in your agent. Claude Code and Codex find their
-instructions there on their own. If your agent answers like it has never heard
+Open the `MarkdownLLM` folder in your agent. Claude Code, Codex and
+Antigravity find their instructions there on their own. If your agent answers like it has never heard
 of the place, tell it once: "Read AGENTS.md first."
 
 ## 3. Say One Sentence (two minutes)

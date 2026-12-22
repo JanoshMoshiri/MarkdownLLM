@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-21
-generated: 2026-12-21T13:18:47
-generated_from: HEAD@ec761ad
-coverage: 448
+created: 2026-12-22
+generated: 2026-12-22T01:56:17
+generated_from: HEAD@2920cdd
+coverage: 453
 framework_version: 3.60.0
 ---
 
@@ -613,13 +613,18 @@ framework_version: 3.60.0
 - cue-carrier --implements--> feels-automatic-is-persistence-of-the-question
 - cue-done-first-working-model-2026-12-18 --subject--> done-first-working-model
 - cue-estate-mechanics-guide-2026-12-19 --subject--> estate-mechanics-guide
+- cue-estate-mechanics-guide-2026-12-22 --subject--> estate-mechanics-guide
 - cue-first-hour-guide-2026-12-19 --subject--> first-hour-guide
+- cue-first-hour-guide-2026-12-22 --subject--> first-hour-guide
 - cue-framework-map-2026-12-19 --subject--> framework-map
 - cue-framework-map-2026-12-20 --subject--> framework-map
 - cue-framework-map-dispatch-inbox-2026-12-20 --subject--> framework-map
 - cue-glossary-2026-12-19 --subject--> glossary
+- cue-glossary-2026-12-22 --subject--> glossary
 - cue-llm-driven-systems-manifesto-2026-12-20 --subject--> llm-driven-systems-manifesto
+- cue-operator-guide-2026-12-22 --subject--> operator-guide
 - cue-orchestration-specification-2026-12-20 --subject--> orchestration-specification
+- cue-toolbox-2026-12-22 --subject--> toolbox
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality

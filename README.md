@@ -79,8 +79,9 @@ and work there.
 ## Get started
 
 You need git, Python 3.10 or later, and an agent tool that can read and write
-files. It works with any agent that reads `AGENTS.md` — Claude, Codex and GLM are
-tested; Gemini and Kimi are expected to work and not yet tested.
+files. It works with any agent that reads `AGENTS.md` — Claude, Codex, GLM and
+Gemini (in Google Antigravity) are tested; Kimi is expected to work and not yet
+tested.
 
 <!-- generated:install -->
 
@@ -165,9 +166,13 @@ These are the adapters the tool registers, read from its registry. Registration 
 - **`antigravity`** — Google Antigravity: the `agy` CLI 1.6.0 and the 2.0
   desktop app, Windows 11. Probes showed both run the workspace
   `.agents/hooks.json` on every event, inject session-start context, and obey
-  a commit denial; the adapter's command shape was proved live with `agy`. A
-  full recorded session is still owed.
-  [Hook probes](evidence/antigravity-cli-hook-probes-2026-12-18.md).
+  a commit denial. Two recorded sessions, both on Windows. In the CLI:
+  orient, a definition change refused and then walked, and the close. In the
+  desktop app: orient, a write that broke the floor refused, and the close.
+  Not yet shown: Linux or macOS.
+  [CLI session](evidence/antigravity-adapter-live-session-2026-12-20.md) ·
+  [desktop session](evidence/antigravity-adapter-desktop-session-2026-12-21.md) ·
+  [hook probes](evidence/antigravity-cli-hook-probes-2026-12-18.md).
 - **`claude-code`** — Claude Code CLI and desktop. Verified: entry file,
   lifecycle hooks, adapter-free floor; `/orient` accepted on 2.1.283.
   [Root dispatch](evidence/claude-phase6-no-adapter-and-root-2026-08-16.md) ·
