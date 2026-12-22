@@ -799,8 +799,9 @@ def test_a_repository_with_a_session_gate_is_given_its_contract(tmp_path, monkey
     monkeypatch.setattr(dj.subprocess, "run", lambda *a, **k: calls.append(a[0]) or Done())
     assert dj._contract(ws, ["mdllm"]) == "THE CONTRACT"
     assert calls == [["mdllm", "session-start", str(ws)]]
-    monkeypatch.setattr(dj, "load_schema", lambda r: None)
-    assert dj._contract(ws, ["mdllm"]) == ""
+    for schema in (None, {}, {"options": {"session_gate": "warn"}}):
+        monkeypatch.setattr(dj, "load_schema", lambda r, s=schema: s)
+        assert dj._contract(ws, ["mdllm"]) == ""
 
 
 # --- what the copy check sees ------------------------------------------------------------------------

@@ -599,12 +599,12 @@ def _counts(verdicts: dict[str, str]) -> str:
 
 
 def _contract(repo: Path, mdllm: list[str]) -> str:
-    """Session start's output, for a repository whose schema asks that every
-    session has been given it before a commit (`options.session_gate`). It is
-    put in the launch text, so the gate's record of it is true. Elsewhere
+    """Session start's output, for a repository whose schema refuses a commit
+    from a session that was not given it (`session_gate: strict`). It is put
+    in the launch text, so the gate's record of it is true. Elsewhere
     nothing: the look-back does not need it, and it is long."""
     options = (load_schema(repo) or {}).get("options")
-    if not isinstance(options, dict) or options.get("session_gate") not in ("warn", "strict"):
+    if not isinstance(options, dict) or options.get("session_gate") != "strict":
         return ""
     env = {k: v for k, v in os.environ.items() if k != "MDLLM_LIFECYCLE_CHANNEL"}
     r = subprocess.run([*mdllm, "session-start", str(repo)], cwd=repo, capture_output=True,

@@ -230,10 +230,12 @@ run caught it (`01a1ce8`).
   merge (14 findings; the first build's one-file rule was checked only in the
   working copy, and its shell could commit). The session now has no shell and
   writes nothing: the tool gathers the git evidence, the session's reply is
-  the draft, and the run compares the repository before and after. The live
-  session above ran the first build; the revised one has not run on a real
-  record. What it gives up: the session can no longer open an old commit, so
-  a verdict rests on commit messages and the files as they stand.*
+  the draft, and the run compares the repository before and after. One live
+  session of the revised build ran on a throwaway clone: 160 items (68 right,
+  7 a little off, 85 untested, none wrong) in one turn and three minutes,
+  $0.70 at list price. That clone had no transcripts, so a real run costs
+  more. What it gives up: the session can no longer open an old commit, so a
+  verdict rests on commit messages and the files as they stand.*
 - [ ] **4. Capture without session end.** The same run picks up the
   conclusions of sessions that never ran session end, from commits and
   transcripts, as candidate insights for the operator to keep or drop.
