@@ -32,6 +32,8 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 **The manifesto stops promising what was never built** (2.13). The Interface paragraph no longer promises phone, notification and calendar output, which no route ever delivered. *LLM-Centric Structure* no longer says the record is "not for humans to manually read and edit": it is built for the model first and kept legible to the person who rules on it, which is what the operator guide, glossary and quick setup already practise.
 
+**The `done-flow` skill says who may choose it.** Done files have been optional since 3.59.0, but the skill's description never said so. It now says the agent may also choose the flow, saying so, when work runs past one sitting, splits into parts, or needs a finish line that cannot quietly move, and that the person can decline it. The steps are unchanged; `mdllm refresh` brings the new wording to a workspace whose copy is unedited.
+
 **Fixes from the 2026-12-20 substrate survey.**
 
 - **The disclosure boundary now works in a git worktree.** The terms file is local and gitignored, so a linked worktree never had one and `mdllm boundary` skipped there without a word, in the place parallel agent writers work. A worktree with no terms file of its own is now checked against the main checkout's. Where no terms file exists anywhere, nothing changes.
