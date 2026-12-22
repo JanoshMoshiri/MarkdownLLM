@@ -2,7 +2,7 @@
 id: the-learning-loop
 type: plan
 status: in-progress
-version: 0.9
+version: "0.10"
 created: 2026-12-20
 priority: high
 tags: [learning-loop, self-improvement, insights, evidence, independence, mechanism, vision, estate, floor, gates, witness, generated-surfaces, session-start, look-back, unattended-run, check-scope]
@@ -226,6 +226,14 @@ run caught it (`01a1ce8`).
   not be refreshed", each ended only by someone signing in on the machine.
   The look-back now warns five days before the harness's sign-in expires; a
   sign-in that does not expire is the operator's call.*
+  *Revised 2026-12-22, after an independent review found it not safe to
+  merge (14 findings; the first build's one-file rule was checked only in the
+  working copy, and its shell could commit). The session now has no shell and
+  writes nothing: the tool gathers the git evidence, the session's reply is
+  the draft, and the run compares the repository before and after. The live
+  session above ran the first build; the revised one has not run on a real
+  record. What it gives up: the session can no longer open an old commit, so
+  a verdict rests on commit messages and the files as they stand.*
 - [ ] **4. Capture without session end.** The same run picks up the
   conclusions of sessions that never ran session end, from commits and
   transcripts, as candidate insights for the operator to keep or drop.

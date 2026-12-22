@@ -30,6 +30,8 @@ each reporting through the return path session start reads:
   after it, --lookback runs each due fortnightly look-back (the root and the
   scope): a draft retrospective with a proposed verdict on every open insight
   and past promotion, committed, nothing applied. -SkipLookback turns it off.
+Neither can stop the launch or change the tick's exit code: each runs in a
+shell of its own, and a crash is a line in the log.
 
 Guards, in order: one tick at a time per clone (a pid lock under .git/, a
 stale lock is taken); every launch carries a stop condition (the prompt
@@ -65,6 +67,25 @@ if (Test-Path $lock) {
     }
 }
 Set-Content $lock $PID
+
+# One of the jobs beside the launch, in a child shell. mdllm.ps1 sets its own
+# ErrorActionPreference to Stop, so called in this process its first stderr
+# line crossing `2>&1` ended the tick under Windows PowerShell 5.1, whatever
+# this script's own preference said: a preflight that crashed took the daily
+# launch with it. Nothing here throws, and nothing here sets the exit code.
+function Invoke-DispatchJob([string]$Label, [string[]]$JobArgs) {
+    $ErrorActionPreference = 'Continue'
+    try {
+        $shell = (Get-Process -Id $PID).Path
+        & $shell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $root 'tools\mdllm.ps1') `
+            dispatch-jobs $root @JobArgs 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
+        "$Label ended: exit $LASTEXITCODE" | Tee-Object -FilePath $log -Append
+    }
+    catch {
+        "$Label ended: could not run - $_" | Tee-Object -FilePath $log -Append -ErrorAction SilentlyContinue
+    }
+}
+
 try {
     $context = "$Name@$env:COMPUTERNAME"
     $scopeArgs = @()
@@ -97,14 +118,11 @@ try {
     }
     $cmdline = "$Harness $($HarnessArgs -join ' ')  < $payload"
     "tick $stamp  context=$context  scope=$(if ($Scope) { $Scope -join ',' } else { '(estate-wide walk)' })" | Tee-Object -FilePath $log -Append
+    # A repo the run will skip is named through the return path, not only here.
+    if (-not $DryRun) { Invoke-DispatchJob 'preflight' (@('--preflight') + $scopeArgs) }
+
     "launch: $cmdline" | Tee-Object -FilePath $log -Append
     if ($DryRun) { "dry run — payload at $payload, nothing launched" | Tee-Object -FilePath $log -Append; exit 0 }
-
-    # A repo the run will skip is named through the return path, not only here.
-    $ErrorActionPreference = 'Continue'
-    & (Join-Path $root 'tools\mdllm.ps1') dispatch-jobs $root --preflight @scopeArgs 2>&1 |
-        ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
-    $ErrorActionPreference = 'Stop'
 
     # No human at this seat: the commit gate (`mdllm cues --staged`) reads
     # this and says raise-and-file instead of ask.
@@ -120,6 +138,7 @@ try {
         # So stderr is plain text for the length of the launch, and the
         # harness's own exit code is what the tick reports.
         $ErrorActionPreference = 'Continue'
+        $global:LASTEXITCODE = 127   # what stands if the harness cannot be started at all
         if ($Harness -eq 'codex') {
             & $Harness @HarnessArgs $text 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
         } else {
@@ -141,12 +160,7 @@ try {
         }
         $lbArgs = @('--lookback', '--harness', $Harness)
         if ($lbModel) { $lbArgs += @('--model', $lbModel) }
-        $env:MDLLM_UNATTENDED = '1'
-        $ErrorActionPreference = 'Continue'
-        & (Join-Path $root 'tools\mdllm.ps1') dispatch-jobs $root @lbArgs @scopeArgs 2>&1 |
-            ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
-        "look-back jobs ended: exit $LASTEXITCODE" | Tee-Object -FilePath $log -Append
-        $ErrorActionPreference = 'Stop'
+        Invoke-DispatchJob 'look-back' ($lbArgs + $scopeArgs)
     }
     exit $code
 }
