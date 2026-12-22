@@ -20,6 +20,12 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+## [3.61.0] - 2026-12-22
+
+**Google Antigravity is a supported harness, the release walk is a gate, and the disclosure boundary works where parallel agents write.** This release also gives an unattended run a way to reach the operator at session start, cuts the check after each agent edit, and carries the fixes from the 2026-12-20 substrate survey and an independent review of them. The learning-loop plan is on the record; its look-back and its session-start question are not in this release.
+
+**Antigravity adapter.** `mdllm scaffold` and `mdllm adapter-install` accept `--harness antigravity`, for the `agy` CLI and the 2.0 desktop app. It adds one named hook, `markdownllm`, to the workspace's `.agents/hooks.json` and leaves every other hook alone: session start is injected, a write that breaks the floor comes back with the finding, and a definition change with no recorded walk, or a `session-end:` commit before the reckoning closes, is denied. The gate is best-effort, because Antigravity lets a call through when a hook times out; git's own hooks stand behind it. Two recorded sessions on Windows, one per surface; Linux and macOS are not yet shown. An existing workspace is offered nothing until you ask for it.
+
 - **What the unattended run leaves reaches the next session start.** One reader of a clone's local dispatch directory, `tools/markdownllm/dispatch_inbox.py`: session start now prints a bounded *From the last unattended run* section, only when there is something to say — result files a background job addressed to the operator (each re-listed until `mdllm dispatch-inbox . --ack <name>` moves it to `results/seen/`, or it is 30 days old), the newest scheduled check's fired lines from other workspaces, a last launch that did not return (failed sign-in, never closed, died before its closing line), and the newest committed digest's seat items. The result file is the contract every future background job writes through `write_result()`: `results/<job>-<UTC stamp>.md`, a YAML header (`job`, `ran_at`, `status: ok|partial|failed`, `summary` of at most five lines, optional `draft`) and a free body. The section is capped at 1,500 characters with a pointer to the rest; an unreadable check or malformed header is one plain line, never silence and never a failed start. The silence line in `estate-sync` now carries the last launch's outcome, its owed second source, so a tick failing at launch no longer reads as a dead one. New command `mdllm dispatch-inbox`; tests in `tools/tests/test_dispatch_inbox.py`.
 
 **The release walk is a gate.** A commit that cuts a new CHANGELOG version is refused by `mdllm coherence` (so by every pre-commit) unless that section carries a `### Walked set` naming every file of the walk perimeter with a verdict: `consistent`, `revised` or `contradiction`. The perimeter is derived from the tree: the front-door files that are not things (README, CONTRIBUTING, CLAUDE.md), every top-level `docs/` page, AGENTS.md and the manifesto, 14 files today. The walk asks each file two questions: what this release changes that it contradicts, and what this release adds that it fails to mention. git-workflow.md had required the walked set since 3.33, but nothing checked it and no recent release recorded one. 3.60.0 shipped a README saying workspaces are born with no skills, the day after they began shipping with eight.
@@ -41,6 +47,25 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 - **The release gate refuses a CHANGELOG it cannot read, or one the commit deletes.** The candidate side reached the gate as "no CHANGELOG" both when there was none and when it could not be read, and either passed; deleting CHANGELOG.md in the same commit passed too. A CHANGELOG in the candidate tree that cannot be read is now an Error, and so is a commit that removes the one HEAD has. Only a tree that never had one, at HEAD or in the candidate, is not asked.
 - **A first commit or a rewritten history can pass the release gate.** With no previous CHANGELOG, every `## [X.Y.Z]` heading counted as a release being cut, so the real tree's first commit, or an orphan branch for a squash, needed a walked set for all 86 historical entries. Now only the newest heading counts: a real new release is still asked for its walked set, and a git that cannot say what HEAD holds is still refused.
 - **Session start names a refused `MDLLM_TODAY`.** Its sections catch errors broadly so startup never fails, so the clock's refusal of a pin set outside a test run read as "could not read the dispatch directory (ValueError)", and the *Let go?* and *Archived* sections disappeared without a word. The refusal now has its own class (`clock.PinRefused`, still a `ValueError`), and each of those three sections prints one line naming the setting instead.
+
+### Walked set
+
+Each front-door file was read whole against two questions: what this release contradicts, and what it adds that the file does not mention. The changed wording was also searched for across the local workspaces; none restated it.
+
+- `README.md` — revised: Gemini moves to tested, and the Antigravity entry links its two recorded sessions
+- `CONTRIBUTING.md` — consistent
+- `CLAUDE.md` — consistent
+- `AGENTS.md` — revised: Antigravity projects the pre-commit moment too
+- `llm-driven-systems.manifesto.md` — consistent: its own changes shipped with the release gate
+- `docs/calculation-reference.md` — consistent
+- `docs/estate-mechanics.md` — revised: a release is refused without its walked set
+- `docs/first-hour.md` — consistent
+- `docs/framework-map.md` — consistent
+- `docs/glossary.md` — revised: the harness and digest rows
+- `docs/limitations.md` — consistent
+- `docs/operator-guide.md` — revised: where an unattended run leaves its results
+- `docs/quick-setup.md` — revised: Gemini in Antigravity is tested and finds its instructions on its own
+- `docs/toolbox.md` — revised: the changelog line names the walked set; the Antigravity evidence links
 
 ## [3.60.0] - 2026-12-18
 
