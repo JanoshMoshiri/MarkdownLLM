@@ -2,7 +2,7 @@
 id: the-learning-loop
 type: plan
 status: in-progress
-version: 0.7
+version: 0.9
 created: 2026-12-20
 priority: high
 tags: [learning-loop, self-improvement, insights, evidence, independence, mechanism, vision, estate, floor, gates, witness, generated-surfaces, session-start, look-back, unattended-run, check-scope]
@@ -10,6 +10,9 @@ linked_things:
   - id: a-promise-holds-only-where-an-independent-check-sees-its-behaviour
     relation: implements
     notes: "The principle every stage and every gate must meet: a mechanism, observing behaviour, with a check whose errors are not the author's, grounded in outcomes, out of the author's reach."
+  - id: the-substrate-is-how-a-field-grows-its-own-compiler
+    relation: implements
+    notes: "The vision the loop serves, confirmed by the operator 2026-12-22: a lesson climbs from a correction to a check and the words it replaces are deleted. The correction read below is its first evidence."
   - id: the-loop-is-driven-from-session-start-2026-12-20
     relation: implements
     notes: "The ruling the build order rests on: session start is the trigger and the delivery point; a due look-back runs unbidden beside the session; transcripts may be read."
@@ -233,6 +236,82 @@ run caught it (`01a1ce8`).
 - [ ] **6. Use it.** A few weeks. Then the loop looks back at itself: what it
   produced, and what it cost in tokens and in the operator's attention.
 
+## The Correction Read (done 2026-12-22)
+
+Asked for by the operator. It built nothing and changed nothing in the
+workspace it read. It is the first evidence for
+`the-substrate-is-how-a-field-grows-its-own-compiler`: how much of a field's
+work, outside software, reduces to checks.
+
+- [x] Read the eight recorded runs of the document-authoring workflow in the
+  operator's quality workspace: the run records, the commits, and the
+  sessions' transcripts.
+- [x] List every correction the operator made: what was wrong, at which
+  stage, in which run.
+- [x] Mark which came up more than once, and which of those could be a check
+  without a list of exceptions.
+- [x] Bring the operator the list in plain words, with the share that
+  repeated, the share that could be a check, and what could not be seen.
+  *The list itself, with the quotes, went to the operator in chat; this
+  repository is public and carries only the counts.*
+
+**The premise was wrong in two ways.** The workflow has had 32 runs, not
+eight (24 were archived), and the eight are two jobs: one run in August, and
+seven written together in October. Two jobs cannot show much repetition.
+
+**In the eight runs: seven corrections, in three messages.** None clearly
+repeats from one job to the other. One could be checked in full, two in part,
+four are judgement. All seven were about what the document should be, which
+is settled before writing starts. None was about anything the workflow's own
+checks cover.
+
+**In the same workspace's other document work, August to October: 15 more,
+22 in all.**
+
+| | In full | In part | Judgement |
+|---|---|---|---|
+| Could be a check: the eight runs (7) | 1 | 2 | 4 |
+| Could be a check: the other work (15) | 5 | 4 | 6 |
+| Could be a check: all 22 | 6 | 6 | 10 |
+| Of the 9 that repeat as the same lesson | 3 | 4 | 2 |
+
+The nine fall into three kinds, three times each: the house template not used
+as the base, the company's own written procedure not followed, and a document
+disagreeing with itself or with the register.
+
+**What the read found that it was not looking for:**
+
+- **Agents already turn corrections into checks, and the checks are thrown
+  away.** Two corrections made early on 3 September were exact tests in a
+  script by that evening. The same test against the house template was written
+  again in three separate jobs in 18 days. In all, 66 scripts containing
+  tests sit in 20 job folders on one machine; the workspace has never held
+  one. A correction made by hand on 19 September was something a script of
+  3 September already tested for (in another file format, so it could not
+  simply have been re-run).
+- **A lesson written down is not a lesson acted on.** The August run's lesson
+  was recorded as an unticked box the same day. It is still unticked after
+  118 days, and the workflow never received it.
+- **Once is too soon.** A layout rule from October became a test the same
+  night; the next day's work needed the opposite.
+- **The repeats do not look alike.** No two used the same words. Seeing that
+  they are one lesson was itself judgement, so counting matches will not find
+  them.
+
+**How far to trust it.** Small numbers from one workspace and one operator.
+The author chose which 15 to add. Two of those were noticed by a colleague,
+not the operator. The sort was made by a second reader who saw only the list
+and not the conclusions, but it is the same kind of model
+(`execution-independence-is-not-judgement-independence`). The second October
+pack has had no reply in 59 days, so whether its corrections landed is
+unknown.
+
+**What it says about stage 4,** for the operator to rule: a lesson should
+climb into a check where the thing to compare against is already written down,
+and stay as words where it is not. The missing piece is not a way to write
+checks. It is somewhere in a workspace to keep one, and a workflow stage that
+runs it.
+
 ## Predictions, to Be Checked at Step 6
 
 - Each pilot workspace gets a look-back on cadence with no operator prompt.
@@ -299,7 +378,11 @@ is in the survey and in v0.4
 - **What a "job" is.** Workspaces record work differently; the look-back
   needs a plain way to find what was attempted and what got done.
 - **Where transcripts live on each harness,** and what a reader may carry
-  from one into a repository that is public.
+  from one into a repository that is public. *Codex, found 2026-12-22: older
+  sessions are compressed (`~/.codex/sessions/**/*.jsonl.zst`), and every
+  message is also in a local database (`~/.codex/thread_history_1.sqlite`).
+  A search of ordinary files wrongly concludes nothing survives. Claude Code
+  held only the last ten days for the same workspace.*
 - **Three evidence files on desktop and cloud sessions** were not read by
   the dispatcher survey; what is said about those surfaces is thin.
 

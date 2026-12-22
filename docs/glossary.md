@@ -2,7 +2,7 @@
 id: glossary
 type: guide
 status: draft
-version: 1.7
+version: 1.8
 created: 2026-10-18
 tags: [glossary, vocabulary, prior-art, onboarding, positioning]
 linked_things:
@@ -48,7 +48,7 @@ can link a word at its first use (`glossary.md#walk`).
 | <a id="your-workspaces"></a>**your workspaces** (*estate* in the specs) | the framework plus all your workspace repositories, possibly across machines | a meta-repo; a GitOps fleet | `docs/estate-mechanics.md` |
 | <a id="operator"></a>**operator** | you: the person who owns a workspace's truth and rules on what the agent may not settle. Older specs also say *driver*, *human* or *expert* for the same role | the product owner; the human in the loop | `orchestration.md` |
 | <a id="session"></a>**session** | one conversation with your agent in a workspace, from opening the folder to the close | a working session | `session-memory.md` |
-| <a id="harness"></a>**harness** | the agent product you work in: Claude Code, Codex, Cowork, Copilot | an IDE or agent client | `interface.md` |
+| <a id="harness"></a>**harness** | the agent product you work in: Claude Code, Codex, Antigravity, Cowork, Copilot | an IDE or agent client | `interface.md` |
 | <a id="thing"></a>**thing** | a typed record: one markdown file with validated YAML frontmatter and a narrative body | Astro content-collection entries; MADR decision records; Backstage catalog entities | `thing.md` |
 | <a id="floor"></a>**floor** (the deterministic floor) | the pre-commit validator: structural, referential and schema checks run by `mdllm` and installed as git hooks | Astro's build-time schema failure; gbrain `frontmatter-guard`; Backstage's entity validator; `remark-lint-frontmatter-schema` | `validate.thing.md` |
 | <a id="orient"></a>**orient** | the start of a session, typed as `/orient` in Claude Code: the rules and the workspace's state put in front of the agent whole, then what matters today in your words | "catch me up"; a standup | `templates/skills/orient/SKILL.md` |
@@ -86,7 +86,7 @@ can link a word at its first use (`glossary.md#walk`).
 |---|---|---|---|
 | <a id="kernel"></a>**kernel** | the generated digest of operative rules an agent loads first (Tier 0) | a constitution or steering file (spec-kit, Kiro); `CLAUDE.md` | `kernel.md` |
 | <a id="tiers"></a>**Tier 0 / 1 / 2** | progressive disclosure of context: always loaded, loaded when reasoning about the framework, loaded by query | Agent Skills' metadata → body → linked files; Hermes's three skill levels | `AGENTS.md` |
-| <a id="digest"></a>**digest** (session-start digest) | the startup report the tool computes — version, velocity, stalls, open loops, cues, fired triggers | a sync-status dashboard (Argo CD); a daily standup report | `orchestration.md` |
+| <a id="digest"></a>**digest** (session-start digest) | the startup report the tool computes — version, velocity, stalls, open loops, cues, fired triggers, and what the last unattended run left for you | a sync-status dashboard (Argo CD); a daily standup report | `orchestration.md` |
 | <a id="emitted"></a>**emitted / instructed** | content injected into the prompt before the model reads it, versus content the model is told to go and read | system-prompt injection versus a tool read | `things/insights/emitted-content-is-read-instructed-content-is-economised.md` |
 | <a id="adapter"></a>**adapter** | the small per-harness file that wires the floor's lifecycle steps into a harness — Claude Code's settings, Codex's hooks file | an editor plugin; a CI integration | `orchestration.md` |
 | <a id="lens"></a>**lens** | a named viewpoint applied to the same record (domain logic, compliance, audit) | de Bono's Six Thinking Hats; role prompting | `reasoning-lenses.md` |

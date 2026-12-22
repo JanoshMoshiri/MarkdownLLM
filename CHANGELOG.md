@@ -21,11 +21,20 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ## [Unreleased]
 
 - **The scheduled run looks back every fourteen days, and names what it skips.** `mdllm dispatch-jobs` (`tools/markdownllm/dispatch_jobs.py`, `lookback.py`), called by `tools/dispatch/tick.ps1` around its launch. `--lookback`, for the framework root and each repository in scope, reads the record since the last look-back (commits, open insights, past promotions and the line stating what each should change, and the operator's own words from the session transcripts, bounded and never committed), launches one headless session in that repository, and checks what came back: a `type: retrospective` at `status: draft` with a proposed verdict (right, a little off, wrong, or untested) on every item, no other file changed, no run of twelve words copied from a transcript. Only then is the draft committed, through the repository's own hooks; a result file carries it to session start with its token cost. Nothing is promoted, retired, held or closed: the operator rules in chat. At most two launches per run, so a first round spreads over days. `--preflight` writes a result for each repository in scope the run will skip (uncommitted or diverged), replaced by the next day's and withdrawn once the repository is clean; until now a skip was a line in the run's own log, and one workspace with a staged, uncommitted session end was skipped for days with nobody told. A result may now name the `repo` it is about: a workspace's session start shows its own and the unaddressed ones, the framework root shows all. A draft retrospective no longer quiets the 60-day cadence Info. The standing dispatch prompt (1.9) runs `session-start` in each repository before its first write, which renews a strict repository's 24-hour session check the way the check intends; runs had been taking a refused first commit and recovering by hand. Session start also says when a clone that launches on a schedule has written no launch log today or yesterday: a scheduled task that does not start (the machine off or asleep at 07:30) leaves nothing else behind, and fifteen days since 2026-10-12 went that way unremarked.
+
+## [3.61.0] - 2026-12-22
+
+**Google Antigravity is a supported harness, the release walk is a gate, and the disclosure boundary works where parallel agents write.** This release also gives an unattended run a way to reach the operator at session start, cuts the check after each agent edit, and carries the fixes from the 2026-12-20 substrate survey and an independent review of them. The learning-loop plan is on the record; its look-back and its session-start question are not in this release.
+
+**Antigravity adapter.** `mdllm scaffold` and `mdllm adapter-install` accept `--harness antigravity`, for the `agy` CLI and the 2.0 desktop app. It adds one named hook, `markdownllm`, to the workspace's `.agents/hooks.json` and leaves every other hook alone: session start is injected, a write that breaks the floor comes back with the finding, and a definition change with no recorded walk, or a `session-end:` commit before the reckoning closes, is denied. The gate is best-effort, because Antigravity lets a call through when a hook times out; git's own hooks stand behind it. Two recorded sessions on Windows, one per surface; Linux and macOS are not yet shown. An existing workspace is offered nothing until you ask for it.
+
 - **What the unattended run leaves reaches the next session start.** One reader of a clone's local dispatch directory, `tools/markdownllm/dispatch_inbox.py`: session start now prints a bounded *From the last unattended run* section, only when there is something to say — result files a background job addressed to the operator (each re-listed until `mdllm dispatch-inbox . --ack <name>` moves it to `results/seen/`, or it is 30 days old), the newest scheduled check's fired lines from other workspaces, a last launch that did not return (failed sign-in, never closed, died before its closing line), and the newest committed digest's seat items. The result file is the contract every future background job writes through `write_result()`: `results/<job>-<UTC stamp>.md`, a YAML header (`job`, `ran_at`, `status: ok|partial|failed`, `summary` of at most five lines, optional `draft`) and a free body. The section is capped at 1,500 characters with a pointer to the rest; an unreadable check or malformed header is one plain line, never silence and never a failed start. The silence line in `estate-sync` now carries the last launch's outcome, its owed second source, so a tick failing at launch no longer reads as a dead one. New command `mdllm dispatch-inbox`; tests in `tools/tests/test_dispatch_inbox.py`.
 
 **The release walk is a gate.** A commit that cuts a new CHANGELOG version is refused by `mdllm coherence` (so by every pre-commit) unless that section carries a `### Walked set` naming every file of the walk perimeter with a verdict: `consistent`, `revised` or `contradiction`. The perimeter is derived from the tree: the front-door files that are not things (README, CONTRIBUTING, CLAUDE.md), every top-level `docs/` page, AGENTS.md and the manifesto, 14 files today. The walk asks each file two questions: what this release changes that it contradicts, and what this release adds that it fails to mention. git-workflow.md had required the walked set since 3.33, but nothing checked it and no recent release recorded one. 3.60.0 shipped a README saying workspaces are born with no skills, the day after they began shipping with eight.
 
 **The manifesto stops promising what was never built** (2.13). The Interface paragraph no longer promises phone, notification and calendar output, which no route ever delivered. *LLM-Centric Structure* no longer says the record is "not for humans to manually read and edit": it is built for the model first and kept legible to the person who rules on it, which is what the operator guide, glossary and quick setup already practise.
+
+**The `done-flow` skill says who may choose it.** Done files have been optional since 3.59.0, but the skill's description never said so. It now says the agent may also choose the flow, saying so, when work runs past one sitting, splits into parts, or needs a finish line that cannot quietly move, and that the person can decline it. The steps are unchanged; `mdllm refresh` brings the new wording to a workspace whose copy is unedited.
 
 **Fixes from the 2026-12-20 substrate survey.**
 
@@ -42,6 +51,25 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 - **The release gate refuses a CHANGELOG it cannot read, or one the commit deletes.** The candidate side reached the gate as "no CHANGELOG" both when there was none and when it could not be read, and either passed; deleting CHANGELOG.md in the same commit passed too. A CHANGELOG in the candidate tree that cannot be read is now an Error, and so is a commit that removes the one HEAD has. Only a tree that never had one, at HEAD or in the candidate, is not asked.
 - **A first commit or a rewritten history can pass the release gate.** With no previous CHANGELOG, every `## [X.Y.Z]` heading counted as a release being cut, so the real tree's first commit, or an orphan branch for a squash, needed a walked set for all 86 historical entries. Now only the newest heading counts: a real new release is still asked for its walked set, and a git that cannot say what HEAD holds is still refused.
 - **Session start names a refused `MDLLM_TODAY`.** Its sections catch errors broadly so startup never fails, so the clock's refusal of a pin set outside a test run read as "could not read the dispatch directory (ValueError)", and the *Let go?* and *Archived* sections disappeared without a word. The refusal now has its own class (`clock.PinRefused`, still a `ValueError`), and each of those three sections prints one line naming the setting instead.
+
+### Walked set
+
+Each front-door file was read whole against two questions: what this release contradicts, and what it adds that the file does not mention. The changed wording was also searched for across the local workspaces; none restated it.
+
+- `README.md` — revised: Gemini moves to tested, and the Antigravity entry links its two recorded sessions
+- `CONTRIBUTING.md` — consistent
+- `CLAUDE.md` — consistent
+- `AGENTS.md` — revised: Antigravity projects the pre-commit moment too
+- `llm-driven-systems.manifesto.md` — consistent: its own changes shipped with the release gate
+- `docs/calculation-reference.md` — consistent
+- `docs/estate-mechanics.md` — revised: a release is refused without its walked set
+- `docs/first-hour.md` — consistent
+- `docs/framework-map.md` — consistent
+- `docs/glossary.md` — revised: the harness and digest rows
+- `docs/limitations.md` — consistent
+- `docs/operator-guide.md` — revised: where an unattended run leaves its results
+- `docs/quick-setup.md` — revised: Gemini in Antigravity is tested and finds its instructions on its own
+- `docs/toolbox.md` — revised: the changelog line names the walked set; the Antigravity evidence links
 
 ## [3.60.0] - 2026-12-18
 

@@ -1,7 +1,7 @@
 ---
 name: MarkdownLLM Framework
 description: A self-describing specification framework for building LLM-driven systems using markdown, YAML, and git
-version: 3.60.0
+version: 3.61.0
 applies_to: "**/*.md"
 framework_root: .
 git:
@@ -159,7 +159,7 @@ the operator to remember the underlying Python commands. Use
 
 ### On Output
 
-> **[HARD HOOK: `post-write:commit`]** After creating or modifying any `.md` file with YAML frontmatter, commit it to the **owning repo** before completing the response. Walk up the directory tree from the modified file to find the correct `.git` root — never assume it is the framework repo. Git's own `pre-commit` hook refuses a commit that changes a definition surface until its walk is on record — for every hand, with no harness needed; where a harness projects the `pre-commit` moment (Claude Code, Codex) the same refusal arrives earlier, before the commit runs: `mdllm cues . --staged --raise` prefills the dependants, walk them within the four bounds, ask the operator through the native choice prompt only for what you may not settle, commit again with the cue and the revisions (`change-reconciliation.md` → The Walk Runs On Detection). A change that only records a disposition owes no walk. A `session-end:` commit is also refused until the reckoning's close is met — `mdllm reckon . --close --apply` (`session-memory.md` → The Reckoning). Full spec: `orchestration.md` → Hard Hooks.
+> **[HARD HOOK: `post-write:commit`]** After creating or modifying any `.md` file with YAML frontmatter, commit it to the **owning repo** before completing the response. Walk up the directory tree from the modified file to find the correct `.git` root — never assume it is the framework repo. Git's own `pre-commit` hook refuses a commit that changes a definition surface until its walk is on record — for every hand, with no harness needed; where a harness projects the `pre-commit` moment (Claude Code, Codex, Antigravity) the same refusal arrives earlier, before the commit runs: `mdllm cues . --staged --raise` prefills the dependants, walk them within the four bounds, ask the operator through the native choice prompt only for what you may not settle, commit again with the cue and the revisions (`change-reconciliation.md` → The Walk Runs On Detection). A change that only records a disposition owes no walk. A `session-end:` commit is also refused until the reckoning's close is met — `mdllm reckon . --close --apply` (`session-memory.md` → The Reckoning). Full spec: `orchestration.md` → Hard Hooks.
 
 > **[HARD HOOK: `pre-domain-scaffold:isolate`]** When scaffolding a new domain, the isolation sequence is mandatory and must complete before any domain files are committed anywhere: (1) `git init` in the domain folder, (2) add the domain path to the framework `.gitignore`, (3) commit that exact `.gitignore` delta to the framework repo, (4) commit domain files to the domain repo, (5) add a remote and publish only under separate explicit authority. Never commit domain files to the framework repo. **Run `python tools/mdllm.py scaffold <path> --harness <choice> --autopush false` (the harness is named, or asked for at a keyboard — never defaulted) — it performs steps 1–4 transactionally plus instantiated templates and the hook set; use `--autopush true` only when the human has deliberately granted standing publication authority. Only the remote and semantic content stay with you.** Full spec: `orchestration.md` → Hard Hooks.
 

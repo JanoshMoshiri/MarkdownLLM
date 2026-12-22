@@ -2,7 +2,7 @@
 id: estate-mechanics-guide
 type: guide
 status: evolving
-version: 1.10
+version: 1.11
 created: 2026-08-04
 linked_things:
   - id: git-workflow-specification
@@ -176,10 +176,13 @@ publication is a commit to the face, not a dispatch.
 
 The framework root states the safe policy explicitly: a
 push there is a *release* — outsider-consumed, judgement-gated, with no
-mechanical completeness check — so the root declares `autopush: false` and
+mechanical completeness check (the floor checks that the walk was recorded,
+never that it was right) — so the root declares `autopush: false` and
 its push stays the deliberate act. What a release owes first is a walk,
 because a release is an inflection *by construction*: it changes the
-definition surfaces every workspace reasons from.
+definition surfaces every workspace reasons from. The commit that cuts the
+version is refused until its CHANGELOG section names every front-door file
+with a verdict (`git-workflow.md` → The Release Walk).
 
 ```mermaid
 flowchart TD
@@ -249,7 +252,7 @@ is caught.)
 | **Commit** | `candidates` asks the cue · `cues --staged` gates every commit until the walk is recorded (reports instead, under a `report` git gate) · `cues` holds it until then · `autopush` transports | the residue of the walk (a change of meaning, a contradiction) · route rejected pushes |
 | **Membrane** | `estate-sync` freshens · `imports-check` detects drift | exposure call · verified flip |
 | **Epoch** | cadence clocks (60d workspace / 30d across workspaces) · dated triggers | retrospectives · rulings across your workspaces, routed home via porch |
-| **Release** | release-walk Assimilate, estate-wide | walk judgement · the deliberate push |
+| **Release** | release-walk Assimilate, estate-wide · `coherence` refuses a release with no walked set | walk judgement · the deliberate push |
 
 ```mermaid
 flowchart TD

@@ -2,7 +2,7 @@
 id: operator-guide
 type: guide
 status: draft
-version: 3.0
+version: 3.1
 created: 2026-06-11
 linked_things:
   - id: domain-specification-guide
@@ -141,7 +141,9 @@ You don't open a session for weeks. The scheduled-triggers adapter
 (`adapters/scheduled-triggers.ps1`, registered in Task Scheduler) runs
 `mdllm triggers` against the workspace on a schedule and surfaces anything
 whose condition has fired — a confirmation statement coming due, a blocked
-thing whose dependency cleared. Separately, the framework repository's own
+thing whose dependency cleared. What an unattended run left for you is shown
+at the next session start and stays listed until you acknowledge it
+(`mdllm dispatch-inbox`) or it is 30 days old. Separately, the framework repository's own
 GitHub Actions workflow runs validation, provenance, and index-drift checks on
 every push. A workspace gets no CI workflow from `scaffold`; its floor is the
 installed git hooks.
