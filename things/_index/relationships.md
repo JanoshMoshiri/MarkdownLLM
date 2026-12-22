@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-22
-generated: 2026-12-22T21:08:45
-generated_from: HEAD@9065de3
-coverage: 458
+generated: 2026-12-22T22:26:24
+generated_from: HEAD@41b10a7
+coverage: 459
 framework_version: 3.61.0
 ---
 
@@ -285,6 +285,10 @@ framework_version: 3.61.0
 - antigravity-adapter-live-session-2026-12-20 --references--> antigravity-adapter
 - antigravity-adapter-live-session-2026-12-20 --references--> antigravity-cli-hook-probes-2026-12-18
 - antigravity-cli-hook-probes-2026-12-18 --references--> vendor-harness-adapter-foundation
+- architecture-ratchet-learning-study-2026-12-22 --documents--> autonomous-engineering-environment
+- architecture-ratchet-learning-study-2026-12-22 --derived-from--> autonomous-engineering-kickoff-2026-12-22
+- architecture-ratchet-learning-study-2026-12-22 --references--> trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing
+- architecture-ratchet-learning-study-2026-12-22 --references--> eval-cycle
 - archive-into-git --derived-from--> archive-into-git-evidence-2026-12-10
 - archive-into-git --implements--> a-record-that-only-accumulates-has-no-metabolism
 - archive-into-git --references--> thing-lifecycle-specification
@@ -305,6 +309,7 @@ framework_version: 3.61.0
 - assistant-register-does-not-graduate --derived-from--> field-report-2026-08-13-domain-session
 - autonomous-engineering-environment --implements--> the-learning-loop
 - autonomous-engineering-environment --derived-from--> autonomous-engineering-kickoff-2026-12-22
+- autonomous-engineering-environment --derived-from--> architecture-ratchet-learning-study-2026-12-22
 - autonomous-engineering-environment --implements--> universal-workflow-methodology
 - autonomous-engineering-environment --references--> trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing
 - autonomous-engineering-environment --references--> the-substrate-is-how-a-field-grows-its-own-compiler

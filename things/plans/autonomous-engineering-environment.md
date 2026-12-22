@@ -2,7 +2,7 @@
 id: autonomous-engineering-environment
 type: plan
 status: in-progress
-version: 1.1
+version: 1.2
 created: 2026-12-22
 priority: high
 origin: synthesised
@@ -14,6 +14,8 @@ linked_things:
     relation: implements
     notes: "Test whether a lesson from one delivery changes the next. The look-back and promotion machinery stays with that plan."
   - id: autonomous-engineering-kickoff-2026-12-22
+    relation: derived-from
+  - id: architecture-ratchet-learning-study-2026-12-22
     relation: derived-from
   - id: universal-workflow-methodology
     relation: implements
@@ -34,10 +36,15 @@ linked_things:
 
 # The Autonomous Engineering Environment
 
-**Current stage · Assess current.** Janosh opened the project on 22 December
+**Current stage · Define and prioritise.** Janosh opened the project on 22 December
 2026 and delegated how to organise and start it. The agent owns the work
 sequence, evidence and synthesis. Janosh supplies experience by voice and
 decides what outcome merits trust. [Opening evidence and first experiment](../../evidence/autonomous-engineering-kickoff-2026-12-22.md).
+
+**Latest result.** The [pioneer research and historical replay](../../evidence/architecture-ratchet-learning-study-2026-12-22.md)
+found a check that learned to admit a good design while still catching the
+earlier mistake. The later implementation needed an operator reminder.
+Next, observe whether an independent worker discovers the improvement.
 
 ## Define need
 
@@ -87,7 +94,7 @@ flowchart TD
 
 | Stream | First pass on 22 December | What closes the assessment |
 |---|---|---|
-| Pioneer research · agent | Compared Tan's tooling with two engineering reports | For each practice, name a local failure it could address, its cost, and an observation that would count against it. |
+| Pioneer research · agent | [Matched primary sources to local experiments, costs and reasons to reconsider](../../evidence/architecture-ratchet-learning-study-2026-12-22.md#what-the-pioneers-actually-do) | Revisit the choices after the first independent attempt. |
 | Engineering operations · agent | Read an exploratory build, a guarded build and the existing cost baseline | Trace both from request through review. Identify who intervened, what was waiting and which checks actually ran. Record missing observations. |
 | Experience · Janosh with agent | Separated [two overnight outcomes](../../evidence/autonomous-engineering-kickoff-2026-12-22.md#two-outcomes-from-the-same-evening) and traced when the operator stepped in | Establish what the reviewer could decide, what would collide at ten, and what the eleventh should inherit. |
 | Substrate · agent | Traced agreement, workflow transitions, promotion and outcome evidence | For each observed obstacle name the existing mechanism, the missing behaviour and the cheapest way to test it. |
@@ -103,6 +110,14 @@ flowchart TD
       the cost of getting an answer. Start with the weakest link that
       prevents one useful outcome. Reconsider the ranking after each trial.
 
+**Working order.** First test whether a fresh worker finds an existing
+solution on the intended branch. This costs one proposal and tests a repeated
+operator intervention. In parallel, make one user journey reproducible with
+fictional data. Before relying on automatic integration, establish which
+checks the target requires and how a human exception is evidenced. Hold
+increases in concurrency until two independent jobs can run and be checked
+together. Revisit this order once operator time is measured.
+
 ## Set the minimum target
 
 Identify the outcome from the conversation. For a defined behaviour,
@@ -111,7 +126,11 @@ For an open product question, name the choice a working example should help
 someone make. Show the example with fictional data and record their response.
 Keep release authority separate in both cases.
 
-**First candidate.** A fresh agent can run one agreed user journey with
+**First observation.** The [independent reuse test](../../evidence/architecture-ratchet-learning-study-2026-12-22.md#the-next-observation)
+has a candidate and a separate evaluator brief with the engineering owner.
+Preserve the first attempt. A human hint changes the result.
+
+**First delivery candidate.** A fresh agent can run one agreed user journey with
 fictional data, demonstrate a known failure and a success, and leave evidence
 another reader can reproduce after the original session ends. Use the next
 real feature request to choose the journey. The operator owns the acceptance

@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-22
-generated: 2026-12-22T21:08:45
-generated_from: HEAD@9065de3
-coverage: 165
+generated: 2026-12-22T22:26:24
+generated_from: HEAD@41b10a7
+coverage: 166
 framework_version: 3.61.0
 ---
 
@@ -52,6 +52,9 @@ framework_version: 3.61.0
 - the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 (pinned @8b633511dd7dfbf455efbdd1244eaf0decdbd9ff)
 - the-remaining-phase-0-rulings-2026-11-26 (pinned @a88fee404c97493337fa741d741fe19001e589fa)
 
+## architecture-ratchet-learning-study-2026-12-22
+- autonomous-engineering-environment (derived-from)
+
 ## archive-into-git-evidence-2026-12-10
 - archive-into-git (derived-from)
 
@@ -59,6 +62,7 @@ framework_version: 3.61.0
 - operating-is-programming (derived-from)
 
 ## autonomous-engineering-kickoff-2026-12-22
+- architecture-ratchet-learning-study-2026-12-22 (derived-from)
 - autonomous-engineering-environment (derived-from)
 
 ## autopush-requires-explicit-authority
