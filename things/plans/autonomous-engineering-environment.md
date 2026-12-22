@@ -2,7 +2,7 @@
 id: autonomous-engineering-environment
 type: plan
 status: in-progress
-version: 1.2
+version: 1.3
 created: 2026-12-22
 priority: high
 origin: synthesised
@@ -36,21 +36,18 @@ linked_things:
 
 # The Autonomous Engineering Environment
 
-**Current stage · Define and prioritise.** Janosh opened the project on 22 December
-2026 and delegated how to organise and start it. The agent owns the work
-sequence, evidence and synthesis. Janosh supplies experience by voice and
-decides what outcome merits trust. [Opening evidence and first experiment](../../evidence/autonomous-engineering-kickoff-2026-12-22.md).
-
-**Latest result.** The [pioneer research and historical replay](../../evidence/architecture-ratchet-learning-study-2026-12-22.md)
-found a check that learned to admit a good design while still catching the
-earlier mistake. The later implementation needed an operator reminder.
-Next, observe whether an independent worker discovers the improvement.
+**Current stage · Test the minimum target.** On 22 December 2026 Janosh
+delegated the research and development sequence. Start with existing history.
+The first [architecture replay](../../evidence/architecture-ratchet-learning-study-2026-12-22.md)
+showed assisted reuse. Leave independent reuse for the next ordinary job
+that needs that design. The first delivery experiment now has a known
+failure we can reproduce offline.
 
 ## Define need
 
 Describe a product outcome once in conversation, leave agents to deliver it,
 and return to a working demonstration with evidence a reviewer can repeat.
-Each delivery should make the next one easier. Engineering is the first
+Look for repeated work that a later delivery can shed. Engineering is the first
 place to test this because the operator works there daily and the software
 can answer many questions about its own behaviour.
 
@@ -90,33 +87,35 @@ flowchart TD
     E --> J
 ```
 
-### Opening work and owners
+## What the history changes
 
-| Stream | First pass on 22 December | What closes the assessment |
-|---|---|---|
-| Pioneer research · agent | [Matched primary sources to local experiments, costs and reasons to reconsider](../../evidence/architecture-ratchet-learning-study-2026-12-22.md#what-the-pioneers-actually-do) | Revisit the choices after the first independent attempt. |
-| Engineering operations · agent | Read an exploratory build, a guarded build and the existing cost baseline | Trace both from request through review. Identify who intervened, what was waiting and which checks actually ran. Record missing observations. |
-| Experience · Janosh with agent | Separated [two overnight outcomes](../../evidence/autonomous-engineering-kickoff-2026-12-22.md#two-outcomes-from-the-same-evening) and traced when the operator stepped in | Establish what the reviewer could decide, what would collide at ten, and what the eleventh should inherit. |
-| Substrate · agent | Traced agreement, workflow transitions, promotion and outcome evidence | For each observed obstacle name the existing mechanism, the missing behaviour and the cheapest way to test it. |
-| Execution infrastructure · agent | Read the adapter, live evidence and local result reader | Document what a fresh and resumed cloud worker can receive, run and return. Mark anything still unobserved and give it a specific probe. |
+The [opening comparison](../../evidence/autonomous-engineering-kickoff-2026-12-22.md)
+and [pioneer research](../../evidence/architecture-ratchet-learning-study-2026-12-22.md#what-the-pioneers-actually-do)
+suggested several starting points. Two replays on 22 December changed their
+order. The owner retains the private evidence and executable comparisons.
 
-## Define and prioritise
+1. **Can the pieces run together?** With code fixed, individual checks
+   succeeded with separate settings. Sharing the deployment setting across
+   the same entry points exposed an incompatibility already present in the
+   first integrated candidate. This is cheap to test before handover and
+   blocks the entire journey. Test this first.
+2. **Does quiet mean stopped?** At the existing threshold, some quiet
+   tickets had active checks. Often the link to that exact work appeared
+   only in the next reply. Earlier work was also running during genuine
+   chases. Keep the threshold. Test recovery against an interrupted worker,
+   an active check, an unrelated check and a deliberate hold. Use only
+   evidence available at the decision time. Score against later history.
+3. **What can we leave alone?** The change in coordination practices also
+   changed the mix of work. Commit labels and context sizes cannot tell us
+   how much operator time it saved. Keep the existing choice of working
+   method. No additional reminder or recording step follows from this read.
 
-- [x] Open the five streams and record the first comparison.
-- [x] Reconcile the operator's account with the delivery traces. Separate
-      product decisions from setup, handoffs and reruns. Operator time
-      remains unmeasured.
-- [ ] Rank by repeated operator effort, consequence of a missed defect and
-      the cost of getting an answer. Start with the weakest link that
-      prevents one useful outcome. Reconsider the ranking after each trial.
-
-**Working order.** First test whether a fresh worker finds an existing
-solution on the intended branch. This costs one proposal and tests a repeated
-operator intervention. In parallel, make one user journey reproducible with
-fictional data. Before relying on automatic integration, establish which
-checks the target requires and how a human exception is evidenced. Hold
-increases in concurrency until two independent jobs can run and be checked
-together. Revisit this order once operator time is measured.
+Use the [evaluation cycle](../workflows/eval-cycle.md#stages) inside the
+universal workflow. Separate retrospective explanations from predictions.
+Before a new trial, name the work expected to disappear, the one surface
+to change, the adverse case to retain and what would reverse the decision.
+Judge each prediction separately. Incomplete evidence leaves a question
+open. If equivalent quality costs as much after upkeep, retire the experiment.
 
 ## Set the minimum target
 
@@ -126,16 +125,18 @@ For an open product question, name the choice a working example should help
 someone make. Show the example with fictional data and record their response.
 Keep release authority separate in both cases.
 
-**First observation.** The [independent reuse test](../../evidence/architecture-ratchet-learning-study-2026-12-22.md#the-next-observation)
-has a candidate and a separate evaluator brief with the engineering owner.
-Preserve the first attempt. A human hint changes the result.
+**Next comparison.** Use the correction already under way when available.
+Hold the same fictional inputs and agreed outcome fixed. A single supported
+setup should admit all required entry points on the corrected candidate,
+fail on the earlier candidate and continue to refuse an out-of-scope target.
+If that holds, try the actual journey from a clean start. The offline
+comparison used substitutes for external services. It established that
+the settings conflicted. Keep the owner's acceptance check intact.
 
-**First delivery candidate.** A fresh agent can run one agreed user journey with
-fictional data, demonstrate a known failure and a success, and leave evidence
-another reader can reproduce after the original session ends. Use the next
-real feature request to choose the journey. The operator owns the acceptance
-criterion. The [trial protocol](../../evidence/autonomous-engineering-kickoff-2026-12-22.md#first-trial)
-is a proposal.
+**Unattended trial.** Within an agreed, reversible scope, interrupt the
+worker after a checkpoint. The next worker must recover the right revision,
+finish once and return independently reproducible evidence without an
+operator relay. A deliberate hold must survive the same interruption.
 
 ## Design, execute and verify
 
@@ -149,11 +150,9 @@ is a proposal.
       the evidence from the operator's usual session after the worker exits.
 - [ ] **Coordinate.** Give two jobs disjoint ownership and fixtures. Run both
       checks against the combined result. Record collisions and waiting.
-- [ ] **Learn.** Preserve one correction in the architecture, a check, a
-      verification tool or a skill. State a prediction before changing it.
-      Test it on a different job with a fresh agent and no reminder.
-      [First candidate](../../evidence/autonomous-engineering-kickoff-2026-12-22.md#did-a-previous-decision-reach-the-next-build)
-      tests whether an existing decision reaches the next build across branches.
+- [ ] **Learn.** On the next comparable job, test whether the correction
+      removes a repeated intervention without a reminder or equivalent
+      maintenance elsewhere. A one-off can stay in history.
 - [ ] **Scale.** Increase concurrency only while useful throughput grows
       within the agreed quality and cost limits. Stop at the first regression,
       diagnose it and retest. Test ten independent jobs and a comparable
