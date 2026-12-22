@@ -244,8 +244,10 @@ run caught it (`01a1ce8`).
   price (5k output, 125k new input, 534k cached input tokens). Six repositories
   at that rate would be about $7 a week; that run read a month, so it is
   expected to be high. Nothing is launched where nothing happened or five
-  proposals already wait. Not yet seen: the scheduled task running it, an
-  agent asking the operator, a proposal drawn from look-back verdicts by a
+  proposals already wait. One live session on that clone, given an
+  unrelated question, answered it first and then put the proposal in plain
+  chat. That is one trial, with no choice prompt available to it. Not yet
+  seen: the scheduled task running it, the native choice prompt, a proposal drawn from look-back verdicts by a
   real model (no look-back draft is committed here yet), and a ruling.*
 - [ ] **5. Launch from session start.** For a machine with no scheduled
   task. Untested on every harness: the hook is synchronous and also fires on
