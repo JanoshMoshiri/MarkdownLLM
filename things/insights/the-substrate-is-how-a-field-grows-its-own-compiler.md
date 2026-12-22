@@ -2,7 +2,7 @@
 id: the-substrate-is-how-a-field-grows-its-own-compiler
 type: insight
 status: active
-version: 1.0
+version: 1.1
 created: 2026-12-22
 session: 2026-12-22
 source: both
@@ -105,13 +105,25 @@ what finished looks like, so it says what is missing.
 ## What Is Not Shown
 
 Whether lessons from real work outside software reduce to checks often
-enough to pay for themselves. The first evidence is the read of past runs
-named in `the-learning-loop`. Replaying a proposed check against old commits
+enough to pay for themselves. Replaying a proposed check against old commits
 (it must catch the mistake that created it, and shows what it would wrongly
 refuse) is an idea, not a build.
 
-**Refuted if** that read finds that corrections rarely repeat, or that the
-repeated ones are mostly judgement.
+**Refuted if** corrections rarely repeat, or the repeated ones are mostly
+judgement.
+
+**First evidence, 2026-12-22: not refuted, and not proven.** The read of one
+quality workspace is recorded in `the-learning-loop` (The Correction Read).
+The eight runs it was aimed at turned out to be two jobs, too few to show
+repetition. Across those and the neighbouring document work, 9 of 22
+corrections repeated as the same lesson, and 7 of the 9 could be checked at
+least in part. Only 6 of the 22 could be checked in full; 10 were judgement.
+
+Two things it adds to the climb above. The step from correction to check
+already happens unasked: agents wrote the tests, job after job, and threw
+them away with the job. So what is missing is a place to keep a check, not
+the ability to write one. And "the second time the same correction is made"
+hides a judgement, because the repeats did not look alike.
 
 ## In the Operator's Words
 

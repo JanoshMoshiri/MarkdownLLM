@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-22
-generated: 2026-12-22T02:59:20
-generated_from: HEAD@c37ae78
-coverage: 454
+generated: 2026-12-22T03:10:50
+generated_from: HEAD@7074a2c
+coverage: 455
 framework_version: 3.61.0
 ---
 
@@ -624,6 +624,7 @@ framework_version: 3.61.0
 - cue-llm-driven-systems-manifesto-2026-12-20 --subject--> llm-driven-systems-manifesto
 - cue-operator-guide-2026-12-22 --subject--> operator-guide
 - cue-orchestration-specification-2026-12-20 --subject--> orchestration-specification
+- cue-the-substrate-is-how-a-field-grows-its-own-compiler-2026-12-22 --subject--> the-substrate-is-how-a-field-grows-its-own-compiler
 - cue-toolbox-2026-12-22 --subject--> toolbox
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
