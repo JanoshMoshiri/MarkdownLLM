@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-22
-generated: 2026-12-22T15:40:23
-generated_from: HEAD@27b36be
-coverage: 456
+generated: 2026-12-22T21:08:45
+generated_from: HEAD@9065de3
+coverage: 458
 framework_version: 3.61.0
 ---
 
@@ -303,6 +303,19 @@ framework_version: 3.61.0
 - assistant-register --references--> operative-rules-are-a-small-fraction-of-spec-prose
 - assistant-register-does-not-graduate --informs--> assistant-register
 - assistant-register-does-not-graduate --derived-from--> field-report-2026-08-13-domain-session
+- autonomous-engineering-environment --implements--> the-learning-loop
+- autonomous-engineering-environment --derived-from--> autonomous-engineering-kickoff-2026-12-22
+- autonomous-engineering-environment --implements--> universal-workflow-methodology
+- autonomous-engineering-environment --references--> trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing
+- autonomous-engineering-environment --references--> the-substrate-is-how-a-field-grows-its-own-compiler
+- autonomous-engineering-environment --references--> done-first-working-model
+- autonomous-engineering-environment --references--> eval-cycle
+- autonomous-engineering-environment --references--> peer-loops
+- autonomous-engineering-environment --complements--> codex-cloud-workspace
+- autonomous-engineering-kickoff-2026-12-22 --documents--> autonomous-engineering-environment
+- autonomous-engineering-kickoff-2026-12-22 --references--> codex-cloud-live-task-2026-12-13
+- autonomous-engineering-kickoff-2026-12-22 --references--> checks-are-practical-by-default-2026-12-20
+- autonomous-engineering-kickoff-2026-12-22 --references--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
 - autopush-requires-explicit-authority --supersedes--> autopush-moves-the-deliberate-act
 - autopush-requires-explicit-authority --informs--> git-workflow-specification
 - autopush-requires-explicit-authority --informs--> orchestration-specification

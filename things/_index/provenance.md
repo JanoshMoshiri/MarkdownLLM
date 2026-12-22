@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-22
-generated: 2026-12-22T15:40:23
-generated_from: HEAD@27b36be
-coverage: 164
+generated: 2026-12-22T21:08:45
+generated_from: HEAD@9065de3
+coverage: 165
 framework_version: 3.61.0
 ---
 
@@ -57,6 +57,9 @@ framework_version: 3.61.0
 
 ## assistant-register
 - operating-is-programming (derived-from)
+
+## autonomous-engineering-kickoff-2026-12-22
+- autonomous-engineering-environment (derived-from)
 
 ## autopush-requires-explicit-authority
 - estate-wide-autopush-2026-08-22 (pinned @a14b0c3f9439cb14e5058bc5820526e65e2ee402)
