@@ -2,7 +2,7 @@
 id: the-learning-loop
 type: plan
 status: in-progress
-version: 0.6
+version: 0.7
 created: 2026-12-20
 priority: high
 tags: [learning-loop, self-improvement, insights, evidence, independence, mechanism, vision, estate, floor, gates, witness, generated-surfaces, session-start, look-back, unattended-run, check-scope]
@@ -10,6 +10,9 @@ linked_things:
   - id: a-promise-holds-only-where-an-independent-check-sees-its-behaviour
     relation: implements
     notes: "The principle every stage and every gate must meet: a mechanism, observing behaviour, with a check whose errors are not the author's, grounded in outcomes, out of the author's reach."
+  - id: the-substrate-is-how-a-field-grows-its-own-compiler
+    relation: implements
+    notes: "The vision the loop serves, confirmed by the operator 2026-12-22: a lesson climbs from a correction to a check and the words it replaces are deleted. Read it before the correction read below."
   - id: the-loop-is-driven-from-session-start-2026-12-20
     relation: implements
     notes: "The ruling the build order rests on: session start is the trigger and the delivery point; a due look-back runs unbidden beside the session; transcripts may be read."
@@ -208,6 +211,32 @@ run caught it (`01a1ce8`).
   promised. Same job, same return path, a different launcher.
 - [ ] **6. Use it.** A few weeks. Then the loop looks back at itself: what it
   produced, and what it cost in tokens and in the operator's attention.
+
+## Next: the Correction Read (agreed 2026-12-22, not started)
+
+Asked for by the operator, to run after a compact. It builds nothing and
+changes nothing in the workspace it reads. It is the first evidence for
+`the-substrate-is-how-a-field-grows-its-own-compiler`: how much of a field's
+work, outside software, reduces to checks.
+
+- [ ] Read the eight recorded runs of the document-authoring workflow in the
+  operator's quality workspace (in the look-back pilot; not software; the
+  most repeated non-software workflow found on 2026-12-22). Sources: the run
+  records, the commits, and the sessions' transcripts where they exist.
+- [ ] List every correction the operator made: what was wrong, at which
+  stage, in which run.
+- [ ] Mark which came up more than once, and which of those could be a check
+  without a list of exceptions.
+- [ ] Bring the operator the list in plain words, with the share that
+  repeated, the share that could be a check, and what could not be seen.
+
+The accounting workspace was proposed first and is the wrong place: it has no
+workflow defined and nothing repeating yet.
+
+The question it feeds: a lesson that held is written today "into the place
+sessions read from" (stage 4 of the loop), which adds words. Whether it
+should climb into a check instead, and delete the words, is decided on what
+this read finds.
 
 ## Predictions, to Be Checked at Step 6
 
