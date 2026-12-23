@@ -1,0 +1,145 @@
+---
+id: agents-see-their-own-work-2026-12-23
+type: artifact
+status: evolving
+version: 1.0
+created: 2026-12-23
+origin: synthesised
+exposed: false
+tags: [engineering, learning-loop, verification, autonomy]
+linked_things:
+  - id: autonomous-engineering-environment
+    relation: documents
+  - id: architecture-ratchet-learning-study-2026-12-22
+    relation: derived-from
+  - id: the-substrate-is-how-a-field-grows-its-own-compiler
+    relation: references
+  - id: the-learning-loop
+    relation: references
+    notes: "Its correction read found agents writing good checks and throwing them away, with nowhere to keep one. In engineering that place exists, and agents could not use it."
+---
+
+# Can an agent see its own work, and does the next one inherit what it saw?
+
+A trial for [the engineering project](../things/plans/autonomous-engineering-environment.md)
+on one product, run on the operator's machine with fictional data. Product
+names, code and pictures stay with the product's owner.
+
+## What we had missed
+
+Two days of work had gone into handover, decisions and merge order. The
+first constraint sat earlier. **Agents could not start the product, sign in
+and look at a screen.** A finished feature had waited most of a day for the
+operator to walk it through. When an agent was finally allowed to use
+fictional accounts, it found three real faults the same day, then left the
+tooling it had written in an ignored folder.
+
+[pstack's setup guide](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/01-setup.md)
+ranks this first. Of everything in it, the skill that lets an agent drive the
+app "pays off the most". Its [overnight guide](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/07-overnight.md)
+makes the same tools a condition of leaving a loop alone.
+
+A second gap appeared on the way. The product's unit tests could not all
+pass on this machine. Git had rewritten line endings, and tests that compare
+exact bytes failed for no real reason. Every agent met about twenty red
+results it had to learn to ignore. One line in the repository's attributes
+removed most of them. Eight remain. Six need an operating-system permission
+and two are tests that assume Linux.
+
+## What was tried
+
+One command gives each checkout its own database, ports, fictional people
+and virtual passkey, using the settings of the hosted tests. A page opens
+signed in, and the browser tests the hosted run uses now run locally. It is
+ready in about half a minute in development mode, or about a minute as the
+finished build the hosted tests use.
+
+| Question | Result |
+|---|---|
+| Does a check tell a broken version from a corrected one? | Yes. Same check, failed on the first and passed on the second. The author knew the faults. |
+| Does an agent that does not know the faults find them? | Yes, once. Given only the requirement it found both in 14 minutes and 22 tool calls, plus others nobody had listed. |
+| Do earlier agents' tests run here? | Yes. All 17 tried passed, including the longest journey, first time in 8 minutes on the finished build. |
+| Can it raise a false alarm? | Yes, six kinds, all from the environment. Four are fixed: a missing data step, a passkey's use counter, a badge taking keyboard focus, and a half-written cache that answered "not found" for pages that exist. Two belong to development mode, slow first pages and start-up code run twice. Repeating on the finished build settles those. |
+
+## How a lesson reaches the next agent
+
+One fault shows the whole path. A shared form cleared its error message when
+a tick box was used.
+
+1. In October it was fixed as an option, switched on for one form.
+2. In December a new form lacked the option. The fault returned and was fixed
+   the same way, and no test changed.
+3. The fresh agent found it a third time, on the page beside the one just
+   corrected. Seventeen checks had passed over it.
+4. The form now recognises its own reset, so keeping the message no longer
+   depends on the option. A browser test covers both pages, failed before the
+   change and passes after it.
+
+My first version of step 4 also put typed values back on every form. An older
+test, written by an earlier agent for a different screen, refused it. That is
+the return path working on its own author.
+
+The first two fixes taught the next agent nothing, because an option has to
+be remembered. The last one needs no memory. This is
+[pstack's order](https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md):
+a mistake seen twice is removed by design where possible, then by a check,
+with prose last.
+
+So the return path has three parts, and none of them is a new store of
+lessons.
+
+- **The proof is a test in the product.** The tool that ran throwaway scripts
+  was removed for that reason. The way to prove a change now leaves something
+  the next agent can run, and every pull request will once it is merged.
+- **A repeated mistake changes the code**, so there is nothing to remember.
+- **The entry file says how to look** in a few lines, since that is the one
+  thing an agent must know before it can use the rest.
+
+## The next agent, once
+
+A fresh agent got an ordinary request in the operator's style: say when an
+invitation is already waiting, and never leave two live links. It was told to
+read the product's entry file, which a real session would have loaded. Nothing
+in the request mentioned tests, the running app or the trial.
+
+It started the app, wrote its test, and ran it beside the kept one on the old
+code. The kept test passed and its own failed. Then it changed the product,
+looked at the screen at two sizes, and repeated everything on the finished
+build. It took 18 minutes, 35 tool calls and 212,000 tokens, with no
+correction from anyone.
+
+The session that built these tools, and had not written the change, checked
+it. The new test failed
+on the old code and passed on the new. Two cases the author had not tried,
+duplicates left from before the fix and a link open while it is withdrawn,
+both held. In the second, the person is told why only because the form had
+been repaired that morning. The first lesson was already helping the second job.
+
+It also made a product decision nobody asked for, a button to replace a lost
+link, and said so with its reason. That is the kind of choice the operator
+still needs to see.
+
+## Corrections made on the way
+
+A first count said that half of recent screen fixes changed no test. That
+counted commits. Counted by pull request, all 42 that changed a screen changed
+a test, and 41 changed a browser test. The habit was sound. What was
+missing was a way to run those tests before a pull request existed.
+
+## Limits
+
+One product, one machine, one unprompted reviewer and one later worker, all
+from the same model family. No agent was given the same request without these
+tools, so the trial shows the path works and not how much it adds. A
+virtual passkey says nothing about a real phone. Nothing here has been merged
+or run by the hosted tests.
+
+## Next
+
+1. A second agent checks every change against the original request and attaches
+   its proof, before the operator sees it.
+2. Decide with the operator which kinds of change always need them. Migrations,
+   sign-in, secrets and safety rules are the likely start.
+3. Take the most repeated corrections in the history and give each the same
+   treatment as the form above.
+4. Then two jobs at once.

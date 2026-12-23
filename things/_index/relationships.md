@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-22
-generated: 2026-12-22T22:26:24
-generated_from: HEAD@41b10a7
-coverage: 459
+created: 2026-12-23
+generated: 2026-12-23T12:26:27
+generated_from: HEAD@d40cafd1
+coverage: 460
 framework_version: 3.61.0
 ---
 
@@ -242,6 +242,10 @@ framework_version: 3.61.0
 - agents-drop-mechanical-birth-steps-not-semantic-ones --supports--> hook-compliance-correlates-with-scope-not-awareness
 - agents-drop-mechanical-birth-steps-not-semantic-ones --informs--> orchestration-specification
 - agents-md-discovery-is-harness-dependent --challenges--> framework-discovery-specification
+- agents-see-their-own-work-2026-12-23 --documents--> autonomous-engineering-environment
+- agents-see-their-own-work-2026-12-23 --derived-from--> architecture-ratchet-learning-study-2026-12-22
+- agents-see-their-own-work-2026-12-23 --references--> the-substrate-is-how-a-field-grows-its-own-compiler
+- agents-see-their-own-work-2026-12-23 --references--> the-learning-loop
 - an-adversarial-review-loop-converges-on-its-own-fix-residue --informs--> mechanical-coherence-checks-backlog
 - an-adversarial-review-loop-converges-on-its-own-fix-residue --informs--> external-review-response-2026-08-10
 - an-adversarial-review-loop-converges-on-its-own-fix-residue --supports--> repeated-drift-promotes-a-fact-into-the-floor
@@ -310,6 +314,7 @@ framework_version: 3.61.0
 - autonomous-engineering-environment --implements--> the-learning-loop
 - autonomous-engineering-environment --derived-from--> autonomous-engineering-kickoff-2026-12-22
 - autonomous-engineering-environment --derived-from--> architecture-ratchet-learning-study-2026-12-22
+- autonomous-engineering-environment --derived-from--> agents-see-their-own-work-2026-12-23
 - autonomous-engineering-environment --implements--> universal-workflow-methodology
 - autonomous-engineering-environment --references--> trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing
 - autonomous-engineering-environment --references--> the-substrate-is-how-a-field-grows-its-own-compiler

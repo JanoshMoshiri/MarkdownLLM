@@ -3,10 +3,10 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-12-22
-generated: 2026-12-22T22:26:24
-generated_from: HEAD@41b10a7
-coverage: 166
+created: 2026-12-23
+generated: 2026-12-23T12:26:27
+generated_from: HEAD@d40cafd1
+coverage: 167
 framework_version: 3.61.0
 ---
 
@@ -52,7 +52,11 @@ framework_version: 3.61.0
 - the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 (pinned @8b633511dd7dfbf455efbdd1244eaf0decdbd9ff)
 - the-remaining-phase-0-rulings-2026-11-26 (pinned @a88fee404c97493337fa741d741fe19001e589fa)
 
+## agents-see-their-own-work-2026-12-23
+- autonomous-engineering-environment (derived-from)
+
 ## architecture-ratchet-learning-study-2026-12-22
+- agents-see-their-own-work-2026-12-23 (derived-from)
 - autonomous-engineering-environment (derived-from)
 
 ## archive-into-git-evidence-2026-12-10

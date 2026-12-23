@@ -2,7 +2,7 @@
 id: autonomous-engineering-environment
 type: plan
 status: in-progress
-version: 1.5
+version: 1.6
 created: 2026-12-22
 priority: high
 origin: synthesised
@@ -16,6 +16,8 @@ linked_things:
   - id: autonomous-engineering-kickoff-2026-12-22
     relation: derived-from
   - id: architecture-ratchet-learning-study-2026-12-22
+    relation: derived-from
+  - id: agents-see-their-own-work-2026-12-23
     relation: derived-from
   - id: universal-workflow-methodology
     relation: implements
@@ -36,7 +38,16 @@ linked_things:
 
 # The Autonomous Engineering Environment
 
-**Current stage · Assemble one complete journey.** The original handoff
+**Current stage · Make the checker routine.** Until 23 December an agent
+could not start the product and look at its own work, and this plan had not
+named that as the first constraint. One command now does it on the operator's
+machine, and [the first trial](../../evidence/agents-see-their-own-work-2026-12-23.md)
+passed: a fresh agent used it unprompted and left a test behind for the next.
+The work sits on local branches until the operator accepts it into the
+product. The next constraint is that nothing yet makes a second agent check
+each change before the operator sees it.
+
+**For a worker picking this up.** The original handoff
 failed the [cold start test](../../evidence/autonomous-engineering-kickoff-2026-12-22.md).
 A fresh reviewer could recover the method but could not locate the work.
 On the operator's machine, find the owning checkout under `domain/` with
@@ -99,7 +110,8 @@ suggested several starting points. The first tests changed their order.
    With identical fictional inputs the initial revision admitted no common
    setting. The correction admitted only the intended case across the three
    tested entry points on two hosts. External effects were substituted.
-   Next, exercise every required path through the actual setup and teardown.
+   The whole setup and teardown has since run on one machine, including the
+   product's longest journey.
 2. **Does quiet mean stopped?** Quiet tickets sometimes had active checks.
    Keep the threshold. Distinguish work on the exact revision from unrelated
    activity using only what was visible at the time. Compare with later history.
@@ -139,12 +151,14 @@ upkeep cancels the saving. A single occurrence can stay in history.
 
 ## Design, execute and verify
 
-- [ ] **Reproduce.** Start at a pinned revision with a clean environment.
+- [x] **Reproduce.** Start at a pinned revision with a clean environment.
       Show a working route to run and observe the journey, including reset.
+      *Done 2026-12-23 on one machine, from fresh checkouts.*
 - [ ] **Deliver.** Take one spoken requirement through a reviewable change.
       Keep the agreed check fixed. Record intervention and rework.
 - [ ] **Verify.** A non-author reruns the journey against the actual candidate,
       compares with the original intent and tries a counterexample.
+      *Shown once, 2026-12-23. Open until every change passes through it.*
 - [ ] **Operate remotely.** Interrupt a real worker after a checkpoint.
       Recover the right revision once, respect a hold and retrieve the evidence
       from the operator's session after worker exit. Repeat from a clean start.
@@ -155,6 +169,8 @@ upkeep cancels the saving. A single occurrence can stay in history.
 - [ ] **Learn.** On the next comparable job, test whether the correction
       removes a repeated intervention without a reminder or equivalent
       maintenance elsewhere. A one-off can stay in history.
+      *First run passed, 2026-12-23. Repeat on requests nobody chose for the
+      purpose.*
 - [ ] **Scale.** Increase concurrency only while useful throughput grows
       within the agreed quality and cost limits. Stop at the first regression,
       diagnose it and retest. Test ten independent jobs and a comparable
