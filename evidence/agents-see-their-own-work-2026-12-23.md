@@ -2,7 +2,7 @@
 id: agents-see-their-own-work-2026-12-23
 type: artifact
 status: evolving
-version: 1.1
+version: 1.2
 created: 2026-12-23
 origin: synthesised
 exposed: false
@@ -147,6 +147,37 @@ This is evidence for Linux on this machine. No hosted cloud session has run it.
 The database refuses to start for a root user, which many containers use by
 default, so that is the first thing to check there.
 
+## A second product, with pstack's generator
+
+The first product's tool was built by hand. For the second, an agent was given
+[pstack's generator](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md),
+version 0.15.51, and told not to read the first one. The generator is a set of
+instructions an agent follows. In 72 minutes the product had one command that
+starts it from empty and twelve kept journeys through its real screens, with
+no product code changed. A fresh agent, not told about any of this, found it
+and used it to answer a question about access in 15 minutes.
+
+The generator supplied the questions to ask of a repository, the shape of the
+result, the list of features and the rules for proof. It left out three
+things:
+
+- **Running the code just changed.** The first deliberate break passed. The
+  product was still answering with the old rule from memory. It now restarts
+  when the code has changed.
+- **Breaking a check on purpose.** The brief asked for that, the generator does
+  not. Without it, the fault above would have gone unnoticed.
+- **Trying it on an agent that has never seen it.** That agent found a case the
+  author had not tested.
+
+The agent that wrote the brief then checked the result from a clean copy. It
+started in under two minutes and every journey passed. Two faults its builder
+had not tried were planted: a sign-in that accepts any code, and a page that
+says access was withdrawn when it was not. Both were caught, for the right
+reason, and everything passed again once they were removed.
+
+This was on Windows, against the development server and a throwaway database.
+Uploading a document, real email and the finished build were not covered.
+
 ## Corrections made on the way
 
 A first count said that half of recent screen fixes changed no test. That
@@ -156,8 +187,8 @@ missing was a way to run those tests before a pull request existed.
 
 ## Limits
 
-One product, two operating systems on one machine, one unprompted reviewer
-and one later worker, all from the same model family. No agent was given the
+Two products, two operating systems on one machine, one unprompted reviewer
+and two later workers, all from the same model family. No agent was given the
 same request without these tools, so the trial shows the path works and not
 how much it adds. A virtual passkey says nothing about a real phone. Nothing
 here has been merged or run by the hosted tests.

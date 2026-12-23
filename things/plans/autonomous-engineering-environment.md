@@ -2,7 +2,7 @@
 id: autonomous-engineering-environment
 type: plan
 status: in-progress
-version: 1.7
+version: 1.8
 created: 2026-12-22
 priority: high
 origin: synthesised
@@ -177,9 +177,13 @@ If it holds for any field, it belongs here.
 [pstack's split](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md):
 the generator is shared, and what it makes is committed to each project. Every
 product answers the same four commands, start, open, test and stop, however it
-does so inside. The second product is trying pstack's own generator first, and
-the result is not in yet. The recipe is whatever that trial shows is still
-missing.
+does so inside. A second product [tried pstack's own generator](../../evidence/agents-see-their-own-work-2026-12-23.md#a-second-product-with-pstacks-generator)
+and it was enough to start from, so ours is that generator and three additions:
+
+1. Run the code that was just changed. Restart the product if it may still be
+   answering with the old version.
+2. Break each check on purpose and see it fail before trusting it.
+3. Hand the result to an agent that has never seen it.
 
 **A full store fails quietly.** The first product's shared checks went on
 passing after their picture allowance filled, and no pictures have been kept
@@ -191,7 +195,7 @@ proof should say so where someone will see it.
 - [x] **Reproduce.** Start at a pinned revision with a clean environment.
       Show a working route to run and observe the journey, including reset.
       *Done 2026-12-23 on one machine, from fresh checkouts, on Windows and on
-      Linux.*
+      Linux. A second product followed the same day, on Windows.*
 - [ ] **Deliver.** Take one spoken requirement through a reviewable change.
       Keep the agreed check fixed. Record intervention and rework.
 - [ ] **Verify.** A non-author reruns the journey against the actual candidate,
