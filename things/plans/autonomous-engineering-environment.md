@@ -2,7 +2,7 @@
 id: autonomous-engineering-environment
 type: plan
 status: in-progress
-version: 1.3
+version: 1.4
 created: 2026-12-22
 priority: high
 origin: synthesised
@@ -36,12 +36,14 @@ linked_things:
 
 # The Autonomous Engineering Environment
 
-**Current stage · Test the minimum target.** On 22 December 2026 Janosh
-delegated the research and development sequence. Start with existing history.
-The first [architecture replay](../../evidence/architecture-ratchet-learning-study-2026-12-22.md)
-showed assisted reuse. Leave independent reuse for the next ordinary job
-that needs that design. The first delivery experiment now has a known
-failure we can reproduce offline.
+**Current stage · Assemble one complete journey.** The original handoff
+failed the [cold start test](../../evidence/autonomous-engineering-kickoff-2026-12-22.md).
+A fresh reviewer could recover the method but could not locate the work.
+On the operator's machine, find the owning checkout under `domain/` with
+`git branch --list research/autonomous-engineering` in each repository.
+There, read `git show research/autonomous-engineering:evidence/autonomous-engineering.md`.
+It names the owner, pinned inputs, executable comparison and next action.
+The branch is local. A worker without that ref lacks the brief.
 
 ## Define need
 
@@ -61,10 +63,8 @@ Three questions govern the project.
 
 ## Execution graph
 
-One thread owns the project. Each branch below can progress independently.
-The agent joins the evidence, chooses the smallest informative experiment
-and records the reasoning. Use a guarded done file for a finite build once
-its runnable test can be agreed. Keep exploration conversational.
+Keep the product scope, agreed check and evidence with the owner. This
+roadmap links the experiments. Reuse an existing agreement where it applies.
 
 ```mermaid
 flowchart TD
@@ -91,31 +91,30 @@ flowchart TD
 
 The [opening comparison](../../evidence/autonomous-engineering-kickoff-2026-12-22.md)
 and [pioneer research](../../evidence/architecture-ratchet-learning-study-2026-12-22.md#what-the-pioneers-actually-do)
-suggested several starting points. Two replays on 22 December changed their
-order. The owner retains the private evidence and executable comparisons.
+suggested several starting points. The first tests changed their order.
 
-1. **Can the pieces run together?** With code fixed, individual checks
-   succeeded with separate settings. Sharing the deployment setting across
-   the same entry points exposed an incompatibility already present in the
-   first integrated candidate. This is cheap to test before handover and
-   blocks the entire journey. Test this first.
-2. **Does quiet mean stopped?** At the existing threshold, some quiet
-   tickets had active checks. Often the link to that exact work appeared
-   only in the next reply. Earlier work was also running during genuine
-   chases. Keep the threshold. Test recovery against an interrupted worker,
-   an active check, an unrelated check and a deliberate hold. Use only
-   evidence available at the decision time. Score against later history.
-3. **What can we leave alone?** The change in coordination practices also
-   changed the mix of work. Commit labels and context sizes cannot tell us
-   how much operator time it saved. Keep the existing choice of working
-   method. No additional reminder or recording step follows from this read.
-
-Use the [evaluation cycle](../workflows/eval-cycle.md#stages) inside the
-universal workflow. Separate retrospective explanations from predictions.
-Before a new trial, name the work expected to disappear, the one surface
-to change, the adverse case to retain and what would reverse the decision.
-Judge each prediction separately. Incomplete evidence leaves a question
-open. If equivalent quality costs as much after upkeep, retire the experiment.
+1. **Can the pieces run together?** Separate settings hid an incompatibility.
+   With identical fictional inputs the initial revision admitted no common
+   setting. The correction admitted only the intended case across the three
+   tested entry points on two hosts. External effects were substituted.
+   Next, exercise every required path through the actual setup and teardown.
+2. **Does quiet mean stopped?** Quiet tickets sometimes had active checks.
+   Keep the threshold. Distinguish work on the exact revision from unrelated
+   activity using only what was visible at the time. Compare with later history.
+   A local interruption experiment preserved a hold and accepted one of two
+   competing results. A fresh clone recovered the committed result and had an
+   empty dispatch inbox. Remote delivery still needs a return path.
+3. **Where does the decision reach the worker?** The [architecture study](../../evidence/architecture-ratchet-learning-study-2026-12-22.md)
+   found assisted reuse. The product entry contract carries the decision.
+   On the next comparable job, check the first implementation, the diagnostic
+   and the repair in order. Credit independent choice, recovery after refusal
+   and human prompting separately. Try a known failure, a legitimate alternative
+   and a plausible imitation before trusting a new check.
+4. **Where do independent writes collide?** In the framework's merge fixture
+   two separate notes conflicted in every derived index when the merge
+   attribute was absent. Selecting the installed driver on the same commits
+   let the hook rebuild them with both links intact. Verify that the receiving
+   clone has the attribute, driver and rebuild hook together.
 
 ## Set the minimum target
 
@@ -125,18 +124,13 @@ For an open product question, name the choice a working example should help
 someone make. Show the example with fictional data and record their response.
 Keep release authority separate in both cases.
 
-**Next comparison.** Use the correction already under way when available.
-Hold the same fictional inputs and agreed outcome fixed. A single supported
-setup should admit all required entry points on the corrected candidate,
-fail on the earlier candidate and continue to refuse an out-of-scope target.
-If that holds, try the actual journey from a clean start. The offline
-comparison used substitutes for external services. It established that
-the settings conflicted. Keep the owner's acceptance check intact.
-
-**Unattended trial.** Within an agreed, reversible scope, interrupt the
-worker after a checkpoint. The next worker must recover the right revision,
-finish once and return independently reproducible evidence without an
-operator relay. A deliberate hold must survive the same interruption.
+**Assemble first.** Get one resettable run working against the agreed outcome.
+Several parts can change together. Keep failures visible and leave cause open.
+For a causal comparison, use the [evaluation cycle](../workflows/eval-cycle.md#stages)
+inside the universal workflow. Predict what work will disappear, isolate one
+surface, retain the adverse cases and decide what would reverse the change.
+Use repeated clean trials for variable agent behaviour. Retire changes whose
+upkeep cancels the saving. A single occurrence can stay in history.
 
 ## Design, execute and verify
 
@@ -146,10 +140,12 @@ operator relay. A deliberate hold must survive the same interruption.
       Keep the agreed check fixed. Record intervention and rework.
 - [ ] **Verify.** A non-author reruns the journey against the actual candidate,
       compares with the original intent and tries a counterexample.
-- [ ] **Operate remotely.** Repeat on cold and resumed environments. Retrieve
-      the evidence from the operator's usual session after the worker exits.
-- [ ] **Coordinate.** Give two jobs disjoint ownership and fixtures. Run both
-      checks against the combined result. Record collisions and waiting.
+- [ ] **Operate remotely.** Interrupt a real worker after a checkpoint.
+      Recover the right revision once, respect a hold and retrieve the evidence
+      from the operator's session after worker exit. Repeat from a clean start.
+- [ ] **Coordinate.** Start with two disjoint jobs. Then exercise a shared
+      dependency and concurrent workspace writes. Check the combined result,
+      including regenerated indexes. Count waiting and reconciliation.
 - [ ] **Learn.** On the next comparable job, test whether the correction
       removes a repeated intervention without a reminder or equivalent
       maintenance elsewhere. A one-off can stay in history.
