@@ -2,7 +2,7 @@
 id: autonomous-engineering-environment
 type: plan
 status: in-progress
-version: 1.4
+version: 1.5
 created: 2026-12-22
 priority: high
 origin: synthesised
@@ -63,8 +63,10 @@ Three questions govern the project.
 
 ## Execution graph
 
-Keep the product scope, agreed check and evidence with the owner. This
-roadmap links the experiments. Reuse an existing agreement where it applies.
+Use [pstack's overnight guide](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/07-overnight.md)
+to judge readiness. The owner's existing brief should tell a fresh worker
+the goal, how to prove it, what it can do and when to stop. Use the commits
+to explain consequential choices. Keep the agreed check with the owner.
 
 ```mermaid
 flowchart TD
@@ -106,10 +108,11 @@ suggested several starting points. The first tests changed their order.
    empty dispatch inbox. Remote delivery still needs a return path.
 3. **Where does the decision reach the worker?** The [architecture study](../../evidence/architecture-ratchet-learning-study-2026-12-22.md)
    found assisted reuse. The product entry contract carries the decision.
-   On the next comparable job, check the first implementation, the diagnostic
-   and the repair in order. Credit independent choice, recovery after refusal
-   and human prompting separately. Try a known failure, a legitimate alternative
-   and a plausible imitation before trusting a new check.
+   Compare the first diff, diagnostic and repair to distinguish independent
+   choice, automatic recovery and prompting. For repeated corrections apply
+   [pstack's correction method](https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md).
+   Remove the wrong path if possible. Challenge any check with a real failure,
+   a legitimate alternative and a plausible imitation.
 4. **Where do independent writes collide?** In the framework's merge fixture
    two separate notes conflicted in every derived index when the merge
    attribute was absent. Selecting the installed driver on the same commits
@@ -124,8 +127,10 @@ For an open product question, name the choice a working example should help
 someone make. Show the example with fictional data and record their response.
 Keep release authority separate in both cases.
 
-**Assemble first.** Get one resettable run working against the agreed outcome.
-Several parts can change together. Keep failures visible and leave cause open.
+**Assemble first.** Follow [pstack's verification guide](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/06-verify-and-ship.md)
+on one real journey. Start clean, observe the user's action and its effect,
+try a broken case, reset and recover the proof after teardown. Several parts
+can change together. Keep failures visible and leave cause open.
 For a causal comparison, use the [evaluation cycle](../workflows/eval-cycle.md#stages)
 inside the universal workflow. Predict what work will disappear, isolate one
 surface, retain the adverse cases and decide what would reverse the change.
@@ -143,9 +148,10 @@ upkeep cancels the saving. A single occurrence can stay in history.
 - [ ] **Operate remotely.** Interrupt a real worker after a checkpoint.
       Recover the right revision once, respect a hold and retrieve the evidence
       from the operator's session after worker exit. Repeat from a clean start.
-- [ ] **Coordinate.** Start with two disjoint jobs. Then exercise a shared
-      dependency and concurrent workspace writes. Check the combined result,
-      including regenerated indexes. Count waiting and reconciliation.
+- [ ] **Coordinate.** Start with two disjoint jobs, then a shared dependency.
+      [Verify in dependency order](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-sequence-verifiable-units/SKILL.md).
+      Stop at the first unproved change. Check the combined result, including
+      concurrent workspace edits and regenerated indexes. Count waiting and repair.
 - [ ] **Learn.** On the next comparable job, test whether the correction
       removes a repeated intervention without a reminder or equivalent
       maintenance elsewhere. A one-off can stay in history.
