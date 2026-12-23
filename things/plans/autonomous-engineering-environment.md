@@ -2,7 +2,7 @@
 id: autonomous-engineering-environment
 type: plan
 status: in-progress
-version: 1.6
+version: 1.7
 created: 2026-12-22
 priority: high
 origin: synthesised
@@ -42,10 +42,16 @@ linked_things:
 could not start the product and look at its own work, and this plan had not
 named that as the first constraint. One command now does it on the operator's
 machine, and [the first trial](../../evidence/agents-see-their-own-work-2026-12-23.md)
-passed: a fresh agent used it unprompted and left a test behind for the next.
-The work sits on local branches until the operator accepts it into the
-product. The next constraint is that nothing yet makes a second agent check
-each change before the operator sees it.
+passed once. A fresh agent used it and left a test behind for the next. It had
+been told to read the product's entry file, which says how to run the app. Its
+request mentioned neither tests nor the running app. There was no comparison
+run. The branch that runs and tests the app was pushed on 23 December with its
+repairs for Linux, and has no pull request. The two others are still local.
+
+The next constraint is the check. The owning workspace already requires a
+separate reviewer on every change. That reviewer reads the change and is not
+told to run the product, and recent merges mostly carry no recorded review on
+the pull request.
 
 **For a worker picking this up.** The original handoff
 failed the [cold start test](../../evidence/autonomous-engineering-kickoff-2026-12-22.md).
@@ -149,11 +155,43 @@ surface, retain the adverse cases and decide what would reverse the change.
 Use repeated clean trials for variable agent behaviour. Retire changes whose
 upkeep cancels the saving. A single occurrence can stay in history.
 
+## Where each part lives
+
+*Proposed 2026-12-23. The operator has asked for this and not yet agreed it.*
+
+One question places a thing: what breaks if it is missing? If the product
+cannot be built or checked without it, it lives with the product's code. If it
+explains why, or holds for several products, it lives in the owning workspace.
+If it holds for any field, it belongs here.
+
+| Part | Home | What the first product showed |
+|---|---|---|
+| Method: goal, agreed test, build, separate check | This framework | Exists. The link from a goal to a product's test is made by hand. |
+| Rules for any codebase | The code standards workspace, pinned by each product | The rule travels as a check in the product. Its explanation sits in another private repository that a machine holding only the product cannot open. |
+| Requirements, decisions, how products differ | The owning workspace | Exists. A remote worker sees only what its brief carries. |
+| Code, kept tests, the run command, rule checks | The product's repository | All four exist on one product. |
+| Designs | The design tool. The repository keeps the link and the pictures a check compares | Exists for 47 components and screens. |
+| Proof | A small text record with the code. Pictures in short-lived storage. Anything that must last goes to a locked store the owning workspace points to | Almost nine tenths of the repository is design exports and pictures. |
+
+**A new product gets the ability from a recipe, and keeps the result.** This is
+[pstack's split](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md):
+the generator is shared, and what it makes is committed to each project. Every
+product answers the same four commands, start, open, test and stop, however it
+does so inside. The second product is trying pstack's own generator first, and
+the result is not in yet. The recipe is whatever that trial shows is still
+missing.
+
+**A full store fails quietly.** The first product's shared checks went on
+passing after their picture allowance filled, and no pictures have been kept
+since 15 December. Cost was never the constraint. A check that cannot save its
+proof should say so where someone will see it.
+
 ## Design, execute and verify
 
 - [x] **Reproduce.** Start at a pinned revision with a clean environment.
       Show a working route to run and observe the journey, including reset.
-      *Done 2026-12-23 on one machine, from fresh checkouts.*
+      *Done 2026-12-23 on one machine, from fresh checkouts, on Windows and on
+      Linux.*
 - [ ] **Deliver.** Take one spoken requirement through a reviewable change.
       Keep the agreed check fixed. Record intervention and rework.
 - [ ] **Verify.** A non-author reruns the journey against the actual candidate,

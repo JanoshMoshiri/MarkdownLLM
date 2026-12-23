@@ -2,7 +2,7 @@
 id: agents-see-their-own-work-2026-12-23
 type: artifact
 status: evolving
-version: 1.0
+version: 1.1
 created: 2026-12-23
 origin: synthesised
 exposed: false
@@ -59,7 +59,7 @@ finished build the hosted tests use.
 | Does a check tell a broken version from a corrected one? | Yes. Same check, failed on the first and passed on the second. The author knew the faults. |
 | Does an agent that does not know the faults find them? | Yes, once. Given only the requirement it found both in 14 minutes and 22 tool calls, plus others nobody had listed. |
 | Do earlier agents' tests run here? | Yes. All 17 tried passed, including the longest journey, first time in 8 minutes on the finished build. |
-| Can it raise a false alarm? | Yes, six kinds, all from the environment. Four are fixed: a missing data step, a passkey's use counter, a badge taking keyboard focus, and a half-written cache that answered "not found" for pages that exist. Two belong to development mode, slow first pages and start-up code run twice. Repeating on the finished build settles those. |
+| Can it raise a false alarm? | Yes, eight kinds, all from the environment. Five are fixed: a missing data step, a passkey's use counter, a badge taking keyboard focus, a half-written cache that answered "not found" for pages that exist, and a local address Linux could not find. Three belong to development mode: slow first pages, start-up code run twice, and once a crash in the compiler's own cache. Repeating on the finished build settles those, and a failed run in development mode now says so. |
 
 ## How a lesson reaches the next agent
 
@@ -119,6 +119,34 @@ It also made a product decision nobody asked for, a button to replace a lost
 link, and said so with its reason. That is the kind of choice the operator
 still needs to see.
 
+## The same thing on Linux
+
+A cloud worker and a colleague's server both run Linux, so the trial was
+repeated there from a fresh clone, on the operator's machine. The app started
+and opened signed in after a database was supplied without administrator
+rights. The finished build ran too. Two faults appeared that the first
+machine had hidden. The stop command reported success while the server kept
+running, because Linux showed the process under another name. One test could
+not find a local address that the shared checks add to a system file as
+administrator. Both are repaired in the tool, and stopping now checks that
+nothing answers before it says so.
+
+On the finished build all 8 browser tests tried passed, in each of three runs.
+In development mode 7 passed and one failed, in both runs that finished
+properly, because a saved draft was gone. The cause is now confirmed. Development mode runs the form's start-up
+code twice. The second run finds the form already filled in from the draft and
+throws the draft away. The finished build runs that code once and keeps it.
+One other development run failed all 8, because the compiler's own cache had
+crashed. The same tests then passed on the finished build.
+
+The whole unit suite then ran there: 4,410 passed and none failed, including the
+eight Windows cannot pass. Two more were skipped because they only apply to
+Windows.
+
+This is evidence for Linux on this machine. No hosted cloud session has run it.
+The database refuses to start for a root user, which many containers use by
+default, so that is the first thing to check there.
+
 ## Corrections made on the way
 
 A first count said that half of recent screen fixes changed no test. That
@@ -128,11 +156,11 @@ missing was a way to run those tests before a pull request existed.
 
 ## Limits
 
-One product, one machine, one unprompted reviewer and one later worker, all
-from the same model family. No agent was given the same request without these
-tools, so the trial shows the path works and not how much it adds. A
-virtual passkey says nothing about a real phone. Nothing here has been merged
-or run by the hosted tests.
+One product, two operating systems on one machine, one unprompted reviewer
+and one later worker, all from the same model family. No agent was given the
+same request without these tools, so the trial shows the path works and not
+how much it adds. A virtual passkey says nothing about a real phone. Nothing
+here has been merged or run by the hosted tests.
 
 ## Next
 
