@@ -630,6 +630,14 @@ def autopush_repo(repo: Path, timeout: int = DEFAULT_TIMEOUT) -> dict:
         out["state"] = "off"
         out["detail"] = policy.reason
         return out
+    from .public_tests import DECLARATION, declared_workflow
+    workflow, problem = declared_workflow(repo, "HEAD")
+    if workflow or problem:
+        # Standing authority to send is not evidence that the tests passed.
+        out["state"] = "off"
+        out["detail"] = (problem or f"git.{DECLARATION} is declared: use "
+                         "`mdllm publish`, which waits for the public tests")
+        return out
     remotes = _git(repo, "remote")
     if remotes is None or remotes.returncode != 0:
         # Same distinction as sync_repo: a failed `git remote` is an unknown

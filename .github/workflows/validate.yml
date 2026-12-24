@@ -1,7 +1,9 @@
 name: deterministic-floor
 on:
   push:
-    branches: [main]
+    # candidate/** is where `mdllm publish` sends a commit to be tested BEFORE
+    # main moves to it (AGENTS.md, git.publish_after_green).
+    branches: [main, "candidate/**"]
   pull_request:
 
 # The workflow needs repository contents only. Third-party actions are pinned

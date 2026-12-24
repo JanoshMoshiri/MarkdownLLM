@@ -857,7 +857,11 @@ def build_cli() -> argparse.ArgumentParser:
                         "(mdllm.defaultbranch / origin HEAD), never typed; "
                         "checkout must match; remote ref must already exist "
                         "(never creates one); fast-forward only; remote tip "
-                        "re-verified. Credentials: ambient, or GH_PAT / "
+                        "re-verified. Where AGENTS.md declares "
+                        "git.publish_after_green, the commit first goes to a "
+                        "candidate branch (exit 4: waiting) and the default "
+                        "branch moves only once that exact commit has passed "
+                        "the named workflow. Credentials: ambient, or GH_PAT / "
                         "MDLLM_GIT_TOKEN via a command-scoped header (never "
                         "on disk, redacted from output) for ephemeral "
                         "containers where autopush honestly fails")
@@ -866,6 +870,11 @@ def build_cli() -> argparse.ArgumentParser:
                     help="record the operator's explicit authority for this one "
                          "publish when standing git.autopush is off; agents must "
                          "not infer or self-grant this irreversible authority")
+    pb.add_argument("--accept-red", action="store_true",
+                    help="a person's acceptance of publishing without passing "
+                         "public tests, where git.publish_after_green is "
+                         "declared; needs its reason as a new CHANGELOG line, "
+                         "and agents must not infer it")
     pb.set_defaults(fn=cmd_publish)
 
     ap_ = sub.add_parser("autopush", help="post-commit publication leg: push the "

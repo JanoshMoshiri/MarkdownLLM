@@ -21,6 +21,7 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ## [Unreleased]
 
 - The operator guide is back under its 25 KB limit, and the Windows tests of the scheduled run expect its third job, capture. 3.62.0 was published with these two failing in CI; the tool's behaviour is unchanged.
+- **A release waits for its public tests.** Where a repository declares `git: publish_after_green: <workflow file>`, `mdllm publish` sends the commit to a candidate branch and moves the default branch only once that exact commit has passed. This repository now declares it. A person can accept a release without that, with the reason in its entry here and `--accept-red`. A workspace that does not declare it sees no change.
 
 ## [3.62.0] - 2026-12-24
 

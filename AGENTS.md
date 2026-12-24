@@ -13,6 +13,9 @@ git:
   # only literal true authorises the post-commit send; this release surface is
   # explicitly false (autopush-requires-explicit-authority).
   autopush: false
+  # `mdllm publish` moves the default branch only once this workflow has passed
+  # that exact commit on a candidate branch.
+  publish_after_green: validate.yml
 ---
 
 # MarkdownLLM Framework Agent

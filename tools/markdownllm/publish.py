@@ -26,6 +26,9 @@ Authority and guards, in order:
 4. Plain fast-forward push — no ``--force``, no ``--force-with-lease``.
 5. The remote tip is re-read afterwards and must equal the local commit.
 
+A repository may add one more, between 3 and 4: the exact commit has passed
+its public tests (``git.publish_after_green``; see ``public_tests.py``).
+
 Two credential modes, one command:
 
 - **ambient** (default): the environment's own git credentials — a local
@@ -38,7 +41,8 @@ Two credential modes, one command:
   honestly fails.
 
 Exit codes: 0 = pushed and verified (or nothing to push); 2 = usage;
-3 = a guard refused — read the message, never route around it.
+3 = a guard refused — read the message, never route around it; 4 = sent to a
+candidate branch, waiting for its public tests.
 """
 
 from __future__ import annotations
@@ -46,6 +50,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .git_transport import command_token, git_command, redact
+from .public_tests import declared_workflow, hold, tidy_candidates
 
 
 def resolve_default_branch(repo: Path) -> tuple[str | None, str]:
@@ -80,7 +85,8 @@ def resolve_default_branch(repo: Path) -> tuple[str | None, str]:
     return branch, ""
 
 
-def publish(repo: Path, *, authorize_once: bool = False) -> int:
+def publish(repo: Path, *, authorize_once: bool = False,
+            accept_red: bool = False) -> int:
     token = command_token()
 
     def say(line: str) -> None:
@@ -132,6 +138,15 @@ def publish(repo: Path, *, authorize_once: bool = False) -> int:
             "operator before pushing.")
         return 3
 
+    workflow, problem = declared_workflow(repo, local_sha)
+    if problem:
+        say(f"publish: ABORT — {problem}. No remote was contacted.")
+        return 3
+    if accept_red and workflow is None:
+        say("publish: --accept-red means nothing here: this repository does "
+            "not declare git.publish_after_green. No remote was contacted.")
+        return 2
+
     # -- 3. the branch must already exist on the remote ------------------
     listed = git_command(repo, "ls-remote", "origin", f"refs/heads/{branch}",
                          token=token)
@@ -154,10 +169,18 @@ def publish(repo: Path, *, authorize_once: bool = False) -> int:
             "nothing to push.")
         return 0
 
+    if workflow:
+        again = (f"mdllm publish {'--authorize-once ' if authorize_once else ''}"
+                 f'"{repo}"')
+        held = hold(repo, local_sha, remote_sha, workflow, token=token,
+                    accept_red=accept_red, again=again, say=say)
+        if held is not None:
+            return held
+
     # -- 4. plain fast-forward push --------------------------------------
     say(f"publish: -> origin/{branch}  ({remote_sha[:8]} -> {local_sha[:8]})")
-    pushed = git_command(repo, "push", "origin", f"HEAD:refs/heads/{branch}",
-                         token=token)
+    pushed = git_command(repo, "push", "origin",
+                         f"{local_sha}:refs/heads/{branch}", token=token)
     if pushed.returncode != 0:
         say(pushed.stderr.strip() or pushed.stdout.strip())
         say("publish: FAILED — the remote rejected the push. Do not retry "
@@ -176,6 +199,8 @@ def publish(repo: Path, *, authorize_once: bool = False) -> int:
         return 3
 
     say(f"publish: verified — origin/{branch} is now at {local_sha[:8]}.")
+    if workflow:
+        tidy_candidates(repo, local_sha, token=token, say=say)
     return 0
 
 
@@ -183,4 +208,5 @@ def cmd_publish(args) -> int:
     return publish(
         Path(args.path),
         authorize_once=bool(getattr(args, "authorize_once", False)),
+        accept_red=bool(getattr(args, "accept_red", False)),
     )

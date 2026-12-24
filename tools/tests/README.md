@@ -124,7 +124,7 @@ CLI/integration surface and matches by `-k` keyword.
 | session, session_contract, domain_kernel | test_digest_signals, test_contract_emission, test_residual_totality, test_mdllm, test_session_gate, test_flow_probes |
 | triggers | test_digest_signals, test_mechanical_state, test_mdllm |
 | imports_check, mcp_server, external_trust | test_mdllm, test_membrane, test_repository_view, test_external_trust |
-| sync, publish, git_transport | test_estate_sync, test_publish, test_residual_totality |
+| sync, publish, public_tests, git_transport | test_estate_sync, test_publish, test_public_tests_gate, test_residual_totality |
 | coherence, indexes, kernel_gen | test_coherence_repository_view, test_template_sources, test_phase1_4_integration_audit, test_mdllm |
 | calc, yaml_loader | test_calc, test_strict_yaml, test_eval_integrity |
 | scaffold, repo, touchpoints | test_mdllm, test_template_instantiation, test_phase1_4_integration_audit, test_flow_probes |
