@@ -3,11 +3,11 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-22
-generated: 2026-12-22T00:45:00
-generated_from: HEAD@646985d
-coverage: 451
-framework_version: 3.60.0
+created: 2026-12-24
+generated: 2026-12-24T13:59:38
+generated_from: HEAD@488592bf
+coverage: 459
+framework_version: 3.61.0
 ---
 
 # Relationships Index — framework
@@ -613,15 +613,22 @@ framework_version: 3.60.0
 - cue-carrier --implements--> feels-automatic-is-persistence-of-the-question
 - cue-done-first-working-model-2026-12-18 --subject--> done-first-working-model
 - cue-estate-mechanics-guide-2026-12-19 --subject--> estate-mechanics-guide
+- cue-estate-mechanics-guide-2026-12-22 --subject--> estate-mechanics-guide
 - cue-first-hour-guide-2026-12-19 --subject--> first-hour-guide
+- cue-first-hour-guide-2026-12-22 --subject--> first-hour-guide
 - cue-framework-map-2026-12-19 --subject--> framework-map
 - cue-framework-map-2026-12-20 --subject--> framework-map
 - cue-framework-map-2026-12-21 --subject--> framework-map
 - cue-framework-map-2026-12-22 --subject--> framework-map
 - cue-framework-map-dispatch-inbox-2026-12-20 --subject--> framework-map
 - cue-glossary-2026-12-19 --subject--> glossary
+- cue-glossary-2026-12-22 --subject--> glossary
 - cue-llm-driven-systems-manifesto-2026-12-20 --subject--> llm-driven-systems-manifesto
+- cue-operator-guide-2026-12-22 --subject--> operator-guide
 - cue-orchestration-specification-2026-12-20 --subject--> orchestration-specification
+- cue-retrospective-specification-2026-12-22 --subject--> retrospective-specification
+- cue-the-substrate-is-how-a-field-grows-its-own-compiler-2026-12-22 --subject--> the-substrate-is-how-a-field-grows-its-own-compiler
+- cue-toolbox-2026-12-22 --subject--> toolbox
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality
@@ -1731,8 +1738,8 @@ framework_version: 3.60.0
 - the-harness-bound-path-is-the-least-tested-path --derived-from--> review-harness-guardrails-vs-the-floor-2026-12-01
 - the-harness-bound-path-is-the-least-tested-path --supports--> conformance-roadmap
 - the-learning-loop --implements--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- the-learning-loop --implements--> the-substrate-is-how-a-field-grows-its-own-compiler
 - the-learning-loop --implements--> the-loop-is-driven-from-session-start-2026-12-20
-- the-learning-loop --implements--> the-operator-rules-on-every-proposal-for-now-2026-12-22
 - the-learning-loop --implements--> checks-are-practical-by-default-2026-12-20
 - the-learning-loop --derived-from--> dispatcher-record-survey-2026-12-20
 - the-learning-loop --derived-from--> substrate-bottlenecks-2026-12-20
@@ -1839,6 +1846,14 @@ framework_version: 3.60.0
 - the-substrate-is-a-discipline-prosthesis --informs--> llm-driven-systems-manifesto
 - the-substrate-is-a-discipline-prosthesis --complements--> expertise-is-an-output-not-a-prerequisite
 - the-substrate-is-a-discipline-prosthesis --complements--> operating-is-programming
+- the-substrate-is-how-a-field-grows-its-own-compiler --extends--> expertise-is-an-output-not-a-prerequisite
+- the-substrate-is-how-a-field-grows-its-own-compiler --extends--> repeated-drift-promotes-a-fact-into-the-floor
+- the-substrate-is-how-a-field-grows-its-own-compiler --references--> judgement-checks-need-a-suppression-list-which-is-itself-drift
+- the-substrate-is-how-a-field-grows-its-own-compiler --supports--> coherence-is-a-maintained-rate-not-a-state
+- the-substrate-is-how-a-field-grows-its-own-compiler --extends--> workflows-emerge-from-use-2026-10-07
+- the-substrate-is-how-a-field-grows-its-own-compiler --complements--> conformance-not-determinism
+- the-substrate-is-how-a-field-grows-its-own-compiler --complements--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- the-substrate-is-how-a-field-grows-its-own-compiler --complements--> operating-is-programming
 - the-substrate-picks-no-surface-2026-11-10 --informs--> interface-specification
 - the-substrate-picks-no-surface-2026-11-10 --informs--> operator-guide
 - the-substrate-picks-no-surface-2026-11-10 --references--> harness-native-onramp-supersedes-desktop

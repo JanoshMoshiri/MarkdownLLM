@@ -7,10 +7,10 @@ working days. This job reads each repository in scope: the commits, the
 operator's own messages from the session transcripts (lookback.py's readers),
 the insights already written, and the newest look-back's proposed verdicts.
 One headless session per repository returns at most three proposals as JSON
-in its reply. It is given file reading, `git log` and `git show`, and is
-denied the edit tools and git's own `--output`, so an uncommitted repository
-can still be read, and nothing it says enters the record: proposals.py holds
-them until the operator rules.
+in its reply. It runs under the look-back's own launch contract (read and
+search files, no shell, no connector), so an uncommitted repository can still
+be read, and nothing it says enters the record: proposals.py holds them until
+the operator rules.
 
 The check of the reply is code. A reference must resolve to a commit, a
 session in this launch or an insight file, and its date is read there; what
@@ -44,7 +44,6 @@ MAX_PROPOSALS = 3
 MAX_WAITING = 5
 MAX_VERDICTS = 80
 MESSAGES_PER_SESSION = 40        # a conclusion comes late in a session; the look-back reads ten
-TOOLS = ("Read", "Glob", "Grep", "Bash(git log:*)", "Bash(git show:*)")
 _SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,90}$")
 
@@ -97,9 +96,9 @@ def compose(repo: Path, rel_repo: str, since: dt.date, today: dt.date, commits, 
         "- **None is a good answer.** The operator reads each one and is asked about it in "
         "person. A summary of the work, a restatement of a decision already recorded, "
         "praise, or something already fixed is not a proposal.",
-        "- Look for the earlier occasions too: `git log --grep`, `git log -S`, the files. "
-        "Something seen on one day only is kept but not asked until it is seen again, so "
-        "cite every separate day you can stand behind, and no day you cannot.",
+        "- Look for the earlier occasions too, in the commits below and in the files (you "
+        "have no shell). Something seen on one day only is kept but not asked until it is "
+        "seen again, so cite every separate day you can stand behind, and no day you cannot.",
         "- If a proposal listed under *Already proposed* came up again and is waiting, return "
         "it under the same id with only the new evidence. If it was ruled on, leave it "
         "alone, reworded or not.",
@@ -199,9 +198,10 @@ def _resolve(repo: Path, ref: str, sessions: list[dict], insights: dict) -> tupl
 
 
 def accept(repo: Path, rel_repo: str, raw: list[dict], sessions: list[dict], insights: dict,
-           known: list, store: Path, model: str | None, today: dt.date) -> tuple[list, list[str]]:
+           known: list, store: Path, model: str | None, today: dt.date,
+           record: str = "") -> tuple[list, list[str]]:
     """File what passes. (proposals filed or strengthened, refusals)."""
-    spoken = "\n".join(m for s in sessions for m in s["messages"])
+    spoken = "\n".join(m for s in sessions for m in s.get("full") or s["messages"])
     done, refused = [], []
     byid = {p.id: p for p in known}
     for item in raw:
@@ -222,7 +222,8 @@ def accept(repo: Path, rel_repo: str, raw: list[dict], sessions: list[dict], ins
                 or item.get("destination") not in proposals.DESTINATIONS:
             refused.append(f"`{pid}`: no pain, suggestion or known destination")
             continue
-        if lookback.verbatim_spans("\n".join(texts + [str(e.get("what")) for e in cites]), spoken):
+        if lookback.verbatim_spans("\n".join(texts + [str(e.get("what")) for e in cites]),
+                                   spoken, record):
             refused.append(f"`{pid}`: copies the operator's messages")
             continue
         evidence = {}
@@ -272,7 +273,8 @@ def run_one(estate_root: Path, repo: Path, *, harness: str, model: str | None,
             launcher=None) -> dict:
     rel = jobs._rel(estate_root, repo)
     floor = today - dt.timedelta(days=FIRST_WINDOW_DAYS)
-    since = max(jobs.last_run(jobs.read_marker(estate_root, _marker(rel))) or floor, floor)
+    since = max(jobs._day(jobs.read_marker(estate_root, _marker(rel)), "last_run", today)
+                or floor, floor)
     store = proposals.store_dir(estate_root)
     known = [p for p in proposals.load(dispatch_dir(estate_root))[0] if p.repo == rel]
     info: dict = {"repo": rel, "since": since.isoformat()}
@@ -299,8 +301,8 @@ def run_one(estate_root: Path, repo: Path, *, harness: str, model: str | None,
     if dry_run:
         return {**info, "state": "dry-run"}
 
-    before = jobs._git(repo, "status", "--porcelain").stdout
-    cmd = jobs.harness_command(harness, model, repo, tools=TOOLS, read_only=True)
+    before = jobs.snapshot(repo)
+    cmd = jobs.harness_command(harness, model, repo)
     code, out, err = (launcher or jobs.launch)(cmd, payload, repo, timeout_minutes * 60, harness)
     log = Path(f"{base}.log")
     log.write_text(f"launch: {' '.join(cmd)}  < {payload_path}\nexit: {code}\n--- stdout\n{out}\n"
@@ -318,11 +320,15 @@ def run_one(estate_root: Path, repo: Path, *, harness: str, model: str | None,
         problem = f"the session exited {code}"
     elif raw is None:
         problem = "the reply carried no proposals object"
+    acts, changes = jobs.what_moved(before, jobs.snapshot(repo))
+    if acts and not problem:
+        problem = f"the session did what it may not: {acts[0]}"
     filed, refused = ([], []) if problem else accept(
-        repo, rel, raw, sessions, insights, known, store, used_model or model, today)
-    if jobs._git(repo, "status", "--porcelain").stdout != before:
-        refused.append("the working tree changed while it ran (its session is denied every "
-                       "tool that writes; another session may be live there)")
+        repo, rel, raw, sessions, insights, known, store, used_model or model, today,
+        record="\n".join(c[3] for c in commits))
+    if changes:   # nothing is written to the tree, so another session's work does not void it
+        refused.append("the repository changed while it ran (another session may be live "
+                       "there): " + "; ".join(changes[:2]))
     for r in jobs._waiting_for(estate_root, JOB, rel):
         ack(estate_root, r.name)       # today's outcome replaces an earlier failure
     if problem:
@@ -349,19 +355,28 @@ def run_captures(estate_root: Path, scope: list[str] | None, *, harness: str = j
     estate_root = Path(estate_root).resolve()
     forced = {jobs._rel(estate_root, estate_root / f) for f in force or []}
     queue = []
-    for repo in [estate_root] + jobs.scope_repos(estate_root, scope):
+    repos, unread = jobs.scope_repos(estate_root, scope)
+    done: list[dict] = [{"repo": raw, "state": "failed", "problem": why, "usage": {},
+                         "filed": [], "refused": []} for raw, why in unread]
+    for repo in [estate_root] + [r for r in repos if r != estate_root]:
         rel = jobs._rel(estate_root, repo)
-        last = jobs.last_run(jobs.read_marker(estate_root, _marker(rel)))
+        last = jobs._day(jobs.read_marker(estate_root, _marker(rel)), "last_run", today)
         if rel in forced or last is None or (today - last).days >= INTERVAL_DAYS:
             queue.append((last or dt.date.min, rel, repo))
-    done: list[dict] = []
+    launched = 0
     for _, rel, repo in sorted(queue):
-        if sum(r["state"] in ("ok", "failed", "dry-run") for r in done) >= max_runs:
+        if launched >= max_runs:
             done.append({"repo": rel, "state": "deferred"})
             continue
-        done.append(run_one(estate_root, repo, harness=harness, model=model, dry_run=dry_run,
-                            timeout_minutes=timeout_minutes, today=today,
-                            transcripts_base=transcripts_base, launcher=launcher))
+        try:
+            info = run_one(estate_root, repo, harness=harness, model=model, dry_run=dry_run,
+                           timeout_minutes=timeout_minutes, today=today,
+                           transcripts_base=transcripts_base, launcher=launcher)
+        except Exception as exc:     # one unreadable repository never stops the others
+            info = {"repo": rel, "state": "failed", "problem": jobs._why(exc), "usage": {},
+                    "filed": [], "refused": []}
+        launched += info["state"] in ("ok", "failed", "dry-run")
+        done.append(info)
     return done
 
 

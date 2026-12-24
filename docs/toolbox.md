@@ -2,7 +2,7 @@
 id: toolbox
 type: guide
 status: draft
-version: 1.1
+version: 1.2
 created: 2026-12-05
 tags: [toolbox, cli, reference, hooks, adapters, operator]
 linked_things:
@@ -110,12 +110,12 @@ line, or a line for a subcommand that no longer exists, is a coherence Error.
 - **`calc`** — Ingesting a statement or preparing a return: the tool does every sum over the `computed:` derivations a thing declares — a body table, a frontmatter list, a field across selected things — and `validate` re-checks the same blocks at every commit. Exit 1 on disagreement; `--expr` for an ad-hoc pivot. Grammar: `docs/calculation-reference.md`.
 - **`candidates`** — When a pre-commit cue line surprises you: which staged things are reconciliation-cue candidates, and why.
 - **`cascade`** — After completing a thing with dependants: "what did I just unblock?"
-- **`changelog`** — Framework release prep: drafts the entry from the commit stream since a ref; you set the version and write the one-paragraph summary.
+- **`changelog`** — Framework release prep: drafts the entry from the commit stream since a ref; you set the version, write the one-paragraph summary, and add the `### Walked set` the floor asks of every release (`git-workflow.md` → The Release Walk).
 - **`cloud`** — When Codex Cloud selects one GitHub repository but the task needs a framework and several workspace or code repositories. Configure and check the versioned bootstrap, prepare the host checkout, probe each remote, emit a selected workspace's contract and inspect per-repo state. See [Codex Cloud setup](../adapters/codex-cloud.md).
 - **`coherence`** — After adding or removing a spec, or on suspected drift between a generated surface and its source. Corpus-general (generated artifacts, a workspace's managed blocks, stale `stable` labels, dead vocabulary); the framework-only checks — this page's blocks among them — switch on at a `.markdownllm` root. Runs in the pre-commit hook, so you rarely type it.
 - **`cues`** — To see every open cue in full, when the digest's *Reconciliation cues* line is long, or before a retrospective (it is scan 4's work list). `--staged` is the commit gate, and `--staged --raise` writes the cue it asks for; you rarely type it — when it refuses an agent's commit, the agent walks the dependants of what it changed, revises what no longer holds, and asks you through the harness's own prompt only for a touchpoint it may not settle. Most walks never reach you.
 - **`dispatch-inbox`** — Rarely: session start already shows what the last unattended run left you — results a background job wrote for you, the newest scheduled check's fired lines, a launch that did not return, the newest digest's seat items. Type it to see the whole list when that section points past its cap, and `--ack <name>` once you have handled a result, so it stops being shown. A background job writes its result with `write_result()` in `tools/markdownllm/dispatch_inbox.py`, whose docstring is the file format.
-- **`dispatch-jobs`** — Almost never: the scheduled tick runs it, `--preflight` before its launch and `--lookback` after. Type `mdllm dispatch-jobs . --lookback --dry-run --scope <repo>` to see what a look-back would read (its launch text is saved, nothing is launched), or `--force <repo>` to run one before its fortnight is up. The look-back writes a draft retrospective with a proposed verdict on every open insight and past promotion; you rule on them in chat, and nothing is applied until you do.
+- **`dispatch-jobs`** — Almost never: the scheduled tick runs it, `--preflight` before its launch and `--lookback` after. Type `mdllm dispatch-jobs . --lookback --dry-run --scope <repo>` to see what a look-back would read (its launch text is saved, nothing is launched), or `--force <repo>` to run one before its fortnight is up. The session it launches can read the repository's files and nothing else. The look-back writes a draft retrospective with a proposed verdict on every open insight and past promotion; you rule on them in chat, and nothing is applied until you do.
 - **`dispatch-payload`** — Only when hand-checking what a scheduled tick will hand a session, or composing the one-line command a host's job entry runs. It refuses to compose a launch with no stop condition. Registering the job stays your act — it is permission-bearing.
 - **`docs`** — Framework maintenance after a CLI, hook or spec change: regenerates the derived blocks in `docs/` — this table, the commit legs and the adapters below, the operator guide's plan statuses, the README's adapter rows, and the map's edge list. You edit the authored lines (these bullets, the map's drawings); the blocks you never touch. `--check` is what the hook runs.
 - **`doctor`** — New machine, new harness, after a refresh, or "is the floor actually on here?" With `--harness`, support, configuration, currency, trust, runtime and real-event execution are reported as independent facts — a runnable command never counts as an executed lifecycle event.
@@ -269,7 +269,9 @@ a gate that cannot run denies the commit rather than passing it. The gate is
 still best-effort: Antigravity lets a call through when a hook times out, and
 the git pre-commit hook asks the same question behind it. A question only you
 can settle comes to you in Antigravity's own way of asking, or in chat. The skills
-are read from `.agents/skills/`. Probe evidence:
+are read from `.agents/skills/`. Evidence:
+[CLI session](../evidence/antigravity-adapter-live-session-2026-12-20.md),
+[desktop session](../evidence/antigravity-adapter-desktop-session-2026-12-21.md),
 [hook probes](../evidence/antigravity-cli-hook-probes-2026-12-18.md).
 
 Claude Code's core framework path remains proven in use. Its current projection

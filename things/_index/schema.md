@@ -3,28 +3,28 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-22
-generated: 2026-12-22T00:44:50
-generated_from: HEAD@646985d
-coverage: 451
-framework_version: 3.60.0
+created: 2026-12-24
+generated: 2026-12-24T13:59:38
+generated_from: HEAD@488592bf
+coverage: 459
+framework_version: 3.61.0
 ---
 
 # Schema Registry — framework
 
 | field | things using it |
 |---|---|
-| id | 451 |
-| type | 451 |
-| status | 451 |
-| created | 451 |
-| linked_things | 429 |
-| version | 387 |
-| tags | 357 |
-| origin | 261 |
-| session | 235 |
-| confidence | 226 |
-| source | 153 |
+| id | 459 |
+| type | 459 |
+| status | 459 |
+| created | 459 |
+| linked_things | 430 |
+| version | 395 |
+| tags | 365 |
+| origin | 262 |
+| session | 236 |
+| confidence | 227 |
+| source | 154 |
 | informed_by | 78 |
 | disposition | 73 |
 | disposition_reason | 73 |
@@ -34,11 +34,11 @@ framework_version: 3.60.0
 | settles_when | 43 |
 | promoted_to | 37 |
 | authorship | 29 |
-| subject | 13 |
-| raised_at | 13 |
-| raised_by | 13 |
-| verdict | 13 |
-| verdict_reason | 13 |
+| subject | 20 |
+| raised_at | 20 |
+| raised_by | 20 |
+| verdict | 20 |
+| verdict_reason | 20 |
 | completed | 6 |
 | period_start | 6 |
 | period_end | 6 |

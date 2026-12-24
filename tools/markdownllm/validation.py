@@ -349,6 +349,11 @@ def validate_level2(corpus: Corpus) -> list[Finding]:
         meta = t.meta
         if str(meta.get("type")) in ("continuity-brief", "index", "prompt"):
             continue
+        # A draft retrospective waits for the operator's ruling; the links
+        # come with completing it. The scheduled look-back leaves one each
+        # fortnight, and none of them is a loose end.
+        if str(meta.get("type")) == "retrospective" and str(meta.get("status")) == "draft":
+            continue
         has_rel = any(meta.get(field) for field in structural_field_names())
         if not has_rel and t.id not in referenced:
             f.append(Finding(SEV_INFO, t.id or t.path.name,
@@ -1268,6 +1273,7 @@ def retrospective_findings(root: Path, corpus: Corpus,
         if not recent or not recent.isdigit() or int(recent) == 0:
             return []
     newest: dt.date | None = None
+    drafts = 0
     for t in corpus.things:
         if str(t.meta.get("type")) != "retrospective":
             continue
@@ -1276,6 +1282,7 @@ def retrospective_findings(root: Path, corpus: Corpus,
         # act (retrospective.md). Counting it would quiet this late net while
         # nobody had ruled on anything.
         if str(t.meta.get("status")) == "draft":
+            drafts += 1
             continue
         for fld in ("period_end", "created"):
             v = t.meta.get(fld)
@@ -1288,8 +1295,10 @@ def retrospective_findings(root: Path, corpus: Corpus,
                 break
     if newest is None:
         return [Finding(SEV_INFO, "retrospective-cadence",
-                f"no retrospective has ever been written — the domain has been "
-                f"active {(today - born).days} days (retrospective.md: monthly, "
+                (f"no retrospective has ever been completed ({drafts} draft(s) "
+                 f"wait for the operator)" if drafts else
+                 "no retrospective has ever been written")
+                + f" — the domain has been active {(today - born).days} days (retrospective.md: monthly, "
                 f"or after a significant milestone)")]
     if (today - newest).days > 60:
         return [Finding(SEV_INFO, "retrospective-cadence",

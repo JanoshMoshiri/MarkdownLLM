@@ -10,12 +10,12 @@ linked_things:
   - id: a-promise-holds-only-where-an-independent-check-sees-its-behaviour
     relation: implements
     notes: "The principle every stage and every gate must meet: a mechanism, observing behaviour, with a check whose errors are not the author's, grounded in outcomes, out of the author's reach."
+  - id: the-substrate-is-how-a-field-grows-its-own-compiler
+    relation: implements
+    notes: "The vision the loop serves, confirmed by the operator 2026-12-22: a lesson climbs from a correction to a check and the words it replaces are deleted. The correction read below is its first evidence."
   - id: the-loop-is-driven-from-session-start-2026-12-20
     relation: implements
     notes: "The ruling the build order rests on: session start is the trigger and the delivery point; a due look-back runs unbidden beside the session; transcripts may be read."
-  - id: the-operator-rules-on-every-proposal-for-now-2026-12-22
-    relation: implements
-    notes: "The agent proposes and the operator rules on every one, until the score by model supports automating."
   - id: checks-are-practical-by-default-2026-12-20
     relation: implements
     notes: "Trust by default, strict mode a choice, a check sized to the change, a plain bug fixed as a bug."
@@ -202,59 +202,91 @@ run caught it (`01a1ce8`).
   before": items flagged as proposals, and retrospectives to run, that never
   get run. So the end state is a loop that closes itself, with the operator
   ruling only what it may not settle; see Open Questions.*
-  *Built 2026-12-21 on a branch (`be2cb4c` and after), not yet on `main`:
-  `mdllm dispatch-jobs --lookback`, called by the tick after its launch.
-  The marker lives under the tick clone's local dispatch directory; the
-  session may write one file, and the run checks it (draft status, a
-  verdict on every item, nothing else changed, nothing copied from a
-  transcript) before committing it through the repository's hooks. One live
-  session ran on a throwaway clone of this repository: 159 items (36
-  promotions), 387 commits and 13 transcripts read, every item given a
-  verdict (64 right, 7 a little off, 88 untested, none wrong), about six
-  minutes, $1.93 at list price (28k output, 135k new input, 1.4M cached
-  input tokens). Its first commit was refused by an index the retry did not
-  stage; fixed, and the same draft then landed and showed at session start.
-  Not yet seen: the scheduled task running it, and the operator ruling. The
-  verdicts lean on commit subjects; the session said so itself. The
-  "untested" verdict is an addition to right / a little off / wrong: most
-  items meet nothing in a fortnight, and a forced verdict would be faked.
-  The two questions: every run from 2026-11-06 ended in an error because
-  the tick died on the harness's first line of stderr (`0e31b81`, on `main`
-  since 2026-12-21 11:51; that morning's launch, which wrote nothing after
-  its launch line, ran the old script). Sign-in failed on 22 of 79 launches,
-  in four unbroken runs of days, every one "OAuth session expired and could
-  not be refreshed", each ended only by someone signing in on the machine.
-  The look-back now warns five days before the harness's sign-in expires; a
-  sign-in that does not expire is the operator's call.*
 - [ ] **4. Capture without session end.** The same run picks up the
   conclusions of sessions that never ran session end, from commits and
   transcripts, as candidate insights for the operator to keep or drop.
-  *Ruled 2026-12-22: the agent proposes and the operator is asked about every
-  one at session start (`the-operator-rules-on-every-proposal-for-now-2026-12-22`).
-  Built the same day on a branch, not yet on `main`: `mdllm proposals`,
-  specified in `session-memory.md` → Capture Without Session End. Candidates
-  wait in the clone's local dispatch folder, not in the tree: they are unruled,
-  drawn partly from private transcripts, and would otherwise need a new record
-  type. The cost is that they and the score live on one machine. Every 7 days
-  per repository, not 14: something must have come up on two separate days to
-  be asked, and a fortnight's gap would leave most of the trial week with no
-  question. One real run on a throwaway clone of this repository read 300
-  commits and 6 transcripts over 30 days and proposed two changes, both with
-  citations that hold when read: about three and a half minutes, $1.21 at list
-  price (5k output, 125k new input, 534k cached input tokens). Six repositories
-  at that rate would be about $7 a week; that run read a month, so it is
-  expected to be high. Nothing is launched where nothing happened or five
-  proposals already wait. One live session on that clone, given an
-  unrelated question, answered it first and then put the proposal in plain
-  chat. That is one trial, with no choice prompt available to it. Not yet
-  seen: the scheduled task running it, the native choice prompt, a proposal drawn from look-back verdicts by a
-  real model (no look-back draft is committed here yet), and a ruling.*
 - [ ] **5. Launch from session start.** For a machine with no scheduled
   task. Untested on every harness: the hook is synchronous and also fires on
   clear and on compaction, so it is probed per harness before it is
   promised. Same job, same return path, a different launcher.
 - [ ] **6. Use it.** A few weeks. Then the loop looks back at itself: what it
   produced, and what it cost in tokens and in the operator's attention.
+
+## The Correction Read (done 2026-12-22)
+
+Asked for by the operator. It built nothing and changed nothing in the
+workspace it read. It is the first evidence for
+`the-substrate-is-how-a-field-grows-its-own-compiler`: how much of a field's
+work, outside software, reduces to checks.
+
+- [x] Read the eight recorded runs of the document-authoring workflow in the
+  operator's quality workspace: the run records, the commits, and the
+  sessions' transcripts.
+- [x] List every correction the operator made: what was wrong, at which
+  stage, in which run.
+- [x] Mark which came up more than once, and which of those could be a check
+  without a list of exceptions.
+- [x] Bring the operator the list in plain words, with the share that
+  repeated, the share that could be a check, and what could not be seen.
+  *The list itself, with the quotes, went to the operator in chat; this
+  repository is public and carries only the counts.*
+
+**The premise was wrong in two ways.** The workflow has had 32 runs, not
+eight (24 were archived), and the eight are two jobs: one run in August, and
+seven written together in October. Two jobs cannot show much repetition.
+
+**In the eight runs: seven corrections, in three messages.** None clearly
+repeats from one job to the other. One could be checked in full, two in part,
+four are judgement. All seven were about what the document should be, which
+is settled before writing starts. None was about anything the workflow's own
+checks cover.
+
+**In the same workspace's other document work, August to October: 15 more,
+22 in all.**
+
+| | In full | In part | Judgement |
+|---|---|---|---|
+| Could be a check: the eight runs (7) | 1 | 2 | 4 |
+| Could be a check: the other work (15) | 5 | 4 | 6 |
+| Could be a check: all 22 | 6 | 6 | 10 |
+| Of the 9 that repeat as the same lesson | 3 | 4 | 2 |
+
+The nine fall into three kinds, three times each: the house template not used
+as the base, the company's own written procedure not followed, and a document
+disagreeing with itself or with the register.
+
+**What the read found that it was not looking for:**
+
+- **Agents already turn corrections into checks, and the checks are thrown
+  away.** Two corrections made early on 3 September were exact tests in a
+  script by that evening. The same test against the house template was written
+  again in three separate jobs in 18 days. In all, 66 scripts containing
+  tests sit in 20 job folders on one machine; the workspace has never held
+  one. A correction made by hand on 19 September was something a script of
+  3 September already tested for (in another file format, so it could not
+  simply have been re-run).
+- **A lesson written down is not a lesson acted on.** The August run's lesson
+  was recorded as an unticked box the same day. It is still unticked after
+  118 days, and the workflow never received it.
+- **Once is too soon.** A layout rule from October became a test the same
+  night; the next day's work needed the opposite.
+- **The repeats do not look alike.** No two used the same words. Seeing that
+  they are one lesson was itself judgement, so counting matches will not find
+  them.
+
+**How far to trust it.** Small numbers from one workspace and one operator.
+The author chose which 15 to add. Two of those were noticed by a colleague,
+not the operator. The sort was made by a second reader who saw only the list
+and not the conclusions, but it is the same kind of model
+(`execution-independence-is-not-judgement-independence`). The second October
+pack has had no reply in 59 days, so whether its corrections landed is
+unknown.
+
+**What it says about stage 4,** for the operator to rule: a lesson should
+climb into a check where the thing to compare against is already written down,
+and stay as words where it is not. The missing piece is not a way to write
+checks. It is somewhere in a workspace to keep one, and a workflow stage that
+runs it.
 
 ## Predictions, to Be Checked at Step 6
 
@@ -314,12 +346,7 @@ is in the survey and in v0.4
 
 ## Open Questions
 
-- **How the loop closes itself.** *Ruled for now, 2026-12-22: the operator
-  decides every proposal, asked at session start, "and then after a week or so
-  I can decide to automate it completely"
-  (`the-operator-rules-on-every-proposal-for-now-2026-12-22`). The evidence for
-  that later ruling is `mdllm proposals --tally`. A week yields few rulings at
-  one question a session, so read the count beside the split.* The pilot waits on the operator's ruling
+- **How the loop closes itself.** The pilot waits on the operator's ruling
   by design; the end state cannot, or it becomes one more list nobody
   works. What may the look-back settle alone (a verdict of "right" on an
   insight the record bears out, a hold whose reason has expired), and what
@@ -327,7 +354,11 @@ is in the survey and in v0.4
 - **What a "job" is.** Workspaces record work differently; the look-back
   needs a plain way to find what was attempted and what got done.
 - **Where transcripts live on each harness,** and what a reader may carry
-  from one into a repository that is public.
+  from one into a repository that is public. *Codex, found 2026-12-22: older
+  sessions are compressed (`~/.codex/sessions/**/*.jsonl.zst`), and every
+  message is also in a local database (`~/.codex/thread_history_1.sqlite`).
+  A search of ordinary files wrongly concludes nothing survives. Claude Code
+  held only the last ten days for the same workspace.*
 - **Three evidence files on desktop and cloud sessions** were not read by
   the dispatcher survey; what is said about those surfaces is thin.
 

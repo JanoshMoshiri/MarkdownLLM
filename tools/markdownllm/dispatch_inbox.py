@@ -557,7 +557,7 @@ def result_is_for(domain: Path, d: Path, r: Result) -> bool:
     base = holder if holder is not None else Path(domain)
     try:
         return (base / r.repo).resolve() == Path(domain).resolve()
-    except OSError:
+    except (OSError, ValueError):   # ValueError: a path no system accepts
         return False
 
 

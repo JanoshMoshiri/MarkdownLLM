@@ -5,8 +5,10 @@ description: >-
   looks like plus a runnable test), get the person's yes to that test, build,
   and prove it by running the test. Use when someone wants work run with an
   agreed test of done, says "done file" or "run this as a done flow", or wants a
-  big multi-part piece planned and agreed in one go. Not for quick tasks that
-  finish in one sitting.
+  big multi-part piece planned and agreed in one go. The agent may also choose
+  it, saying so, when the work runs past one sitting, splits into parts, or
+  needs a finish line that cannot quietly move. Optional: the person can
+  decline it. Not for quick tasks that finish in one sitting.
 id: done-flow
 type: skill
 status: draft
