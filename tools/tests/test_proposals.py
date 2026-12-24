@@ -2,7 +2,10 @@
 (capture.py, proposals.py; the-learning-loop step 4): the scheduled run files
 proposals whose figures come from dated evidence, an attended session start
 carries one question until it is ruled, each ruling has its effect and is
-scored by model, and an unattended session is asked nothing.
+scored by model, and an unattended session is asked nothing. A lesson goes as
+high as it can and the words it replaces are deleted: a proposal says why it
+is not higher, its quotes are checked against the committed file, and it is
+made only when a commit names it and those words are gone.
 
 Temporary repositories and a stand-in harness only; nothing is launched.
 
@@ -87,6 +90,7 @@ def _harness(*items, seen=None, code=0):
 def _item(pid, refs, **kw):
     return {"id": pid, "insight": None, "pain": f"The pain called {pid}",
             "suggestion": "Say so in the skill", "destination": "skill", "place": "skills/board",
+            "why_not_higher": "Nothing written down to compare against", "replaces": [],
             "evidence": [{"ref": r, "what": "it happened"} for r in refs], **kw}
 
 
@@ -129,7 +133,8 @@ def test_figures_come_from_dated_evidence_and_nothing_enters_the_tree(estate, tm
     assert len(p.evidence) == 4 and p.data["model"] == MODEL
     assert _git(root, "status", "--porcelain") == ""
     cmd, payload, _ = seen[0]
-    assert "Write" not in cmd[:cmd.index("--disallowedTools")]
+    # the look-back's launch: these tools are all the session has, and no settings widen it
+    assert cmd[cmd.index("--tools") + 1] == "Read,Glob,Grep" and "--restricted" in cmd
     assert SPOKEN in payload and "wide-tables-do-not-travel" in payload
 
 
@@ -238,8 +243,10 @@ def test_each_ruling_has_its_effect_and_is_scored(estate, tmp_path, monkeypatch)
     assert "`putoff`" in "\n".join(pr.session_lines(root))
     res = _run(root, tmp_path, items[3], _item("dropped-renamed", days[6:8]))[0]
     assert res["filed"] == [] and len(res["refused"]) == 2
-    [_, row] = pr.tally_lines(pr.load(di.dispatch_dir(root))[0])
+    [_, row, landed, gone] = pr.tally_lines(pr.load(di.dispatch_dir(root))[0])
     assert row == f"- {MODEL}: 3 ruled — agreed 1, changed 1, dropped 1; put off 1 time(s)"
+    assert landed == ("Where the agreed ones landed: design 0, check 0, words 1, fix 0, watch 0; "
+                      "1 not made yet.") and gone == "Words deleted: 0."
     r = _stored(root)["altered"].rulings[0]
     assert (r["words"], r["on"], r["model"]) == ("only for tables", "2026-12-20", MODEL)
 
@@ -276,3 +283,189 @@ def test_an_unreadable_file_is_named_and_never_stops_a_session_start(estate):
     d.mkdir(parents=True)
     (d / "bad.json").write_text("{", encoding="utf-8")
     assert "could not read `bad.json`" in _start(root)
+
+
+RULE = "Always look at the page on a phone before saying it is finished."
+
+
+def _rule_file(root, text=RULE):
+    """The rule as committed, wrapped over two lines, among other words."""
+    (root / "AGENTS.md").write_text(
+        "---\nid: a\ntype: agent\n---\n\n# A\n\nBe brief. Be brief.\n"
+        + text.replace("before ", "before\n  ") + "\nThe end.\n", encoding="utf-8")
+    return _commit(root, "rule.txt", "2026-12-01", "agents: the phone rule")
+
+
+def test_a_proposal_below_design_says_why_it_is_not_higher(estate, tmp_path):
+    root, _ = estate
+    a = _commit(root, "a", "2026-12-01", "one")
+    for low in ("check", "skill", "agents", "spec"):
+        res = _run(root, tmp_path, _item(f"low-{low}", [a], destination=low, why_not_higher=" "))[0]
+        assert res["filed"] == [] and "cannot go higher" in res["refused"][0], low
+    for free in ("design", "fix", "watch"):
+        res = _run(root, tmp_path, _item(f"free-{free}", [a], destination=free,
+                                         why_not_higher=None))[0]
+        assert res["filed"] == [f"free-{free}"], free
+    assert list(pr.DESTINATIONS)[:5] == ["design", "check", "skill", "agents", "spec"]
+
+
+def test_the_words_that_go_are_checked_and_counted_for_the_operator(estate, tmp_path):
+    root, _ = estate
+    a, b = _rule_file(root), _commit(root, "b", "2026-12-05", "two")
+    (root / "loose.md").write_text("not committed anywhere\n", encoding="utf-8")
+    words = [{"path": "AGENTS.md", "quote": RULE},                      # wrapped in the file
+             {"path": "AGENTS.md", "quote": "Never said here."},
+             {"path": "AGENTS.md", "quote": "Be brief."},                # there twice
+             {"path": "loose.md", "quote": "not committed anywhere"},
+             {"path": "../outside.md", "quote": "x"}, {"path": "AGENTS.md"}, "nonsense"]
+    res = _run(root, tmp_path, _item("phone-check", [a, b], destination="check", replaces=words,
+                                     place="checks/phone-check"))[0]
+    assert res["filed"] == ["phone-check"] and len(res["refused"]) == 6
+    assert "loose.md" in " ".join(res["refused"])
+    p = _stored(root)["phone-check"]
+    assert p.replaces == [{"path": "AGENTS.md", "quote": RULE}]
+    asked = "\n".join(pr.session_lines(root))
+    assert "a check that refuses it" in asked and "13 words go from `AGENTS.md`" in asked
+    for field in ("why_not_higher", "replaces", "destination"):
+        assert field not in asked
+    (root / "loose.md").unlink()
+    _run(root, tmp_path, _item("phone-form", [a, b], destination="design", replaces=words[1:2]))
+    assert "no words to delete" in pr.question(_stored(root)["phone-form"])
+
+
+def test_made_means_a_commit_names_it_and_the_words_are_gone(estate, tmp_path):
+    root, _ = estate
+    a, b = _rule_file(root), _commit(root, "b", "2026-12-05", "two")
+    _run(root, tmp_path, _item("phone-check", [a, b], destination="check",
+                               replaces=[{"path": "AGENTS.md", "quote": RULE}]))
+    assert pr.rule(root, "phone-check", "do-it", "yes")[0]
+    _commit(root, "other", None, "check: phone-check-two, another lesson")
+    assert "not made yet" in "\n".join(pr.session_lines(root))     # a longer name is not this one
+    _commit(root, "check", None, "check: phone-check")
+    said = "agreed and made, but the words it replaces are still in `AGENTS.md`"
+    text = "\n".join(pr.session_lines(root))
+    assert said in text and "`phone-check`" in text and "not made yet" not in text
+    report = "\n".join(pr.report_lines(root))
+    assert said in report and RULE in report
+    assert "check 0, words 0, fix 0, watch 0; 1 not made yet." in report
+    assert "Words deleted: 0." in report
+
+    (root / "AGENTS.md").write_text("---\nid: a\ntype: agent\n---\n\n# A\n", encoding="utf-8")
+    assert said in "\n".join(pr.session_lines(root))               # deleted, not committed
+    _commit(root, "gone", None, "agents: the rule is held now")
+    assert pr.session_lines(root) == []
+    tally = pr.tally_lines(pr.load(di.dispatch_dir(root))[0])
+    assert tally[-2:] == ["Where the agreed ones landed: design 0, check 1, words 0, fix 0, "
+                          "watch 0.", "Words deleted: 13."]
+
+
+def test_a_change_the_operator_altered_is_not_held_open_by_words_they_kept(estate, tmp_path):
+    root, _ = estate
+    a, b = _rule_file(root), _commit(root, "b", "2026-12-05", "two")
+    _run(root, tmp_path, _item("phone-check", [a, b], destination="check",
+                               replaces=[{"path": "AGENTS.md", "quote": RULE}]))
+    ok, said = pr.rule(root, "phone-check", "change-it", "yes, but keep the sentence")
+    assert ok and "except any the operator kept" in said
+    _commit(root, "check", None, "check: phone-check")
+    assert pr.session_lines(root) == []
+    assert "the words first named still stand in `AGENTS.md`" in "\n".join(pr.report_lines(root))
+
+
+def test_the_next_step_is_printed_by_where_it_lands(estate, tmp_path):
+    root, _ = estate
+    a, b = _rule_file(root), _commit(root, "b", "2026-12-05", "two")
+    words = [{"path": "AGENTS.md", "quote": RULE}]
+    _run(root, tmp_path, _item("as-design", [a, b], destination="design", replaces=words),
+         _item("as-check", [a, b], destination="check", replaces=words),
+         _item("as-fix", [a, b], destination="fix"))
+    said = {n: pr.rule(root, n, "do-it", "yes")[1] for n in ("as-design", "as-check", "as-fix")}
+    for part in ("checks/as-check/", "check.py", "bad/<case>/", "good/<case>/", "hard_hooks",
+                 "run: checks/as-check", "mdllm checks . --prove"):
+        assert part in said["as-check"] and part not in said["as-design"], part
+    assert "leave a test" in said["as-design"]
+    for n in ("as-design", "as-check"):
+        assert f"`AGENTS.md`: \"{RULE}\"" in said[n] and "`promoted_to`" in said[n]
+        assert "what should change" in said[n]
+    assert "promoted" not in said["as-fix"]
+    assert all(f"Name `{n}` in the commit" in t for n, t in said.items())
+
+
+def test_the_launch_starts_from_corrections_and_names_what_it_left_out(estate, tmp_path,
+                                                                     monkeypatch):
+    root, _ = estate
+    _rule_file(root)
+    skill = root / "skills" / "board" / "SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text("---\nname: board\ndescription: Use when the board is stale.\n---\n\n# B\n",
+                     encoding="utf-8")
+    _commit(root, "s", "2026-12-02", "skill: board")
+    seen = []
+    res = _run(root, tmp_path, seen=seen)[0]
+    text = seen[0][1]
+    assert res["dropped"] == [] and "Left out below" not in text
+    assert "The end." in text and "`skills/board/SKILL.md`: Use when the board is stale." in text
+    order = ["had to say on more than one day", "already written that they had to say again",
+             "what an agent concluded", "- `design`:", "- `check`:", "- Then words:",
+             "list of exceptions"]
+    at = [text.index(part) for part in order]
+    assert at == sorted(at)
+    monkeypatch.setattr(capture, "MAX_ENTRY_CHARS", 60)
+    res = _run(root, tmp_path, seen=seen)[0]
+    assert "The end." not in seen[1][1] and "Left out below" in seen[1][1]
+    assert "characters of `AGENTS.md`" in res["dropped"][0]
+    assert "characters of `AGENTS.md`" in Path(res["log"]).read_text(encoding="utf-8")
+
+
+def test_older_messages_are_shown_again_and_cause_no_launch(estate, tmp_path, monkeypatch):
+    root, _ = estate
+    _commit(root, "first", "2026-12-01", "one")
+    folder = tmp_path / "projects" / claude_project_dir_name(root)
+    folder.mkdir(parents=True)
+    (folder / "s.jsonl").write_text(json.dumps(
+        {"type": "user", "timestamp": "2026-12-01T09:00:00Z",
+         "message": {"content": SPOKEN}}) + "\n", encoding="utf-8")
+    seen = []
+    go = dict(launcher=_harness(seen=seen), transcripts_base=tmp_path / "projects")
+    assert capture.run_captures(root, [], **go)[0]["state"] == "ok"
+    monkeypatch.setenv("MDLLM_TODAY", "2026-12-27")
+    assert capture.run_captures(root, [], **go)[0]["state"] == "nothing happened"
+    monkeypatch.setenv("MDLLM_TODAY", "2026-12-29")
+    _commit(root, "a", "2026-12-28", "one")
+    assert capture.run_captures(root, [], force=["."], **go)[0]["state"] == "ok"
+    assert len(seen) == 2 and SPOKEN in seen[1][1] and "before the last look" in seen[1][1]
+
+
+def test_a_waiting_proposal_takes_evidence_alone(estate, tmp_path):
+    root, _ = estate
+    a, b = _commit(root, "a", "2026-12-01", "one"), _commit(root, "b", "2026-12-05", "two")
+    _run(root, tmp_path, _item("again", [a]))
+    res = _run(root, tmp_path, {"id": "again", "evidence": [{"ref": b, "what": "once more"}]})[0]
+    assert res["filed"] == ["again"] and _stored(root)["again"].occasions == 2
+
+
+def test_a_file_from_before_the_ladder_still_works(estate):
+    root, _ = estate
+    d = pr.store_dir(root)
+    d.mkdir(parents=True)
+    (d / "root--old.json").write_text(json.dumps({
+        "id": "old", "repo": ".", "pain": "P", "suggestion": "S", "destination": "skill",
+        "place": "skills/board", "model": MODEL, "evidence": [
+            {"date": "2026-12-01", "ref": "a", "what": "x"},
+            {"date": "2026-12-02", "ref": "b", "what": "y"}]}), encoding="utf-8")
+    asked = "\n".join(pr.session_lines(root))
+    assert "I suggest: S (words in a skill, `skills/board`)." in asked
+    assert pr.rule(root, "old", "do-it", "yes")[0]
+    _commit(root, "made", None, "skill: board (old)")
+    assert pr.session_lines(root) == []
+
+
+def test_the_longest_question_stays_within_its_cap(estate, tmp_path):
+    root, _ = estate
+    a, b = _commit(root, "a", "2026-12-01", "one"), _commit(root, "b", "2026-12-05", "two")
+    long = "word " * 200
+    pid = "a" + "-long" * 17
+    _run(root, tmp_path, _item(pid, [a, b], pain=long, suggestion=long, place=long,
+                               destination="check"))
+    out = pr.session_lines(root)
+    assert sum(len(x) + 1 for x in out) <= pr.QUESTION_CAP_CHARS + 1   # the blank line after
+    assert "Do it, change it, not now, or drop it?" in "\n".join(out)

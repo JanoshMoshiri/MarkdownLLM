@@ -2,7 +2,7 @@
 id: session-memory-specification
 type: specification
 status: evolving
-version: 1.19
+version: 1.20
 created: 2026-05-27
 linked_things:
   - id: thing-specification
@@ -316,9 +316,19 @@ operator's own messages from the session transcripts, the insights already
 written and the newest look-back's verdicts, and one headless session drafts
 at most three **proposals**. None is a good answer.
 
-A proposal is a pain in plain words, its evidence, and one suggested change
-with a destination: a skill, `AGENTS.md`, a spec, a plain fix, or keep
-watching. A match with a known insight is evidence for that insight, never a
+A proposal is a pain in plain words, its evidence, and one suggested change.
+It starts from what the operator had to say again, before what an agent
+concluded; a written rule that had to be repeated is a repeat, because the
+words did not hold it.
+
+**A lesson goes as high as it can, and the words it replaces are deleted.**
+The change is tried in this order: `design` (the mistake cannot be made),
+`check` (a kept test refuses it), then words: `skill`, `agents`, `spec`.
+Beside them stand `fix` and `watch`. One below `design` says why it is not
+higher, or is refused. It quotes the words that would go, and each quote must
+be in its committed file exactly once.
+
+A match with a known insight is evidence for that insight, never a
 second one. The floor computes how many days the evidence spans and on how
 many separate days it came up, from the dates of the commits, sessions and
 insight files cited; what was seen on one day only waits until it is seen
@@ -337,8 +347,8 @@ harness's choice prompt, and records the answer in the operator's words:
 
 | Ruling | Effect |
 |---|---|
-| `do-it` | the live session makes the change through the normal gates, naming the proposal in the commit; session start lists it as agreed and not made until a commit does |
-| `change-it` | the same, as the operator put it |
+| `do-it` | the live session makes the change through the normal gates, which the ruling prints, step by step. It is made when a commit names the proposal and the quoted words are gone; until then session start says what is missing |
+| `change-it` | the same, as the operator put it; words they kept do not hold it open |
 | `not-now` | it returns after 14 days, or on `--until` |
 | `drop-it` | final: neither the id nor half the same evidence is proposed again |
 
@@ -346,7 +356,8 @@ An unattended session is shown no question, and the command refuses its
 ruling. Asking is the agent's to do: a hook can put the line in front of it
 and cannot open a prompt, so the line counts the session starts that carried
 it unruled. `--tally` prints agreed, changed and dropped by the exact model
-that proposed, which is the evidence for automating or not.
+that proposed, which is the evidence for automating or not, then where the
+agreed ones landed and how many words were deleted.
 
 ---
 
