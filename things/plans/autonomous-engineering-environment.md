@@ -2,7 +2,7 @@
 id: autonomous-engineering-environment
 type: plan
 status: in-progress
-version: 1.8
+version: 1.9
 created: 2026-12-22
 priority: high
 origin: synthesised
@@ -195,7 +195,8 @@ proof should say so where someone will see it.
 - [x] **Reproduce.** Start at a pinned revision with a clean environment.
       Show a working route to run and observe the journey, including reset.
       *Done 2026-12-23 on one machine, from fresh checkouts, on Windows and on
-      Linux. A second product followed the same day, on Windows.*
+      Linux. A second product followed the same day, on Windows. The first then
+      ran on a hosted cloud machine after three repairs.*
 - [ ] **Deliver.** Take one spoken requirement through a reviewable change.
       Keep the agreed check fixed. Record intervention and rework.
 - [ ] **Verify.** A non-author reruns the journey against the actual candidate,

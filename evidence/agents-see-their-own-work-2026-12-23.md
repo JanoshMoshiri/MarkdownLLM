@@ -2,7 +2,7 @@
 id: agents-see-their-own-work-2026-12-23
 type: artifact
 status: evolving
-version: 1.2
+version: 1.3
 created: 2026-12-23
 origin: synthesised
 exposed: false
@@ -143,9 +143,25 @@ The whole unit suite then ran there: 4,410 passed and none failed, including the
 eight Windows cannot pass. Two more were skipped because they only apply to
 Windows.
 
-This is evidence for Linux on this machine. No hosted cloud session has run it.
-The database refuses to start for a root user, which many containers use by
-default, so that is the first thing to check there.
+This was Linux on the operator's own machine. The next section is the hosted run.
+
+## The same thing on a hosted cloud machine
+
+The operator started a hosted cloud session on the first product
+and gave it the same list. The tool did not work there unchanged. The database
+would not start, because Ubuntu's own copy writes a file only its own user may
+write. The browser tests could not find the browser that was already installed.
+Opening a page also passed on a picture of the loading screen in 5 of 7 runs.
+The agent found and repaired all three.
+
+From a clean install it then took 12 seconds to start, 66 to start the finished
+build, and 79 to run the whole unit suite, 4,410 passed and none failed. The
+same 8 browser tests passed on the finished build. Everything it needed was
+already installed, and it worked as an ordinary user because the session itself
+is root. The first pass, repairs included, took about nine minutes. The repairs
+were then tried on Windows, where the app started, opened signed in and stopped.
+
+One session, one product. Nothing was interrupted, so recovery is untested.
 
 ## A second product, with pstack's generator
 
