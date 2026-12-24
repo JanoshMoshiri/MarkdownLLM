@@ -326,7 +326,8 @@ The change is tried in this order: `design` (the mistake cannot be made),
 `check` (a kept test refuses it), then words: `skill`, `agents`, `spec`.
 Beside them stand `fix` and `watch`. One below `design` says why it is not
 higher, or is refused. It quotes the words that would go, and each quote must
-be in its committed file exactly once.
+be in its committed file exactly once. One still waiting is replaced when it
+comes back higher on the ladder; otherwise it only gains evidence.
 
 A match with a known insight is evidence for that insight, never a
 second one. The floor computes how many days the evidence spans and on how
@@ -347,7 +348,7 @@ harness's choice prompt, and records the answer in the operator's words:
 
 | Ruling | Effect |
 |---|---|
-| `do-it` | the live session makes the change through the normal gates, which the ruling prints, step by step. It is made when a commit names the proposal and the quoted words are gone; until then session start says what is missing |
+| `do-it` | the live session makes the change through the normal gates, which the ruling prints, step by step. It is made when a commit names the proposal (a `session-end:` commit does not count), the quoted words are gone and, for a check, `checks/<id>/check.py` is there; until then session start says what is missing. If it comes up again after the ruling, it is asked again as a new proposal that names this one |
 | `change-it` | the same, as the operator put it; words they kept do not hold it open |
 | `not-now` | it returns after 14 days, or on `--until` |
 | `drop-it` | final: neither the id nor half the same evidence is proposed again |

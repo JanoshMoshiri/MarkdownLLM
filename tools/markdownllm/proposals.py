@@ -12,7 +12,10 @@ THE LADDER. A lesson goes as high as it can, and the words it replaces are
 deleted (the-learning-loop, The Climb). DESTINATIONS is in that order: change
 the design, keep a check, and only then words. A proposal names the words that
 go, as exact quotes; one the operator agreed to is made when a commit names it
-AND those quotes are gone from the committed files.
+AND those quotes are gone from the committed files AND, for a check, the check
+is there. All three are read from HEAD each time and never remembered: another
+branch may be checked out tomorrow. Agreed is not the end either: what comes
+up again afterwards is a new proposal that names the old one (`again_after`).
 
 WHERE THEY WAIT. One JSON file each under
 ``<common git dir>/mdllm-dispatch/proposals/``, beside the results the same
@@ -40,6 +43,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -176,6 +180,11 @@ def word_count(replaces: list[dict]) -> int:
     return sum(len(collapse(e["quote"]).split()) for e in replaces if e["path"])
 
 
+def _plain(text) -> str:
+    """The words alone: a rule with a comma added is the same rule."""
+    return " ".join(re.findall(r"\w+", str(text or "").casefold()))
+
+
 def committed_text(repo: Path, path: str) -> str | None:
     """A file as committed on the checked-out branch, or None. One read
     answers both "is it tracked" and "what does it say", and an edit nobody
@@ -187,14 +196,13 @@ def committed_text(repo: Path, path: str) -> str | None:
 def standing(p: Proposal) -> list[dict]:
     """The entries of `replaces` whose words are still in their file. A
     repository that cannot be read proves nothing gone."""
-    if not p.replaces:
-        return []
-    head = _git(p.repo_path, "rev-parse", "--verify", "-q", "HEAD")
-    if head is None or head.returncode:
-        return p.replaces
-    texts = {path: collapse(committed_text(p.repo_path, path))
-             for path in {e["path"] for e in p.replaces}}
-    return [e for e in p.replaces if collapse(e["quote"]) in texts[e["path"]]]
+    texts = {path: committed_text(p.repo_path, path) for path in {e["path"] for e in p.replaces}}
+    if None in texts.values():
+        head = _git(p.repo_path, "rev-parse", "--verify", "-q", "HEAD")
+        if head is None or head.returncode:
+            return p.replaces
+    texts = {path: f" {_plain(text)} " for path, text in texts.items()}
+    return [e for e in p.replaces if f" {_plain(e['quote'])} " in texts[e["path"]]]
 
 
 def _git(repo: Path, *args: str) -> subprocess.CompletedProcess | None:
@@ -232,6 +240,9 @@ def _place(p: Proposal) -> str:
 def question(p: Proposal, limit: int = MAX_TEXT, going: str | None = None) -> str:
     """The words the operator is asked, figures computed here."""
     where = "" if p.repo == "." else f"In `{p.repo}`: "
+    if p.data.get("again_after"):
+        where += (f"You agreed to a change for this before (`{p.data['again_after']}`), and it "
+                  "has come up again since. ")
     lands = "; ".join(x for x in (_place(p), _going(p) if going is None else going) if x)
     return (f"{where}Over {p.span_days} days ({p.dates[0]} to {p.dates[-1]}) this came up on "
             f"{p.occasions} separate days: {_clip(p.data['pain'], limit).rstrip('.')}. "
@@ -293,12 +304,14 @@ def session_lines(domain: Path) -> list[str]:
                 limit -= 20      # then the two sentences are shortened, and nothing else
                 out[1] = f"    - Ask: \"{question(p, limit, going)}\""
         _note_shown(p)
-    owed = [p for p in mine if _unmade(p)]
+    owed = [(p, why) for p in mine if (why := _unmade(p))]
     if owed:
         out.append("- **Agreed by the operator and not made yet:** "
-                   + ", ".join(f"`{p.id}` ({p.final['on']})" for p in owed[:3])
+                   + ", ".join(f"`{p.id}` ({p.final['on']}: {why})"
+                               for p, why in owed[:3])
                    + (" …" if len(owed) > 3 else "") + " — `mdllm proposals .`")
-    kept = [(p, left) for p in mine if p not in owed and (left := _words_kept(p))]
+    kept = [(p, left) for p in mine if p not in [o for o, _ in owed]
+            and (left := _words_kept(p))]
     for p, left in kept[:3]:
         out.append(f"- `{p.id}` was **agreed and made, but the words it replaces are still in "
                    f"{_files(left)}.** Delete them — `mdllm proposals .` quotes them.")
@@ -313,40 +326,29 @@ def _agreed(p: Proposal) -> bool:
     return bool(p.final) and p.final["ruling"] != "drop-it"
 
 
-def _unmade(p: Proposal) -> bool:
-    """Agreed, and no commit since the ruling names it. Read once per
-    session while it is owed; the commit is remembered when found."""
-    if not _agreed(p) or p.data.get("made_in"):
-        return False
+def _unmade(p: Proposal) -> str:
+    """Why an agreed proposal is not made yet, or "". Read from HEAD each
+    time. A session-end message lists what was agreed, so it makes nothing."""
+    if not _agreed(p):
+        return ""
     # The whole id: `wide-tables` is not named by a commit about `wide-tables-two`.
-    r = _git(p.repo_path, "log", "--all", "-1", "--format=%h", "--extended-regexp",
+    r = _git(p.repo_path, "log", "--format=%s", "--extended-regexp",
              f"--grep=(^|[^A-Za-z0-9-]){p.id}([^A-Za-z0-9-]|$)",
              f"--since={p.final['at']}")
-    if r is None or r.returncode or not r.stdout.strip():
-        return True
-    p.data["made_in"] = r.stdout.strip()
-    _keep(p)
-    return False
+    if r is None or r.returncode or all(s.startswith("session-end:")
+                                        for s in r.stdout.splitlines()):
+        return "no commit names it yet"
+    held = f"checks/{p.id}/check.py"
+    if p.data["destination"] == "check" and committed_text(p.repo_path, held) is None:
+        return f"a commit names it, but `{held}` is not there"
+    return ""
 
 
 def _words_kept(p: Proposal) -> list[dict]:
     """Named by a commit, and the words it replaces still stand. Where the
     operator changed the suggestion they may have kept the words, so then it
     is said in the report and does not hold the proposal open."""
-    if not _agreed(p) or p.final["ruling"] != "do-it" or p.data.get("words_gone"):
-        return []
-    left = standing(p)
-    if not left and p.replaces:
-        p.data["words_gone"] = True
-        _keep(p)
-    return left
-
-
-def _keep(p: Proposal) -> None:
-    try:
-        p.save()
-    except OSError:
-        pass  # found again next time
+    return standing(p) if _agreed(p) and p.final["ruling"] == "do-it" else []
 
 
 # --- the ruling ----------------------------------------------------------------
@@ -380,21 +382,24 @@ def _steps(p: Proposal) -> list[str]:
         steps = ["Change the code, form or template so the mistake cannot be made again, and "
                  "leave a test that fails if it can."]
     elif kind == "check":
-        steps = [f"Put it in `checks/{p.id}/`: `check.py`; `bad/<case>/` holding the real past "
-                 "mistake; `good/<case>/` holding work it must let through.",
-                 "Register it under `hard_hooks` in `AGENTS.md` with "
-                 f"`run: checks/{p.id}`.",
+        steps = [f"Put it in `checks/{p.id}/`: `check.py`, the first line of its docstring being "
+                 "the rule; `bad/<case>/` holding the real past mistake; `good/<case>/` holding "
+                 "work it must let through.",
+                 "Register it under `hard_hooks` in `AGENTS.md` as "
+                 f"`{{hook: pre-commit, run: checks/{p.id}}}` (`commit-msg` for a rule about the "
+                 "message) and nothing more: the rule's words live in the check.",
                  "Show that it refuses the past mistake: `mdllm checks . --prove`."]
     elif kind == "fix":
         steps = ["Make the fix as an ordinary fix."]
     else:
         steps = [f"Fold it into {place}."]
-    if p.replaces:
+    going = [e for e in p.replaces if not e.get("gone_before")]
+    if going:
         steps.append("In the same commit, delete the words it replaces"
                      + (", except any the operator kept:" if p.final
                         and p.final["ruling"] == "change-it" else ":")
                      + "".join(f"\n    - `{e['path']}`: \"{collapse(e['quote'])}\""
-                               for e in p.replaces))
+                               for e in going))
     if kind != "fix":
         target = {"check": f"`checks/{p.id}/check.py`", "design": "the file that now prevents it"}.get(kind, place)
         steps.append((f"Set `{insight}` to" if insight else
@@ -440,8 +445,9 @@ def rule(domain: Path, pid: str, ruling: str, words: str, until: str | None = No
              "days": p.span_days, "occasions": p.occasions}
     if until:
         entry["until"] = until
-    if ruling in ("do-it", "change-it"):   # words already gone are not this change's to delete
-        p.data["replaces"] = standing(p)
+    if ruling in ("do-it", "change-it"):   # words already gone are not this change's credit
+        left = standing(p)
+        p.data["replaces"] = [e if e in left else {**e, "gone_before": True} for e in p.replaces]
     p.data["rulings"] = [*p.rulings, entry]
     p.save()
     return True, f"recorded `{pid}`: {ruling}.\n{_next_step(p, ruling, until)}"
@@ -473,11 +479,14 @@ def _landed_lines(agreed: list[Proposal]) -> list[str]:
     made has landed; words count only when gone from the committed file."""
     if not agreed:
         return []
-    named = [p for p in agreed if not _unmade(p)]
+    named = [p for p in agreed if not _unmade(p)]      # a commit names it, and a check is there
     made = [p for p in named if not _words_kept(p)]
     c = Counter("words" if p.data["destination"] in WORDS else p.data["destination"]
                 for p in made)
-    gone = sum(word_count(p.replaces) - word_count(standing(p)) for p in named)
+    gone = 0
+    for p in named:
+        left = standing(p)
+        gone += word_count([e for e in p.replaces if e not in left and not e.get("gone_before")])
     return ["Where the agreed ones landed: "
             + ", ".join(f"{k} {c[k]}" for k in ("design", "check", "words", "fix", "watch"))
             + (f"; {len(agreed) - len(made)} not made yet" if len(agreed) > len(made) else "")
@@ -507,8 +516,8 @@ def report_lines(domain: Path) -> list[str]:
         out.append(f"Seen on one day only, not asked until seen again: {len(once)}.")
         out += [f"- `{p.id}`: {_clip(p.data['pain'])}" for p in once]
     for p in mine:
-        if _unmade(p):
-            out.append(f"Agreed {p.final['on']}, no commit names it yet: `{p.id}` — "
+        if why := _unmade(p):
+            out.append(f"Agreed {p.final['on']}, {why}: `{p.id}` — "
                        f"{_clip(p.data['suggestion'])} The operator said: \"{p.final['words']}\"")
         elif _agreed(p) and (left := standing(p)):
             said = ("agreed and made, but the words it replaces are still in"

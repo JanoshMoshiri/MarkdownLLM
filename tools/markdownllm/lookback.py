@@ -240,12 +240,10 @@ def _ts(value) -> dt.datetime | None:
     return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
 
 
-def read_transcripts(repo: Path, since: dt.date, base: Path | None = None,
-                     budget: int = TRANSCRIPT_BUDGET_CHARS,
-                     per_session: int = MAX_MESSAGES_PER_SESSION) -> tuple[list[dict], int]:
-    """The operator's own messages from sessions in this repository since
-    `since`, newest session first, bounded. (sessions, sessions_seen).
-    Launches by the unattended run itself are left out."""
+def _sessions(repo: Path, since: dt.date, base: Path | None):
+    """(file name, [(when, text)]) of the operator's own messages since
+    `since`, the newest file first. Launches by the unattended run itself are
+    left out."""
     start = dt.datetime.combine(since, dt.time(), dt.timezone.utc)
     files = []
     for folder in transcript_folders(repo, base):
@@ -256,13 +254,8 @@ def read_transcripts(repo: Path, since: dt.date, base: Path | None = None,
             except OSError:
                 continue
     files.sort(key=lambda f: f.stat().st_mtime, reverse=True)
-    sessions: list[dict] = []
-    used = 0
-    seen = 0
     for f in files:
-        messages: list[str] = []
-        full: list[str] = []
-        first_day = None
+        said: list[tuple[dt.datetime, str]] = []
         launched = False
         try:
             with open(f, encoding="utf-8", errors="ignore") as fh:
@@ -276,29 +269,60 @@ def read_transcripts(repo: Path, since: dt.date, base: Path | None = None,
                     t = _ts(entry.get("timestamp"))
                     if t is None or t < start:
                         continue
-                    for text in _user_texts(entry):
-                        if not messages and not launched and text.lower().lstrip().startswith(LAUNCH_HEADINGS):
-                            launched = True
-                        if launched:
-                            break
-                        first_day = first_day or t.date().isoformat()
-                        if len(messages) < per_session:
-                            messages.append(_one_line(text, MAX_MESSAGE_CHARS))
-                            full.append(_one_line(text))
-                    if launched:
+                    said += [(t, text) for text in _user_texts(entry)]
+                    if said and said[0][1].lower().lstrip().startswith(LAUNCH_HEADINGS):
+                        launched = True
                         break
         except OSError:
             continue
-        if launched or not messages:
-            continue
+        if said and not launched:
+            yield f.name, said
+
+
+def read_transcripts(repo: Path, since: dt.date, base: Path | None = None,
+                     budget: int = TRANSCRIPT_BUDGET_CHARS) -> tuple[list[dict], int]:
+    """The operator's own messages from sessions in this repository since
+    `since`, newest session first, bounded. (sessions, sessions_seen)."""
+    sessions: list[dict] = []
+    used = 0
+    seen = 0
+    for name, said in _sessions(repo, since, base):
+        first = [text for _, text in said[:MAX_MESSAGES_PER_SESSION]]
+        messages = [_one_line(text, MAX_MESSAGE_CHARS) for text in first]
         seen += 1
         size = sum(len(m) + 4 for m in messages) + 40
         if used + size > budget:
             continue
         used += size
-        sessions.append({"date": first_day, "file": f.name, "messages": messages,
-                         "full": full})
+        sessions.append({"date": said[0][0].date().isoformat(), "file": name,
+                         "messages": messages, "full": [_one_line(text) for text in first]})
     return sessions, seen
+
+
+def messages_by_day(repo: Path, since: dt.date, base: Path | None, per_session: int,
+                    budget: int = TRANSCRIPT_BUDGET_CHARS) -> tuple[list[dict], int, int]:
+    """The same messages, one entry per session and day, newest first: a
+    session may run for weeks, and what was said on two of its days was said
+    twice. Over a bound the oldest go. (entries, messages cut, messages seen)."""
+    every: list[tuple[dt.datetime, str, str]] = []
+    seen = 0
+    for name, said in _sessions(repo, since, base):
+        seen += len(said)
+        every += [(t, name, text) for t, text in
+                  sorted(said, key=lambda m: m[0])[-per_session:]]
+    every.sort(key=lambda m: m[0], reverse=True)
+    days: dict[tuple[str, str], list[str]] = {}
+    used = kept = 0
+    for t, name, text in every:
+        key = (name, t.date().isoformat())
+        used += len(_one_line(text, MAX_MESSAGE_CHARS)) + 4 + (0 if key in days else 40)
+        if used > budget:
+            break
+        days.setdefault(key, []).insert(0, text)
+        kept += 1
+    return [{"date": day, "file": name, "full": [_one_line(x) for x in texts],
+             "messages": [_one_line(x, MAX_MESSAGE_CHARS) for x in texts]}
+            for (name, day), texts in days.items()], seen - kept, seen
 
 
 def gather(repo: Path, since: dt.date, today: dt.date | None = None,

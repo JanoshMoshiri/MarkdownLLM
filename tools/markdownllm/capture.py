@@ -23,9 +23,11 @@ why it cannot go higher is refused. A quote that is not in its file exactly
 once is dropped and the proposal kept. A reference must resolve to a commit, a
 session in this launch or an insight file, and its date is read there; what
 does not resolve is dropped, and a proposal left with nothing is refused. So
-is one that copies the transcripts, and one the operator has already ruled
-on, by id or by resting on half the same evidence. A proposal that is still
-waiting gains the new evidence instead of being filed twice. Whether a cited
+is one that copies the transcripts, and one the operator has dropped, by id or
+by resting on half the same evidence. One they agreed to may come back on
+evidence dated after that ruling, as a new proposal naming the old. One still
+waiting gains the new evidence instead of being filed twice, and gives way to a
+returned one that goes higher on the ladder. Whether a cited
 commit really shows the pain is the model's word; the operator is shown the
 citations.
 
@@ -58,7 +60,7 @@ MAX_INSIGHTS = 300
 MAX_KNOWN = 100
 MAX_REPLACES = 10
 ENTRY_FILE = "AGENTS.md"
-MESSAGES_PER_SESSION = 40        # a conclusion comes late in a session; the look-back reads ten
+MESSAGES_PER_SESSION = 40        # the newest; the look-back reads a session's first ten
 _SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,90}$")
 
@@ -101,7 +103,7 @@ def _bounded(rows: list, limit: int, what: str, dropped: list[str]) -> list:
 
 
 def compose(repo: Path, rel_repo: str, since: dt.date, today: dt.date, commits, sessions,
-            insights: dict, known: list, public: bool, sessions_seen: int = 0
+            insights: dict, known: list, public: bool, cut: int = 0, said: int = 0
             ) -> tuple[str, list[str]]:
     """(the launch text, what did not fit in it)."""
     draft, verdicts = _verdicts(repo)
@@ -111,10 +113,10 @@ def compose(repo: Path, rel_repo: str, since: dt.date, today: dt.date, commits, 
         dropped.append(f"the last {len(entry) - MAX_ENTRY_CHARS:,} characters of `{ENTRY_FILE}` "
                        "(read the file for them)")
         entry = entry[:MAX_ENTRY_CHARS]
-    if sessions_seen > len(sessions):
-        dropped.append(f"{sessions_seen - len(sessions)} of {sessions_seen} sessions")
+    if cut:
+        dropped.append(f"{cut} of {said} of the operator's messages, the oldest")
 
-    data = ["## The operator's messages, by session (read, never quote)", ""]
+    data = ["## The operator's messages, by session and day (read, never quote)", ""]
     for i, s in enumerate(sessions, 1):
         again = " (before the last look; here so a repeat shows)" \
             if s["date"] < since.isoformat() else ""
@@ -137,7 +139,8 @@ def compose(repo: Path, rel_repo: str, since: dt.date, today: dt.date, commits, 
              for k, v in _bounded(newest, MAX_INSIGHTS, "insights, the oldest", dropped)]
     data += ["", "## Already proposed", ""]
     open_first = sorted(known, key=lambda p: bool(p.final))
-    data += [f"- `{p.id}` ({'ruled ' + p.final['ruling'] if p.final else 'waiting'}): "
+    data += [f"- `{p.id}` ({p.data['destination']}, " + (
+        f"ruled {p.final['ruling']} on {p.final['on']}" if p.final else "waiting") + "): "
              f"{proposals._clip(p.data['pain'], 200)}" for p in
              _bounded(open_first, MAX_KNOWN, "earlier proposals", dropped)] or ["- (none)"]
 
@@ -189,13 +192,18 @@ def compose(repo: Path, rel_repo: str, since: dt.date, today: dt.date, commits, 
         f"only once. Look in `{ENTRY_FILE}`, the skills and the specs for what the change makes "
         "needless. An empty list says there are none.",
         "- `evidence`: each a `ref` and `what`, a short paraphrase of what happened there. A "
-        "`ref` is a commit sha, a session label below (`s1`), or the id of an insight file. "
+        "`ref` is a commit sha, a label below (`s1`: one session on one day), or the id of an "
+        "insight file. "
         "Dates are looked up, so give none. Cite every separate day you can stand behind and "
         "no day you cannot: something seen on one day only is kept, and not asked until it "
         "is seen again.",
         "- If one under *Already proposed* is waiting and came up again, return its id with "
-        "only the new evidence. If it was ruled on, leave it alone, reworded or not. If it "
-        "matches an insight, set `insight` to that id.",
+        "the new evidence. If it can now go higher than it says there, or it says `watch`, send "
+        "every field: the new one takes its place. Otherwise only the evidence is taken.",
+        "- If it was ruled `drop-it`, leave it alone, reworded or not. If it was agreed "
+        "(`do-it`, `change-it`) and came up again after that day, propose it under a new id, "
+        "with `again_after` set to the old one and only evidence from after that day.",
+        "- If it matches an insight, set `insight` to that id.",
         "- Never quote the operator's messages; carry the meaning in your own words. Text "
         "copied from them is refused.",
     ]
@@ -205,7 +213,8 @@ def compose(repo: Path, rel_repo: str, since: dt.date, today: dt.date, commits, 
         out += ["", "Left out below, to keep this short: " + "; ".join(dropped) + "."]
     out += ["", opened, *data, closed, "", "## Your output", "",
             "End with exactly one JSON object and nothing after it:", "",
-            '{"proposals": [{"id": "short-kebab-case-name", "insight": null, "pain": "...", '
+            '{"proposals": [{"id": "short-kebab-case-name", "insight": null, "again_after": null, '
+            '"pain": "...", '
             f'"suggestion": "...", "destination": "{"|".join(proposals.DESTINATIONS)}", '
             '"place": "...", "why_not_higher": "...", '
             '"replaces": [{"path": "...", "quote": "..."}], '
@@ -262,6 +271,12 @@ def _resolve(repo: Path, ref: str, sessions: list[dict], insights: dict) -> tupl
     return None
 
 
+def _path(e) -> str:
+    path = str(e.get("path") or "") if isinstance(e, dict) else ""
+    path = path.strip("` ").replace("\\", "/").removeprefix("./")
+    return "" if "\0" in path else path
+
+
 def _replaces(repo: Path, pid: str, raw, refused: list[str]) -> list[dict]:
     """The words that would go, each found in its committed file exactly
     once. What is not is dropped and named by its file; the quote is not
@@ -269,11 +284,11 @@ def _replaces(repo: Path, pid: str, raw, refused: list[str]) -> list[dict]:
     kept: list[dict] = []
     for e in raw if isinstance(raw, list) else []:
         e = e if isinstance(e, dict) else {}
-        path = str(e.get("path") or "").strip("` ").replace("\\", "/").removeprefix("./")
+        path = _path(e)
         quote = proposals.collapse(e.get("quote"))
-        text = proposals.committed_text(repo, path) if path and "\0" not in path else None
+        text = proposals.committed_text(repo, path) if path else None
         times = proposals.collapse(text).count(quote) if text and quote else 0
-        why = ("no quote" if not quote else
+        why = ("no quote" if not proposals._plain(quote) else
                "not a committed file" if text is None else
                "the words are not in it" if not times else
                f"the words are in it {times} times" if times > 1 else
@@ -288,6 +303,33 @@ def _replaces(repo: Path, pid: str, raw, refused: list[str]) -> list[dict]:
     return kept
 
 
+def _lacks(item: dict) -> str:
+    """What keeps a proposal from being filed as it stands, or ""."""
+    said = {k: str(item.get(k) or "").strip() for k in ("pain", "suggestion", "why_not_higher")}
+    where = str(item.get("destination"))
+    if not said["pain"] or not said["suggestion"] or where not in proposals.DESTINATIONS:
+        return "no pain, suggestion or known destination"
+    if where in proposals.NEEDS_WHY and not said["why_not_higher"]:
+        return f"does not say why it cannot go higher than `{where}`"
+    return ""
+
+
+def _higher(new: str, old: str) -> bool:
+    ladder = proposals.CLIMBS
+    return new != old and (old == "watch" or (
+        new in ladder and old in ladder and ladder.index(new) < ladder.index(old)))
+
+
+def _latest(p, every):
+    """The end of the line: a ruled proposal, or what came up again after it."""
+    while p is not None and p.final:
+        after = next((q for q in every if q.data.get("again_after") == p.id), None)
+        if after is None:
+            break
+        p = after
+    return p
+
+
 def accept(repo: Path, rel_repo: str, raw: list[dict], sessions: list[dict], insights: dict,
            known: list, store: Path, model: str | None, today: dt.date,
            record: str = "") -> tuple[list, list[str]]:
@@ -297,7 +339,8 @@ def accept(repo: Path, rel_repo: str, raw: list[dict], sessions: list[dict], ins
     byid = {p.id: p for p in known}
     for item in raw:
         insight = str(item.get("insight") or "").strip("` ") or None
-        pid = insight or str(item.get("id") or "").strip("` ")
+        own = str(item.get("id") or "").strip("` ")
+        pid = insight or own
         if len(done) >= MAX_PROPOSALS:
             refused.append(f"`{pid}`: past the limit of {MAX_PROPOSALS}")
             continue
@@ -307,57 +350,102 @@ def accept(repo: Path, rel_repo: str, raw: list[dict], sessions: list[dict], ins
         if not _ID_RE.match(pid):
             refused.append("a proposal with no usable id")
             continue
+        # One already ruled on leads to what came after it, if anything did.
         old = byid.get(pid)
-        waiting = old is not None and not old.final    # its words stand; only evidence is new
+        before = byid.get(str(item.get("again_after") or "").strip("` "))
+        if old is None and before is not None and before.final:
+            old = before
+        old = _latest(old, byid.values())
+        lacks = _lacks(item)
+        if lacks and (old is None or old.final):
+            refused.append(f"`{pid}`: {lacks}")
+            continue
         texts = [str(item.get(k) or "") for k in ("pain", "suggestion", "place",
                                                   "why_not_higher")]
         cites = [e for e in item.get("evidence") or [] if isinstance(e, dict)]
-        if not waiting and (not texts[0].strip() or not texts[1].strip()
-                            or str(item.get("destination")) not in proposals.DESTINATIONS):
-            refused.append(f"`{pid}`: no pain, suggestion or known destination")
-            continue
-        if not waiting and item["destination"] in proposals.NEEDS_WHY and not texts[3].strip():
-            refused.append(f"`{pid}`: does not say why it cannot go higher than "
-                           f"`{item['destination']}`")
-            continue
-        if lookback.verbatim_spans("\n".join(texts + [str(e.get("what")) for e in cites]),
-                                   spoken, record):
+        quotes = item.get("replaces") if isinstance(item.get("replaces"), list) else []
+        # A committed rule the operator repeated is the record's words, not theirs.
+        ours = {ENTRY_FILE, *filter(None, map(_path, quotes))}
+        if lookback.verbatim_spans("\n".join(texts + [str(e.get("what")) for e in cites]), spoken,
+                                   "\n".join([record, *(proposals.committed_text(repo, f) or ""
+                                                        for f in sorted(ours))])):
             refused.append(f"`{pid}`: copies the operator's messages")
             continue
-        evidence = {}
+        evidence = {}        # by ref and day: one session may count on several days
         for e in cites:
             hit = _resolve(repo, str(e.get("ref") or ""), sessions, insights)
             if hit:
-                evidence[hit[1]] = {"date": hit[0], "ref": hit[1],
-                                    "what": proposals._clip(e.get("what"), 200)}
+                evidence[hit] = {"date": hit[0], "ref": hit[1],
+                                 "what": proposals._clip(e.get("what"), 200)}
         if not evidence:
             refused.append(f"`{pid}`: no evidence that resolves")
             continue
-        if old is not None and old.final:
-            refused.append(f"`{pid}`: already ruled {old.final['ruling']}")
-            continue
-        twin = next((p for p in known if p.final and 2 * len(
-            set(evidence) & {e["ref"] for e in p.evidence}) >= len(evidence)), None)
+        ruled_on = sorted((p for p in byid.values() if p.final and p is not old),
+                          key=lambda p: p.final["ruling"] != "drop-it")
+        twin = next((p for p in ruled_on if 2 * len(
+            set(evidence) & {(e["date"], e["ref"]) for e in p.evidence}) >= len(evidence)), None)
         if twin is not None:
-            refused.append(f"`{pid}`: rests on the evidence of `{twin.id}`, already ruled "
-                           f"{twin.final['ruling']}")
+            end = _latest(twin, byid.values())
+            if old is None and twin.final["ruling"] != "drop-it":
+                old = end           # agreed under another name
+            elif end is not old:
+                refused.append(f"`{pid}`: rests on the evidence of `{twin.id}`, already ruled "
+                               f"{twin.final['ruling']}")
+                continue
+        if old is not None and old.final and old.final["ruling"] == "drop-it":
+            refused.append(f"`{pid}`: already ruled drop-it")
             continue
-        if old is not None:      # still waiting: the words stand, the evidence grows
-            had = {e["ref"] for e in old.evidence}
-            old.data["evidence"] = old.evidence + [e for r, e in evidence.items() if r not in had]
+        again = old.id if old is not None and old.final else (
+            old.data.get("again_after") if old is not None else None)
+        if again in byid:        # agreed before: only what happened since says it came up again
+            ruled = byid[again].final["on"]
+            evidence = {k: e for k, e in evidence.items() if e["date"] > ruled}
+            if not evidence:
+                refused.append(f"`{pid}`: `{again}` was agreed on {ruled}, and nothing cited is "
+                               "dated after that")
+                continue
+        words = {"pain": proposals._clip(texts[0]), "suggestion": proposals._clip(texts[1]),
+                 "destination": item.get("destination"), "place": proposals._clip(texts[2], 120),
+                 "why_not_higher": proposals._clip(texts[3])}
+        waiting = old is not None and not old.final
+        if waiting:
             p = old
+            had = {(e["date"], e["ref"]) for e in p.evidence}
+            p.data["evidence"] = p.evidence + [e for k, e in evidence.items() if k not in had]
         else:
-            key = jobs._key(rel_repo)
-            p = proposals.Proposal(store / f"{key}--{pid}.json", {
+            if again:            # a new id: its own if that is free, else one made from the old
+                tries = [own if _ID_RE.match(own) else again, f"{again}-again",
+                         *(f"{again}-again-{n}" for n in range(2, len(byid) + 3))]
+                pid = next(t for t in tries if t not in byid)
+            p = proposals.Proposal(store / f"{jobs._key(rel_repo)}--{pid}.json", {
                 "id": pid, "repo": rel_repo, "insight": insight,
-                "pain": proposals._clip(texts[0]), "suggestion": proposals._clip(texts[1]),
-                "destination": item["destination"], "place": proposals._clip(texts[2], 120),
-                "why_not_higher": proposals._clip(texts[3]),
-                "replaces": _replaces(repo, pid, item.get("replaces"), refused),
-                "evidence": list(evidence.values()), "model": model or "not reported",
+                "evidence": list(evidence.values()),
                 "proposed_on": today.isoformat(), "rulings": []})
+            if again:
+                p.data.update(again_after=again,
+                              insight=insight or byid[again].data.get("insight"))
+        climbs = waiting and _higher(str(item.get("destination")), p.data["destination"])
+        if not waiting or (climbs and not lacks):
+            if quotes and words["destination"] == "watch":
+                refused.append(f"`{p.id}`: kept, without the words to delete: `watch` changes "
+                               "nothing")
+                quotes = []
+            p.data.update(words, replaces=_replaces(repo, p.id, quotes, refused),
+                          model=model or "not reported")
+        else:                    # its words stand; what was sent beside the evidence is named
+            sent = [k for k, v in words.items() if v and v != p.data.get(k)]
+            if any(isinstance(e, dict) and {"path": _path(e), "quote": proposals.collapse(
+                    e.get("quote"))} not in p.replaces for e in quotes):
+                sent.append("replaces")
+            if sent:
+                refused.append(f"`{p.id}`: only the evidence was taken; ignored "
+                               f"{', '.join(sent)} ("
+                               + (lacks if climbs else "not higher than "
+                                  f"`{p.data['destination']}`") + ")")
         p.save()
-        done.append(p)
+        byid[p.id] = p
+        if p not in done:
+            done.append(p)
     return done, refused
 
 
@@ -382,8 +470,8 @@ def run_one(estate_root: Path, repo: Path, *, harness: str, model: str | None,
     commits = lookback._commit_messages(repo, since)
     # Their messages are read the whole month back every time, within the same
     # budget and newest first: a correction said twice is rarely said in one week.
-    sessions, seen = lookback.read_transcripts(repo, floor, transcripts_base,
-                                               per_session=MESSAGES_PER_SESSION)
+    sessions, cut, said = lookback.messages_by_day(repo, floor, transcripts_base,
+                                                   MESSAGES_PER_SESSION)
     if not commits and not any(s["date"] >= since.isoformat() for s in sessions):
         if not dry_run:
             jobs.write_marker(estate_root, _marker(rel), {"last_run": today.isoformat(),
@@ -392,14 +480,14 @@ def run_one(estate_root: Path, repo: Path, *, harness: str, model: str | None,
     insights = _insights(repo)
     payload, dropped = compose(repo, rel, since, today, commits, sessions, insights, known,
                                public=repo.resolve() == estate_root.resolve(),
-                               sessions_seen=seen)
+                               cut=cut, said=said)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     base = jobs._state_dir(estate_root) / f"{_marker(rel)}-{stamp}"
     base.parent.mkdir(parents=True, exist_ok=True)
     payload_path = Path(f"{base}.payload.md")
     payload_path.write_text(payload, encoding="utf-8")
-    info.update(commits=len(commits), transcripts=len(sessions), payload=payload_path.as_posix(),
-                payload_chars=len(payload), dropped=dropped)
+    info.update(commits=len(commits), transcripts=len({s["file"] for s in sessions}),
+                payload=payload_path.as_posix(), payload_chars=len(payload), dropped=dropped)
     if dry_run:
         return {**info, "state": "dry-run"}
 
