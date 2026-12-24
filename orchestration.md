@@ -415,6 +415,8 @@ hard_hooks:
 
 A merge is asked like any commit, through the message hook when git completes it alone; a cherry-pick, rebase or fast-forward runs neither hook, so nothing is asked. A check is run only when a commit is made and by that command, never by a read of the workspace or by `mdllm doctor`: a workspace can come from anywhere. Nothing under `checks/` is a thing.
 
+A clone on a framework older than this feature does not know that: it neither runs the check nor leaves its cases out, and reads a case with frontmatter as a duplicate thing. Where a workspace is shared with such clones, add `exclude: [checks]` to its `_schema.yaml` in the commit that brings the first check, and keep the general rule in words until they have refreshed.
+
 ---
 
 ## When To Use Orchestration

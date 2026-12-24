@@ -2,7 +2,7 @@
 id: the-learning-loop
 type: plan
 status: in-progress
-version: 0.9
+version: 1.0
 created: 2026-12-20
 priority: high
 tags: [learning-loop, self-improvement, insights, evidence, independence, mechanism, vision, estate, floor, gates, witness, generated-surfaces, session-start, look-back, unattended-run, check-scope]
@@ -267,18 +267,29 @@ list of exceptions, one with nothing written down to compare against.
 
 **Test of done, set before the build:**
 
-- [ ] Run on the operator's engineering and quality workspaces, the capture
+- [x] Run on the operator's engineering and quality workspaces, the capture
   step files proposals that begin from corrections and carry the layer, the
-  reason it is not higher and the words that go.
+  reason it is not higher and the words that go. *Six filed: five `design`,
+  one `fix`. Engineering's began from 397 of the operator's messages over 24
+  days. Quality had none in the month, so its began from commits. An attended
+  agent stood in for the scheduled session that will do the reading.*
 - [ ] One engineering lesson makes the whole climb: its check refuses the real
   past mistake, its words are deleted, the commit names it. The same for one
-  quality lesson.
+  quality lesson. *Quality: done, see What the First Climb Showed.
+  Engineering: built and proved, not landed.*
 - [ ] An agent that was not told the rule makes the mistake and is stopped by
-  the check, and finds the way out from the message alone.
-- [ ] A reviewer who did not build it tries to break each part.
-- [ ] The full test suite passes on a cloud machine.
+  the check, and finds the way out from the message alone. *Half shown, on a
+  cloud machine with two fresh agents. One had read the check, made the
+  mistake anyway, was refused once and complied. The other read the check
+  first and never made it. Neither depended on the message alone.*
+- [x] A reviewer who did not build it tries to break each part. *All three
+  parts came back "fix first", and were fixed and tried again.*
+- [x] The full test suite passes on a cloud machine. *1855 passed, 13 skipped,
+  at `b332bbca`.*
 - [ ] The daily run on `main` calls it, and session start asks the question.
-- [ ] What a workspace's run needs of the operator reaches a session start at
+  *Session start asks. The run's settings were tried dry on 2026-12-24; its
+  first real launch is 2026-12-25.*
+- [x] What a workspace's run needs of the operator reaches a session start at
   the framework root. On 2026-12-24 dated items sat in a workspace's
   digest while the root said nothing was waiting.
 
@@ -286,6 +297,37 @@ list of exceptions, one with nothing written down to compare against.
 lessons landed. On 2026-12-24, 71 promoted lessons, none in a check.
 
 **Refuted if** a lesson that climbed still has to be said again.
+
+### What the First Climb Showed (2026-12-24)
+
+The quality lesson: a draft document carries no approver. The rule was in two
+skills from July, and four drafts broke it in August and September. A check now
+refuses such a draft, proved against both of those commits. Four passages went,
+144 words, and the entry file still states the general rule once. That
+workspace is 155 words lighter in all. An edit to one of the four drafts, on a
+copy, was refused with the way out.
+
+The agent chose both test lessons, under the operator's delegation. They came
+from a longer reading by hand and not from the loop's own month, because the
+breaches are older than its window.
+
+Four things it taught:
+
+- **A kept example can break an older clone.** The published version does not
+  know `checks/`. It read the examples as duplicate documents and would have
+  refused every commit in such a clone, for the minutes until it was found.
+  `exclude: [checks]` in the workspace's schema settles it, and
+  `orchestration.md` now says so. Neither the suite nor three reviews looked
+  at a clone on another version.
+- **Until this is published, a held rule is held only here.** A clone on the
+  published version runs without the check, while the words are already gone.
+  The general rule stays in the entry file for that reason.
+- **A stronger holder may already exist.** The engineering rule was already
+  held on this machine by the operator's private disclosure list, which also
+  refuses the check's own example of the mistake. Changing that list is the
+  operator's.
+- **A search for the word "errors" is not a reading of the errors.** A refusal
+  was first blamed on a record whose name contains the word.
 
 ## The Correction Read (done 2026-12-22)
 
