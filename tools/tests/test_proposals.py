@@ -526,6 +526,7 @@ def test_a_long_session_shows_its_newest_messages_and_counts_each_day(estate, tm
                                                                      monkeypatch):
     root, _ = estate
     _commit(root, "first", "2026-12-01", "one")
+    monkeypatch.setattr(capture, "MESSAGES_BUDGET_CHARS", 1_400)
     go = dict(transcripts_base=tmp_path / "projects")
     old = [(f"2026-12-{1 + i // 9:02d}", f"older message number {i}") for i in range(45)]
     _say(root, tmp_path, old)
@@ -545,6 +546,20 @@ def test_a_long_session_shows_its_newest_messages_and_counts_each_day(estate, tm
     [s], n = lookback.read_transcripts(root, dt.date(2026, 11, 29), go["transcripts_base"])
     assert n == 1 and s["date"] == "2026-12-01"
     assert s["messages"] == [text for _, text in old[:10]]
+
+
+def test_only_what_a_person_wrote_counts_as_the_operators(tmp_path):
+    def entry(text, **marks):
+        return {"type": "user", "message": {"content": text}, **marks}
+    human = {"origin": {"kind": "human"}, "promptSource": "sdk"}
+    for kept in (entry("from before the marks"), entry("typed", **human)):
+        assert lookback._user_texts(kept)
+    for left in (entry("This session is being continued", isCompactSummary=True),
+                 entry("a brief from the session that started this one", promptSource="sdk"),
+                 entry("from another session", origin={"kind": "peer"}, promptSource="sdk"),
+                 entry("a job ended", origin={"kind": "task-notification"}),
+                 entry("<scheduled-task name=\"x\">", **human)):
+        assert lookback._user_texts(left) == [], left
 
 
 def test_a_committed_rule_the_operator_repeated_is_not_a_copy(estate, tmp_path):

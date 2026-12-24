@@ -60,7 +60,7 @@ MAX_INSIGHTS = 300
 MAX_KNOWN = 100
 MAX_REPLACES = 10
 ENTRY_FILE = "AGENTS.md"
-MESSAGES_PER_SESSION = 40        # the newest; the look-back reads a session's first ten
+MESSAGES_BUDGET_CHARS = 90_000   # about three weeks of the busiest workspace (2026-12-24)
 _SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,90}$")
 
@@ -492,7 +492,7 @@ def run_one(estate_root: Path, repo: Path, *, harness: str, model: str | None,
     # Their messages are read the whole month back every time, within the same
     # budget and newest first: a correction said twice is rarely said in one week.
     sessions, cut, said = lookback.messages_by_day(repo, floor, transcripts_base,
-                                                   MESSAGES_PER_SESSION)
+                                                   MESSAGES_BUDGET_CHARS)
     if not commits and not any(s["date"] >= since.isoformat() for s in sessions):
         if not dry_run:
             jobs.write_marker(estate_root, _marker(rel), {"last_run": today.isoformat(),

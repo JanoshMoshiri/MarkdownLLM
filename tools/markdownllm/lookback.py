@@ -67,7 +67,8 @@ _EXPECT_RE = re.compile(r"\b(predict|prediction|expect|expected|should (?:now )?
                         r"(?:change|drop|fall|rise|stop|start|fire|go))", re.I)
 _REMINDER_RE = re.compile(r"<system-reminder>.*?</system-reminder>", re.S)
 _SKIP_PREFIXES = ("<command-", "<local-command", "caveat:", "[request interrupted",
-                  "<bash-", "<task-notification")
+                  "<bash-", "<task-notification", "<scheduled-task",
+                  "something went wrong while you were working")
 _ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|([^|]*)\|([^|]*)\|")
 
 
@@ -211,8 +212,22 @@ def transcript_folders(repo: Path, base: Path | None = None) -> list[Path]:
         p.name == stem or p.name.startswith(stem + "--claude-worktrees-")))
 
 
+def _by_a_person(entry: dict) -> bool:
+    """Whether the operator wrote it. The harness files its own notices, other
+    sessions' briefs and compaction summaries as `user` entries too, and marks
+    who wrote each. Where a version records that, no mark means not a person;
+    a transcript older than the marks is taken as it is."""
+    if entry.get("type") != "user" or any(entry.get(k) for k in (
+            "isSidechain", "isMeta", "isCompactSummary")):
+        return False
+    origin = entry.get("origin")
+    if isinstance(origin, dict):
+        return origin.get("kind") == "human"
+    return not entry.get("promptSource")
+
+
 def _user_texts(entry: dict) -> list[str]:
-    if entry.get("type") != "user" or entry.get("isSidechain") or entry.get("isMeta"):
+    if not _by_a_person(entry):
         return []
     msg = entry.get("message") or {}
     content = msg.get("content")
@@ -299,17 +314,16 @@ def read_transcripts(repo: Path, since: dt.date, base: Path | None = None,
     return sessions, seen
 
 
-def messages_by_day(repo: Path, since: dt.date, base: Path | None, per_session: int,
-                    budget: int = TRANSCRIPT_BUDGET_CHARS) -> tuple[list[dict], int, int]:
+def messages_by_day(repo: Path, since: dt.date, base: Path | None,
+                    budget: int) -> tuple[list[dict], int, int]:
     """The same messages, one entry per session and day, newest first: a
     session may run for weeks, and what was said on two of its days was said
-    twice. Over a bound the oldest go. (entries, messages cut, messages seen)."""
+    twice. Past the budget the oldest go. (entries, messages cut, messages seen)."""
     every: list[tuple[dt.datetime, str, str]] = []
     seen = 0
     for name, said in _sessions(repo, since, base):
         seen += len(said)
-        every += [(t, name, text) for t, text in
-                  sorted(said, key=lambda m: m[0])[-per_session:]]
+        every += [(t, name, text) for t, text in said]
     every.sort(key=lambda m: m[0], reverse=True)
     days: dict[tuple[str, str], list[str]] = {}
     used = kept = 0
