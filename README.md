@@ -85,12 +85,12 @@ tested.
 
 <!-- generated:install -->
 
-The newest release is **3.60.0**, commit `780339dfa554`. Fetch exactly
+The newest release is **3.61.0**, commit `21d0488d16eb`. Fetch exactly
 that commit, check the installer's bytes, then run it:
 
 ```bash
 # macOS / Linux
-RELEASE_COMMIT=780339dfa55428ef264143f96d41fa23d1c7b76d
+RELEASE_COMMIT=21d0488d16eb81b51c9262604ab5d756f68b645f
 INSTALLER_SHA256=911ea6a4ee6d02f567399b7aa21801ac6c55bbb00bfe90e899445e64bb148f28
 git init MarkdownLLM
 git -C MarkdownLLM config core.autocrlf false
@@ -105,7 +105,7 @@ printf '%s  install.sh\n' "$INSTALLER_SHA256" | sha256sum -c -
 
 ```powershell
 # Windows (PowerShell 7+)
-$ReleaseCommit = '780339dfa55428ef264143f96d41fa23d1c7b76d'
+$ReleaseCommit = '21d0488d16eb81b51c9262604ab5d756f68b645f'
 $InstallerSha256 = '4c9d58ece06daaef52dfef941e53c3bd42e6290326ea2903a2044bce53e8386f'
 git init MarkdownLLM
 git -C MarkdownLLM config core.autocrlf false

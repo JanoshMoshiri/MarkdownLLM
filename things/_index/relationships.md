@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-24
-generated: 2026-12-24T13:59:38
-generated_from: HEAD@488592bf
-coverage: 459
+generated: 2026-12-24T14:00:09
+generated_from: HEAD@88e73d92
+coverage: 467
 framework_version: 3.61.0
 ---
 
@@ -214,6 +214,8 @@ framework_version: 3.61.0
 - a-well-kept-record-reads-as-a-governed-world --complements--> a-uniform-answer-is-a-dead-judgment
 - a-well-kept-record-reads-as-a-governed-world --supports--> shared-domain-failures-are-a-framework-signal-without-a-path
 - a-well-kept-record-reads-as-a-governed-world --supports--> closed-loop-operating-state
+- a-worker-can-recover-while-its-owner-still-waits --derived-from--> operator-interventions-2026-12-24
+- a-worker-can-recover-while-its-owner-still-waits --extends--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
 - a-wrong-sum-is-indistinguishable-from-a-right-one --informs--> deterministic-calculation
 - a-wrong-sum-is-indistinguishable-from-a-right-one --complements--> divergence-is-an-unrouted-decision
 - a-wrong-sum-is-indistinguishable-from-a-right-one --complements--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
@@ -242,6 +244,10 @@ framework_version: 3.61.0
 - agents-drop-mechanical-birth-steps-not-semantic-ones --supports--> hook-compliance-correlates-with-scope-not-awareness
 - agents-drop-mechanical-birth-steps-not-semantic-ones --informs--> orchestration-specification
 - agents-md-discovery-is-harness-dependent --challenges--> framework-discovery-specification
+- agents-see-their-own-work-2026-12-23 --documents--> autonomous-engineering-environment
+- agents-see-their-own-work-2026-12-23 --derived-from--> architecture-ratchet-learning-study-2026-12-22
+- agents-see-their-own-work-2026-12-23 --references--> the-substrate-is-how-a-field-grows-its-own-compiler
+- agents-see-their-own-work-2026-12-23 --references--> the-learning-loop
 - an-adversarial-review-loop-converges-on-its-own-fix-residue --informs--> mechanical-coherence-checks-backlog
 - an-adversarial-review-loop-converges-on-its-own-fix-residue --informs--> external-review-response-2026-08-10
 - an-adversarial-review-loop-converges-on-its-own-fix-residue --supports--> repeated-drift-promotes-a-fact-into-the-floor
@@ -285,6 +291,10 @@ framework_version: 3.61.0
 - antigravity-adapter-live-session-2026-12-20 --references--> antigravity-adapter
 - antigravity-adapter-live-session-2026-12-20 --references--> antigravity-cli-hook-probes-2026-12-18
 - antigravity-cli-hook-probes-2026-12-18 --references--> vendor-harness-adapter-foundation
+- architecture-ratchet-learning-study-2026-12-22 --documents--> autonomous-engineering-environment
+- architecture-ratchet-learning-study-2026-12-22 --derived-from--> autonomous-engineering-kickoff-2026-12-22
+- architecture-ratchet-learning-study-2026-12-22 --references--> trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing
+- architecture-ratchet-learning-study-2026-12-22 --references--> eval-cycle
 - archive-into-git --derived-from--> archive-into-git-evidence-2026-12-10
 - archive-into-git --implements--> a-record-that-only-accumulates-has-no-metabolism
 - archive-into-git --references--> thing-lifecycle-specification
@@ -303,6 +313,24 @@ framework_version: 3.61.0
 - assistant-register --references--> operative-rules-are-a-small-fraction-of-spec-prose
 - assistant-register-does-not-graduate --informs--> assistant-register
 - assistant-register-does-not-graduate --derived-from--> field-report-2026-08-13-domain-session
+- autonomous-engineering-environment --implements--> the-learning-loop
+- autonomous-engineering-environment --derived-from--> autonomous-engineering-kickoff-2026-12-22
+- autonomous-engineering-environment --derived-from--> architecture-ratchet-learning-study-2026-12-22
+- autonomous-engineering-environment --derived-from--> agents-see-their-own-work-2026-12-23
+- autonomous-engineering-environment --derived-from--> operator-interventions-2026-12-24
+- autonomous-engineering-environment --references--> a-worker-can-recover-while-its-owner-still-waits
+- autonomous-engineering-environment --references--> one-intervention-can-contain-two-kinds-of-work
+- autonomous-engineering-environment --implements--> universal-workflow-methodology
+- autonomous-engineering-environment --references--> trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing
+- autonomous-engineering-environment --references--> the-substrate-is-how-a-field-grows-its-own-compiler
+- autonomous-engineering-environment --references--> done-first-working-model
+- autonomous-engineering-environment --references--> eval-cycle
+- autonomous-engineering-environment --references--> peer-loops
+- autonomous-engineering-environment --complements--> codex-cloud-workspace
+- autonomous-engineering-kickoff-2026-12-22 --documents--> autonomous-engineering-environment
+- autonomous-engineering-kickoff-2026-12-22 --references--> codex-cloud-live-task-2026-12-13
+- autonomous-engineering-kickoff-2026-12-22 --references--> checks-are-practical-by-default-2026-12-20
+- autonomous-engineering-kickoff-2026-12-22 --references--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
 - autopush-requires-explicit-authority --supersedes--> autopush-moves-the-deliberate-act
 - autopush-requires-explicit-authority --informs--> git-workflow-specification
 - autopush-requires-explicit-authority --informs--> orchestration-specification
@@ -1183,6 +1211,9 @@ framework_version: 3.61.0
 - nested-isolation-is-declared-upward-and-silent-downward --complements--> isolation-must-contain-writes-not-just-reads
 - nested-isolation-is-declared-upward-and-silent-downward --informs--> session-start-hardening
 - nested-isolation-is-declared-upward-and-silent-downward --references--> read-thing-specification
+- one-intervention-can-contain-two-kinds-of-work --derived-from--> operator-interventions-2026-12-24
+- one-intervention-can-contain-two-kinds-of-work --extends--> the-corpus-answers-faster-than-it-is-asked
+- one-intervention-can-contain-two-kinds-of-work --complements--> operator-gated-work-is-scheduled-on-the-operators-calendar
 - open-questions-arrive-as-a-prompt-2026-09-23 --informs--> closed-loop-operating-state
 - open-questions-arrive-as-a-prompt-2026-09-23 --extends--> unattended-cue-carrier-2026-09-12
 - open-questions-arrive-as-a-prompt-2026-09-23 --informs--> cue-carrier
@@ -1241,6 +1272,9 @@ framework_version: 3.61.0
 - operator-guide --derived-from--> markdownllm-desktop-is-primary-accessible-product
 - operator-guide --derived-from--> harness-native-onramp-supersedes-desktop
 - operator-guide --complements--> toolbox
+- operator-interventions-2026-12-24 --documents--> autonomous-engineering-environment
+- operator-interventions-2026-12-24 --complements--> agents-see-their-own-work-2026-12-23
+- operator-interventions-2026-12-24 --references--> eval-cycle
 - operator-queue-2026-08-28 --implements--> closed-loop-operating-state
 - operator-queue-2026-08-28 --derived-from--> gates-census-2026-08
 - operator-queue-2026-08-28 --derived-from--> estate-retrospective-synthesis-2026-08
@@ -1908,6 +1942,9 @@ framework_version: 3.61.0
 - trigger-specification --complements--> derived-index-specification
 - trigger-specification --informs--> membrane-attention-cluster
 - trigger-specification --references--> provenance-specification
+- trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing --extends--> the-substrate-is-how-a-field-grows-its-own-compiler
+- trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing --complements--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
+- trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing --references--> the-learning-loop
 - unattended-cue-carrier-2026-09-12 --references--> review-external-conflict-lifecycle-2026-09-08
 - unattended-cue-carrier-2026-09-12 --implements--> inflection-candidates-are-computable
 - unattended-cue-carrier-2026-09-12 --implements--> closed-loop-operating-state

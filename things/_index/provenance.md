@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-24
-generated: 2026-12-24T13:59:38
-generated_from: HEAD@488592bf
-coverage: 165
+generated: 2026-12-24T14:00:09
+generated_from: HEAD@88e73d92
+coverage: 169
 framework_version: 3.61.0
 ---
 
@@ -52,11 +52,22 @@ framework_version: 3.61.0
 - the-entry-file-opens-with-what-the-domain-is-for-2026-11-23 (pinned @8b633511dd7dfbf455efbdd1244eaf0decdbd9ff)
 - the-remaining-phase-0-rulings-2026-11-26 (pinned @a88fee404c97493337fa741d741fe19001e589fa)
 
+## agents-see-their-own-work-2026-12-23
+- autonomous-engineering-environment (derived-from)
+
+## architecture-ratchet-learning-study-2026-12-22
+- agents-see-their-own-work-2026-12-23 (derived-from)
+- autonomous-engineering-environment (derived-from)
+
 ## archive-into-git-evidence-2026-12-10
 - archive-into-git (derived-from)
 
 ## assistant-register
 - operating-is-programming (derived-from)
+
+## autonomous-engineering-kickoff-2026-12-22
+- architecture-ratchet-learning-study-2026-12-22 (derived-from)
+- autonomous-engineering-environment (derived-from)
 
 ## autopush-requires-explicit-authority
 - estate-wide-autopush-2026-08-22 (pinned @a14b0c3f9439cb14e5058bc5820526e65e2ee402)
@@ -421,6 +432,11 @@ framework_version: 3.61.0
 
 ## operating-model-specification
 - review-holistic-substrate-2026-10-21-codex (pinned @796aa2346c57c8f774c7d14f98a7b1e673c94412)
+
+## operator-interventions-2026-12-24
+- a-worker-can-recover-while-its-owner-still-waits (derived-from)
+- autonomous-engineering-environment (derived-from)
+- one-intervention-can-contain-two-kinds-of-work (derived-from)
 
 ## operator-queue-2026-08-28
 - gates-census-ratified-2026-08-28 (pinned @c3b357cc1b66f0467f603df01bf5d6578bb9b991)
