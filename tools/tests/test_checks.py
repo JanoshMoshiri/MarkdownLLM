@@ -9,6 +9,7 @@ Run: python -m pytest tools/tests/test_checks.py -q
 from __future__ import annotations
 
 import ast
+import os
 import subprocess
 import sys
 from argparse import Namespace
@@ -25,14 +26,20 @@ from corpus_harness import (  # noqa: E402
 from markdownllm import checks, precommit  # noqa: E402
 from markdownllm.boundary import cmd_boundary  # noqa: E402
 from markdownllm.checks import cmd_checks, declared_checks  # noqa: E402
+from markdownllm.hook_contract import HOOK_TEST_ENV  # noqa: E402
 from markdownllm.indexes import build_index_body  # noqa: E402
 from markdownllm.repository_view import RepositoryView  # noqa: E402
 
 RULE = "A letter names its addressee"
-ENTRY = f'  - {{hook: pre-commit, rule: "{RULE}", run: checks/addressee, from: lesson-one}}\n'
-MSG_ENTRY = '  - {hook: commit-msg, rule: "Say why", run: checks/say-why}\n'
+ENTRY = "  - {hook: pre-commit, run: checks/addressee, from: lesson-one}\n"
+MSG_ENTRY = "  - {hook: commit-msg, run: checks/say-why}\n"
+SCISSORS = "# ------------------------ >8 ------------------------\n"
 
-ADDRESSEE = '''\
+ADDRESSEE = f'''\
+"""{RULE}
+
+More words, which nobody lists."""
+''' + '''\
 import sys
 from pathlib import Path
 
@@ -43,6 +50,7 @@ for p in bad:
 sys.exit(1 if bad else 0)
 '''
 SAY_WHY = '''\
+"""Say why"""
 import sys
 from pathlib import Path
 
@@ -107,12 +115,13 @@ def test_an_entry_without_run_is_not_a_check():
 
 
 @pytest.mark.parametrize("entry", [
+    "{pre-commit: {rule: r, run: checks/a}}",
+    "{hook: pre-commit, rule: r, Run: checks/a}",
     "{hook: pre-commit, rule: r, run: checks/../tools}",
     "{hook: pre-commit, rule: r, run: tools/x}",
     "{hook: pre-commit, rule: r, run: 'checks/a; rm -rf .'}",
     "{hook: pre-commit, rule: r, run: 'checks\\a'}",
     "{hook: post-write, rule: r, run: checks/a}",
-    "{hook: pre-commit, run: checks/a}",
 ])
 def test_a_run_entry_that_cannot_be_honoured_is_a_problem_not_a_skip(ws, entry, capsys):
     text = f"---\nhard_hooks:\n  - {entry}\n---\n"
@@ -127,8 +136,46 @@ def test_crlf_agents_file_declares_the_same():
     text = f"---\nhard_hooks:\n{ENTRY}---\n\n# W\n".replace("\n", "\r\n")
     held, problems = declared_checks(text)
     assert problems == []
-    assert [(c.id, c.hook, c.rule, c.source) for c in held] == [
-        ("addressee", "pre-commit", RULE, "lesson-one")]
+    assert [(c.id, c.hook, c.source) for c in held] == [
+        ("addressee", "pre-commit", "lesson-one")]
+
+
+@pytest.mark.parametrize("reshape,refusal", [
+    (lambda t: b"\xef\xbb\xbf" + t.encode(), "names nobody"),   # still held
+    (lambda t: t.encode("utf-16"), "AGENTS.md cannot be read"),
+    (lambda t: b"\n" + t.encode(), "AGENTS.md cannot be read"),
+    (lambda t: t.encode().removeprefix(b"---\n"), "AGENTS.md cannot be read"),
+    (lambda t: t.replace("name: W", "name: [W").encode(), "AGENTS.md cannot be read"),
+    (lambda t: t.replace("  - {", "  a: {").encode(), "must be a list"),
+])
+def test_no_way_of_saving_agents_md_switches_a_check_off(ws, capsys, reshape, refusal):
+    text = (ws / "AGENTS.md").read_text(encoding="utf-8")
+    (ws / "AGENTS.md").write_bytes(reshape(text))
+    _put(ws, "letter.txt", "Hi\n")
+    assert _staged(ws) == 1
+    assert refusal in capsys.readouterr().out
+    listed = cmd_checks(Namespace(path=str(ws)))
+    out = capsys.readouterr().out
+    assert "No rule here" not in out
+    assert (listed == 0) == (refusal == "names nobody")
+
+
+def test_the_rule_is_read_from_the_script_and_a_check_without_one_is_refused(
+        ws, capsys):
+    # Read, never imported: this script would print and stop if it ran.
+    _put(ws, "checks/addressee/check.py", '"""\nSaid here\n"""\nprint("RAN")\n')
+    assert cmd_checks(Namespace(path=str(ws))) == 0
+    out = capsys.readouterr().out
+    assert "| Said here | pre-commit |" in out and "RAN" not in out
+    _put(ws, "checks/addressee/check.py", ADDRESSEE.split('"""\n', 1)[1])
+    assert _staged(ws) == 1
+    assert "check.py states no rule" in capsys.readouterr().out
+    assert cmd_checks(Namespace(path=str(ws))) == 1
+    capsys.readouterr()
+    _agents(ws, ENTRY.replace("run:", 'rule: "In the entry", run:'))
+    assert _staged(ws) == 0
+    assert cmd_checks(Namespace(path=str(ws))) == 0
+    assert "| In the entry | pre-commit |" in capsys.readouterr().out
 
 
 # ------------------------------------------------------------ pre-commit
@@ -167,13 +214,13 @@ def test_the_folder_holds_changed_files_exactly_and_lists_deleted_ones(ws, capsy
     _put(ws, "same.txt", "Dear X\n")
     _git(ws, "add", "-A")
     _git(ws, "commit", "-q", "-m", "before")
-    show = ('import sys, pathlib\nr = pathlib.Path(sys.argv[1])\n'
+    show = ('"""show"""\nimport sys, pathlib\nr = pathlib.Path(sys.argv[1])\n'
             'for p in sorted(r.rglob("*")):\n'
             '    if p.is_file(): print(p.relative_to(r).as_posix(), p.read_bytes())\n'
             'sys.exit(1)\n')
     _put(ws, "checks/show/check.py", show)
     _put(ws, "checks/show/bad/any/x", "x")
-    _agents(ws, '  - {hook: pre-commit, rule: show, run: checks/show}\n')
+    _agents(ws, "  - {hook: pre-commit, run: checks/show}\n")
     _git(ws, "add", "-A")
     _git(ws, "commit", "-q", "-m", "show")
     (ws / "old one.txt").unlink()
@@ -193,12 +240,14 @@ def test_a_missing_script_refuses_as_could_not_run(ws, capsys):
 
 @pytest.mark.parametrize("script,why", [
     ("raise ValueError('oops')\n", "it crashed"),
+    ("raise KeyboardInterrupt\n", "it crashed"),
     ("def broken(:\n", "it crashed"),
     ("import time\ntime.sleep(60)\n", "it ran past"),
 ])
 def test_a_crash_or_a_timeout_is_not_a_refusal(ws, monkeypatch, capsys, script, why):
     """And so cannot prove a check either: the bad case was not caught."""
     monkeypatch.setattr(checks, "TIME_LIMIT", 20 if "crash" in why else 1)
+    _agents(ws, ENTRY.replace("run:", f'rule: "{RULE}", run:'))
     _put(ws, "checks/addressee/check.py", script)
     _git(ws, "add", "-A")
     _git(ws, "commit", "-q", "-m", "broken")   # no hooks installed here
@@ -222,8 +271,9 @@ def test_prove_says_what_was_refused_and_let_through(ws, capsys):
 
 
 @pytest.mark.parametrize("change,said", [
-    (lambda r: _put(r, "checks/addressee/check.py", ""), "bad/no-name was let through"),
-    (lambda r: _put(r, "checks/addressee/check.py", "raise SystemExit(1)\n"),
+    (lambda r: _put(r, "checks/addressee/check.py", "'r'\n"),
+     "bad/no-name was let through"),
+    (lambda r: _put(r, "checks/addressee/check.py", "'r'\nraise SystemExit(1)\n"),
      "good/named was refused"),
     (lambda r: (r / "checks/addressee/bad/no-name/a letter.txt").unlink(),
      "no case in checks/addressee/bad/"),
@@ -241,7 +291,7 @@ def test_a_changed_check_that_is_not_proved_refuses_its_commit(ws, capsys, chang
 
 def test_an_entry_put_to_work_later_is_proved_then(ws, capsys):
     _agents(ws)
-    _put(ws, "checks/addressee/check.py", "")   # proves nothing
+    _put(ws, "checks/addressee/check.py", "'r'\n")   # proves nothing
     _git(ws, "add", "-A")
     _git(ws, "commit", "-q", "-m", "undeclared")
     _agents(ws, ENTRY)
@@ -249,9 +299,24 @@ def test_an_entry_put_to_work_later_is_proved_then(ws, capsys):
     assert "NOT proved" in capsys.readouterr().out
 
 
-def test_a_new_check_does_not_refuse_its_own_kept_mistake(ws):
-    _put(ws, "checks/addressee/bad/second/letter.txt", "Hey\n")
-    assert _staged(ws) == 0
+def test_a_new_check_does_not_refuse_its_own_commit(ws, capsys):
+    """Neither for its kept mistakes nor for naming the word it forbids."""
+    _put(ws, "checks/wording/check.py", '"""Never write forbidden"""\n'
+         "import sys\nfrom pathlib import Path\n"
+         "sys.exit(any(b'forbidden' in p.read_bytes()\n"
+         "             for p in Path(sys.argv[1]).rglob('*') if p.is_file()))\n")
+    _put(ws, "checks/wording/bad/one/a.md", "forbidden\n")
+    _agents(ws, ENTRY, "  - {hook: pre-commit, run: checks/wording}\n")
+    assert _staged(ws) == 0, capsys.readouterr().out
+    _put(ws, "a.md", "forbidden\n")
+    assert _staged(ws) == 1
+
+
+@pytest.mark.parametrize("code", ["-1", "256", "97", "'no'"])
+def test_any_other_exit_is_a_refusal_on_every_system(ws, capsys, code):
+    _put(ws, "checks/addressee/check.py",
+         ADDRESSEE.replace("sys.exit(1 if", f"sys.exit({code} if"))
+    assert _prove(ws) == 0, capsys.readouterr().out
 
 
 # ------------------------------------------------------------ the message
@@ -279,6 +344,72 @@ def test_the_message_route_the_installed_hook_calls_asks_the_check(ws, tmp_path,
     assert cmd_boundary(args) == 0
 
 
+def test_the_diff_below_the_scissors_is_not_the_message(ws, tmp_path, monkeypatch):
+    _say_why(ws)
+    _git(ws, "add", "-A")
+    message = tmp_path / "m"
+    message.write_text("fix\n# because\n" + SCISSORS + "+because\n", encoding="utf-8")
+    monkeypatch.delenv("GIT_EDITOR", raising=False)
+    assert checks.refuse_message(ws, message) == 1
+
+
+@pytest.mark.parametrize("config", [
+    [], ["core.commentChar=;"], ["core.commentChar=auto"],
+    ["commit.cleanup=verbatim"], ["commit.cleanup=whitespace"],
+    ["commit.cleanup=scissors"], ["commit.cleanup=strip"],
+])
+@pytest.mark.parametrize("how", [["-v"], [], ["-m", "fix\n\n#12 stays?\n\n\nend"]])
+def test_the_message_judged_is_the_one_git_records(
+        tmp_path, monkeypatch, config, how):
+    """Compared with what git itself wrote down, editor or none."""
+    root = tmp_path / "r"
+    root.mkdir()
+    _git_repo(root)
+    _git(root, "config", "core.autocrlf", "false")
+    for pair in config:
+        _git(root, "config", *pair.split("=", 1))
+    kept = tmp_path / "kept"
+    hook = root / ".git" / "hooks" / "commit-msg"
+    hook.parent.mkdir(exist_ok=True)
+    hook.write_bytes(f'#!/bin/sh\ncp "$1" "{kept.as_posix()}"\n'
+                     f'printf %s "$GIT_EDITOR" > "{kept.as_posix()}.editor"\n'.encode())
+    hook.chmod(0o755)
+    editor = tmp_path / "edit.py"
+    editor.write_text("import sys\np = sys.argv[1]\n"
+                      "old = open(p, 'rb').read()\n"
+                      "open(p, 'wb').write(b'fix\\n\\n#12 stays?\\n\\n\\nend\\n' + old)\n",
+                      encoding="utf-8")
+    _put(root, "a.txt", "because\n")
+    _git(root, "add", "-A")
+    monkeypatch.setenv("GIT_EDITOR", f'"{Path(sys.executable).as_posix()}" '
+                                     f'"{editor.as_posix()}"')
+    _git(root, "commit", *how)
+    recorded = subprocess.run(["git", "cat-file", "commit", "HEAD"], cwd=root,
+                              check=True, capture_output=True).stdout
+    monkeypatch.setenv("GIT_EDITOR", Path(f"{kept}.editor").read_text(encoding="utf-8"))
+    assert checks._as_recorded(root, kept.read_bytes()) == (
+        recorded.split(b"\n\n", 1)[1])
+
+
+def test_a_merge_in_progress_is_asked_the_pre_commit_checks(ws, tmp_path, capsys):
+    """Git runs commit-msg on a merge it completes alone, and not pre-commit."""
+    main = _git(ws, "rev-parse", "--abbrev-ref", "HEAD").strip()
+    _git(ws, "checkout", "-q", "-b", "side")
+    _put(ws, "letter.txt", "Hi\n")
+    _git(ws, "add", "-A")
+    _git(ws, "commit", "-q", "-m", "unchecked")
+    _git(ws, "checkout", "-q", main)
+    _put(ws, "note.md", "x\n")
+    _git(ws, "add", "-A")
+    _git(ws, "commit", "-q", "-m", "other")
+    message = tmp_path / "m"
+    message.write_text("merge\n", encoding="utf-8")
+    assert checks.refuse_message(ws, message) == 0
+    _git(ws, "merge", "-q", "--no-commit", "side")
+    assert checks.refuse_message(ws, message) == 1
+    assert "letter.txt names nobody" in capsys.readouterr().out
+
+
 # ------------------------------------------------------------ the coordinator
 
 
@@ -299,13 +430,19 @@ def test_no_run_entry_starts_no_program(tmp_path, monkeypatch):
     assert "checks" in ran
 
 
-def test_precommit_blocks_on_the_workspaces_own_check(ws, capsys):
+def test_precommit_blocks_on_the_workspaces_own_check(ws, capsys, monkeypatch):
     _put(ws, "letter.txt", "Hi\n")
     _git(ws, "add", "-A")
     assert precommit.cmd_precommit(Namespace(path=str(ws))) == 1
     out = capsys.readouterr().out
     assert "letter.txt names nobody" in out
     assert "this workspace's own check refused" in out
+    # A test of the hook runs none of it, and says so.
+    monkeypatch.setenv(HOOK_TEST_ENV, "1")
+    precommit.cmd_precommit(Namespace(path=str(ws)))
+    out = capsys.readouterr().out
+    assert "names nobody" not in out
+    assert "own checks were not run" in out
 
 
 @pytest.mark.skipif(not _git_supports_hook_run(), reason="old git")
@@ -328,6 +465,18 @@ def test_the_installed_hooks_hold_both_checks(ws):
     assert refused.returncode != 0
     assert "Say why" in refused.stdout + refused.stderr
     assert commit("because").returncode == 0
+    # A clean merge, which git completes without the pre-commit hook.
+    main = _git(ws, "rev-parse", "--abbrev-ref", "HEAD").strip()
+    _git(ws, "checkout", "-q", "-b", "side")
+    _put(ws, "b letter.txt", "Hi\n")
+    _git(ws, "add", "-A")
+    _git(ws, "-c", f"core.hooksPath={os.devnull}", "commit", "-q", "-m", "x")
+    _git(ws, "checkout", "-q", main)
+    merged = subprocess.run(
+        ["git", "merge", "--no-ff", "-m", "because", "side"], cwd=ws,
+        capture_output=True, text=True, encoding="utf-8")
+    assert merged.returncode != 0
+    assert "b letter.txt names nobody" in merged.stdout + merged.stderr
 
 
 # ------------------------------------------------------------ who may run one
@@ -348,15 +497,18 @@ def test_only_the_hooks_and_the_command_reach_the_module():
 def test_reading_a_workspace_never_runs_its_checks(ws, tmp_path):
     marker = tmp_path / "ran"
     _put(ws, "checks/addressee/check.py",
-         f"open({str(marker)!r}, 'w').close()\nraise SystemExit(1)\n")
+         f"'r'\nopen({str(marker)!r}, 'w').close()\nraise SystemExit(1)\n")
     _git(ws, "add", "-A")
     tool = Path(mdllm.__file__)
     for command in (["validate", "."], ["validate", ".", "--view", "index"],
                     ["coherence", "."], ["session-start", "."],
-                    ["domain-kernel", "."], ["checks", "."], ["boundary", "."]):
-        subprocess.run([sys.executable, str(tool), *command], cwd=ws,
-                       capture_output=True, timeout=120)
+                    ["domain-kernel", "."], ["checks", "."], ["boundary", "."],
+                    ["install-hook", "."], ["doctor", "."]):
+        done = subprocess.run([sys.executable, str(tool), *command], cwd=ws,
+                              capture_output=True, timeout=120)
         assert not marker.exists(), command
+    if _git_supports_hook_run():   # doctor did execute the hook
+        assert b"pre-commit hook EXECUTES" in done.stdout
     subprocess.run([sys.executable, str(tool), "checks", ".", "--prove"],
                    cwd=ws, capture_output=True, timeout=120)
     assert marker.exists()   # the marker does show a run

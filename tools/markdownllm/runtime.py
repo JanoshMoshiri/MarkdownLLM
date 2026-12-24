@@ -44,7 +44,7 @@ from pathlib import Path
 # Python-side EXECUTION of that policy: probing candidates, selecting the
 # interpreter, and execution-testing installed hooks.
 from .hook_contract import (
-    FLOOR_DEPENDENCY, MDLLM_ENTRY, InterpreterCandidate,
+    FLOOR_DEPENDENCY, HOOK_TEST_ENV, MDLLM_ENTRY, InterpreterCandidate,
     PATH_CANDIDATES, RELATIVE_CANDIDATES, rev_parse_path,
 )
 
@@ -241,11 +241,13 @@ def execution_test_hook(
         expected_bytes: bytes | None = None) -> dict:
     """Run the installed hook through git itself. `supported: False` is a
     valid result, not a failure — untested stays distinct from passed/failed
-    (portability-claims-need-execution-tests)."""
+    (portability-claims-need-execution-tests). A diagnosis must not run the
+    programs a workspace carries, so the hook is told it is a test."""
     # Exact caller-supplied bytes make the Windows shell fallback safe: an
     # operator replacement is reported untested rather than executed. Runtime
     # consumes this contract; it never imports the scaffold producer.
-    return run_git_hook(root, hook, expected_bytes=expected_bytes)
+    return run_git_hook(root, hook, expected_bytes=expected_bytes,
+                        env={**os.environ, HOOK_TEST_ENV: "1"})
 
 
 def cmd_runtime_probe(args) -> int:

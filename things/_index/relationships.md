@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-24
-generated: 2026-12-24T14:12:29
-generated_from: HEAD@f7c89a25
-coverage: 469
+generated: 2026-12-24T14:25:52
+generated_from: HEAD@8efd7c38
+coverage: 470
 framework_version: 3.61.0
 ---
 
@@ -656,6 +656,7 @@ framework_version: 3.61.0
 - cue-llm-driven-systems-manifesto-2026-12-20 --subject--> llm-driven-systems-manifesto
 - cue-operator-guide-2026-12-22 --subject--> operator-guide
 - cue-orchestration-specification-2026-12-20 --subject--> orchestration-specification
+- cue-orchestration-specification-2026-12-24 --subject--> orchestration-specification
 - cue-retrospective-specification-2026-12-22 --subject--> retrospective-specification
 - cue-the-substrate-is-how-a-field-grows-its-own-compiler-2026-12-22 --subject--> the-substrate-is-how-a-field-grows-its-own-compiler
 - cue-toolbox-2026-12-22 --subject--> toolbox

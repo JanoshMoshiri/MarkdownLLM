@@ -26,6 +26,10 @@ from .harness_ports import LAUNCH_RESOLUTION_SECONDS
 
 MDLLM_ENTRY = Path(__file__).resolve().parents[1] / "mdllm.py"
 
+# Set by `runtime.execution_test_hook` alone: the hook is being tested, not a
+# commit made, so `precommit` does not run the programs a workspace carries.
+HOOK_TEST_ENV = "MDLLM_HOOK_TEST"
+
 # The dependency that makes an interpreter *usable* by the floor, not merely
 # present. One name, probed everywhere the floor may run.
 FLOOR_DEPENDENCY = "yaml"

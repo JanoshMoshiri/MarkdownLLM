@@ -4,40 +4,50 @@ A lesson whose words did not hold becomes a small program that refuses the
 mistake, and the words leave the always-loaded file. It is declared where the
 rule already was, in AGENTS.md's `hard_hooks`:
 
-    - {hook: pre-commit, rule: "<one line>", run: checks/<id>, from: <id>}
+    - {hook: pre-commit, run: checks/<id>, from: <id>}
+
+The rule itself is the first line of check.py's docstring, because AGENTS.md
+is loaded every session (an entry's own `rule:` serves where there is none).
 
 `checks/<id>/check.py` is called with one argument, a folder, and nothing
 else is promised to it. At `pre-commit` the folder holds the staged version of
 every added or changed file at its repository path, and `.deleted` lists the
-deleted ones; at `commit-msg` it holds the one file COMMIT_MSG. Exit 0 lets
-the commit through; any other exit refuses it and its output is shown as it
-is, so the guidance arrives when the rule is broken and not before. A check
-that is missing, crashes or runs past the limit refuses too, and is named as
-one that could not run: a crash must never read as a caught mistake.
+deleted ones; at `commit-msg` it holds the one file COMMIT_MSG, as git will
+record it. Exit 0 lets the commit through; any other exit refuses it and its
+output is shown as it is, so the guidance arrives when the rule is broken and
+not before. A check that is missing, crashes or runs past the limit refuses
+too, and is named as one that could not run: a crash must never read as a
+caught mistake.
 
 `checks/<id>/bad/<case>/` and `good/<case>/` are folders of the same shape:
 past mistakes it must refuse and work it must let through. They are what
 makes a check trustworthy, so a new or changed one is proved over them
-before the commit that carries it. The cases themselves are never put in
-front of a check at `pre-commit`: a kept mistake would refuse its own commit.
+before the commit that carries it. Nothing under checks/ is put in front of a
+check at `pre-commit`: a kept mistake, or a script naming the word it forbids,
+would refuse its own commit.
+
+A merge git completes by itself runs no pre-commit hook, so the message route
+asks the pre-commit checks too while a merge is in progress.
 
 **This module runs code a workspace carries, so who may call it is the
 boundary.** A workspace can come from anywhere. A check is executed only from
 the git hooks a person installed (`precommit`, and `boundary --message` for
 the commit message) and by `mdllm checks` typed by hand. Never from validate,
-session start, coherence or any other read of a workspace; test_checks.py
-pins both the importers and the behaviour.
+session start, coherence or any other read of a workspace; where doctor and
+install-hook execute the hook to test it, `precommit` leaves this leg out.
+test_checks.py pins both the importers and the behaviour.
 """
 
 from __future__ import annotations
 
+import ast
 import os
 import re
 import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
 from .model import CHECKS_DIR, parse_frontmatter
@@ -53,9 +63,15 @@ TIME_LIMIT = 20     # seconds, each check
 _WORKERS = 4
 
 _RUN = re.compile(rf"^{CHECKS_DIR}/([A-Za-z0-9][A-Za-z0-9._-]*)$")
+# A declaration standing where it is not read as one.
+_KEY = re.compile(r"""^\s*['"]?hard_hooks['"]?\s*:""", re.MULTILINE)
+_LOST = re.compile(rf"""\brun['"]?\s*:\s*['"]?{CHECKS_DIR}\b""", re.IGNORECASE)
+_SCISSORS = re.compile(rb"^(\S+) -{24} >8 -{24}\r?$", re.MULTILINE)
+_COMMENT_CHARS = b"#;@!$%^&|:"   # what core.commentChar=auto picks from
 
 # The check runs under this shim so an uncaught exception (Python's own exit
-# for one is 1, the same as a refusal) comes back as a code of its own. The
+# for one is 1, the same as a refusal) comes back as a code of its own, and
+# every refusal as 1 (Windows would hand back -1 as 4294967295). The
 # standard modules are imported before the script's folder joins the path,
 # and the repository root never does.
 _CRASHED = 97
@@ -68,7 +84,11 @@ sys.argv = sys.argv[1:]
 sys.path.insert(0, os.path.dirname(sys.argv[0]))
 try:
     runpy.run_path(sys.argv[0], run_name="__main__")
-except Exception:
+except SystemExit as exc:
+    if exc.code is not None and not isinstance(exc.code, int):
+        print(exc.code, file=sys.stderr)
+    sys.exit(1 if exc.code else 0)
+except BaseException:
     sys.stdout.flush()
     traceback.print_exc()
     sys.stderr.flush()
@@ -81,7 +101,7 @@ class Check:
     """One `hard_hooks` entry that carries `run:`."""
     id: str
     hook: str
-    rule: str
+    rule: str            # the entry's own, until `_with_rules` reads the script
     source: str = ""     # the entry's `from:`
 
 
@@ -103,21 +123,25 @@ def declared_checks(agents_text: str) -> tuple[list[Check], list[str]]:
     """(checks, problems) from an AGENTS.md text. An entry without `run:` is
     not this module's. A `run:` entry that cannot be honoured is a problem,
     never skipped: a rule its words have left must not go quietly unheld."""
-    head = agents_text.split("\n---", 1)[0]
-    if "hard_hooks" not in head or "run" not in head:
-        return [], []
+    # Some editors save a byte-order mark; one saved as UTF-16 is all NULs.
+    agents_text = agents_text.removeprefix("\ufeff")
     meta, _, err = parse_frontmatter(agents_text, source="AGENTS.md")
-    if err:
-        return [], [f"AGENTS.md cannot be read ({err})"]
-    entries = (meta or {}).get("hard_hooks")
-    if isinstance(entries, dict) and "run" in entries:
-        return [], ["`hard_hooks` in AGENTS.md must be a list"]
-    if not isinstance(entries, list):
+    if meta is None:
+        opening = agents_text.replace("\0", "").split("```", 1)[0]
+        if _KEY.search(opening) and _LOST.search(opening):
+            return [], [f"AGENTS.md cannot be read ("
+                        f"{err or 'it must be UTF-8 and open with ---'})"]
         return [], []
+    entries = meta.get("hard_hooks")
+    if not isinstance(entries, list):
+        return [], (["`hard_hooks` in AGENTS.md must be a list"]
+                    if _LOST.search(str(entries)) else [])
     checks: list[Check] = []
     problems: list[str] = []
     for entry in entries:
         if not isinstance(entry, dict) or "run" not in entry:
+            if _LOST.search(str(entry)):
+                problems.append(f"a `hard_hooks` entry hides its `run:`: {entry}")
             continue
         run = str(entry["run"])
         rule = " ".join(str(entry.get("rule") or "").split())
@@ -127,8 +151,6 @@ def declared_checks(agents_text: str) -> tuple[list[Check], list[str]]:
         elif entry.get("hook") not in HOOKS:
             problems.append(f"`run: {run}` needs `hook:` "
                             f"{' or '.join(HOOKS)}, not {entry.get('hook')!r}")
-        elif not rule:
-            problems.append(f"`run: {run}` needs a one-line `rule:`")
         else:
             checks.append(Check(match.group(1), entry["hook"], rule,
                                 str(entry.get("from") or "")))
@@ -170,6 +192,32 @@ def _check_files(view: RepositoryView) -> dict[str, PurePosixPath]:
     return {p.as_posix()[len(prefix):]: p for p in sorted(paths)}
 
 
+def _with_rules(view: RepositoryView, checks: list[Check]
+                ) -> tuple[list[Check], list[str]]:
+    """Each check with the rule its script states, read and never imported.
+    One with no script, or no rule anywhere, is a problem."""
+    files = _check_files(view)
+    named: list[Check] = []
+    problems: list[str] = []
+    for check in checks:
+        place = f"{check.id}/{SCRIPT}"
+        if place not in files:
+            problems.append(f"{CHECKS_DIR}/{place} is not in the repository "
+                            "(is it staged?)")
+            continue
+        said, why = None, "states no rule: make it the first line of its docstring"
+        try:
+            said = ast.get_docstring(ast.parse(view.read_bytes(files[place])))
+        except (SyntaxError, ValueError) as exc:
+            why = f"cannot be read ({exc})"
+        rule = (said or "").strip().split("\n", 1)[0].strip() or check.rule
+        if rule:
+            named.append(replace(check, rule=rule))
+        else:
+            problems.append(f"{CHECKS_DIR}/{place} {why}")
+    return named, problems
+
+
 def _is_case(under: str) -> bool:
     parts = under.split("/")
     return len(parts) > 2 and parts[1] in CASES
@@ -209,8 +257,7 @@ def _staged_changes(root: Path, view: RepositoryView) -> dict[str, str]:
 def _write_staged(view: RepositoryView, changes: dict[str, str],
                   folder: Path) -> None:
     kept = {path: status for path, status in changes.items()
-            if not (path.startswith(CHECKS_DIR + "/")
-                    and _is_case(path[len(CHECKS_DIR) + 1:]))}
+            if not path.startswith(CHECKS_DIR + "/")}
     present = {p.as_posix() for p in view.list_paths()}   # no submodules
     _write_out(view, {path: PurePosixPath(path)
                       for path, status in kept.items()
@@ -224,6 +271,31 @@ def _write_staged(view: RepositoryView, changes: dict[str, str],
 
 
 # ------------------------------------------------------------ running one
+
+
+def _as_recorded(root: Path, raw: bytes) -> bytes:
+    """The message git will record from this file: `git commit -v` leaves the
+    whole diff in it, and an editor leaves git's comment lines."""
+    edited = os.environ.get("GIT_EDITOR") != ":"   # git's own sign of no editor
+    if edited and (cut := _SCISSORS.search(raw)):
+        mark, raw = cut.group(1), raw[:cut.start()]
+    else:
+        mark = raw.rstrip().rpartition(b"\n")[2][:1]   # git's template is last
+    mode = (_git(root, "config", "commit.cleanup") or b"").decode().strip()
+    if mode == "verbatim":
+        return raw
+    command = ["stripspace"]
+    if mode == "strip" or edited and mode in ("", "default"):
+        command.append("--strip-comments")
+        char = _git(root, "config", "core.commentChar") or b""
+        if char.strip() == b"auto":
+            mark = mark if mark and mark in _COMMENT_CHARS else b"#"
+            command[:0] = ["-c", f"core.commentChar={mark.decode()}"]
+    done = subprocess.run(["git", *command], cwd=root, input=raw,
+                          capture_output=True)
+    if done.returncode:
+        raise RepositoryViewError("git could not clean the commit message")
+    return done.stdout
 
 
 def _run(root: Path, scripts: Path, check_id: str, folder: Path) -> Outcome:
@@ -369,6 +441,8 @@ def refuse_staged(root: Path) -> int:
     """The pre-commit leg: prove what is new, then ask every check."""
     view = RepositoryView.index(root)
     checks, problems = declared_checks(_agents_at(root, str(view.tree_sha)))
+    checks, unnamed = _with_rules(view, checks)
+    problems += unnamed
     _say_problems(problems)
     if not checks:
         return 1 if problems else 0
@@ -391,23 +465,29 @@ def refuse_message(root: Path, message: Path) -> int:
     """The commit-msg half, reached through `boundary --message` because the
     installed hook already calls that and its bytes do not change."""
     checks, problems = declared_checks(_agents_at(root, ""))
-    asked = [c for c in checks if c.hook == "commit-msg"]
-    if not asked and not problems:
+    if not checks and not problems:
         return 0
-    _say_problems(problems)
-    clean = True
-    if asked:
-        try:
-            view = RepositoryView.index(root)
+    try:
+        if _git(root, "rev-parse", "-q", "--verify", "MERGE_HEAD") is not None:
+            if refuse_staged(root):
+                return 1
+        view = RepositoryView.index(root)
+        asked, unnamed = _with_rules(
+            view, [c for c in checks if c.hook == "commit-msg"])
+        problems += unnamed
+        _say_problems(problems)
+        clean = True
+        if asked:
             with _scratch() as tmp:
                 scripts, folder = Path(tmp) / "c", Path(tmp) / "m"
                 _write_scripts(view, scripts)
                 folder.mkdir()
-                (folder / MESSAGE).write_bytes(message.read_bytes())
+                (folder / MESSAGE).write_bytes(
+                    _as_recorded(root, message.read_bytes()))
                 clean = _run_all(root, scripts, asked, folder)
-        except (OSError, RepositoryViewError) as exc:
-            print(f"This workspace's checks could not run: {exc}")
-            clean = False
+    except (OSError, RepositoryViewError) as exc:
+        print(f"This workspace's checks could not run: {exc}")
+        return 1
     return 0 if clean and not problems else 1
 
 
@@ -418,7 +498,8 @@ def _cell(text: str) -> str:
     return text.replace("|", "\\|") or "-"
 
 
-def _table(root: Path, checks: list[Check], problems: list[str]) -> int:
+def _table(root: Path, checks: list[Check], problems: list[str],
+           declared: set[str]) -> int:
     """Rule and holder side by side. Runs nothing."""
     if checks:
         print("| Rule | Runs at | Held by | From |\n|---|---|---|---|")
@@ -429,9 +510,8 @@ def _table(root: Path, checks: list[Check], problems: list[str]) -> int:
         print("No rule here is held by a check of its own.")
     for problem in problems:
         print(f"Not held: {problem}")
-    held = {c.id for c in checks}
     for script in sorted((root / CHECKS_DIR).glob(f"*/{SCRIPT}")):
-        if script.parent.name not in held:
+        if script.parent.name not in declared:
             print(f"Not run: {CHECKS_DIR}/{script.parent.name} has no "
                   "`hard_hooks` entry in AGENTS.md")
     return 1 if problems else 0
@@ -468,9 +548,12 @@ def cmd_checks(args) -> int:
         text = (agents.read_text(encoding="utf-8", errors="replace")
                 if agents.is_file() else "")
         checks, problems = declared_checks(text)
+        declared = {c.id for c in checks}
+        checks, unnamed = _with_rules(RepositoryView.worktree(root), checks)
+        problems += unnamed
         if getattr(args, "prove", None) is not None:
             return _prove_by_hand(root, args.prove, checks, problems)
-        return _table(root, checks, problems)
+        return _table(root, checks, problems, declared)
     except (OSError, ValueError, RepositoryViewError) as exc:
         print(f"This workspace's checks could not run: {exc}")
         return 1

@@ -40,7 +40,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .checks import declares_checks
-from .hook_contract import HOOK_BODIES, MDLLM_ENTRY
+from .hook_contract import HOOK_BODIES, HOOK_TEST_ENV, MDLLM_ENTRY
 from .repository_view import (
     FROZEN_INDEX_ROOT_ENV,
     FROZEN_INDEX_TREE_ENV,
@@ -75,7 +75,7 @@ _LEGS: tuple[tuple[str, tuple[str, ...], bool, str], ...] = (
      "stage the cue with the change, and commit again; the floor is not "
      "bypassed."),
     # The workspace's own checks (checks.py), whose output is the rule and the
-    # way out. Not started at all where AGENTS.md declares none (`_wanted`).
+    # way out. Not started at all where AGENTS.md declares none (`_instead`).
     ("checks", ("--staged",), True,
      "mdllm: this workspace's own check refused, or could not run — commit "
      "blocked. What it printed is above; the floor is not bypassed."),
@@ -248,10 +248,18 @@ def _run_leg(name: str, suffix: tuple[str, ...], root: Path,
     return name, proc.returncode, text
 
 
-def _wanted(name: str, root: Path, env: dict) -> bool:
-    """Is this leg worth an interpreter? Only the workspace's own checks can
-    be absent, and one git read of the candidate's AGENTS.md says so."""
-    return name != "checks" or declares_checks(root, env[FROZEN_INDEX_TREE_ENV])
+def _instead(name: str, root: Path, env: dict) -> str | None:
+    """What to print in place of starting this leg; None starts it. Only the
+    workspace's own checks can be absent, and one git read of the candidate's
+    AGENTS.md says so; a test of the hook leaves them out and says so."""
+    if name != "checks":
+        return None
+    if not declares_checks(root, env[FROZEN_INDEX_TREE_ENV]):
+        return ""
+    if env.get(HOOK_TEST_ENV):
+        return ("mdllm: this workspace's own checks were not run: this is a "
+                "test of the hook, not a commit.")
+    return None
 
 
 def cmd_precommit(args) -> int:
@@ -269,11 +277,14 @@ def cmd_precommit(args) -> int:
         env[FROZEN_INDEX_ROOT_ENV] = str(root)
 
     entry = _floor_entry()
+
+    def leg_result(leg) -> tuple[str, int, str]:
+        said = _instead(leg[0], root, env)
+        return (_run_leg(leg[0], leg[1], root, env, entry) if said is None
+                else (leg[0], 0, said))
+
     with ThreadPoolExecutor(max_workers=len(_LEGS)) as pool:
-        results = list(pool.map(
-            lambda leg: (_run_leg(leg[0], leg[1], root, env, entry)
-                         if _wanted(leg[0], root, env)
-                         else (leg[0], 0, "")), _LEGS))
+        results = list(pool.map(leg_result, _LEGS))
 
     by_name = {name: (code, text) for name, code, text in results}
     blocked = False
