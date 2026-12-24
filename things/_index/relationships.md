@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-24
-generated: 2026-12-24T14:01:42
-generated_from: HEAD@16f6112a
-coverage: 467
+generated: 2026-12-24T14:12:29
+generated_from: HEAD@f7c89a25
+coverage: 469
 framework_version: 3.61.0
 ---
 
@@ -642,12 +642,14 @@ framework_version: 3.61.0
 - cue-done-first-working-model-2026-12-18 --subject--> done-first-working-model
 - cue-estate-mechanics-guide-2026-12-19 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-12-22 --subject--> estate-mechanics-guide
+- cue-estate-mechanics-guide-2026-12-24 --subject--> estate-mechanics-guide
 - cue-first-hour-guide-2026-12-19 --subject--> first-hour-guide
 - cue-first-hour-guide-2026-12-22 --subject--> first-hour-guide
 - cue-framework-map-2026-12-19 --subject--> framework-map
 - cue-framework-map-2026-12-20 --subject--> framework-map
 - cue-framework-map-2026-12-21 --subject--> framework-map
 - cue-framework-map-2026-12-22 --subject--> framework-map
+- cue-framework-map-2026-12-24 --subject--> framework-map
 - cue-framework-map-dispatch-inbox-2026-12-20 --subject--> framework-map
 - cue-glossary-2026-12-19 --subject--> glossary
 - cue-glossary-2026-12-22 --subject--> glossary

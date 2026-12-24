@@ -413,6 +413,12 @@ DEFAULT_EXCLUDES = {".git", ".claude", ".codex", ".agents", ".github",
 NON_THING_FILES = {"AGENTS.md", "CLAUDE.md", "README.md", "CONTRIBUTING.md",
                    "CHANGELOG.md", "LICENSE"}
 
+# The workspace's own checks (checks.py). Its cases are kept mistakes and may
+# hold frontmatter, so nothing under this top-level folder is a thing. Not in
+# DEFAULT_EXCLUDES, which drops the name at any depth: `things/checks/` is a
+# workspace's to use.
+CHECKS_DIR = "checks"
+
 ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:?\d{2})?)?$")
 
@@ -798,7 +804,8 @@ def scan(root: Path, view: RepositoryView | None = None) -> tuple[Corpus, list[F
         except ValueError:
             continue
         rel = Path(*relative.parts)
-        if any(part in excludes for part in rel.parts):
+        if rel.parts[0] == CHECKS_DIR or any(part in excludes
+                                             for part in rel.parts):
             continue
         if logical.name in NON_THING_FILES:
             continue

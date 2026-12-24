@@ -20,6 +20,9 @@ git:
 #                             # pre-commit safety net (kernel: a git-fs label on
 #                             # an interpretation act licenses skipping work the
 #                             # machine does not do)
+#   - hook: pre-commit        # or commit-msg; held by a check of your own
+#     rule: "One line: the rule"
+#     run: checks/my-check    # check.py, bad/, good/; orchestration.md
 ---
 
 # [Domain Name] Agent

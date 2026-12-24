@@ -22,6 +22,10 @@ are sent to work. A worktree now reads the main checkout's terms file
 an empty one in a worktree once made the check pass against nothing. Where
 `.git` is a file but the main checkout cannot be found, the check says so in
 one line rather than skipping silently.
+
+`--message` also asks the workspace's own `commit-msg` checks (checks.py): the
+installed commit-msg hook calls this command, and its body cannot change
+without every workspace reporting drift.
 """
 
 from __future__ import annotations
@@ -29,6 +33,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+from .checks import refuse_message
 from .repository_view import RepositoryView, RepositoryViewError
 
 TERMS_FILE = ".boundary-terms"
@@ -352,6 +357,19 @@ def term_audit_findings(root: Path,
 
 
 def cmd_boundary(args) -> int:
+    code = _boundary(args)
+    message = getattr(args, "message", None)
+    if message and refuse_message(Path(args.path).resolve(), Path(message)):
+        if code == 0:
+            # The installed hook blames the boundary for any refusal here,
+            # and its bytes are not changed for this.
+            print("(The hook's next line names the disclosure boundary. That "
+                  "is not the reason: the check above is.)")
+        return 1
+    return code
+
+
+def _boundary(args) -> int:
     root = Path(args.path).resolve()
     located = load_sourced_terms(root)
     terms = None if located is None else [(t, r) for _p, _n, t, r in located]

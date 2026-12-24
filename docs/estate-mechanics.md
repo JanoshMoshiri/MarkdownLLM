@@ -70,13 +70,14 @@ flowchart TD
         derived indexes from the staged merge result and stages them; then
         its legs all read the frozen index candidate: the disclosure boundary, validation for structure, schema
         and references, and coherence for generated artifacts, which block;
+        the workspace's own checks, which block where it keeps any;
         and the cue gate, which asks whether a changed definition surface has
         a cue on record and blocks or only reports, as the repository's git
         gate decides. Beside them sits one advisory that never refuses: the
         candidates leg, asking whether the change matches the A/M/D/R change
         class and giving the porch notice that an exposed thing would publish.
         The commit-message hook then checks the message against the boundary
-        terms, which blocks, and asks a session-end commit whether the
+        terms and the workspace's own message checks, which block, and asks a session-end commit whether the
         reckoning's close is met, as the git gate decides. The commit lands;
         post-commit autopush transports it only under literal true policy,
         with published, disabled, debt or REJECTED outcomes. Branching off the
@@ -93,12 +94,14 @@ flowchart TD
         V["validate --view index<br/>structure · schema · refs (blocks)"]
         C["coherence --view index<br/>generated artifacts fresh (blocks)"]
         CG["cues --staged --view index<br/>a definition surface with no cue on record<br/>git gate: blocks or reports"]
+        WC["checks --staged<br/>the workspace's own checks, if it keeps any (blocks)"]
     end
     subgraph ADV["Advisory — never refuses"]
         Q["candidates --view index<br/>cue: A / M / D / R question<br/>porch: exposure publication notice"]
     end
     subgraph MSG["commit-msg — the message"]
         MB["boundary --message<br/>disclosure terms (blocks)"]
+        MW["checks --message<br/>the workspace's own checks, if it keeps any (blocks)"]
         MC["cues --message<br/>a session-end: commit's close<br/>git gate: blocks or reports"]
     end
     K["Commit — real on this machine"]
