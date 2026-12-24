@@ -222,6 +222,11 @@ it. On Windows run the tool as `tools/mdllm.ps1`, elsewhere as
   instances: that a session reading the record predicts its operator's choice
   better than a session without it
   ([the insight](things/insights/the-record-answers-the-direction-question-first.md)).
+- **New, and shown once:** a mistake that keeps coming back can become a check
+  the workspace keeps, and the written rule it replaces is deleted. A
+  scheduled run suggests these from the record; you decide on each one. One
+  lesson has gone the whole way so far
+  ([what it showed](things/plans/the-learning-loop.md#what-the-first-climb-showed-2026-12-24)).
 - **Under test, one surface at a time:** which parts of the structure do the
   work — the computed "where did we get to" at session start, the status on
   every record, the change gate — and which are ceremony. The

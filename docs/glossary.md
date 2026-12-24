@@ -2,7 +2,7 @@
 id: glossary
 type: guide
 status: draft
-version: 1.8
+version: 1.9
 created: 2026-10-18
 tags: [glossary, vocabulary, prior-art, onboarding, positioning]
 linked_things:
@@ -70,11 +70,13 @@ can link a word at its first use (`glossary.md#walk`).
 | <a id="residue"></a>**residue** | the items only the operator may rule on, after the floor has applied what is mechanical and the agent has decided what is settled | human-in-the-loop arbitration | `orchestration.md`, `change-reconciliation.md` |
 | <a id="radius"></a>**radius** | how far a change reaches — inside one workspace, between workspaces, the framework | blast radius | `docs/estate-mechanics.md` |
 | <a id="reckoning"></a>**reckoning** | triage with exit rules: every attention item carries a condition under which it is disposed of, and each session end disposes of a quota | GitHub `actions/stale`; GTD's weekly review; MemoryBank's forgetting curve | `session-memory.md` |
-| <a id="insight"></a>**insight** | a retained lesson with an exit rule (promote into a skill, an entry-file rule or a spec, dismiss, or hold with a reason) | a lessons-learned record; Letta's memory block; Hermes's `MEMORY.md` entry | `session-memory.md` |
+| <a id="insight"></a>**insight** | a retained lesson with an exit rule (promote it as high as it can go — a design that rules the mistake out, a check, then a skill, an entry-file rule or a spec — dismiss it, or hold it with a reason) | a lessons-learned record; Letta's memory block; Hermes's `MEMORY.md` entry | `session-memory.md` |
+| <a id="check"></a>**check** (`run: checks/<id>`) | a small program a workspace keeps with its past mistakes and good examples, run by the git hooks; it refuses the mistake and says the way out, and the written rule it replaces is deleted | a custom lint rule; a regression test | `orchestration.md` → Declaring Domain-Level Hard Hooks |
+| <a id="proposal"></a>**proposal** | one change the scheduled run suggests from dated evidence, put to the operator as a question at session start and never applied before the answer | a bot's pull request; a retrospective action item | `session-memory.md` → Capture Without Session End |
 | <a id="conflict"></a>**conflict** | a recorded contradiction between two records, open until ruled | AGM belief revision; a TMS contradiction node | `belief-revision.md` |
 | <a id="done-file"></a>**done file** | one finite piece of work kept as one record: what done looks like, a runnable test agreed before the build, a short plan. The agreed test is held to the commit where you agreed it, so it cannot quietly change to fit the result | a definition of done; acceptance tests written first | `thing.md` → Done Files |
 | <a id="archive"></a>**archive** | a finished record nothing live relies on leaves the folder and stays in git, with a register row naming the commit that last held it; one command brings it back | archiving; a Git history lookup | `thing.md` → Archiving |
-| <a id="retrospective"></a>**retrospective** | a periodic review that runs the mechanical scans and produces insights and conflicts | a sprint retrospective; Wikidata's bot-generated constraint reports | `retrospective.md` |
+| <a id="retrospective"></a>**retrospective** | a periodic review that runs the mechanical scans and produces insights and conflicts. The scheduled run drafts one each fortnight (the *look-back*), and only the operator completes it | a sprint retrospective; Wikidata's bot-generated constraint reports | `retrospective.md` |
 | <a id="trigger"></a>**trigger** | a declared condition the tool evaluates — a date reached, a status held too long, a dependency finished | org-mode `SCHEDULED`/`DEADLINE`; cron | `trigger-specification.md` |
 | <a id="quarantine"></a>**quarantine** (`origin: external`, `verified`) | ingested content held as unverified until a named person flips it | Wikipedia's FlaggedRevs sighted versions; Karpathy's immutable `raw/` folder | `provenance.md` |
 | <a id="pin"></a>**pin** (`informed_by` with a commit) | an input fixed to a full commit SHA so the output can be regenerated when the input moves | W3C PROV `wasDerivedFrom`; DVC and Nix lock hashes | `provenance.md` |
@@ -105,7 +107,7 @@ can link a word at its first use (`glossary.md#walk`).
 | <a id="publication-debt"></a>**publication debt** | commits made locally and not yet pushed | "ahead of origin" | `git-workflow.md` |
 | <a id="standing-watch"></a>**standing watch** (the doorbell) | a process that polls the remote while no session runs and wakes an agent when a declared condition turns true | Argo CD's reconciliation poll; a cron job; Dependabot | `standing-watch.md` |
 | <a id="ticket"></a>**ticket** | a work item passed between agents through the repository, closed when nothing is owed | an issue; a ticket | `standing-watch.md` |
-| <a id="dispatcher"></a>**dispatcher** | the scheduled, unattended run that applies the mechanical band and drafts the rest | a cron job; a scheduled agent (Hermes cron, Claude routines) | `templates/prompts/dispatch-loop.md` |
+| <a id="dispatcher"></a>**dispatcher** | the scheduled, unattended run that applies the mechanical band, drafts the rest, and suggests changes for the operator to rule on | a cron job; a scheduled agent (Hermes cron, Claude routines) | `templates/prompts/dispatch-loop.md` |
 | <a id="derived-index"></a>**derived index** | a regenerable cache of one signal across the records, rebuilt and diffed at validation | a materialised view | `derived-index.md` |
 | <a id="workflow"></a>**workflow-definition / workflow-run** | stages as data, and an instance with a cursor | a state machine; a BPMN process and its instance | `workflow-state.md` |
 

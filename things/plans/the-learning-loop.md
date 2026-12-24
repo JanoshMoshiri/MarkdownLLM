@@ -285,7 +285,8 @@ list of exceptions, one with nothing written down to compare against.
 - [x] A reviewer who did not build it tries to break each part. *All three
   parts came back "fix first", and were fixed and tried again.*
 - [x] The full test suite passes on a cloud machine. *1855 passed, 13 skipped,
-  at `b332bbca`.*
+  at `b332bbca`, under an earlier id: three lines were reworded before
+  publication.*
 - [ ] The daily run on `main` calls it, and session start asks the question.
   *Session start asks. The run's settings were tried dry on 2026-12-24; its
   first real launch is 2026-12-25.*

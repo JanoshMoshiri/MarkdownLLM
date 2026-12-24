@@ -115,7 +115,7 @@ into a second file always eventually does.
 | I/O, deliverables, or output format questions | `interface.md` |
 | Domain agent locating the framework | `framework-discovery.md` |
 | Domain agent refreshing from framework evolution | `domain-refresh.md` |
-| Session-end work, insights, orientation (open loops); disposing of attention items — the reckoning (`mdllm reckon`) | `session-memory.md` |
+| Session-end work, insights, orientation (open loops); disposing of attention items — the reckoning (`mdllm reckon`); a question the scheduled run put to the operator, and making what they agreed to (`mdllm proposals`) | `session-memory.md` |
 | Contradictions, conflicts, belief revision | `belief-revision.md` |
 | Significantly changing a rule, workflow, or thing the domain reasons from; reconciling a change across its dependents; raising or answering a reconciliation cue (the digest's *Reconciliation cues* line) | `change-reconciliation.md` |
 | Periodic quality reflection | `retrospective.md` |
@@ -185,8 +185,8 @@ The framework defines itself through these interconnected specifications:
 - **validate.thing.md** — How to validate thing integrity (structural, referential, semantic). (`type: specification`, `status: stable`)
 - **interface.md** — The I/O layer: route-agnostic substrate contract, first-party Desktop boundary, input routes, output types, and deliverables vs things. (`type: specification`, `status: evolving`)
 - **git-workflow.md** — Git as state machine: commit points, conventions, event stream, autocommit mode. (`type: specification`, `status: evolving`)
-- **orchestration.md** — Hook points, prompts, and bindings: an opt-in pattern for domains that need structured orchestration. (`type: specification`, `status: evolving`)
-- **session-memory.md** — How sessions preserve generative knowledge: `type: insight` things (kept live by the thing graph) and the generated **orient** view of open loops that replaces the retired `continuity.md`. Defines the session-end extraction ritual (invoked via the `session-end-continuity` bound prompt — explicit, not automatic). (`type: specification`, `status: evolving`)
+- **orchestration.md** — Hook points, prompts, and bindings: an opt-in pattern for domains that need structured orchestration; and how a workspace keeps a check of its own (`run: checks/<id>`, `mdllm checks`). (`type: specification`, `status: evolving`)
+- **session-memory.md** — How sessions preserve generative knowledge: `type: insight` things (kept live by the thing graph) and the generated **orient** view of open loops that replaces the retired `continuity.md`. Defines the session-end extraction ritual (invoked via the `session-end-continuity` bound prompt — explicit, not automatic), and capture without session end: the scheduled run proposes, the operator rules, and an agreed lesson goes as high as it can. (`type: specification`, `status: evolving`)
 - **belief-revision.md** — How the framework handles contradictions between things: `type: conflict`, `relation: supersedes`/`contradicts`, the belief revision process, who reads an open conflict (the session-end brake and retrospective triage, on the floor's orphan and 30-day age findings), and the default for reasoning while one is open. (`type: specification`, `status: stable`)
 - **retrospective.md** — Periodic domain quality reflection: `type: retrospective`, when to write one, and how it produces insights, surfaces latent conflicts, and improves reasoning over time. (`type: specification`, `status: stable`)
 - **framework-discovery.md** — How domain agents locate the framework root and foundational specs. (`type: specification`, `status: stable`)

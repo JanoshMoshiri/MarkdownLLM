@@ -2,7 +2,7 @@
 id: operator-guide
 type: guide
 status: draft
-version: 3.1
+version: 3.2
 created: 2026-06-11
 linked_things:
   - id: domain-specification-guide
@@ -77,6 +77,7 @@ Your role narrows to the part that was always genuinely yours: judgment.
 | Mentally track deadlines and re-raise them to the agent | `mdllm triggers` evaluates time/dependency/threshold/import conditions mechanically; the scheduled-triggers adapter surfaces them even with no session open |
 | Wonder whether the framework had moved on since the workspace was scaffolded | The `session-start:version-check` hard hook compares the version sentinel against the workspace's `framework_version_seen` every session, and the sentinel is itself drift-proofed (CHANGELOG 3.4.0) |
 | Reconstruct *why* a judgment call was made months ago | `type: decision` things pin their inputs to exact commits (`informed_by`); `mdllm provenance` enforces the chain |
+| Say the same correction again because the written rule did not hold | A workspace can keep a check of its own: a small program the git hooks run, which refuses the mistake and says the way out. The words it replaces are deleted (`mdllm checks`) |
 | Worry that a workflow that worked last quarter silently regressed | Eval fixtures assert the contracted end state against committed workspace state — a regression net you can run any time |
 
 The pattern across every row: mechanically decidable facts you once held in
@@ -108,7 +109,9 @@ performs.
 The agent writes a thing with a status the schema doesn't permit, or a
 `linked_things` reference to an id that doesn't exist. The commit is rejected
 and the validator's output says exactly why. The agent reads it, fixes the
-thing, and commits again — usually without involving you at all. Two rules
+thing, and commits again — usually without involving you at all. The refusal can
+also come from a check this workspace keeps for itself, made from a mistake
+that came back; `mdllm checks .` lists them. Two rules
 worth internalising:
 
 - **Never bypass the hook.** `--no-verify` is not a workaround; it is the
@@ -143,12 +146,17 @@ You don't open a session for weeks. The scheduled-triggers adapter
 whose condition has fired — a confirmation statement coming due, a blocked
 thing whose dependency cleared. What an unattended run left for you is shown
 at the next session start and stays listed until you acknowledge it
-(`mdllm dispatch-inbox`) or it is 30 days old. Separately, the framework repository's own
+(`mdllm dispatch-inbox`) or it is 30 days old. Where the scheduled run is
+set up it also looks for what keeps going wrong, and a session opens with one
+question from it: a pain, the days it came up, one suggested change. You
+answer do it, change it, not now, or drop it, and nothing changes until you
+do. Separately, the framework repository's own
 GitHub Actions workflow runs validation, provenance, and index-drift checks on
 every push. A workspace gets no CI workflow from `scaffold`; its floor is the
 installed git hooks.
 
-*Specs: `trigger-specification.md`; `adapters/`.*
+*Specs: `trigger-specification.md`; `session-memory.md` (Capture Without
+Session End); `adapters/`.*
 
 ### 5. Locking in a workflow
 

@@ -2,7 +2,7 @@
 id: limitations-guide
 type: guide
 status: draft
-version: 2.0
+version: 2.1
 created: 2026-10-18
 tags: [limitations, positioning, design-boundaries, prior-art, memory-systems]
 linked_things:
@@ -80,6 +80,11 @@ prediction about how it performs.
   It is respected, not enforced as a lock. Two writers editing the same file at
   the same moment is the case git does not resolve for you, here or anywhere
   else.
+- **Learning that never leaves the machine.** Where the scheduled run is set
+  up, it gives the model the workspace's recent commits and a bounded month of
+  your own messages from that machine's session transcripts, to find what you
+  had to say twice. The messages are not committed. The run is off unless you
+  register it.
 - **Contradictions settled without a person.** When a record others rely on
   changes, the agent walks the records that depend on it and settles what it
   can. What it may not settle goes to a person, and the question stays open
@@ -167,6 +172,12 @@ does not consolidate in the background without asking.
   the knowledge layer held constant, does removing the session-start digest,
   the status on every record, or the change gate cost anything measurable? A
   baseline exists. No removal cycle has run yet.
+- **Whether a lesson stays learned.** A repeated mistake can now become a check
+  the workspace keeps, in place of the written rule. One has, on 2026-12-24
+  ([what it showed](../things/plans/the-learning-loop.md#what-the-first-climb-showed-2026-12-24)).
+  Whether it stops coming back, and how much of a field's work can be checked
+  this way, is not known. In the one workspace read so far, 6 of 22
+  corrections could be checked in full and 10 were judgement.
 - **Whether anyone else can run it.** All evidence of the mechanisms in use
   comes from one author's workspaces. No independent operator has scaffolded a
   workspace from the public repository alone and reached a validated commit

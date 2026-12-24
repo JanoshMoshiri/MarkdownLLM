@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-24
-generated: 2026-12-24T15:08:41
-generated_from: HEAD@b332bbca
-coverage: 472
+generated: 2026-12-24T19:15:03
+generated_from: HEAD@fcaee4f0
+coverage: 474
 framework_version: 3.61.0
 ---
 
@@ -653,8 +653,10 @@ framework_version: 3.61.0
 - cue-framework-map-dispatch-inbox-2026-12-20 --subject--> framework-map
 - cue-glossary-2026-12-19 --subject--> glossary
 - cue-glossary-2026-12-22 --subject--> glossary
+- cue-glossary-2026-12-24 --subject--> glossary
 - cue-llm-driven-systems-manifesto-2026-12-20 --subject--> llm-driven-systems-manifesto
 - cue-operator-guide-2026-12-22 --subject--> operator-guide
+- cue-operator-guide-2026-12-24 --subject--> operator-guide
 - cue-orchestration-specification-2026-12-20 --subject--> orchestration-specification
 - cue-orchestration-specification-2026-12-24 --subject--> orchestration-specification
 - cue-retrospective-specification-2026-12-22 --subject--> retrospective-specification
