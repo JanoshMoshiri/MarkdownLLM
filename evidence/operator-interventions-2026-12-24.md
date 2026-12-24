@@ -2,7 +2,7 @@
 id: operator-interventions-2026-12-24
 type: artifact
 status: evolving
-version: 1.0
+version: 1.1
 created: 2026-12-24
 origin: synthesised
 exposed: false
@@ -113,3 +113,109 @@ a later answer, an unrelated worker or the absence of a record.
 A pass earns a small prospective trial. It authorises no action. If a
 required signal is missing, specify exactly which source cannot answer
 before adding any new record.
+
+## Replay result
+
+**The availability prediction held. The effect on operator effort is
+unknown.** Prediction at `commit:159d2ccc399851264363c76d7dea371b24f04860`.
+All 76 source anchors matched the message role, session, time and identifier
+prefix in the private review. Repeating the read produced the same output.
+
+### Cloud starts
+
+Pair a cloud tool call with its own response. The baseline looks for a
+start notice naming that task in the initiating conversation. For the
+added read, resolve the CLI session to one desktop parent and require a
+native start event naming both that parent and task, with one distinct
+child. Only use receipts whose entire timestamp second fits between the
+request and the cutoff. The mapping is an identity lookup. It supplies
+no progress data. Rows refer to the private review.
+
+| Retry row | Before retry | Parent notice by 60 s | Native start by 60 s | First logged parent notice after start |
+|---|---|---|---|---|
+| 67 | Refused | None | Yes, about 4 s | 6 min 58 s |
+| 69 | Refused | None | Yes, about 4 s | 10 min 16 s |
+| 76 | Refused | None | Yes, about 3 s | Unobserved by end of sample |
+
+Times use whole-second clock readings. These are event times. We cannot
+tell when an interface displayed them or when someone read them. At the
+status challenge in row 68, the first receipt already existed and the
+initiating conversation had no start notice. This is one concrete question
+the added read could have answered. A log that only the reviewer can see
+does not help a worker on a different host.
+
+The source scan also found a remote-control refusal and a rejected proposal.
+Keep both failures in the history. Neither is one of the three paired
+foreground refusals. The foreground refusals preceded the retries by
+about 74, 878 and 2,080 seconds respectively. Those intervals overlap with
+other work. **Even instant start reporting could not have removed those
+three retries.** The host had yet to accept a request.
+
+Eleven checks per launch passed (33 in all). Missing, future, prior,
+wrong-parent, wrong-task, at-cutoff and ambiguous-second receipts could
+not establish a start. A missing parent or missing request stayed unknown.
+A duplicate counted once. Two distinct children raised a conflict.
+The reader has no operation to grant authority, accept work or launch jobs.
+
+### Local recovery
+
+Match each limit event to the same worker file under the same parent, with
+membership checked against the workflow journal. Ignore internal reasoning
+events and undated results. Look for a fresh tool call or assistant response
+strictly before the continuation. Check parent activity separately between
+the limit and that message.
+
+| Continuation row | Workers with a later tool call | First such calls, London | Parent text or calls before continuation |
+|---|---:|---|---|
+| 40 | 1 of 1 | 23:20:49 | None seen |
+| 41 | 4 of 4 | 23:21:32 to 23:21:38 | None seen |
+| 42 | 1 of 1 | 23:21:30 | None seen |
+
+One worker first wrote text at 23:20:42. All six meet the stronger tool
+criterion. A call establishes activity at that time. Whether the parents
+would have continued unaided is unknown. Keep their pickup and any
+acceptance checks open. There is no basis for counting three avoided nudges.
+
+### Reproduction
+
+On the original machine find `intervention-review.html` under the local
+Codex visualizations directory and verify its digest above. Beside it,
+`read_execution.py` runs the replay with no arguments. Its SHA-256 is
+`8ac210445ff1068b8a9980deb06ff125437c67e7061d845d7a0a72de84a68e89`.
+`execution-replay.txt` retains the private output with source lines.
+Reproduction needs the original transcripts, desktop session mapping and
+logs, which may rotate. The private reader is a research instrument.
+It installs nothing. The published shape alone cannot reproduce the read.
+
+## Next three jobs
+
+**Prediction.** On three consecutive comparable jobs, an operator should
+need zero follow-up questions to establish whether a cloud request started.
+The historical review found one such question after acknowledgement. A
+sample this small, with the final historical observation cut short, can
+justify a larger test only. A genuine host action is still real work.
+
+1. Use the same desktop route and existing job brief. Include refusals
+   and holds in sequence. If no request is accepted, report that outcome
+   separately and do not score it as a question avoided.
+2. In the existing response, show the initiating job, last confirmed
+   event and time, the child if known, and the next unresolved action.
+   The reviewing agent can run the private reader with `--parent` and
+   the initiating CLI identifier plus `--since` and a UTC time before
+   the attempt. Bound the read with `--until` for a replay. Check once
+   at the ordinary handoff or by 60 seconds after acknowledgement where
+   available. Record if the agent cannot see the source or the operator
+   never receives the update. No second tracker or background service.
+3. Compare the parent-only and joined evidence at 60 seconds. For the
+   first ten minutes after acknowledgement count repeat start questions,
+   marking any shorter observation. Track pre-request retries and actual
+   foreground actions separately. At job end check for a single child,
+   returned proof, pickup by the owner and independent verification.
+   Count preparation, reading, follow-up and maintenance time where
+   observable. Unknown time stays unknown.
+4. Stop on a false start, duplicate, lost hold, lost result or implied
+   authority. Keep blocked and ambiguous cases visible. Advance only
+   with fewer repeat questions, comparable coverage and no added burden.
+   If evidence is available but the work persists, locate the remaining
+   manual step before changing the next surface. Leave the other trials
+   in the [plan](../things/plans/autonomous-engineering-environment.md#next-experiments).

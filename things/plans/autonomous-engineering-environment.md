@@ -2,7 +2,7 @@
 id: autonomous-engineering-environment
 type: plan
 status: in-progress
-version: 1.10
+version: 1.11
 created: 2026-12-22
 priority: high
 origin: synthesised
@@ -44,13 +44,15 @@ linked_things:
 
 # The Autonomous Engineering Environment
 
-**Current stage · Find out what still needs the operator.** The
+**Current stage · Test whether showing a start saves a question.** The
 [intervention review](../../evidence/operator-interventions-2026-12-24.md)
 found repeated status questions and a gap between requesting a job and
-seeing it start. First replay those moments from the evidence already
-available. The [next experiments](#next-experiments) test whether seeing
-that evidence removes work. Independent product verification remains the
-condition for accepting a delivery.
+seeing it start. The [replay](../../evidence/operator-interventions-2026-12-24.md#replay-result)
+recovered all three starts within a minute and six workers acting again.
+It could have answered one disputed start. All three retries preceded the
+start receipts. The [next experiment](#next-experiments) tests whether
+the operator actually does less work. Independent product verification
+remains the condition for accepting a delivery.
 
 **Product baseline, 23 December.** Until 23 December an agent
 could not start the product and look at its own work, and this plan had not
@@ -211,15 +213,13 @@ and the product check fixed. The existing job owns the goal, proof,
 permissions and stop condition. Read its evidence where it lives. A second
 status document someone has to keep current would add coordination.
 
-1. **Show what happened.** Run the
-   [time-bounded replay](../../evidence/operator-interventions-2026-12-24.md#first-experiment--what-could-have-been-known-at-the-time)
-   first. If it holds, try the read on the next three comparable, already
-   authorised cloud launches. Show the owner, last proved event and time,
-   outstanding action and any unknowns at the point of work. Leave dispatch
-   unchanged. Compare repeat queries and retries with the three historical
-   attempts. Count genuine foreground actions, missing results, duplicate
-   starts and upkeep separately. Keep it for a larger trial only if repeat
-   work falls without losing evidence or hiding a decision.
+1. **Show what happened.** Replay passed on 24 December. Now take the
+   next three comparable cloud jobs already authorised in ordinary work,
+   in order, including blocked attempts. Follow the
+   [trial protocol](../../evidence/operator-interventions-2026-12-24.md#next-three-jobs).
+   Change only the evidence shown in the existing response. Keep the
+   host, permissions, dispatch and product checks fixed. If the actual
+   barrier is having to open the right conversation, test that separately.
 2. **Carry an existing decision once.** Change only what the next worker's
    brief retrieves from the owner. Try an unchanged execution constraint,
    a later replacement, a held job and a similar but unrelated job. Compare
