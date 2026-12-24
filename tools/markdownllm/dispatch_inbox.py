@@ -24,8 +24,14 @@ What it reads, for one clone:
     launch log today or yesterday, a line says so: a task that never started
     leaves nothing else behind;
 (c) RESULT files addressed to the operator (the contract below);
-(d) the ``## Seat items`` section of the newest committed dispatch digest in
-    the repository itself (templates/prompts/dispatch-loop.md, step 10).
+(d) the items the newest dispatch digest leaves the operator
+    (templates/prompts/dispatch-loop.md, step 10): its ``## Seat items``
+    section, and any section whose heading starts ``Overdue``. Read for the
+    repository itself and, at the clone that holds the directory, for every
+    repository the last scheduled run covered (the ``scope=`` its launch log
+    names). Until 2026-12-24 only the first was read, so the framework root
+    said nothing was waiting while a workspace's digest named items past
+    their date.
 
 THE RESULT FILE — the stable contract for every background job
 --------------------------------------------------------------
@@ -109,8 +115,12 @@ CHECK_SCHEMA = "mdllm-triggers/1"
 SECTION_CAP_CHARS = 1_500
 MAX_RESULTS_SHOWN = 3
 MAX_FIRED_SHOWN = 5
-MAX_ITEMS_SHOWN = 3
+MAX_ITEMS_SHOWN = 3             # per repository
+MAX_ITEM_LINE = 110
+DIGEST_STALE_DAYS = 3           # behind the last run by more than this: not news
+NEWEST_READ = 5                 # digests or launch logs opened to find one that counts
 MAX_LINE = 160
+MAX_TALLY = 600                 # the workspaces with items not shown, by name
 RUNNING_GRACE_SECONDS = 3_600   # a launch log younger than this may still be running
 
 _JOB_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -119,7 +129,7 @@ _LOG_NAME_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})\.log$")
 _TICK_ENDED_RE = re.compile(r"^tick ended: (\S+) exited (-?\d+)", re.MULTILINE)
 _AUTH_MARKERS = ("failed to authenticate", "oauth", "not logged in",
                  "please run /login", "invalid api key", "authentication_error")
-_ITEM_RE = re.compile(r"^(?:[-*]|\d+[.)])\s+(.*)")
+_ITEM_RE = re.compile(r"^(?:[-*+]|\d+[.)])\s+(.*)")
 
 
 # --- where -----------------------------------------------------------------
@@ -468,51 +478,330 @@ def launch_gap(d: Path | None, today: dt.date | None = None) -> str | None:
             f"start (was the machine off or asleep at its time?)")
 
 
-# --- (d) the newest digest's seat items --------------------------------------
+# --- (d) the newest digests' items for the operator ---------------------------
 
-def digest_seat_items(repo: Path, today: dt.date | None = None):
-    """(digest_id, created, items) from the newest committed dispatch digest
-    in `repo`, or None. Items are the top-level list lines of its
-    `## Seat items` section (dispatch-loop.md step 10), first line each."""
-    today = today or clock.today()
-    best = None
-    for path in Path(repo).glob(DIGEST_GLOB):
+DECLARED_OVERDUE, OVERDUE, DATED, UNDATED = range(4)   # most urgent first
+
+_MONTHS = {m: i for i, m in enumerate(
+    "jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+_DATE_RE = re.compile(
+    r"\b(?:(?P<iso>\d{4}-\d{2}-\d{2})"
+    r"|(?P<d>\d{1,2})/(?P<m>\d{2})(?:/(?P<y>\d{4}))?"
+    r"|(?P<d2>\d{1,2}) (?P<mon>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
+    r"(?: (?P<y2>\d{4}))?)\b", re.IGNORECASE)
+_OVERDUE_RE = re.compile(
+    r"\boverdue\b|\bpast due\b|\b(?:days?|weeks?|months?) (?:past|over|late)\b"
+    r"|\bpast (?:its|their|the) (?:[\w-]+ ){0,3}(?:date|deadline)\b"
+    r"|\b(?:date|deadline)\b[^.;]{0,30}\bhas passed\b", re.IGNORECASE)
+_NOT_OVERDUE_RE = re.compile(r"\b(?:no|not|none|nothing)\b[^.;]{0,20}\boverdue\b",
+                             re.IGNORECASE)
+_DUE_BEFORE_RE = re.compile(r"\b(?:due|deadline)\b[^.;]{0,20}$"
+                            r"|\b(?:by|before) (?:the |end of )*$", re.IGNORECASE)
+_HELD_BEFORE_RE = re.compile(r"\bheld (?:to|until)\s*$", re.IGNORECASE)
+_NOTHING_RE = re.compile(r"^(?:none|nothing)(?: in this (?:repo|repository|workspace))?\.?$",
+                         re.IGNORECASE)
+_SEAT_LABEL_RE = re.compile(r"^([^:]{1,40}?)\s*\(seat \d+\):?\s*"
+                            r"|^(options|ambiguity|irreversibles|breakage):\s*",
+                            re.IGNORECASE)
+_NAME_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+@dataclass
+class Item:
+    text: str
+    rank: int
+    due: dt.date | None = None
+
+
+@dataclass
+class Digest:
+    """What one repository's newest dispatch digest leaves the operator."""
+    did: str = ""
+    created: dt.date | None = None
+    items: list[Item] = field(default_factory=list)
+    problem: str = ""          # why there are no items to show, in plain words
+    unread: list[str] = field(default_factory=list)   # sections whose text gave no item
+
+
+def _dates_in(text: str, near: dt.date):
+    """(position, date) for each date written in `text`; a date with no year
+    takes the one nearest `near`."""
+    for m in _DATE_RE.finditer(text):
         try:
-            head = path.read_text(encoding="utf-8", errors="replace")
-        except OSError:
+            if m.group("iso"):
+                yield m.start(), dt.date.fromisoformat(m.group("iso"))
+                continue
+            day = int(m.group("d") or m.group("d2"))
+            month = int(m.group("m") or _MONTHS[m.group("mon")[:3].lower()])
+            year = m.group("y") or m.group("y2")
+            if year:
+                yield m.start(), dt.date(int(year), month, day)
+            else:
+                yield m.start(), min((dt.date(near.year + n, month, day) for n in (-1, 0, 1)),
+                                     key=lambda x: abs((x - near).days))
+        except ValueError:     # 31/02, or 29 Feb in a neighbouring year
             continue
-        if not head.startswith("---"):
+
+
+def _urgency(text: str, created: dt.date, today: dt.date) -> tuple[int, dt.date | None]:
+    """(rank, date) read from the item's own words. Ids in backticks often
+    carry a date that is a name, not a deadline, so they are not read."""
+    plain = " ".join(re.sub(r"`[^`]*`", " _ ", text).split())
+    dates = list(_dates_in(plain, created))
+    missed = [d for at, d in dates if d < today and _DUE_BEFORE_RE.search(plain[:at])]
+    if missed or (_OVERDUE_RE.search(plain) and not _NOT_OVERDUE_RE.search(plain)):
+        return OVERDUE, min(missed, default=None)
+    coming = [d for at, d in dates if d >= today and not _HELD_BEFORE_RE.search(plain[:at])]
+    return (DATED, min(coming)) if coming else (UNDATED, None)
+
+
+def _nothing(text: str) -> bool:
+    return bool(_NOTHING_RE.match(text))
+
+
+def _entries(lines: list[str]) -> tuple[list[str], list[str], bool]:
+    """(table rows, list items, unread) of one section. Wrapped lines are
+    joined, and a list under an item joins it, unless the item is only a
+    seat's label (``- **Options (seat 1):**``): then that list is the items.
+    ``none`` is not an item. `unread`: there is text here and no item."""
+    rows: list[str] = []
+    out: list[list[str]] = []  # each: the item's own text, then its nested items
+    prose: list[str] = []
+    head: list[str] | None = None        # of the table being read
+    top, depth, gap, in_prose = 0, None, True, False
+    for ln in lines:
+        body = ln.strip().replace("**", "")
+        indent = len(ln) - len(ln.lstrip())
+        m = _ITEM_RE.match(body)
+        if body.startswith("|"):
+            cells = [c.strip() for c in body.strip("|").split("|")]
+            if head is None:
+                head = cells
+                prose.append(body)       # unread, unless a row follows
+            elif any(c.strip(":-") for c in cells):
+                rows.append("; ".join(f"{h} {c}".strip()
+                                      for h, c in zip([""] + head[1:], cells)
+                                      if c.strip("-–—")))
+            gap = True
             continue
-        front = head.split("\n---", 1)[0]
-        lines = front.splitlines()
-        if not any(DIGEST_TYPE_RE.match(ln) for ln in lines):
+        head = None
+        if not body:
+            gap = True
             continue
-        created = next((m.group(1) for m in map(DIGEST_DATE_RE.match, lines) if m), "")
-        did = next((ln.split(":", 1)[1].strip().strip("'\"") for ln in lines
-                    if ln.startswith("id:")), path.stem)
-        key = (created, path.name)
-        if best is None or key > best[0]:
-            best = (key, did, created, head)
-    if best is None:
-        return None
-    _, did, created, text = best
-    try:
-        if (today - dt.date.fromisoformat(created)).days > MAX_AGE_DAYS:
-            return None
-    except ValueError:
-        return None
+        in_prose = in_prose and not gap and not m      # a paragraph still running
+        if m and (not out or indent <= top):
+            out.append([m.group(1).strip()])
+            top, depth = indent, None
+        elif m:
+            depth = indent if depth is None else depth
+            if indent <= depth:
+                out[-1].append(m.group(1).strip())
+            else:
+                out[-1][-1] += f"; {m.group(1).strip()}"
+        elif in_prose:
+            prose[-1] += f" {body}"
+        elif out and not body.startswith("#") and (indent > top or not gap):
+            out[-1][-1] += f" {body}"
+        else:
+            prose.append(body)
+            in_prose = True
+        gap = body.startswith("#")
+    said_none = any(map(_nothing, prose))
     items: list[str] = []
-    inside = False
+    for lead, *nested in out:
+        m = _SEAT_LABEL_RE.match(lead)
+        label = (m.group(1) or m.group(2)) + ": " if m else ""
+        rest = lead[m.end():] if m else lead
+        said_none |= _nothing(rest) or any(map(_nothing, nested))
+        nested = [n for n in nested if not _nothing(n)]
+        if m and not rest:
+            items += nested
+        elif nested:
+            items.append(f"{label}{rest.rstrip(' .:')}: {'; '.join(nested)}")
+        elif not _nothing(rest):
+            items.append(label + rest)
+    said_none |= any(map(_nothing, rows))
+    rows = [r for r in rows if not _nothing(r)]
+    # The digest's closing line on exposure falls under its last heading.
+    left = [p for p in prose if re.search(r"\w", p) and not _nothing(p)
+            and not p.startswith("Exposure:")
+            and not (said_none and p.startswith(("#", "|")))]
+    return rows, items, bool(left) and not rows and not items
+
+
+def _items_of(text: str, created: dt.date, today: dt.date
+              ) -> tuple[list[Item], list[str]] | None:
+    """(every item a digest leaves the operator, the sections whose text gave
+    none), or None when it has no section for them."""
+    sections: dict[str, list[str]] = {}
+    current = None
     for ln in text.splitlines():
         if ln.startswith("## "):
-            inside = ln[3:].strip().lower().startswith("seat items")
+            title = ln[3:].strip().lower()
+            current = next((k for k in ("Overdue", "Seat items")
+                            if title.startswith(k.lower())), None)
+            if current:
+                sections.setdefault(current, [])
+        elif current:
+            sections[current].append(ln)
+    if not sections:
+        return None
+    items, unread = [], []
+    for name, lines in sections.items():
+        rows, listed, lost = _entries(lines)
+        # Under `Overdue` the table is what is overdue, and a list beside it
+        # may be remarks on it; with no table the list is.
+        late = [] if name != "Overdue" else rows or listed
+        for it in rows + listed:
+            rank, due = _urgency(it, created, today)
+            items.append(Item(it, DECLARED_OVERDUE if it in late else rank, due))
+        if lost:
+            unread.append(name)
+    return items, unread
+
+
+def _repo_digests(repo: Path) -> list[tuple[dt.date | None, str, str, bool]]:
+    """(created, id, text, still open) for the newest dispatch digests in the
+    tree, newest first. Names are sorted by the date they carry and only the
+    newest few are opened; earlier ones are archived into git and not sought."""
+    def by_name(p: Path):
+        m = _NAME_DATE_RE.search(p.name)
+        return (m.group(0) if m else "9999", p.name)
+
+    out = []
+    dated = 0
+    for path in sorted(Path(repo).glob(DIGEST_GLOB), key=by_name, reverse=True):
+        if dated >= NEWEST_READ:
+            break
+        try:
+            text = path.read_text(encoding="utf-8-sig", errors="replace")
+        except OSError:
             continue
-        if not inside or ln[:1] in (" ", "\t"):
+        if not text.startswith("---"):
             continue
-        m = _ITEM_RE.match(ln)
-        if m and m.group(1).strip():
-            items.append(m.group(1).strip())
-    return (did, created, items) if items else None
+        front = text.split("\n---", 1)[0].splitlines()
+        if not any(DIGEST_TYPE_RE.match(ln) for ln in front):
+            continue
+        dated += bool(_NAME_DATE_RE.search(path.name))
+        try:
+            created = dt.date.fromisoformat(next(
+                (m.group(1) for m in map(DIGEST_DATE_RE.match, front) if m), ""))
+        except ValueError:
+            created = None
+        did = next((ln.split(":", 1)[1].strip().strip("'\"") for ln in front
+                    if ln.startswith("id:")), path.stem)
+        is_open = any(re.match(r"status:\s*['\"]?in-flight\b", ln) for ln in front)
+        out.append((created, did, text, is_open))
+    out.sort(key=lambda x: (x[0] or dt.date.max, x[1]), reverse=True)
+    return out
+
+
+def read_digest(repo: Path, today: dt.date, last_run: dt.date | None = None) -> Digest:
+    """The newest digest's items in `repo`, most urgent first. `last_run` is the day of the run that should
+    have written it. A digest a run still holds open is passed over for the
+    one before it."""
+    if not Path(repo).is_dir():
+        return Digest(problem="not found on this machine")
+    found = _repo_digests(repo)
+    closed = [x for x in found if not x[3]]
+    if not closed:
+        return Digest(problem="its digest is still open" if found else "no digest")
+    created, did, text, _ = closed[0]
+    if created is None:
+        return Digest(did, problem=f"`{did}` has no readable `created` date")
+    if (today - created).days > MAX_AGE_DAYS or (
+            last_run and (last_run - created).days > DIGEST_STALE_DAYS):
+        return Digest(did, created, problem=f"newest digest is from {created.isoformat()}")
+    got = _items_of(text, created, today)
+    if got is None:
+        return Digest(did, created, problem=f"`{did}` has no `## Seat items` section")
+    items, unread = got
+    items.sort(key=lambda it: (it.rank, it.due or dt.date.max))
+    return Digest(did, created, items, unread=unread)
+
+
+def covered_repos(d: Path | None, today: dt.date) -> tuple[dt.date | None, list[Path]]:
+    """(day, repositories) of the last scheduled run, from the ``scope=`` on
+    the first line of the newest launch log that launched one."""
+    if d is None or not d.is_dir() or d.parent.name != ".git":
+        return None, []
+    holder = d.parent.parent
+    logs = sorted((p for p in d.glob("*.log") if _LOG_NAME_RE.match(p.name)), reverse=True)
+    for path in logs[:NEWEST_READ]:
+        day = dt.date.fromisoformat(_LOG_NAME_RE.match(path.name).group(1))
+        if (today - day).days > MAX_AGE_DAYS:
+            break
+        try:
+            text = _read_text_any(path).replace("\x00", "")
+        except (OSError, UnicodeError):
+            continue
+        m = re.search(r"(?m)^tick .*?\sscope=(.+?)\s*$", text)
+        if not m or re.search(r"(?m)^dry run\b", text):
+            continue
+        if m.group(1).startswith("("):       # the estate-wide walk names no repository
+            repos = [holder] + sorted(p.parent for g in ("domain/*/.git", "domains/*/.git")
+                                      for p in holder.glob(g))
+        else:
+            repos = [holder / s.strip() for s in m.group(1).split(",") if s.strip()]
+        return day, repos
+    return None, []
+
+
+def digests_for(domain: Path, d: Path | None, today: dt.date) -> list[tuple[str, Digest]]:
+    """(name, digest) for each repository whose items belong at `domain`'s
+    session start: its own, and at the clone that holds the dispatch directory
+    those the last run covered. One that has nothing to show is left out."""
+    domain = Path(domain)
+    day, repos = None, []
+    own = dispatch_dir(domain)
+    if d is not None and own is not None and own.resolve() == d.resolve():
+        day, repos = covered_repos(d, today)
+    mine = domain.resolve()
+    out = []
+    for repo in ([] if mine in {r.resolve() for r in repos} else [mine]) + repos:
+        try:
+            got = read_digest(repo, today, day if repo in repos else None)
+        except Exception as exc:  # one repository's digest never hides another's
+            got = Digest(problem=f"unreadable ({exc.__class__.__name__})")
+        # No run was due where none covered it, so nothing there is not news.
+        if got.items or got.unread or (got.problem and repo in repos):
+            out.append((repo.name, got))
+    return out
+
+
+def _picks(items: list[Item]) -> list[tuple[float, Item]]:
+    """(turn, item) for the few of one repository's items session start may
+    show: its most urgent, with one place kept for the nearest date ahead."""
+    picks = items[:MAX_ITEMS_SHOWN]
+    ahead = next((it for it in items if it.rank == DATED), None)
+    if ahead and ahead not in picks:
+        picks = picks[:-1] + [ahead]
+    # The date ahead takes its turn before any repository's second item, or
+    # those would fill the section and the kept place would show nothing.
+    return [(min(n, 0.5) if it is ahead else n, it) for n, it in enumerate(picks)]
+
+
+def _digest_lines(found: list[tuple[str, Digest]], today: dt.date) -> list[tuple[int, str, str]]:
+    """(rank, repository, line) in the order the lines are given their place:
+    what a digest calls overdue, then one from each repository before a
+    second from any, the undated last."""
+    out = []
+    for i, (name, g) in enumerate(found):
+        old = f" ({g.created.isoformat()})" if g.created and g.created != today else ""
+        for turn, it in _picks(g.items):
+            tier = {DECLARED_OVERDUE: 0, UNDATED: 2}.get(it.rank, 1)
+            out.append((tier, turn, it.rank, i, name,
+                        f"        - `{name}`{old}: {_clip(it.text, MAX_ITEM_LINE)}"))
+    return [(rank, name, line) for _, _, rank, _, name, line in sorted(out)]
+
+
+def _digest_gaps(found: list[tuple[str, Digest]]) -> list[str]:
+    """At most two plain sentences: the covered repositories with no current
+    digest, and the digests with text no item could be read from."""
+    missing = "; ".join(f"`{n}`: {g.problem}" for n, g in found if g.problem)
+    unread = "; ".join(f"`{n}`: `## {t}` in `{g.did}`" for n, g in found for t in g.unread)
+    return ([f"no current digest from {missing}"] if missing else []) + (
+        [f"text but no list in these digest sections, read them there: {unread}"] if unread else [])
 
 
 # --- the session-start section ------------------------------------------------
@@ -563,7 +852,9 @@ def result_is_for(domain: Path, d: Path, r: Result) -> bool:
 
 def _section_lines(domain: Path, today: dt.date, now: float | None) -> list[str]:
     d = inbox_dir(domain)
-    blocks: list[list[str]] = []   # each block is emitted whole or not at all
+    # (block, the form that always has room): a block is emitted whole, or in
+    # that form, or, when it has none, counted in the last line.
+    blocks: list[tuple[list[str], list[str]]] = []
     problems: list[str] = []
     more: list[str] = []
 
@@ -576,10 +867,11 @@ def _section_lines(domain: Path, today: dt.date, now: float | None) -> list[str]
                  f"{r.ran_at.strftime('%Y-%m-%d %H:%M')} UTC):"]
         block += [f"        - {_clip(s)}" for s in r.summary]
         tail = f"ack: `mdllm dispatch-inbox . --ack {r.name[:-3]}`"
+        short = f"    - result `{r.job}` ({r.status}) · {tail}"
         if r.draft:
             tail = f"full draft: `{_clip(r.draft, 100)}` · " + tail
         block.append(f"        - {tail}")
-        blocks.append(block)
+        blocks.append((block, [short]))
     if len(waiting) > MAX_RESULTS_SHOWN:
         more.append(f"{len(waiting) - MAX_RESULTS_SHOWN} more result(s)")
 
@@ -593,7 +885,7 @@ def _section_lines(domain: Path, today: dt.date, now: float | None) -> list[str]
                      f"fired elsewhere in the estate:"]
             block += [f"        - `{n}`: {_clip(line, 130)}"
                       for n, _, line in fired[:MAX_FIRED_SHOWN]]
-            blocks.append(block)
+            blocks.append((block, []))
             if len(fired) > MAX_FIRED_SHOWN:
                 more.append(f"{len(fired) - MAX_FIRED_SHOWN} more fired line(s) "
                             f"(`mdllm triggers . --estate`)")
@@ -602,43 +894,64 @@ def _section_lines(domain: Path, today: dt.date, now: float | None) -> list[str]
     if launch and launch["state"] == "unreadable":
         problems.append(launch["text"])
     elif launch and launch["state"] not in ("returned", "running"):
-        blocks.append([f"    - last launch {launch['stamp']}: {launch['text']}."])
+        line = [f"    - last launch {launch['stamp']}: {launch['text']}."]
+        blocks.append((line, line))
     gap = launch_gap(d, today)
     if gap:
-        blocks.append([f"    - {gap}."])
+        blocks.append(([f"    - {gap}."],) * 2)
 
-    digest = digest_seat_items(domain, today)
-    if digest:
-        did, created, items = digest
-        block = [f"    - digest `{did}` ({created}) left {len(items)} seat item(s):"]
-        block += [f"        - {_clip(it)}" for it in items[:MAX_ITEMS_SHOWN]]
-        blocks.append(block)
-        if len(items) > MAX_ITEMS_SHOWN:
-            more.append(f"{len(items) - MAX_ITEMS_SHOWN} more seat item(s) in `{did}`")
-
+    found = digests_for(domain, d, today)
+    for sentence in _digest_gaps(found):
+        blocks.append((["    - " + _clip(sentence, MAX_LINE * 2) + "."],) * 2)
     for p in problems:
-        blocks.append([f"    - could not read {p}."])
-
-    if not blocks:
+        blocks.append(([f"    - could not read {p}."], []))
+    if not blocks and not any(g.items for _, g in found):
         return []
-    head = "- **From the last unattended run:**"
-    out = [head]
-    used = len(head) + 1
-    pointer_room = 140
+
+    unshown = {n: len(g.items) for n, g in found if g.items}
+
+    def last_line(dropped: int) -> str:
+        left = ", ".join(f"`{n}` {c}" for n, c in unshown.items() if c)
+        parts = ([_clip(f"digest items not shown: {left}", MAX_TALLY)] if left else []) + (
+            [f"{dropped} more entr{'y' if dropped == 1 else 'ies'} past this section's cap"]
+            if dropped else []) + more
+        return f"    - … {'; '.join(parts)} — `mdllm dispatch-inbox .`" if parts else ""
+
+    def size(lines: list[str]) -> int:
+        return sum(len(ln) + 1 for ln in lines)
+
+    out = ["- **From the last unattended run:**"]
+    room = SECTION_CAP_CHARS - size(out) - size([last_line(len(blocks))])
+    room -= sum(size(short) for _, short in blocks)
+
+    def place(lines: list[tuple[int, str, str]], title: str) -> None:
+        nonlocal room
+        shown = []
+        for rank, name, line in lines:
+            cost = size([line]) + (0 if shown else size([title]))
+            if cost > room:
+                break
+            room -= cost
+            unshown[name] -= 1
+            shown.append((rank, line))
+        if shown:
+            out.extend([title] + [ln for _, ln in sorted(shown, key=lambda x: x[0])])
+
+    # What is late or dated goes ahead of a job's result; the rest after all.
+    lines = _digest_lines(found, today)
+    place([x for x in lines if x[0] != UNDATED],
+          "    - the operator is needed, from the newest digests, overdue first:")
     dropped = 0
-    for i, block in enumerate(blocks):
-        size = sum(len(ln) + 1 for ln in block)
-        if used + size > SECTION_CAP_CHARS - pointer_room:
-            dropped = len(blocks) - i
-            break
-        out += block
-        used += size
-    if dropped:
-        more.insert(0, f"{dropped} more entr{'y' if dropped == 1 else 'ies'} past this "
-                       f"section's cap")
-    if more:
-        out.append("    - " + _clip(f"… {'; '.join(more)} — `mdllm dispatch-inbox .`", 200))
-    return out
+    for block, short in blocks:
+        room += size(short)
+        chosen = block if size(block) <= room else short
+        dropped += not chosen
+        room -= size(chosen)
+        out += chosen
+    place([x for x in lines if x[0] == UNDATED],
+          "    - also for the operator, with no date:")
+    end = last_line(dropped)
+    return out + [end] if end else out
 
 
 # --- the command ---------------------------------------------------------------
@@ -651,15 +964,25 @@ def cmd_dispatch_inbox(args) -> int:
         print(message)
         return 0 if done else 1
     d = inbox_dir(root)
-    if d is None:
+    today = clock.today()
+    found = digests_for(root, d, today)
+    asked = any(g.items or g.unread for _, g in found)
+    if d is None and not asked:
         print("dispatch-inbox: no dispatch directory for this clone — nothing waiting.")
         return 0
-    today = clock.today()
     waiting, expired, problems = read_results(d, today)
     waiting = [r for r in waiting if result_is_for(root, d, r)]
-    print(f"## Dispatch inbox — {d}")
-    if not waiting:
+    print(f"## Dispatch inbox — {d or root}")
+    if not waiting and not asked:
         print("No result waiting.")
+    for repo, g in found:
+        if g.items:
+            print(f"- `{repo}`, digest `{g.did}`: {len(g.items)} item(s) for the operator, "
+                  f"most urgent first")
+            for it in g.items:
+                print(f"    - {it.text}")
+    for sentence in _digest_gaps(found):
+        print(sentence[0].upper() + sentence[1:] + ".")
     for r in waiting:
         about = f" for `{r.repo}`" if r.repo else ""
         print(f"- `{r.name[:-3]}` — {r.job}{about}, {r.status}, ran "
