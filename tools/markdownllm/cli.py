@@ -550,7 +550,8 @@ def build_cli() -> argparse.ArgumentParser:
     pp.add_argument("--until", metavar="YYYY-MM-DD",
                     help="with not-now: when it comes back (default 14 days)")
     pp.add_argument("--tally", action="store_true",
-                    help="only the score: agreed / changed / dropped, by model")
+                    help="only the score: agreed / changed / dropped by model, where "
+                         "the agreed ones landed, and the words deleted")
     pp.add_argument("--capture", action="store_true",
                     help="read each repository due (the root and the scope, every 7 "
                          "days) for conclusions nobody wrote down, and file proposals")

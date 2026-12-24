@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-24
-generated: 2026-12-24T14:32:24
-generated_from: HEAD@f7c89a25
-coverage: 470
+generated: 2026-12-24T14:32:58
+generated_from: HEAD@3905f05d
+coverage: 471
 framework_version: 3.61.0
 ---
 
@@ -14,13 +14,13 @@ framework_version: 3.61.0
 
 | field | things using it |
 |---|---|
-| id | 470 |
-| type | 470 |
-| status | 470 |
-| created | 470 |
+| id | 471 |
+| type | 471 |
+| status | 471 |
+| created | 471 |
 | linked_things | 438 |
-| version | 406 |
-| tags | 376 |
+| version | 407 |
+| tags | 377 |
 | origin | 270 |
 | session | 239 |
 | confidence | 230 |
@@ -34,11 +34,11 @@ framework_version: 3.61.0
 | settles_when | 43 |
 | promoted_to | 37 |
 | authorship | 29 |
-| subject | 23 |
-| raised_at | 23 |
-| raised_by | 23 |
-| verdict | 23 |
-| verdict_reason | 23 |
+| subject | 24 |
+| raised_at | 24 |
+| raised_by | 24 |
+| verdict | 24 |
+| verdict_reason | 24 |
 | completed | 6 |
 | period_start | 6 |
 | period_end | 6 |
