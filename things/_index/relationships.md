@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-24
-generated: 2026-12-24T14:00:09
-generated_from: HEAD@88e73d92
+generated: 2026-12-24T14:01:42
+generated_from: HEAD@16f6112a
 coverage: 467
 framework_version: 3.61.0
 ---
@@ -1774,6 +1774,9 @@ framework_version: 3.61.0
 - the-learning-loop --implements--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
 - the-learning-loop --implements--> the-substrate-is-how-a-field-grows-its-own-compiler
 - the-learning-loop --implements--> the-loop-is-driven-from-session-start-2026-12-20
+- the-learning-loop --implements--> the-operator-rules-on-every-proposal-for-now-2026-12-22
+- the-learning-loop --implements--> trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing
+- the-learning-loop --references--> autonomous-engineering-environment
 - the-learning-loop --implements--> checks-are-practical-by-default-2026-12-20
 - the-learning-loop --derived-from--> dispatcher-record-survey-2026-12-20
 - the-learning-loop --derived-from--> substrate-bottlenecks-2026-12-20

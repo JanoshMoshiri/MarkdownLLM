@@ -2,7 +2,7 @@
 id: the-learning-loop
 type: plan
 status: in-progress
-version: 0.8
+version: 0.9
 created: 2026-12-20
 priority: high
 tags: [learning-loop, self-improvement, insights, evidence, independence, mechanism, vision, estate, floor, gates, witness, generated-surfaces, session-start, look-back, unattended-run, check-scope]
@@ -16,6 +16,15 @@ linked_things:
   - id: the-loop-is-driven-from-session-start-2026-12-20
     relation: implements
     notes: "The ruling the build order rests on: session start is the trigger and the delivery point; a due look-back runs unbidden beside the session; transcripts may be read."
+  - id: the-operator-rules-on-every-proposal-for-now-2026-12-22
+    relation: implements
+    notes: "The agent proposes and the operator rules on every one, until the score by model supports automating."
+  - id: trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing
+    relation: implements
+    notes: "The layers a lesson climbs. The Climb below answers one of its open questions: every proposal names the highest layer it could reach and why not higher."
+  - id: autonomous-engineering-environment
+    relation: references
+    notes: "Its Learn box. The product-side evidence that a lesson kept as code reaches the next agent and a remembered option does not."
   - id: checks-are-practical-by-default-2026-12-20
     relation: implements
     notes: "Trust by default, strict mode a choice, a check sized to the change, a plain bug fixed as a bug."
@@ -202,15 +211,81 @@ run caught it (`01a1ce8`).
   before": items flagged as proposals, and retrospectives to run, that never
   get run. So the end state is a loop that closes itself, with the operator
   ruling only what it may not settle; see Open Questions.*
+  *Built 2026-12-21 and hardened 2026-12-22 on a branch, joined with step 4 on
+  2026-12-24. The session can read and search files and nothing else. One trial
+  on a throwaway clone: 159 items, 64 right, 7 a little off, 88 untested, none
+  wrong, $1.93. None wrong is not yet a sign that it judges well; it said itself
+  that its verdicts leaned on commit subjects.*
 - [ ] **4. Capture without session end.** The same run picks up the
   conclusions of sessions that never ran session end, from commits and
   transcripts, as candidate insights for the operator to keep or drop.
+  *Ruled 2026-12-22: the operator is asked about every one
+  (`the-operator-rules-on-every-proposal-for-now-2026-12-22`). Built the same
+  day on a branch: `mdllm proposals`. As built it could only propose words (a
+  skill, an entry file, a spec), a plain fix, or watching. Step 7 changes that.*
 - [ ] **5. Launch from session start.** For a machine with no scheduled
   task. Untested on every harness: the hook is synchronous and also fires on
   clear and on compaction, so it is probed per harness before it is
   promised. Same job, same return path, a different launcher.
 - [ ] **6. Use it.** A few weeks. Then the loop looks back at itself: what it
   produced, and what it cost in tokens and in the operator's attention.
+- [ ] **7. The climb.** Asked for by the operator on 2026-12-24: feed in what
+  the verification work taught, and get to the point of subtracting. Built
+  before 5 and 6, because a loop that can only add words is not worth a few
+  weeks of use. Its design is the next section.
+
+## The Climb (2026-12-24)
+
+A lesson goes as high as it can, and the words it replaces are deleted.
+
+**The order a proposal is tried in.** `design`: change the code, the form or
+the shape of the record so the mistake cannot be made. `check`: a kept test
+that fails when it is made. Then words: `skill`, `agents`, `spec`. Beside
+them, `fix` and `watch`, as before. A proposal below `design` says why it
+cannot go higher, and one that does not is refused.
+
+**It starts from the operator's corrections.** What the operator had to say
+twice comes before what an agent concluded. A rule that is already written
+and had to be said again counts as a repeat: the words did not hold it.
+
+**It names the words that go.** Each is a file and an exact quote, and the
+quote must be there. `design` or `check` with no words to delete says so. A
+lesson is *made* when a commit names it and those words are gone.
+
+**A kept check is an entry in the workspace's own hard hooks.** Nothing new is
+declared: `hard_hooks` in `AGENTS.md` already pairs a rule with its anchor. An
+entry may now carry `run: checks/<id>`, a folder holding `check.py`, the past
+mistakes it must refuse (`bad/`), and work it must let through (`good/`). A
+check reads a folder of files and refuses with the rule and the way out, so
+the guidance arrives when the rule is broken and not before. It is run by the
+git hooks, never by `validate` or session start, because a workspace can come
+from anywhere. A held rule leaves the always-loaded text; `mdllm checks .`
+lists rule and holder side by side.
+
+**What must not become a check:** a lesson seen once, one that would need a
+list of exceptions, one with nothing written down to compare against.
+
+**Test of done, set before the build:**
+
+- [ ] Run on the operator's engineering and quality workspaces, the capture
+  step files proposals that begin from corrections and carry the layer, the
+  reason it is not higher and the words that go.
+- [ ] One engineering lesson makes the whole climb: its check refuses the real
+  past mistake, its words are deleted, the commit names it. The same for one
+  quality lesson.
+- [ ] An agent that was not told the rule makes the mistake and is stopped by
+  the check, and finds the way out from the message alone.
+- [ ] A reviewer who did not build it tries to break each part.
+- [ ] The full test suite passes on a cloud machine.
+- [ ] The daily run on `main` calls it, and session start asks the question.
+- [ ] What a workspace's run needs of the operator reaches a session start at
+  the framework root. On 2026-12-24 dated items sat in a workspace's
+  digest while the root said nothing was waiting.
+
+**Measured each time:** always-loaded words before and after, and where the
+lessons landed. On 2026-12-24, 71 promoted lessons, none in a check.
+
+**Refuted if** a lesson that climbed still has to be said again.
 
 ## The Correction Read (done 2026-12-22)
 
