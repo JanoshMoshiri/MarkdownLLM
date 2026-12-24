@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-24
-generated: 2026-12-24T22:29:10
-generated_from: HEAD@c1cc9daf
-coverage: 169
+generated: 2026-12-24T22:56:32
+generated_from: HEAD@cb31e3cc
+coverage: 170
 framework_version: 3.62.0
 ---
 
@@ -140,6 +140,9 @@ framework_version: 3.62.0
 
 ## coherence-mechanism-build
 - floor-sprint-3-scope-2026-08-23 (pinned @b764aaf96096caeea4be3ce2a77f9b1c9d4039d2)
+
+## cold-test-condition-a
+- review-cold-a-2026-12-24-cloud (pinned @47e16fcbedf5034ec028c6fb2940fa202e26ffff)
 
 ## conformance-phases-publish-themselves-2026-12-01
 - drop-what-was-not-felt-2026-12-03 (pinned @e4ceeca676772770c429da2052256e2f7100b0e6)

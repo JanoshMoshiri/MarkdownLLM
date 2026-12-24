@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-24
-generated: 2026-12-24T22:29:10
-generated_from: HEAD@c1cc9daf
-coverage: 475
+generated: 2026-12-24T22:56:32
+generated_from: HEAD@cb31e3cc
+coverage: 476
 framework_version: 3.62.0
 ---
 
@@ -1447,6 +1447,7 @@ framework_version: 3.62.0
 - review-catch-runs-each-harness-on-one-road-2026-11-16 --references--> run-eval-cycle-0-review-catch-baseline-2026-11
 - review-catch-runs-each-harness-on-one-road-2026-11-16 --informs--> review-catch-on-the-road
 - review-catch-runs-each-harness-on-one-road-2026-11-16 --references--> eval-cycle
+- review-cold-a-2026-12-24-cloud --informs--> cold-test-condition-a
 - review-conformance-roadmap-cold-start-2026-11-26-workspace-2 --informs--> conformance-roadmap
 - review-conformance-roadmap-cold-start-2026-11-26-workspace-2 --informs--> the-remaining-phase-0-rulings-2026-11-26
 - review-critical-comparison-2026-10-17-claude --informs--> evidence-and-eval-backlog
