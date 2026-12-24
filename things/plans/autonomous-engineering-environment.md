@@ -2,7 +2,7 @@
 id: autonomous-engineering-environment
 type: plan
 status: in-progress
-version: 1.9
+version: 1.10
 created: 2026-12-22
 priority: high
 origin: synthesised
@@ -19,6 +19,12 @@ linked_things:
     relation: derived-from
   - id: agents-see-their-own-work-2026-12-23
     relation: derived-from
+  - id: operator-interventions-2026-12-24
+    relation: derived-from
+  - id: a-worker-can-recover-while-its-owner-still-waits
+    relation: references
+  - id: one-intervention-can-contain-two-kinds-of-work
+    relation: references
   - id: universal-workflow-methodology
     relation: implements
   - id: trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing
@@ -38,7 +44,15 @@ linked_things:
 
 # The Autonomous Engineering Environment
 
-**Current stage · Make the checker routine.** Until 23 December an agent
+**Current stage · Find out what still needs the operator.** The
+[intervention review](../../evidence/operator-interventions-2026-12-24.md)
+found repeated status questions and a gap between requesting a job and
+seeing it start. First replay those moments from the evidence already
+available. The [next experiments](#next-experiments) test whether seeing
+that evidence removes work. Independent product verification remains the
+condition for accepting a delivery.
+
+**Product baseline, 23 December.** Until 23 December an agent
 could not start the product and look at its own work, and this plan had not
 named that as the first constraint. One command now does it on the operator's
 machine, and [the first trial](../../evidence/agents-see-their-own-work-2026-12-23.md)
@@ -48,7 +62,7 @@ request mentioned neither tests nor the running app. There was no comparison
 run. The branch that runs and tests the app was pushed on 23 December with its
 repairs for Linux, and has no pull request. The two others are still local.
 
-The next constraint is the check. The owning workspace already requires a
+The product still needs a routine check. The owning workspace already requires a
 separate reviewer on every change. That reviewer reads the change and is not
 told to run the product, and recent merges mostly carry no recorded review on
 the pull request.
@@ -189,6 +203,45 @@ and it was enough to start from, so ours is that generator and three additions:
 passing after their picture allowance filled, and no pictures have been kept
 since 15 December. Cost was never the constraint. A check that cannot save its
 proof should say so where someone will see it.
+
+## Next experiments
+
+Keep the [overnight brief](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/07-overnight.md)
+and the product check fixed. The existing job owns the goal, proof,
+permissions and stop condition. Read its evidence where it lives. A second
+status document someone has to keep current would add coordination.
+
+1. **Show what happened.** Run the
+   [time-bounded replay](../../evidence/operator-interventions-2026-12-24.md#first-experiment--what-could-have-been-known-at-the-time)
+   first. If it holds, try the read on the next three comparable, already
+   authorised cloud launches. Show the owner, last proved event and time,
+   outstanding action and any unknowns at the point of work. Leave dispatch
+   unchanged. Compare repeat queries and retries with the three historical
+   attempts. Count genuine foreground actions, missing results, duplicate
+   starts and upkeep separately. Keep it for a larger trial only if repeat
+   work falls without losing evidence or hiding a decision.
+2. **Carry an existing decision once.** Change only what the next worker's
+   brief retrieves from the owner. Try an unchanged execution constraint,
+   a later replacement, a held job and a similar but unrelated job. Compare
+   the first proposed action and how often the operator repeats an answer.
+   A stale answer, wrong owner or widened authority stops the trial.
+3. **Recover one interrupted job.** Change only the recovery step. Match
+   the request to the worker and pinned revision before retry. Interrupt
+   after a checkpoint, lose a receipt, deliver it twice and try a held job.
+   Require one result back with the owner, a repeatable check and no
+   duplicate launch. Missing identity or ambiguous state must stay visible.
+4. **Prepare the actual decision.** Change only how an unresolved question
+   is presented. Compare the original request with one showing the earlier
+   answer, changed evidence, options and the person who can decide. Test a
+   settled question, a changed acceptance check, a cost and a subjective
+   choice. Measure search and relay separately from decisions. A missed
+   choice or misrouted approval fails the change.
+
+These are ordered trials, each conditional on the preceding evidence.
+Use history first. For variable behaviour repeat on fresh comparable jobs
+before attributing an effect. Remove a change whose maintenance outweighs
+the work saved. Feed any surviving change into the two-job integration
+trial below. Ten simultaneous conversations alone cannot pass it.
 
 ## Design, execute and verify
 

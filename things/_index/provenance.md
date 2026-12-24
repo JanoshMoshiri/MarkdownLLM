@@ -3,10 +3,10 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-12-23
-generated: 2026-12-23T12:26:27
-generated_from: HEAD@d40cafd1
-coverage: 167
+created: 2026-12-24
+generated: 2026-12-24T02:14:27
+generated_from: HEAD@af7f2ce0
+coverage: 168
 framework_version: 3.61.0
 ---
 
@@ -432,6 +432,11 @@ framework_version: 3.61.0
 
 ## operating-model-specification
 - review-holistic-substrate-2026-10-21-codex (pinned @796aa2346c57c8f774c7d14f98a7b1e673c94412)
+
+## operator-interventions-2026-12-24
+- a-worker-can-recover-while-its-owner-still-waits (derived-from)
+- autonomous-engineering-environment (derived-from)
+- one-intervention-can-contain-two-kinds-of-work (derived-from)
 
 ## operator-queue-2026-08-28
 - gates-census-ratified-2026-08-28 (pinned @c3b357cc1b66f0467f603df01bf5d6578bb9b991)

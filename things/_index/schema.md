@@ -3,10 +3,10 @@ id: framework-schema-index
 type: index
 status: live
 index_of: schema
-created: 2026-12-23
-generated: 2026-12-23T12:26:27
-generated_from: HEAD@d40cafd1
-coverage: 460
+created: 2026-12-24
+generated: 2026-12-24T02:14:27
+generated_from: HEAD@af7f2ce0
+coverage: 463
 framework_version: 3.61.0
 ---
 
@@ -14,21 +14,21 @@ framework_version: 3.61.0
 
 | field | things using it |
 |---|---|
-| id | 460 |
-| type | 460 |
-| status | 460 |
-| created | 460 |
-| linked_things | 434 |
-| version | 396 |
-| tags | 366 |
-| origin | 266 |
-| session | 236 |
-| confidence | 227 |
-| source | 155 |
+| id | 463 |
+| type | 463 |
+| status | 463 |
+| created | 463 |
+| linked_things | 437 |
+| version | 399 |
+| tags | 369 |
+| origin | 269 |
+| session | 238 |
+| confidence | 229 |
+| source | 157 |
 | informed_by | 77 |
+| exposed | 74 |
 | disposition | 73 |
 | disposition_reason | 73 |
-| exposed | 71 |
 | decided_by | 65 |
 | priority | 62 |
 | settles_when | 43 |
@@ -43,6 +43,7 @@ framework_version: 3.61.0
 | period_start | 6 |
 | period_end | 6 |
 | domain | 6 |
+| skills_used | 5 |
 | index_of | 5 |
 | generated | 5 |
 | generated_from | 5 |
@@ -55,7 +56,6 @@ framework_version: 3.61.0
 | triggers | 3 |
 | stages | 3 |
 | definition_commit | 3 |
-| skills_used | 2 |
 | resolution | 2 |
 | resolved_by | 2 |
 | parties | 2 |

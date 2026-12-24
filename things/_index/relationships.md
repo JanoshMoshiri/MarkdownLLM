@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-23
-generated: 2026-12-23T12:26:27
-generated_from: HEAD@d40cafd1
-coverage: 460
+created: 2026-12-24
+generated: 2026-12-24T02:14:27
+generated_from: HEAD@af7f2ce0
+coverage: 463
 framework_version: 3.61.0
 ---
 
@@ -214,6 +214,8 @@ framework_version: 3.61.0
 - a-well-kept-record-reads-as-a-governed-world --complements--> a-uniform-answer-is-a-dead-judgment
 - a-well-kept-record-reads-as-a-governed-world --supports--> shared-domain-failures-are-a-framework-signal-without-a-path
 - a-well-kept-record-reads-as-a-governed-world --supports--> closed-loop-operating-state
+- a-worker-can-recover-while-its-owner-still-waits --derived-from--> operator-interventions-2026-12-24
+- a-worker-can-recover-while-its-owner-still-waits --extends--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
 - a-wrong-sum-is-indistinguishable-from-a-right-one --informs--> deterministic-calculation
 - a-wrong-sum-is-indistinguishable-from-a-right-one --complements--> divergence-is-an-unrouted-decision
 - a-wrong-sum-is-indistinguishable-from-a-right-one --complements--> a-check-that-always-fires-teaches-the-operator-to-ignore-it
@@ -315,6 +317,9 @@ framework_version: 3.61.0
 - autonomous-engineering-environment --derived-from--> autonomous-engineering-kickoff-2026-12-22
 - autonomous-engineering-environment --derived-from--> architecture-ratchet-learning-study-2026-12-22
 - autonomous-engineering-environment --derived-from--> agents-see-their-own-work-2026-12-23
+- autonomous-engineering-environment --derived-from--> operator-interventions-2026-12-24
+- autonomous-engineering-environment --references--> a-worker-can-recover-while-its-owner-still-waits
+- autonomous-engineering-environment --references--> one-intervention-can-contain-two-kinds-of-work
 - autonomous-engineering-environment --implements--> universal-workflow-methodology
 - autonomous-engineering-environment --references--> trust-is-built-in-layers-and-ours-start-at-the-shape-of-a-thing
 - autonomous-engineering-environment --references--> the-substrate-is-how-a-field-grows-its-own-compiler
@@ -1203,6 +1208,9 @@ framework_version: 3.61.0
 - nested-isolation-is-declared-upward-and-silent-downward --complements--> isolation-must-contain-writes-not-just-reads
 - nested-isolation-is-declared-upward-and-silent-downward --informs--> session-start-hardening
 - nested-isolation-is-declared-upward-and-silent-downward --references--> read-thing-specification
+- one-intervention-can-contain-two-kinds-of-work --derived-from--> operator-interventions-2026-12-24
+- one-intervention-can-contain-two-kinds-of-work --extends--> the-corpus-answers-faster-than-it-is-asked
+- one-intervention-can-contain-two-kinds-of-work --complements--> operator-gated-work-is-scheduled-on-the-operators-calendar
 - open-questions-arrive-as-a-prompt-2026-09-23 --informs--> closed-loop-operating-state
 - open-questions-arrive-as-a-prompt-2026-09-23 --extends--> unattended-cue-carrier-2026-09-12
 - open-questions-arrive-as-a-prompt-2026-09-23 --informs--> cue-carrier
@@ -1261,6 +1269,9 @@ framework_version: 3.61.0
 - operator-guide --derived-from--> markdownllm-desktop-is-primary-accessible-product
 - operator-guide --derived-from--> harness-native-onramp-supersedes-desktop
 - operator-guide --complements--> toolbox
+- operator-interventions-2026-12-24 --documents--> autonomous-engineering-environment
+- operator-interventions-2026-12-24 --complements--> agents-see-their-own-work-2026-12-23
+- operator-interventions-2026-12-24 --references--> eval-cycle
 - operator-queue-2026-08-28 --implements--> closed-loop-operating-state
 - operator-queue-2026-08-28 --derived-from--> gates-census-2026-08
 - operator-queue-2026-08-28 --derived-from--> estate-retrospective-synthesis-2026-08
