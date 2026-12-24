@@ -87,7 +87,7 @@ try:
 except SystemExit as exc:
     if exc.code is not None and not isinstance(exc.code, int):
         print(exc.code, file=sys.stderr)
-    sys.exit(1 if exc.code else 0)
+    sys.exit(0 if exc.code is None or exc.code == 0 else 1)
 except BaseException:
     sys.stdout.flush()
     traceback.print_exc()

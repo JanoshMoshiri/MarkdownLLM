@@ -358,6 +358,12 @@ def test_one_place_is_kept_for_the_nearest_date_ahead(tmp_path, monkeypatch, cap
     sec = "\n".join(_section(_start(root, capsys)))
     assert "`gamma`: Approve the licence by 21/12." in sec and "Renew the cover" not in sec
 
+    # what a digest itself calls overdue never gives up its place for that date
+    _digest(root / "domain" / "gamma", TODAY, "## Overdue\n\n- Filing one\n- Filing two\n"
+            "- Filing three\n\n## Seat items\n\n- Approve the licence by 21/12.\n")
+    sec = "\n".join(_section(_start(root, capsys)))
+    assert all(f"Filing {n}" in sec for n in ("one", "two", "three", )) and "licence" in sec
+
 
 def test_text_that_gives_no_item_is_said(tmp_path, monkeypatch, capsys):
     root = _estate(tmp_path, monkeypatch, "alpha", "beta", "gamma")
@@ -427,6 +433,9 @@ def test_urgency_is_read_from_the_items_own_words():
             ("Its look-again date, 2026-11-15, has passed.", di.OVERDUE),
             ("Send it before 02/01.", di.DATED),            # next year's
             ("Sign it by the end of 12/12.", di.OVERDUE),
+            ("File it before Monday, 14/12.", di.OVERDUE),
+            ("Return it by noon on 18/12.", di.OVERDUE),
+            ("File by Friday 18 December 2026.", di.OVERDUE),
             ("Approved by the board on 12/12, now needs filing.", di.UNDATED),
             ("The draft sent by Ann on 03/12 wants your comments.", di.UNDATED),
             ("Nothing is overdue here.", di.UNDATED),

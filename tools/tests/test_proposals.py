@@ -387,8 +387,7 @@ def test_a_change_the_operator_altered_is_not_held_open_by_words_they_kept(estat
                                replaces=[{"path": "AGENTS.md", "quote": RULE}]))
     ok, said = pr.rule(root, "phone-check", "change-it", "yes, but keep the sentence")
     assert ok and "except any the operator kept" in said
-    _check_file(root, "phone-check")
-    _commit(root, "check", None, "check: phone-check")
+    _commit(root, "check", None, "skill: phone-check, as words after all")   # no check, by choice
     assert pr.session_lines(root) == []
     assert "the words first named still stand in `AGENTS.md`" in "\n".join(pr.report_lines(root))
 
@@ -560,6 +559,50 @@ def test_a_committed_rule_the_operator_repeated_is_not_a_copy(estate, tmp_path):
                _item("theirs", [a, b], pain=SPOKEN))[0]
     assert res["filed"] == ["in-entry", "in-named"]
     assert res["refused"] == ["`theirs`: copies the operator's messages"]
+
+
+def test_a_check_retired_later_was_still_made(estate, tmp_path):
+    root, _ = estate
+    a, b = _commit(root, "a", "2026-12-01", "one"), _commit(root, "b", "2026-12-05", "two")
+    _run(root, tmp_path, _item("old-check", [a, b], destination="check"))
+    assert pr.rule(root, "old-check", "do-it", "yes")[0]
+    _check_file(root, "old-check")
+    _commit(root, "made", None, "check: old-check")
+    _git(root, "rm", "-rq", "checks")
+    _commit(root, "gone", None, "retire a check")
+    assert pr.session_lines(root) == []
+
+
+def test_a_quote_is_counted_the_way_it_will_be_looked_for(estate, tmp_path):
+    root, _ = estate
+    (root / "AGENTS.md").write_text("# A\n\nNever push to main.\n\nThe job must never push to "
+                                    "main; it only commits.\n", encoding="utf-8")
+    a, b = _commit(root, "a", "2026-12-01", "one"), _commit(root, "b", "2026-12-05", "two")
+    res = _run(root, tmp_path, _item("no-push", [a, b], destination="check", replaces=[
+        {"path": "AGENTS.md", "quote": "Never push to main."}]))[0]
+    assert "the words are in it 2 times" in res["refused"][0]
+    assert _stored(root)["no-push"].replaces == []
+
+
+def test_coming_up_again_rests_on_what_happened_since(estate, tmp_path, monkeypatch):
+    root, _ = estate
+    a, b = _commit(root, "a", "2026-12-01", "one"), _commit(root, "b", "2026-12-05", "two")
+    _run(root, tmp_path, _item("words", [a, b]))
+    monkeypatch.setenv("MDLLM_TODAY", "2026-12-28")
+    x, y = _commit(root, "x", "2026-12-22", "three"), _commit(root, "y", "2026-12-24", "four")
+    _run(root, tmp_path, _item("dropped", [x, y]))
+    assert pr.rule(root, "dropped", "drop-it", "no")[0]
+    monkeypatch.setenv("MDLLM_TODAY", "2026-12-20")
+    assert pr.rule(root, "words", "do-it", "yes")[0]
+    monkeypatch.setenv("MDLLM_TODAY", "2026-12-28")
+    # the dropped evidence, padded with days from before the ruling
+    old = [_commit(root, f"o{n}", f"2026-12-0{n}", f"old {n}") for n in range(2, 7)]
+    res = _run(root, tmp_path, _item("words-two", [x, y, *old], again_after="words"))[0]
+    assert res["filed"] == [] and "`dropped`, already ruled" in res["refused"][0]
+    # and the commits that carried the ruling out
+    made = [_commit(root, f"m{n}", f"2026-12-2{n}", f"skill: words, part {n}") for n in (5, 6)]
+    res = _run(root, tmp_path, _item("words", made))[0]
+    assert res["filed"] == [] and "nothing cited shows it came up after that" in res["refused"][0]
 
 
 def test_made_is_read_from_the_branch_checked_out_now(estate, tmp_path):

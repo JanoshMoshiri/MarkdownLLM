@@ -496,7 +496,8 @@ _OVERDUE_RE = re.compile(
 _NOT_OVERDUE_RE = re.compile(r"\b(?:no|not|none|nothing)\b[^.;]{0,20}\boverdue\b",
                              re.IGNORECASE)
 _DUE_BEFORE_RE = re.compile(r"\b(?:due|deadline)\b[^.;]{0,20}$"
-                            r"|\b(?:by|before) (?:the |end of )*$", re.IGNORECASE)
+                            r"|\b(?:by|before) (?:the |end of |close of |noon (?:on )?|"
+                            r"(?:mon|tues|wednes|thurs|fri|satur|sun)day,? )*$", re.IGNORECASE)
 _HELD_BEFORE_RE = re.compile(r"\bheld (?:to|until)\s*$", re.IGNORECASE)
 _NOTHING_RE = re.compile(r"^(?:none|nothing)(?: in this (?:repo|repository|workspace))?\.?$",
                          re.IGNORECASE)
@@ -774,8 +775,10 @@ def _picks(items: list[Item]) -> list[tuple[float, Item]]:
     show: its most urgent, with one place kept for the nearest date ahead."""
     picks = items[:MAX_ITEMS_SHOWN]
     ahead = next((it for it in items if it.rank == DATED), None)
+    # What the digest itself calls overdue never gives up its place for it.
     if ahead and ahead not in picks:
-        picks = picks[:-1] + [ahead]
+        full = len(picks) == MAX_ITEMS_SHOWN and picks[-1].rank != DECLARED_OVERDUE
+        picks = (picks[:-1] if full else picks) + [ahead]
     # The date ahead takes its turn before any repository's second item, or
     # those would fill the section and the kept place would show nothing.
     return [(min(n, 0.5) if it is ahead else n, it) for n, it in enumerate(picks)]
@@ -867,7 +870,7 @@ def _section_lines(domain: Path, today: dt.date, now: float | None) -> list[str]
                  f"{r.ran_at.strftime('%Y-%m-%d %H:%M')} UTC):"]
         block += [f"        - {_clip(s)}" for s in r.summary]
         tail = f"ack: `mdllm dispatch-inbox . --ack {r.name[:-3]}`"
-        short = f"    - result `{r.job}` ({r.status}) · {tail}"
+        short = f"    - result `{r.job}`{about} ({r.status}) · {tail}"
         if r.draft:
             tail = f"full draft: `{_clip(r.draft, 100)}` · " + tail
         block.append(f"        - {tail}")

@@ -287,8 +287,10 @@ def _replaces(repo: Path, pid: str, raw, refused: list[str]) -> list[dict]:
         path = _path(e)
         quote = proposals.collapse(e.get("quote"))
         text = proposals.committed_text(repo, path) if path else None
-        times = proposals.collapse(text).count(quote) if text and quote else 0
-        why = ("no quote" if not proposals._plain(quote) else
+        # Counted as `standing` will look for it, or it could never be gone.
+        plain = f" {proposals._plain(quote)} "
+        times = f" {proposals._plain(text)} ".count(plain) if text else 0
+        why = ("no quote" if not plain.strip() else
                "not a committed file" if text is None else
                "the words are not in it" if not times else
                f"the words are in it {times} times" if times > 1 else
@@ -320,6 +322,13 @@ def _higher(new: str, old: str) -> bool:
         new in ladder and old in ladder and ladder.index(new) < ladder.index(old)))
 
 
+def _again(old) -> str | None:
+    """The agreed proposal a returning one follows, if any."""
+    if old is None or (old.final and old.final["ruling"] == "drop-it"):
+        return None
+    return old.id if old.final else old.data.get("again_after")
+
+
 def _latest(p, every):
     """The end of the line: a ruled proposal, or what came up again after it."""
     while p is not None and p.final:
@@ -328,6 +337,16 @@ def _latest(p, every):
             break
         p = after
     return p
+
+
+def _since(repo: Path, ruled, evidence: dict) -> dict:
+    """The evidence that something agreed came up again: dated after the
+    ruling, and not the commits that carried the ruling out."""
+    def carried_out(ref: str) -> bool:
+        return bool(_SHA_RE.match(ref)) and proposals.names(
+            jobs._git(repo, "show", "-s", "--format=%B", ref).stdout, ruled.id)
+    return {k: e for k, e in evidence.items()
+            if e["date"] > ruled.final["on"] and not carried_out(e["ref"])}
 
 
 def accept(repo: Path, rel_repo: str, raw: list[dict], sessions: list[dict], insights: dict,
@@ -380,11 +399,15 @@ def accept(repo: Path, rel_repo: str, raw: list[dict], sessions: list[dict], ins
         if not evidence:
             refused.append(f"`{pid}`: no evidence that resolves")
             continue
+        # Trimmed before the shared-evidence test, or older commits would pad it.
+        again = _again(old)
+        if again in byid:
+            evidence = _since(repo, byid[again], evidence)
         ruled_on = sorted((p for p in byid.values() if p.final and p is not old),
                           key=lambda p: p.final["ruling"] != "drop-it")
         twin = next((p for p in ruled_on if 2 * len(
             set(evidence) & {(e["date"], e["ref"]) for e in p.evidence}) >= len(evidence)), None)
-        if twin is not None:
+        if twin is not None and evidence:
             end = _latest(twin, byid.values())
             if old is None and twin.final["ruling"] != "drop-it":
                 old = end           # agreed under another name
@@ -395,14 +418,12 @@ def accept(repo: Path, rel_repo: str, raw: list[dict], sessions: list[dict], ins
         if old is not None and old.final and old.final["ruling"] == "drop-it":
             refused.append(f"`{pid}`: already ruled drop-it")
             continue
-        again = old.id if old is not None and old.final else (
-            old.data.get("again_after") if old is not None else None)
+        again = _again(old)
         if again in byid:        # agreed before: only what happened since says it came up again
-            ruled = byid[again].final["on"]
-            evidence = {k: e for k, e in evidence.items() if e["date"] > ruled}
+            evidence = _since(repo, byid[again], evidence)
             if not evidence:
-                refused.append(f"`{pid}`: `{again}` was agreed on {ruled}, and nothing cited is "
-                               "dated after that")
+                refused.append(f"`{pid}`: `{again}` was agreed on {byid[again].final['on']}, and "
+                               "nothing cited shows it came up after that")
                 continue
         words = {"pain": proposals._clip(texts[0]), "suggestion": proposals._clip(texts[1]),
                  "destination": item.get("destination"), "place": proposals._clip(texts[2], 120),

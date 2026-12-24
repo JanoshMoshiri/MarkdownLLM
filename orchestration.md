@@ -413,7 +413,7 @@ hard_hooks:
 
 `checks/<id>/bad/<case>/` holds past mistakes it must refuse and `good/<case>/` work it must let through, in the same shape. `mdllm checks . --prove` runs them, and a commit that adds or changes a check is refused until they hold.
 
-A merge is asked like any commit, through the message hook when git completes it alone; a cherry-pick or fast-forward runs neither hook, so nothing is asked. A check is run only when a commit is made and by that command, never by a read of the workspace or by `mdllm doctor`: a workspace can come from anywhere. Nothing under `checks/` is a thing.
+A merge is asked like any commit, through the message hook when git completes it alone; a cherry-pick, rebase or fast-forward runs neither hook, so nothing is asked. A check is run only when a commit is made and by that command, never by a read of the workspace or by `mdllm doctor`: a workspace can come from anywhere. Nothing under `checks/` is a thing.
 
 ---
 

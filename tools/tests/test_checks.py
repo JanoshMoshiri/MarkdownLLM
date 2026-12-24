@@ -312,7 +312,7 @@ def test_a_new_check_does_not_refuse_its_own_commit(ws, capsys):
     assert _staged(ws) == 1
 
 
-@pytest.mark.parametrize("code", ["-1", "256", "97", "'no'"])
+@pytest.mark.parametrize("code", ["-1", "256", "97", "'no'", "''"])
 def test_any_other_exit_is_a_refusal_on_every_system(ws, capsys, code):
     _put(ws, "checks/addressee/check.py",
          ADDRESSEE.replace("sys.exit(1 if", f"sys.exit({code} if"))

@@ -326,21 +326,30 @@ def _agreed(p: Proposal) -> bool:
     return bool(p.final) and p.final["ruling"] != "drop-it"
 
 
+def names(message: str, pid: str) -> bool:
+    """The whole id: `wide-tables` is not named by `wide-tables-two`."""
+    return bool(re.search(rf"(^|[^A-Za-z0-9-]){re.escape(pid)}([^A-Za-z0-9-]|$)", message, re.M))
+
+
 def _unmade(p: Proposal) -> str:
     """Why an agreed proposal is not made yet, or "". Read from HEAD each
     time. A session-end message lists what was agreed, so it makes nothing."""
     if not _agreed(p):
         return ""
-    # The whole id: `wide-tables` is not named by a commit about `wide-tables-two`.
+    # As `names` reads it.
     r = _git(p.repo_path, "log", "--format=%s", "--extended-regexp",
              f"--grep=(^|[^A-Za-z0-9-]){p.id}([^A-Za-z0-9-]|$)",
              f"--since={p.final['at']}")
     if r is None or r.returncode or all(s.startswith("session-end:")
                                         for s in r.stdout.splitlines()):
         return "no commit names it yet"
+    # The operator may have turned it into something else, and a check may be
+    # retired later: what counts is that this branch's history once added it.
     held = f"checks/{p.id}/check.py"
-    if p.data["destination"] == "check" and committed_text(p.repo_path, held) is None:
-        return f"a commit names it, but `{held}` is not there"
+    if p.data["destination"] == "check" and p.final["ruling"] == "do-it":
+        r = _git(p.repo_path, "log", "-1", "--format=%h", "--diff-filter=A", "--", held)
+        if r is None or not r.stdout.strip():
+            return f"a commit names it, but `{held}` is not there"
     return ""
 
 
