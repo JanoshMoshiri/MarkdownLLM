@@ -225,10 +225,142 @@ def test_the_newest_digest_names_its_seat_items(tmp_path, monkeypatch, capsys):
             f"status: filed\ncreated: {created}\n---\n# D\n\n## Seat items (operator)\n\n"
             f"{body}\n\n## Reckoning\n\n- not a seat item\n", encoding="utf-8")
     sec = "\n".join(_section(_start(root, capsys)))
-    assert "digest `dispatch-digest-2026-12-19` (2026-12-19) left 4 seat item(s)" in sec
+    assert "`ws` (2026-12-19): 4 item(s)" in sec
     assert "ruling on A" in sec and "ruling on D" not in sec
-    assert "1 more seat item(s)" in sec
-    assert "old item" not in sec and "not a seat item" not in sec and "detail" not in sec
+    assert "1 more digest item(s)" in sec
+    assert "ruling on A detail" in sec      # a wrapped line belongs to its item
+    assert "old item" not in sec and "not a seat item" not in sec
+
+
+# ------------------------------------ the digests of the repositories a run covered
+# On 2026-12-24 the framework root said nothing was waiting while a workspace's
+# digest named obligations past their date.
+
+def _estate(tmp_path, monkeypatch, *names: str, day="2026-12-20") -> Path:
+    root = _repo(tmp_path, monkeypatch)
+    for name in names:
+        (root / "domain" / name / ".git").mkdir(parents=True)
+    _log(root / ".git" / "mdllm-dispatch", f"{day}T07-30-00.log",
+         ["tick x  context=c  scope=" + ",".join(f"domain/{n}" for n in names),
+          "launch: y", "report", "tick ended: claude exited 0"])
+    return root
+
+
+def _digest(repo: Path, created: str, body: str, *, status="filed") -> None:
+    dd = repo / "things" / "dispatch"
+    dd.mkdir(parents=True, exist_ok=True)
+    (dd / f"dispatch-digest-{created}.md").write_text(
+        f"---\nid: dispatch-digest-{created}\ntype: dispatch-digest\n"
+        f"status: {status}\ncreated: {created}\n---\n# D\n\n{body}", encoding="utf-8")
+
+
+def _inbox(root: Path, capsys) -> str:
+    capsys.readouterr()
+    assert di.cmd_dispatch_inbox(argparse.Namespace(path=str(root), ack=None)) == 0
+    return capsys.readouterr().out
+
+
+SEATS = """## Seat items (the operator)
+
+- **Options (seat 1):**
+  1. Pick a colour for the cover.
+  2. The panel review, 12 days past its
+     date.
+- **Ambiguity (seat 2):** approve the licence by 27/12.
+- **Irreversibles (seat 3):** none.
+- **Breakage (seat 4):** none in this repo.
+"""
+
+
+def test_the_root_lists_what_each_covered_workspace_needs_overdue_first(
+        tmp_path, monkeypatch, capsys):
+    root = _estate(tmp_path, monkeypatch, "alpha", "beta")
+    _digest(root / "domain" / "alpha", TODAY, SEATS)
+    _digest(root / "domain" / "beta", TODAY, """## Overdue, for a director
+
+| Obligation | Due | Days over |
+|---|---|---|
+| Annual return | 1 Dec 2026 | 19 |
+
+- Commentary on the table.
+
+## Seat items
+
+- Choose a supplier.
+""")
+    sec = "\n".join(_section(_start(root, capsys)))
+    order = ["`beta` (2026-12-20): 2 item(s)", "Annual return; Due 1 Dec 2026",
+             "Choose a supplier.", "`alpha` (2026-12-20): 3 item(s)",
+             "The panel review, 12 days past its date.",
+             "Ambiguity: approve the licence by 27/12.", "Pick a colour"]
+    at = [sec.index(s) for s in order]
+    assert at == sorted(at)
+    assert "none" not in sec and "Options" not in sec and "Commentary" not in sec
+    out = _inbox(root, capsys)
+    assert "No result waiting" not in out and "Annual return" in out and "Pick a colour" in out
+
+    # a workspace sees its own digest only
+    mine = "\n".join(di.section_lines(root / "domain" / "alpha"))
+    assert "Pick a colour" in mine and "Annual return" not in mine
+
+
+def test_a_new_item_comes_before_one_that_has_waited(tmp_path, monkeypatch, capsys):
+    root = _estate(tmp_path, monkeypatch, "alpha")
+    ws = root / "domain" / "alpha"
+    for day, count, extra in (("2026-12-17", 3, ""), ("2026-12-18", 4, ""),
+                              (TODAY, 5, "- Name the new owner.\n")):
+        _digest(ws, day, f"## Seat items\n\n- Archive the {count} finished records.\n{extra}")
+    sec = "\n".join(_section(_start(root, capsys)))
+    assert "Archive the 5 finished records. (waiting since 2026-12-17)" in sec
+    assert "Name the new owner.\n" in sec
+    assert sec.index("Name the new owner.") < sec.index("Archive the 5")
+
+
+def test_urgent_items_survive_the_cap_and_the_command_lists_the_rest(
+        tmp_path, monkeypatch, capsys):
+    names = [f"ws-{i}" for i in range(8)]
+    root = _estate(tmp_path, monkeypatch, *names)
+    for n in names:
+        _digest(root / "domain" / n, TODAY, "## Seat items\n\n" + "".join(
+            f"- plain {n} {k} {'x' * 120}\n" for k in range(6))
+            + (f"- overdue filing {'y' * 120}\n" if n == "ws-7" else ""))
+    di.write_result(root, "job", "ok", ["line " + "x" * 150] * 5, now=_now())
+    sec = _section(_start(root, capsys))
+    assert sum(len(ln) + 1 for ln in sec) <= di.SECTION_CAP_CHARS
+    assert "overdue filing" in "\n".join(sec[:4])
+    assert "more digest item(s)" in sec[-1] and sec[-1].endswith("`mdllm dispatch-inbox .`")
+    assert _inbox(root, capsys).count("- plain ws-") == 48
+
+
+def test_a_missing_stale_or_malformed_digest_is_one_plain_line(
+        tmp_path, monkeypatch, capsys):
+    root = _estate(tmp_path, monkeypatch, "bare", "old", "odd", "gone")
+    (root / "domain" / "gone" / ".git").rmdir()
+    (root / "domain" / "gone").rmdir()
+    _digest(root / "domain" / "old", "2026-12-10", "## Seat items\n\n- stale news\n")
+    _digest(root / "domain" / "odd", TODAY, "no sections here\n")
+    sec = _section(_start(root, capsys))
+    (line,) = [ln for ln in sec if "no current digest from" in ln]
+    assert "`bare`: no digest" in line and "`gone`: not found" in line
+    assert "`old`: newest digest is from 2026-12-10" in line
+    assert "`odd`: `dispatch-digest-2026-12-20` has no" in line
+    assert "stale news" not in "\n".join(sec)
+    # the run working now has opened its digest: the last closed one still speaks
+    _digest(root / "domain" / "bare", "2026-12-19", "## Seat items\n\n- still owed\n")
+    _digest(root / "domain" / "bare", TODAY, "", status="in-flight")
+    assert "still owed" in "\n".join(_section(_start(root, capsys)))
+
+
+def test_urgency_is_read_from_the_items_own_words():
+    created, today = dt.date(2026, 12, 20), dt.date(2026, 12, 20)
+    for text, rank in (
+            ("The return was due 7 Nov 2026.", di.OVERDUE),
+            ("Its look-again date, 2026-11-15, has passed.", di.OVERDUE),
+            ("Send it before 02/01.", di.DATED),            # next year's
+            ("Nothing is overdue here.", di.UNDATED),
+            ("No review since 17/09. Held to 2027-01-15.", di.UNDATED),
+            ("Rule on `deadline-2026-11-09`.", di.UNDATED)):   # an id is a name
+        assert di._urgency(text, created, today)[0] == rank, text
 
 
 def test_a_worktree_reads_the_clones_common_dispatch_directory(tmp_path, monkeypatch):
