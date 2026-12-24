@@ -4,10 +4,10 @@ type: index
 status: live
 index_of: triggers
 created: 2026-12-24
-generated: 2026-12-24T19:15:03
-generated_from: HEAD@fcaee4f0
+generated: 2026-12-24T19:16:09
+generated_from: HEAD@291649d9
 coverage: 3
-framework_version: 3.61.0
+framework_version: 3.62.0
 ---
 
 # Triggers Index — framework
