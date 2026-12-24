@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-24
-generated: 2026-12-24T19:16:09
-generated_from: HEAD@291649d9
-coverage: 474
+generated: 2026-12-24T22:29:10
+generated_from: HEAD@c1cc9daf
+coverage: 475
 framework_version: 3.62.0
 ---
 
@@ -1316,6 +1316,10 @@ framework_version: 3.62.0
 - out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01 --superseded-by--> drop-what-was-not-felt-2026-12-03
 - out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01 --informs--> conformance-roadmap
 - out-of-reach-is-ci-now-signing-ends-phase-1-2026-12-01 --references--> peer-loops
+- parallel-kickoff-2026-12-24 --documents--> the-learning-loop
+- parallel-kickoff-2026-12-24 --documents--> autonomous-engineering-environment
+- parallel-kickoff-2026-12-24 --references--> cold-test-condition-a
+- parallel-kickoff-2026-12-24 --references--> eval-cycle
 - partial-coverage-quiets-the-uncovered-steps --extends--> emitted-content-is-read-instructed-content-is-economised
 - partial-coverage-quiets-the-uncovered-steps --complements--> session-start-loses-to-the-first-request
 - partial-coverage-quiets-the-uncovered-steps --references--> review-independent-seams-verification-2026-08-26-claude
