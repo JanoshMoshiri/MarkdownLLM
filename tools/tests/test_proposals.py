@@ -533,6 +533,7 @@ def test_a_long_session_shows_its_newest_messages_and_counts_each_day(estate, tm
     assert capture.run_captures(root, [], launcher=_harness(), **go)[0]["state"] == "ok"
     monkeypatch.setenv("MDLLM_TODAY", "2026-12-29")
     _say(root, tmp_path, old + [("2026-12-28", SPOKEN)])
+    _say(root, tmp_path, old, name="fedcba9876")              # a copy of it is not said again
     seen = []
     [res] = capture.run_captures(root, [], launcher=_harness(
         _item("long", ["s1", "s2"]), seen=seen), **go)
@@ -543,6 +544,7 @@ def test_a_long_session_shows_its_newest_messages_and_counts_each_day(estate, tm
     p = _stored(root)["long"]
     assert p.dates == ["2026-12-05", "2026-12-28"] and p.occasions == 2   # one session, two days
     # the look-back still gets a session's first ten, under its first day
+    next((tmp_path / "projects").glob("*/fedcba9876.jsonl")).unlink()
     [s], n = lookback.read_transcripts(root, dt.date(2026, 11, 29), go["transcripts_base"])
     assert n == 1 and s["date"] == "2026-12-01"
     assert s["messages"] == [text for _, text in old[:10]]

@@ -60,7 +60,8 @@ MAX_INSIGHTS = 300
 MAX_KNOWN = 100
 MAX_REPLACES = 10
 ENTRY_FILE = "AGENTS.md"
-MESSAGES_BUDGET_CHARS = 90_000   # about three weeks of the busiest workspace (2026-12-24)
+MESSAGES_BUDGET_CHARS = 90_000   # a month of the busiest workspace (2026-12-24)
+MESSAGE_CHARS = 600              # at 300 the correction itself was often cut off
 _SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,90}$")
 
@@ -171,8 +172,9 @@ def compose(repo: Path, rel_repo: str, since: dt.date, today: dt.date, commits, 
         "## Where it lands: as high as it can", "",
         "Try each in this order and stop at the first that works.", "",
         "- `design`: change the code, the form, the template or the shape of the record so the "
-        "mistake cannot be made.",
-        "- `check`: a kept test that reads files and refuses the mistake.",
+        "mistake cannot be made. A change that only makes it easier to notice is not this.",
+        "- `check`: a kept test, run at each commit over the staged files or the commit "
+        "message, that refuses the mistake.",
         "- Then words: `skill` (a procedure for one kind of task), `agents` (a rule for every "
         "read and write), `spec` (how the workspace is defined).",
         "- Beside the ladder: `fix` (a plain bug), `watch` (worth keeping, no change yet).", "",
@@ -183,7 +185,8 @@ def compose(repo: Path, rel_repo: str, since: dt.date, today: dt.date, commits, 
         "200 characters. No figures for how often or how long; those are computed from "
         "your evidence.",
         "- `suggestion`: one concrete change, under 200 characters.",
-        "- `destination`: one of the names above. `place`: the file or skill it goes into.",
+        "- `destination`: one of the names above. `place`: the file or skill it goes into; it "
+        "may be outside this repository.",
         "- `why_not_higher`: required for `check`, `skill`, `agents` and `spec`, or the "
         "proposal is refused. One plain sentence. For `check`: why no design change removes "
         "the mistake. For words: why no check can hold it.",
@@ -289,7 +292,9 @@ def _replaces(repo: Path, pid: str, raw, refused: list[str]) -> list[dict]:
         text = proposals.committed_text(repo, path) if path else None
         # Counted as `standing` will look for it, or it could never be gone.
         plain = f" {proposals._plain(quote)} "
-        times = f" {proposals._plain(text)} ".count(plain) if text else 0
+        # Looking ahead, since two copies side by side share a space.
+        times = len(re.findall(f"(?={re.escape(plain)})",
+                               f" {proposals._plain(text)} ")) if text else 0
         why = ("no quote" if not plain.strip() else
                "not a committed file" if text is None else
                "the words are not in it" if not times else
@@ -492,7 +497,7 @@ def run_one(estate_root: Path, repo: Path, *, harness: str, model: str | None,
     # Their messages are read the whole month back every time, within the same
     # budget and newest first: a correction said twice is rarely said in one week.
     sessions, cut, said = lookback.messages_by_day(repo, floor, transcripts_base,
-                                                   MESSAGES_BUDGET_CHARS)
+                                                   MESSAGES_BUDGET_CHARS, MESSAGE_CHARS)
     if not commits and not any(s["date"] >= since.isoformat() for s in sessions):
         if not dry_run:
             jobs.write_marker(estate_root, _marker(rel), {"last_run": today.isoformat(),

@@ -314,29 +314,30 @@ def read_transcripts(repo: Path, since: dt.date, base: Path | None = None,
     return sessions, seen
 
 
-def messages_by_day(repo: Path, since: dt.date, base: Path | None,
-                    budget: int) -> tuple[list[dict], int, int]:
+def messages_by_day(repo: Path, since: dt.date, base: Path | None, budget: int,
+                    limit: int = MAX_MESSAGE_CHARS) -> tuple[list[dict], int, int]:
     """The same messages, one entry per session and day, newest first: a
     session may run for weeks, and what was said on two of its days was said
-    twice. Past the budget the oldest go. (entries, messages cut, messages seen)."""
-    every: list[tuple[dt.datetime, str, str]] = []
-    seen = 0
+    twice. A session copied into another file is read once. Past the budget the
+    oldest go. (entries, messages cut, messages seen)."""
+    once: dict[tuple[dt.datetime, str], str] = {}
     for name, said in _sessions(repo, since, base):
-        seen += len(said)
-        every += [(t, name, text) for t, text in said]
-    every.sort(key=lambda m: m[0], reverse=True)
+        for m in said:
+            once.setdefault(m, name)
+    every = sorted(((t, name, text) for (t, text), name in once.items()),
+                   key=lambda m: m[0], reverse=True)
     days: dict[tuple[str, str], list[str]] = {}
     used = kept = 0
     for t, name, text in every:
         key = (name, t.date().isoformat())
-        used += len(_one_line(text, MAX_MESSAGE_CHARS)) + 4 + (0 if key in days else 40)
+        used += len(_one_line(text, limit)) + 4 + (0 if key in days else 40)
         if used > budget:
             break
         days.setdefault(key, []).insert(0, text)
         kept += 1
     return [{"date": day, "file": name, "full": [_one_line(x) for x in texts],
-             "messages": [_one_line(x, MAX_MESSAGE_CHARS) for x in texts]}
-            for (name, day), texts in days.items()], seen - kept, seen
+             "messages": [_one_line(x, limit) for x in texts]}
+            for (name, day), texts in days.items()], len(every) - kept, len(every)
 
 
 def gather(repo: Path, since: dt.date, today: dt.date | None = None,
