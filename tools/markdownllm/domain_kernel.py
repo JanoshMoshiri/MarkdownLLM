@@ -262,8 +262,14 @@ def _dk_hooks(domain: Path, meta: dict,
     dh = meta.get("hard_hooks") or []
     if isinstance(dh, list):
         lines = []
+        held = 0
         for h in dh:
             if not isinstance(h, dict):
+                continue
+            if "run" in h:
+                # Its check says the rule when it is broken (checks.py), so
+                # the words leave this always-loaded file.
+                held += 1
                 continue
             action = str(h.get("action", "")).rstrip()
             if action and not action.endswith((".", "!", "?")):
@@ -272,6 +278,11 @@ def _dk_hooks(domain: Path, meta: dict,
                          f"Anchor: `{h.get('anchor', 'interpretation')}`.")
         if lines:
             parts.append("**Domain hard hooks:**\n" + "\n".join(lines))
+        if held:
+            parts.append(f"{held} rule{' is' if held == 1 else 's are'} held by "
+                         "this workspace's own checks and say"
+                         f"{'s' if held == 1 else ''} so when broken: "
+                         "`mdllm checks .`")
     parts.append(
         "**Rituals you invoke** (framework skills, kept current by `mdllm "
         "refresh`): session end → `end-session`; retrospective → "

@@ -21,7 +21,7 @@ each child is the same CLI command with the same arguments and inherits the
 same frozen-index environment, so per-leg output and semantics are
 byte-identical to the sequential hook. The coordinator only decides
 scheduling (concurrent), presentation (canonical order: boundary → validate
-→ coherence → cues → candidates), and the combined exit.
+→ coherence → cues → checks → candidates), and the combined exit.
 
 When invoked outside an already-frozen hook environment (a direct operator
 run), the coordinator freezes the index itself and performs the same final
@@ -39,7 +39,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from .hook_contract import HOOK_BODIES, MDLLM_ENTRY
+from .checks import declares_checks
+from .hook_contract import HOOK_BODIES, HOOK_TEST_ENV, MDLLM_ENTRY
 from .repository_view import (
     FROZEN_INDEX_ROOT_ENV,
     FROZEN_INDEX_TREE_ENV,
@@ -73,6 +74,11 @@ _LEGS: tuple[tuple[str, tuple[str, ...], bool, str], ...] = (
      "blocked. Walk it: `mdllm cues . --staged --raise`, judge each line, "
      "stage the cue with the change, and commit again; the floor is not "
      "bypassed."),
+    # The workspace's own checks (checks.py), whose output is the rule and the
+    # way out. Not started at all where AGENTS.md declares none (`_instead`).
+    ("checks", ("--staged",), True,
+     "mdllm: this workspace's own check refused, or could not run — commit "
+     "blocked. What it printed is above; the floor is not bypassed."),
     ("candidates", ("--view", "index"), False, ""),
 )
 
@@ -106,6 +112,13 @@ class HookLeg:
     args: str        # its arguments as the hook passes them; FILE = the message
     refuses: str     # always | gate (the repository's git gate decides) | never
     when: str        # what it refuses on, in the words a blocked commit prints
+
+
+# A leg that runs inside the one named, because the installed hook bodies are
+# fixed: `boundary --message` asks the workspace's commit-msg checks too.
+_CARRIED = {("commit-msg", "boundary"): HookLeg(
+    "commit-msg", "checks", "--message FILE", REFUSES_ALWAYS,
+    "this workspace's own check refused, or could not run")}
 
 
 @dataclass(frozen=True)
@@ -173,6 +186,8 @@ def _body_legs(hook: str, body: str) -> list[HookLeg]:
         legs.append(HookLeg(hook, command, args,
                             _refusal_for(command, blocking),
                             _refusal_head(message) if blocking else ""))
+        if (hook, command) in _CARRIED:
+            legs.append(_CARRIED[hook, command])
     return legs
 
 
@@ -233,6 +248,20 @@ def _run_leg(name: str, suffix: tuple[str, ...], root: Path,
     return name, proc.returncode, text
 
 
+def _instead(name: str, root: Path, env: dict) -> str | None:
+    """What to print in place of starting this leg; None starts it. Only the
+    workspace's own checks can be absent, and one git read of the candidate's
+    AGENTS.md says so; a test of the hook leaves them out and says so."""
+    if name != "checks":
+        return None
+    if not declares_checks(root, env[FROZEN_INDEX_TREE_ENV]):
+        return ""
+    if env.get(HOOK_TEST_ENV):
+        return ("mdllm: this workspace's own checks were not run: this is a "
+                "test of the hook, not a commit.")
+    return None
+
+
 def cmd_precommit(args) -> int:
     root = Path(args.path).resolve()
 
@@ -248,9 +277,14 @@ def cmd_precommit(args) -> int:
         env[FROZEN_INDEX_ROOT_ENV] = str(root)
 
     entry = _floor_entry()
+
+    def leg_result(leg) -> tuple[str, int, str]:
+        said = _instead(leg[0], root, env)
+        return (_run_leg(leg[0], leg[1], root, env, entry) if said is None
+                else (leg[0], 0, said))
+
     with ThreadPoolExecutor(max_workers=len(_LEGS)) as pool:
-        results = list(pool.map(
-            lambda leg: _run_leg(leg[0], leg[1], root, env, entry), _LEGS))
+        results = list(pool.map(leg_result, _LEGS))
 
     by_name = {name: (code, text) for name, code, text in results}
     blocked = False

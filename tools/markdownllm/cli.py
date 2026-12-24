@@ -81,9 +81,14 @@ unqualified heading — a hand list drifts; argparse does not):
                        --audit-terms (the terms file's own hygiene), against
                        the LOCAL gitignored .boundary-terms file.
                        Absent file => silent no-op (CI never enforces this).
+  checks [path]        The workspace's own checks (`hard_hooks` entries with
+                       `run: checks/<id>`): rule and holder side by side.
+                       --prove [ID] runs each over its kept bad and good
+                       cases; --staged and --message FILE are the git hooks'.
   install-hook [path]  Install the three mdllm git hooks: pre-commit
-                       (boundary + validate + coherence + the cue gate +
-                       candidates via one concurrent `precommit` coordinator;
+                       (boundary + validate + coherence + the cue gate + the
+                       workspace's own checks + candidates via one concurrent
+                       `precommit` coordinator;
                        all but candidates block), commit-msg (disclosure
                        boundary, blocking; the session-end close), post-commit
                        (autopush publication leg, never blocking). The cue
@@ -115,6 +120,7 @@ from .precommit import cmd_precommit
 from .adapter_install import run_adapter_install
 from .archive import cmd_archive
 from .calc import cmd_calc
+from .checks import cmd_checks
 from .cascade import cmd_cascade
 from .coherence import cmd_coherence
 from .dispatch_payload import cmd_dispatch_payload
@@ -1011,13 +1017,29 @@ def build_cli() -> argparse.ArgumentParser:
     bd.set_defaults(fn=cmd_boundary)
 
     pc = sub.add_parser("precommit", help="the pre-commit legs (boundary + "
-                        "validate + coherence + the cue gate + candidates) run "
+                        "validate + coherence + the cue gate + the workspace's "
+                        "own checks + candidates) run "
                         "concurrently against one frozen candidate tree; "
                         "composes the individual commands without changing "
                         "their semantics; the cue gate refuses or reports per "
                         "the repository's git gate")
     pc.add_argument("path", nargs="?", default=".")
     pc.set_defaults(fn=cmd_precommit)
+
+    ck = sub.add_parser("checks", help="the workspace's own checks: each "
+                        "`hard_hooks` rule that carries `run: checks/<id>`, and "
+                        "what holds it. The listing runs nothing")
+    ck.add_argument("path", nargs="?", default=".")
+    mode = ck.add_mutually_exclusive_group()
+    mode.add_argument("--prove", nargs="?", const="", metavar="ID",
+                      help="run each check (or this one) over its kept cases: "
+                           "every bad/ case refused, every good/ case let "
+                           "through; exit 1 if not")
+    mode.add_argument("--staged", action="store_true",
+                      help="the pre-commit leg: ask the staged candidate")
+    mode.add_argument("--message", metavar="FILE",
+                      help="ask a commit message (commit-msg hook)")
+    ck.set_defaults(fn=cmd_checks)
 
     # The CLI's inventory is a composition-root fact. Hand it DOWN to the
     # checks that need it (`docs`, and `coherence`'s docs leg) rather than

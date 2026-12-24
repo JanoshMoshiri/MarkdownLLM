@@ -2,7 +2,7 @@
 id: orchestration-specification
 type: specification
 status: evolving
-version: 1.32
+version: 1.33
 created: 2026-05-20
 linked_things:
   - id: thing-specification
@@ -399,6 +399,21 @@ hard_hooks:
 ```
 
 This is deliberately a *domain-level* hard hook, not a new framework-level one: indexes are opt-in and scale-triggered, so the obligation exists only for domains that have chosen to maintain an index. Incremental maintenance is backed by full rebuild — validation (`validate.thing.md` → Index Integrity) detects any drift and the index is regenerable from the things at any time.
+
+**A rule a program can test carries `run:`.** The check then holds it, and the words leave the always-loaded file: the generated block shows one line for all of them, and `mdllm checks .` lists each rule beside its holder. The rule is the first line of `check.py`'s docstring; a check that states none is refused.
+
+```yaml
+hard_hooks:
+  - hook: pre-commit        # or commit-msg
+    run: checks/addressee
+    from: letters-went-out-unaddressed   # optional: the lesson behind it
+```
+
+`checks/<id>/check.py` is called with one argument, a folder. At `pre-commit` it holds the staged version of every added or changed file at its repository path, with deleted paths listed in `.deleted`; `checks/` is left out, but `AGENTS.md` is not, so a check on wording should name the files it reads. At `commit-msg` it holds one file, `COMMIT_MSG`, as git will record it. Exit 0 lets the commit through. Any other exit refuses it and shows what the check printed, so print the rule and the way out. A check that is missing, crashes or passes 20 seconds also refuses, and is named as one that could not run.
+
+`checks/<id>/bad/<case>/` holds past mistakes it must refuse and `good/<case>/` work it must let through, in the same shape. `mdllm checks . --prove` runs them, and a commit that adds or changes a check is refused until they hold.
+
+A merge is asked like any commit, through the message hook when git completes it alone; a cherry-pick or fast-forward runs neither hook, so nothing is asked. A check is run only when a commit is made and by that command, never by a read of the workspace or by `mdllm doctor`: a workspace can come from anywhere. Nothing under `checks/` is a thing.
 
 ---
 

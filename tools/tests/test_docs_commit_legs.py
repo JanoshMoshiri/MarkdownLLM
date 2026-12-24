@@ -82,6 +82,7 @@ def test_git_hooks_are_read_from_the_code_not_restated():
     # commit-msg and post-commit are read from the installed hook bodies.
     assert [(leg.command, leg.args, leg.refuses) for leg in msg.legs] == [
         ("boundary", "--message FILE --quiet", "always"),
+        ("checks", "--message FILE", "always"),   # carried by the leg above
         ("cues", "--message FILE", "gate"),
     ]
     assert [(leg.command, leg.refuses) for leg in post.legs] == [("autopush", "never")]
@@ -244,11 +245,11 @@ def test_the_diagram_check_finds_what_the_old_drawing_missed():
     assert all(f.thing == db.ESTATE_MECHANICS for f in findings)
     text = "\n".join(_messages(findings))
     missing = sorted(leg for leg in ("boundary", "validate", "coherence", "cues",
-                                     "index")
+                                     "index", "checks")
                      if f"no node for the `{leg}` leg" in text)
-    assert missing == ["boundary", "cues", "index"], text
+    assert missing == ["boundary", "checks", "cues", "index"], text
     assert "draws no `commit-msg` subgraph" in text, text
-    assert len(findings) == 4, text
+    assert len(findings) == 5, text
 
 
 _GOOD_DIAGRAM = '''\
@@ -261,12 +262,14 @@ flowchart TD
         BD["boundary --quiet<br/>disclosure (blocks)"]
         V["validate --view index<br/>(blocks)"] --> C["coherence --view index<br/>(blocks)"]
         CG["cues --staged --view index<br/>blocks or reports: the git gate"]
+        WC["checks --staged<br/>(blocks)"]
     end
     subgraph ADV["Advisory — never refuses"]
         CA["candidates --view index<br/>the cue question"]
     end
     subgraph MSG["commit-msg — the message"]
         MB["boundary --message<br/>(blocks)"]
+        MW["checks --message<br/>(blocks)"]
         MC["cues --message<br/>the close · git gate"]
     end
 ```
