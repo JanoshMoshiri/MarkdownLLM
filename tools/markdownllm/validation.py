@@ -547,6 +547,10 @@ class WorkflowDefinitionResolver:
         # exact blob first; when a definition moved, fall back to an id-indexed
         # corpus scan of the same immutable view. RepositoryView batches both
         # tree and blob reads, and the fallback corpus is cached per commit.
+        # The one blob is asked for by name: a miss would read every
+        # definition file of that old commit to answer about this one.
+        if path_key:
+            selected.prefetch((path_key,))
         if path_key and selected.exists(PurePosixPath(path_key)):
             text = selected.read_text(PurePosixPath(path_key))
             meta, body, parse_error = parse_frontmatter(text, source=path_key)
@@ -711,7 +715,8 @@ def workflow_transition_findings(
                for t in corpus.things):
         return []
     try:
-        prior_view = RepositoryView.commit(candidate.root, "HEAD")
+        prior_view = RepositoryView.commit(
+            candidate.root, "HEAD", blobs_from=candidate)
     except RepositoryViewError:
         return []
 
@@ -1728,10 +1733,13 @@ def focused_findings(root: Path, target: Path) -> tuple[Corpus, list[Finding]]:
     target = Path(target).resolve()
     corpus_root = focused_corpus_root(root, target)
     view = RepositoryView.worktree(root)
-    corpus, scan_findings = scan(corpus_root, view)
+    with view.held_listing():
+        corpus, scan_findings = scan(corpus_root, view)
     rel = str(target.relative_to(corpus_root))
-    thing = next((t for t in corpus.things
-                  if t.path.resolve() == target), None)
+    thing = next((t for t in corpus.things if t.path == target), None)
+    if thing is None:  # reached through a link: compare where each leads
+        thing = next((t for t in corpus.things
+                      if t.path.resolve() == target), None)
     names = {rel}
     if thing is not None:
         names.add(thing.id or str(thing.path.name))

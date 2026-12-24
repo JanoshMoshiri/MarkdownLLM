@@ -166,7 +166,11 @@ class RepositoryView:
         return cls(resolved, RepositoryViewMode.INDEX, tree_sha=tree.lower())
 
     @classmethod
-    def commit(cls, root: Path, revision: str = "HEAD") -> "RepositoryView":
+    def commit(cls, root: Path, revision: str = "HEAD", *,
+               blobs_from: "RepositoryView | None" = None) -> "RepositoryView":
+        """The view of one commit. ``blobs_from`` names another view of the
+        same repository whose file contents, already read, are reused: they
+        are kept by Git object id, so equal ids are equal bytes in any view."""
         resolved = Path(root).resolve()
         _ensure_repository_root(resolved)
         # ``--end-of-options`` prevents a repository-controlled or caller-
@@ -177,7 +181,11 @@ class RepositoryView:
         )).strip()
         if not _FULL_OBJECT_ID.fullmatch(sha):
             raise RepositoryViewError(f"git rev-parse returned a non-commit id: {sha!r}")
-        return cls(resolved, RepositoryViewMode.COMMIT, commit_sha=sha.lower())
+        shared = ({"_blob_bytes": blobs_from._blob_bytes}
+                  if blobs_from is not None and blobs_from.root == resolved
+                  else {})
+        return cls(resolved, RepositoryViewMode.COMMIT, commit_sha=sha.lower(),
+                   **shared)
 
     @property
     def identifier(self) -> str:
@@ -201,6 +209,13 @@ class RepositoryView:
 
     def _worktree_path(self, logical: PurePosixPath) -> Path:
         candidate = self.root.joinpath(*logical.parts)
+        folders = (self._listing.setdefault("folders", {})
+                   if self._listing.get("depth") else None)
+        if (folders is not None and candidate.parent in folders
+                and not candidate.is_symlink()):
+            # A folder already resolved inside this held run, and a file that
+            # is not itself a link: it cannot lead anywhere else.
+            return folders[candidate.parent] / candidate.name
         # Resolving also closes the symlink-file escape that a lexical
         # ``relative_to`` check would miss.
         resolved = candidate.resolve(strict=False)
@@ -210,6 +225,8 @@ class RepositoryView:
             raise RepositoryViewError(
                 f"worktree path escapes repository root: {logical.as_posix()}"
             ) from exc
+        if folders is not None and not candidate.is_symlink():
+            folders[candidate.parent] = resolved.parent
         return resolved
 
     @contextmanager
@@ -218,8 +235,9 @@ class RepositoryView:
 
         A read-only run (coherence) asks for the listing many times — 25
         walks of the framework root in one run, 58% of its time (measured
-        2026-12-20). Inside the block the first walk is kept and reused; on
-        leaving it the cache is dropped, so a later read sees the worktree as
+        2026-12-20). Inside the block the first walk is kept and reused, and
+        each folder is resolved once instead of once per file in it; on
+        leaving it both are dropped, so a later read sees the worktree as
         it then is. Immutable views already list from their tree map."""
         depth = self._listing.get("depth", 0)
         self._listing["depth"] = depth + 1

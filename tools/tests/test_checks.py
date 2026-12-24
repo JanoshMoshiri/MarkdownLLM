@@ -491,7 +491,7 @@ def test_only_the_hooks_and_the_command_reach_the_module():
                     (node.module or "").split(".")[-1] == "checks"
                     or any(a.name == "checks" for a in node.names)):
                 importers.add(path.name)
-    assert importers == {"boundary.py", "cli.py", "precommit.py"}
+    assert importers == {"boundary.py", "hook_commands.py", "precommit.py"}
 
 
 def test_reading_a_workspace_never_runs_its_checks(ws, tmp_path):

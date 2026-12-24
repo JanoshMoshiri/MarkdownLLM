@@ -23,6 +23,17 @@ import sys
 # package beside the shim resolves with no path manipulation. When imported
 # (tests), the importer already put tools/ on sys.path.
 
+if __name__ == "__main__":
+    # Run as a command: start only what that command needs. The re-exports
+    # below are for `import mdllm` and cost every start about a second.
+    from markdownllm.hook_commands import main as _start
+
+    def _whole_tool() -> int:
+        from markdownllm.cli import main as _main
+        return _main()
+
+    sys.exit(_start(_whole_tool))
+
 from markdownllm.model import (
     RESERVED_STATUSES, DEFAULT_STATUSES, TERMINAL_STATUSES, RESERVED_TERMINAL,
     CORE_FIELDS,
@@ -135,6 +146,3 @@ from markdownllm.sync import (
     publication_policy, sync_repo, cmd_estate_sync,
 )
 from markdownllm.cli import build_cli, cmd_adapter_install, main
-
-if __name__ == "__main__":
-    sys.exit(main())
