@@ -32,7 +32,7 @@ with open(root / "calls.jsonl", "a", encoding="utf-8") as fh:
 plan = json.loads((root / "plan.json").read_text(encoding="utf-8"))
 if args[0] == "dispatch-payload":
     print("the launch text"); sys.exit(0)
-key = "preflight" if "--preflight" in args else "lookback"
+key = next((k for k in ("preflight", "lookback", "capture") if "--" + k in args), args[0])
 step = plan.get(key, {})
 if step.get("out"): print(step["out"], flush=True)
 if step.get("err"): print(step["err"], file=sys.stderr, flush=True)
@@ -75,28 +75,32 @@ CRASH = {"out": "partway", "err": "Traceback (most recent call last): boom", "co
 
 
 @pytest.mark.parametrize("shell", SHELLS)
-def test_a_crash_in_either_job_neither_stops_the_launch_nor_becomes_the_exit(tmp_path, shell):
-    r, log, calls, launched = _tick(tmp_path, shell, {"preflight": CRASH, "lookback": CRASH})
+def test_a_crash_in_any_job_neither_stops_the_launch_nor_becomes_the_exit(tmp_path, shell):
+    r, log, calls, launched = _tick(tmp_path, shell, {"preflight": CRASH, "lookback": CRASH,
+                                                      "capture": CRASH})
     assert launched and "the harness ran" in log                 # the daily job still launched
     assert r.returncode == 0, log + r.stderr                     # the harness's code, not a job's
     assert "tick ended: claude exited 0" in log
-    assert log.count("boom") == 2                                # and neither crash is silent
-    assert "preflight ended: exit 1" in log and "look-back ended: exit 1" in log
+    assert log.count("boom") == 3                                # and no crash is silent
+    assert all(f"{job} ended: exit 1" in log for job in ("preflight", "look-back", "capture"))
     assert not (tmp_path / "estate" / ".git" / "mdllm-dispatch" / "tick.pid").exists()
 
 
 @pytest.mark.parametrize("shell", SHELLS)
-def test_the_tick_calls_both_jobs_with_its_scope_and_returns_the_harness_code(tmp_path, shell):
+def test_the_tick_calls_every_job_with_its_scope_and_returns_the_harness_code(tmp_path, shell):
     r, log, calls, launched = _tick(tmp_path, shell, {}, "-Scope", "domain/ws",
                                     "-Model", "opus", harness_code=7)
     assert launched and r.returncode == 7, log + r.stderr
-    kinds = [("preflight" if "--preflight" in c else "lookback" if "--lookback" in c else c[0])
+    kinds = [(c[0], next((k for k in ("--preflight", "--lookback", "--capture") if k in c), ""))
              for c in calls]
-    assert kinds == ["dispatch-payload", "preflight", "lookback"]
+    # capture is last, so it can read the look-back's verdicts
+    assert kinds == [("dispatch-payload", ""), ("dispatch-jobs", "--preflight"),
+                     ("dispatch-jobs", "--lookback"), ("proposals", "--capture")]
     for c in calls[1:]:
         assert c[c.index("--scope") + 1] == "domain/ws"
-    assert calls[2][calls[2].index("--model") + 1] == "opus"
-    assert calls[2][calls[2].index("--harness") + 1] == "claude"
+    for c in calls[2:]:
+        assert c[c.index("--model") + 1] == "opus"
+        assert c[c.index("--harness") + 1] == "claude"
 
 
 @pytest.mark.parametrize("shell", SHELLS)

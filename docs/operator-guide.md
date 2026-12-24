@@ -75,9 +75,9 @@ Your role narrows to the part that was always genuinely yours: judgment.
 | Re-check by hand that a thing marked done didn't still hang on unfinished prerequisites | `mdllm validate` blocks a terminal-status thing that still depends on unfinished work — an Error at the commit boundary (CHANGELOG 3.15.0); if the edge was never really a prerequisite, model it as `linked_things` instead |
 | Notice when a derived index no longer matched the things | `mdllm index check` rebuilds and diffs; index drift is detectable, and the framework repository's own CI checks it on every push |
 | Mentally track deadlines and re-raise them to the agent | `mdllm triggers` evaluates time/dependency/threshold/import conditions mechanically; the scheduled-triggers adapter surfaces them even with no session open |
-| Wonder whether the framework had moved on since the workspace was scaffolded | The `session-start:version-check` hard hook compares the version sentinel against the workspace's `framework_version_seen` every session, and the sentinel is itself drift-proofed (CHANGELOG 3.4.0) |
+| Wonder whether the framework had moved on since the workspace was scaffolded | The `session-start:version-check` hard hook compares the version sentinel against the workspace's `framework_version_seen` every session |
 | Reconstruct *why* a judgment call was made months ago | `type: decision` things pin their inputs to exact commits (`informed_by`); `mdllm provenance` enforces the chain |
-| Say the same correction again because the written rule did not hold | A workspace can keep a check of its own: a small program the git hooks run, which refuses the mistake and says the way out. The words it replaces are deleted (`mdllm checks`) |
+| Repeat a correction because the written rule did not hold | A workspace can keep a check of its own, which refuses the mistake and says the way out (`mdllm checks`) |
 | Worry that a workflow that worked last quarter silently regressed | Eval fixtures assert the contracted end state against committed workspace state — a regression net you can run any time |
 
 The pattern across every row: mechanically decidable facts you once held in
@@ -109,10 +109,7 @@ performs.
 The agent writes a thing with a status the schema doesn't permit, or a
 `linked_things` reference to an id that doesn't exist. The commit is rejected
 and the validator's output says exactly why. The agent reads it, fixes the
-thing, and commits again — usually without involving you at all. The refusal can
-also come from a check this workspace keeps for itself, made from a mistake
-that came back; `mdllm checks .` lists them. Two rules
-worth internalising:
+thing, and commits again — usually without involving you at all. Two rules:
 
 - **Never bypass the hook.** `--no-verify` is not a workaround; it is the
   bug being reinstalled.
@@ -146,17 +143,14 @@ You don't open a session for weeks. The scheduled-triggers adapter
 whose condition has fired — a confirmation statement coming due, a blocked
 thing whose dependency cleared. What an unattended run left for you is shown
 at the next session start and stays listed until you acknowledge it
-(`mdllm dispatch-inbox`) or it is 30 days old. Where the scheduled run is
-set up it also looks for what keeps going wrong, and a session opens with one
-question from it: a pain, the days it came up, one suggested change. You
-answer do it, change it, not now, or drop it, and nothing changes until you
-do. Separately, the framework repository's own
+(`mdllm dispatch-inbox`) or it is 30 days old. A session may
+also open with one question from that run: a pain and one suggested change,
+applied only if you say so. Separately, the framework repository's own
 GitHub Actions workflow runs validation, provenance, and index-drift checks on
 every push. A workspace gets no CI workflow from `scaffold`; its floor is the
 installed git hooks.
 
-*Specs: `trigger-specification.md`; `session-memory.md` (Capture Without
-Session End); `adapters/`.*
+*Specs: `trigger-specification.md`; `session-memory.md`; `adapters/`.*
 
 ### 5. Locking in a workflow
 
@@ -231,8 +225,6 @@ MarkdownLLM Desktop, the local application tried as this route, stopped at
 its issued 0.1.6 installer as an Engineering Preview on 2026-09-06, by the
 decision `harness-native-onramp-supersedes-desktop`. It is not published and
 is not the first-use path; its setup-journey requirements feed the onramp.
-The substrate never depended on it: existing harnesses and the read-only
-Explorer remain valid routes and integrations.
 
 *Direction: `harness-native-onramp-supersedes-desktop`; contract: `interface.md`.*
 
@@ -380,7 +372,7 @@ deliberately you:
 - **Evolving the framework.** Workspaces read the framework; only operators
   (with the framework agent) change it.
 
-The honest summary: v3 did not make the system smarter. It made declared
+In short, v3 did not make the system smarter. It made declared
 mechanical discrepancies reproducible and blocking at an active commit
 boundary, while leaving semantic interpretation probabilistic. When you do
 spend attention, more of it can land on judgment instead of bookkeeping.

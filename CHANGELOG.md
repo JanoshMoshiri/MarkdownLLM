@@ -20,6 +20,8 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+- The operator guide is back under its 25 KB limit, and the Windows tests of the scheduled run expect its third job, capture. 3.62.0 was published with these two failing in CI; the tool's behaviour is unchanged.
+
 ## [3.62.0] - 2026-12-24
 
 **A lesson can now climb from a correction to a check, and the words it replaces are deleted.** A scheduled run reads the record for what the operator had to say again, session start puts one suggested change to them, and nothing is applied before they answer. A workspace can keep a check of its own, proved over its own past mistakes. The fortnightly look-back drafts a retrospective and completes nothing. One lesson has gone the whole way, in one of the author's workspaces; whether it stays learned is not yet known. The scheduled half runs only where the operator has registered it.
