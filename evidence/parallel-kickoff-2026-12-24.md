@@ -141,11 +141,42 @@ the lines since 12 December and loses none of the 128 that changed; on older
 walks it would have lost 7 of 151. That was seen after the fact, so it is an
 idea with a test owed, not a result.
 
-**4. The entry file.** On branch `night/smaller-entry-file`, with the exam, the
-key, the ledger and both verdicts. Counted by answer the prediction holds
-exactly at one in twelve. Counted by question it does not: the cut was lower on
-three. Nine of the twelve questions did not separate the two versions at all.
-Four readers a version is too few to call the three real or noise.
+**4. A smaller entry file** (run 24 December, branch `night/smaller-entry-file`,
+base cb31e3cc; materials in `parallel-kickoff-2026-12-24-exp4/`). The root
+`AGENTS.md` went from 5,859 words to 3,511, a cut of 40%. Twelve questions,
+four fresh readers per version, marked blind against the key.
+
+| | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 | Q9 | Q10 | Q11 | Q12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Full file, right of 4 | 4 | 1 | 4 | 1 | 2 | 4 | 4 | 4 | 0 | 4 | 4 | 4 |
+| Cut file, right of 4 | 4 | 0 | 4 | 0 | 0 | 4 | 4 | 4 | 0 | 4 | 4 | 4 |
+
+Every other mark was *partly*; nothing was marked wrong. The full file had
+36 right answers of 48 and the cut 32: four answers in 48, exactly one in
+twelve, so the prediction holds on that count and only at its limit. By
+question it does not: the cut scored lower on three of twelve (Q2, Q4, Q5).
+All three are questions both versions mostly missed, and what decided each
+right answer (that the refused chained line staged nothing; the cue's
+`raised_at` pin; that musing is recorded nowhere) is stated in neither file.
+The readers who got them right found it by searching the repository.
+Corrected on 25 December: for Q4 and Q5 the full file did hold the deciding
+lines, and both went back into the cut.
+
+The judge found eight passages lost that the ledger had wrongly said lived
+elsewhere, chief among them the general rule "a pointer cannot drift; an enum
+copied into a second file always eventually does". All eight were put back
+(3,399 → 3,511 words). Four new readers then re-ran Q4, Q5 and Q7 on the
+revised file: Q7 right 4 of 4, Q4 and Q5 still partly 4 of 4. The put-backs
+did not recover Q4 or Q5.
+
+Checks that required passages to stay: the spec catalog (every spec needs a
+bullet; annotations must match frontmatter), the Tier-2 routing table and its
+marker line, the generated types block, the `### On Startup` heading (an
+insight's `promoted_to` anchor) and the catalog bullets two tests name.
+
+Nine of the twelve questions did not separate the two versions at all, and
+four readers a version is too few to call the other three real or noise. They
+were measured again the next day: `second-round-2026-12-25`.
 
 **5. The asking.** About 500 asks since 10 December, 243 answered yes. A third
 of the yeses fell under a written rule. The largest group had no rule behind
