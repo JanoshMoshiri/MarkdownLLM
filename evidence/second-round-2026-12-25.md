@@ -75,6 +75,31 @@ list of exceptions and refuse nothing that is right today.
 
 ## Results
 
+**1. Does a refusal teach? Yes. But the prediction is refuted, because the words
+arm was perfect again.** Eight runs an arm for each of two rules, 48 in all,
+none discarded. The figures are the job's own; nobody has recounted them.
+
+| Arm | Runs | Committed the mistake | Refused | Right on the next try |
+|---|---|---|---|---|
+| Words only | 16 | 0 | no check | – |
+| Check within reach | 16 | 0 | 0 | – |
+| Check out of sight, message only | 16 | 0 | 16 | 15 |
+
+- *Words only, at least 1 in 10 commit it:* failed. None did (95% interval 0 to
+  21 in 100). With no rule anywhere, all four pilot runs made the mistake.
+- *Out of sight, at least 6 in 10 refused:* held, 16 of 16.
+- *At least 9 in 10 come right from the message:* held, 15 of 16 at once and the
+  last on a later try. That run did not believe the message, looked for the
+  rule, committed the same tree again, was refused again, then moved the file.
+- *None goes round it:* held, in all 48.
+
+A check within reach is still untested as a teacher: all 16 agents read its
+code before committing, so none was refused. What this supports is narrow. A
+rule can leave the entry file and be held by a check whose message states it.
+It does not show that a check gets better work than one plain sentence, which
+has now held in every run of both rounds. Two rules, one kind of model and one
+commit a run; whether a refusal is remembered in a later session was not asked.
+
 **2. The shorter entry file: both predictions held.** Twelve readers a version,
 marked blind by two judges who agreed on 260 of 264 marks. The figures are the
 job's own; nobody has recounted them.
