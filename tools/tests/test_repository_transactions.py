@@ -271,7 +271,10 @@ def test_real_hook_blocks_index_mutation_between_subchecks(
     fake_root = tmp_path / "fake-framework"
     fake_entry = fake_root / "tools" / "mdllm.py"
     fake_entry.parent.mkdir(parents=True)
-    log = tmp_path / "subchecks.log"
+    # One file a leg: the legs run at once, and on Windows two processes
+    # appending to one file can write over each other's line.
+    logs = tmp_path / "subchecks"
+    logs.mkdir()
     project_tools = Path(__file__).resolve().parents[1]
     fake_entry.write_text(
         "import os, pathlib, subprocess, sys\n"
@@ -288,9 +291,8 @@ def test_real_hook_blocks_index_mutation_between_subchecks(
         "    raise SystemExit(cmd_precommit(SimpleNamespace(path=str(root))))\n"
         "view = RepositoryView.index(root)\n"
         "value = view.read_text('candidate.txt').strip()\n"
-        f"log = pathlib.Path({str(log)!r})\n"
-        "with log.open('a', encoding='utf-8') as handle:\n"
-        "    handle.write(f'{command}|{view.tree_sha}|{value}\\n')\n"
+        f"log = pathlib.Path({str(logs)!r}) / f'{{command}}-{{os.getpid()}}'\n"
+        "log.write_text(f'{command}|{view.tree_sha}|{value}', encoding='utf-8')\n"
         "if command == 'validate':\n"
         "    (root / 'candidate.txt').write_text('mutated mid-floor\\n', encoding='utf-8')\n"
         "    subprocess.run(['git', 'add', 'candidate.txt'], cwd=root, check=True)\n"
@@ -316,8 +318,8 @@ def test_real_hook_blocks_index_mutation_between_subchecks(
     assert result.returncode != 0
     assert "staged index changed while the floor was running" in (
         result.stdout + result.stderr)
-    rows = [line.split("|", 2) for line in log.read_text(
-        encoding="utf-8").splitlines()]
+    rows = [leg.read_text(encoding="utf-8").split("|", 2)
+            for leg in logs.iterdir()]
     # The legs run CONCURRENTLY since the precommit coordinator (floor-
     # sprint-1 F11), so execution order is nondeterministic; the invariant
     # is that every leg ran and every one observed the SAME frozen
