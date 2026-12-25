@@ -433,6 +433,9 @@ four beats (change-reconciliation.md) on itself before the version is cut:
    both visits. A person who accepts a release the tests have not passed adds
    `- Published without passing public tests: <why>` to its CHANGELOG entry and
    runs the command with `--accept-red`, which an agent must not infer. The
+   declaration is read from what is already published as well as from the
+   commit, so a commit cannot lift the hold or change the workflow that tests
+   it, its name or its contents, except as an accepted release. The
    hold binds `mdllm publish` and the autopush leg; a bare `git push` walks
    round it unless the server has a branch rule of its own.
 

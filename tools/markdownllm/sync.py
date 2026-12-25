@@ -619,7 +619,7 @@ def autopush_repo(repo: Path, timeout: int = DEFAULT_TIMEOUT) -> dict:
     """The post-commit publication leg: push the current branch to its
     upstream — transport of already-committed, floor-validated state.
 
-    States: off / local-only / detached / unborn / no-upstream / published /
+    States: off / held / local-only / detached / unborn / no-upstream / published /
     rejected / offline / auth-failed. Never forces (structurally: --force is
     not in this function's vocabulary), never blocks (the caller exits 0
     regardless), never resolves a rejection — a rejected push is DIVERGED on
@@ -629,14 +629,6 @@ def autopush_repo(repo: Path, timeout: int = DEFAULT_TIMEOUT) -> dict:
     if not policy.enabled:
         out["state"] = "off"
         out["detail"] = policy.reason
-        return out
-    from .public_tests import DECLARATION, declared_workflow
-    workflow, problem = declared_workflow(repo, "HEAD")
-    if workflow or problem:
-        # Standing authority to send is not evidence that the tests passed.
-        out["state"] = "off"
-        out["detail"] = (problem or f"git.{DECLARATION} is declared: use "
-                         "`mdllm publish`, which waits for the public tests")
         return out
     remotes = _git(repo, "remote")
     if remotes is None or remotes.returncode != 0:
@@ -687,6 +679,18 @@ def autopush_repo(repo: Path, timeout: int = DEFAULT_TIMEOUT) -> dict:
         return out
     remote_name = remote.stdout.strip()
     merge_ref = merge.stdout.strip()
+    from .public_tests import DECLARATION, declared_workflow
+    from .git_transport import resolve_default_branch
+    workflow, problem = declared_workflow(repo, "HEAD", "@{upstream}")
+    default, _ = resolve_default_branch(repo)
+    if (workflow or problem) and (default is None
+                                  or merge_ref == f"refs/heads/{default}"):
+        # Standing authority to send is not evidence that the tests passed.
+        out["state"] = "held"
+        out["detail"] = (problem or f"git.{DECLARATION} is declared: "
+                         "`mdllm publish` sends the default branch once its "
+                         "public tests pass")
+        return out
     p = _git(repo, "push", "--porcelain", "--", remote_name,
              f"HEAD:{merge_ref}", timeout=timeout)
     if p is None:

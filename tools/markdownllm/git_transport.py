@@ -80,3 +80,35 @@ def git_command(
         )
     except subprocess.TimeoutExpired:
         return None
+
+
+def resolve_default_branch(repo: Path) -> tuple[str | None, str]:
+    """The repo's real default branch, READ — or (None, why-not).
+
+    Resolution order: ``mdllm.defaultbranch`` (recorded from the remote's
+    own HEAD at assembly) then ``refs/remotes/origin/HEAD`` (set by
+    clone). There is deliberately NO guess: a wrong branch name is worse
+    than a hard stop.
+    """
+    recorded = git_command(repo, "config", "--get", "mdllm.defaultbranch")
+    branch = recorded.stdout.strip()
+    if not branch:
+        symref = git_command(repo, "symbolic-ref", "--short",
+                             "refs/remotes/origin/HEAD")
+        branch = symref.stdout.strip().removeprefix("origin/")
+    if not branch:
+        return None, (
+            "neither mdllm.defaultbranch (git config) nor "
+            "refs/remotes/origin/HEAD is set. DO NOT assume 'main' or "
+            "'master'. Re-derive from the remote "
+            "(`git remote set-head origin --auto`) or ask the operator "
+            "which branch is authoritative, then record it: "
+            "`git config mdllm.defaultbranch <branch>`")
+    verify = git_command(repo, "show-ref", "--verify", "--quiet",
+                         f"refs/remotes/origin/{branch}")
+    if verify.returncode != 0:
+        return None, (
+            f"resolved {branch!r} but refs/remotes/origin/{branch} does "
+            "not exist locally — refusing to act on a name the remote "
+            "state does not corroborate")
+    return branch, ""

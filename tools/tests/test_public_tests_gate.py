@@ -106,7 +106,7 @@ def test_an_untested_commit_goes_to_the_candidate_branch_and_waits(
     out = capsys.readouterr().out
     assert _heads(origin) == {"trunk": before, f"candidate/{sha}": sha}
     assert "WAITING" in out
-    assert "--authorize-once" in out          # the exact way back
+    assert "same publish command again" in out   # the way back
     assert github["asked"] == [("example/repo", "tests.yml", sha)]
 
 
@@ -216,7 +216,7 @@ def test_a_standing_autopush_does_not_walk_round_the_gate(gated):
     _commit(clone, {"AGENTS.md": GATED.replace("autopush: false",
                                                "autopush: true")})
     out = autopush_repo(clone)
-    assert out["state"] == "off"
+    assert out["state"] == "held"
     assert "mdllm publish" in out["detail"]
     assert _heads(origin) == before
 
@@ -360,7 +360,7 @@ def test_the_question_names_the_repository_the_workflow_and_the_commit(
     runs, why = public_tests.ask_github("o/r", "t.yml", "abc", "secret")
     assert (runs, why) == ([{"id": 7}], "")
     assert seen["command"][:2] == ["gh", "api"]
-    assert "repos/o/r/actions/workflows/t.yml/runs?head_sha=abc" in seen["command"][2]
+    assert "repos/o/r/actions/workflows/t.yml/runs?head_sha=abc" in seen["command"][4]
     assert seen["env"]["GH_TOKEN"] == "secret"
     assert "secret" not in " ".join(seen["command"])
 
@@ -408,3 +408,130 @@ def test_this_repository_declares_it_and_its_workflow_answers():
     assert any(s.startswith("ubuntu") for s in systems)
     assert any(s.startswith("windows") for s in systems)
     assert "continue-on-error" not in json.dumps(job)
+
+
+# ------------------------------------------- found by attacking the first cut
+
+def test_a_commit_cannot_lift_the_gate_by_deleting_its_own_declaration(
+        gated, github):
+    origin, clone = gated
+    before = _heads(origin)["trunk"]
+    sha = _commit(clone, {"AGENTS.md": "---\ngit:\n  autopush: false\n---\n"})
+    github["runs"][sha] = [_done(sha, "failure")]
+    assert publish(clone, authorize_once=True) == 3
+    assert _heads(origin)["trunk"] == before
+
+
+def test_the_automatic_push_cannot_lift_it_that_way_either(gated):
+    origin, clone = gated
+    before = _heads(origin)
+    _commit(clone, {"AGENTS.md": "---\ngit:\n  autopush: true\n---\n"})
+    out = autopush_repo(clone)
+    assert out["state"] == "held"
+    assert _heads(origin) == before
+
+
+def test_the_workflow_that_tests_it_is_the_one_already_published(
+        gated, github, capsys):
+    origin, clone = gated
+    before = _heads(origin)["trunk"]
+    sha = _commit(clone, {"AGENTS.md": GATED.replace("tests.yml", "noop.yml"),
+                          ".github/workflows/noop.yml": WORKFLOW})
+    github["runs"][sha] = [_done(sha, "success")]   # what noop.yml would say
+    assert publish(clone, authorize_once=True) == 3
+    assert "from tests.yml to noop.yml" in capsys.readouterr().out
+    assert _heads(origin)["trunk"] == before
+
+
+def test_a_deleted_workflow_can_still_go_out_as_an_accepted_red(
+        gated, github):
+    origin, clone = gated
+    _run(clone, "rm", "-q", ".github/workflows/tests.yml")
+    sha = _commit(clone, {"CHANGELOG.md": "## [1.1.0]\n\n" + RECORD})
+    assert publish(clone, authorize_once=True) == 3
+    assert publish(clone, authorize_once=True, accept_red=True) == 0
+    assert _heads(origin)["trunk"] == sha
+
+
+def test_tidying_never_deletes_a_branch_a_person_named(gated, github):
+    origin, clone = gated
+    old = _heads(origin)["trunk"]
+    _run(clone, "push", "-q", "origin", f"{old}:refs/heads/candidate/mine")
+    sha = _commit(clone, {"a.txt": "a"})
+    github["runs"][sha] = [_done(sha, "success")]
+    assert publish(clone, authorize_once=True) == 0
+    assert _heads(origin)["candidate/mine"] == old
+
+
+def test_a_feature_branch_still_pushes_itself_after_each_commit(gated):
+    origin, clone = gated
+    _commit(clone, {"AGENTS.md": GATED.replace("autopush: false",
+                                               "autopush: true")})
+    _run(clone, "push", "-q", "origin", "trunk:refs/heads/side")
+    _run(clone, "checkout", "-q", "-b", "side", "--track", "origin/side")
+    sha = _commit(clone, {"b.txt": "b"})
+    assert autopush_repo(clone)["state"] == "published"
+    assert _heads(origin)["side"] == sha
+
+
+def test_the_commits_own_github_is_asked_where_it_is_pushed(
+        gated, github):
+    origin, clone = gated
+    _run(clone, "config", "remote.origin.pushurl",
+         "https://github.com/example/public.git")
+    _run(clone, "config", "--add", f"url.{origin.as_posix()}.insteadOf",
+         "https://github.com/example/public.git")
+    _commit(clone, {"a.txt": "a"})
+    publish(clone, authorize_once=True)
+    assert github["asked"][0][0] == "example/public"
+
+
+def test_the_question_goes_to_github_com_whatever_gh_is_pointed_at(
+        monkeypatch):
+    seen = _answer(monkeypatch, (0, json.dumps({"workflow_runs": []}), ""))
+    monkeypatch.setenv("GH_HOST", "elsewhere.example")
+    public_tests.ask_github("o/r", "t.yml", "abc", None)
+    assert seen["command"][2:4] == ["--hostname", "github.com"]
+
+
+@pytest.mark.parametrize("agents", [
+    "---\ngit:\n  autopush: false\n  publish_after_green: false\n---\n",
+    "---\ngit:\n  autopush: [true\n---\n\nThis file says publish_after_green.\n",
+])
+def test_a_repository_that_did_not_ask_publishes_as_before(
+        tmp_path, github, agents):
+    origin, clone = tmp_path / "o.git", tmp_path / "c"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "trunk",
+                    str(origin)], check=True)
+    subprocess.run(["git", "init", "-q", "-b", "trunk", str(clone)], check=True)
+    _run(clone, "config", "user.email", "t@t")
+    _run(clone, "config", "user.name", "t")
+    _run(clone, "remote", "add", "origin", str(origin))
+    _commit(clone, {"AGENTS.md": agents})
+    _run(clone, "push", "-q", "-u", "origin", "trunk")
+    _run(clone, "remote", "set-head", "origin", "trunk")
+    sha = _commit(clone, {"a.txt": "a"})
+    assert publish(clone, authorize_once=True) == 0
+    assert _heads(origin)["trunk"] == sha
+    assert github["asked"] == []
+
+
+def test_waiting_names_no_path_to_paste_into_a_shell(gated, github, capsys):
+    origin, clone = gated
+    _commit(clone, {"a.txt": "a"})
+    publish(clone, authorize_once=True)
+    assert str(clone) not in capsys.readouterr().out
+
+
+def test_a_commit_that_rewrites_its_own_workflow_goes_out_only_accepted(
+        gated, github, capsys):
+    origin, clone = gated
+    before = _heads(origin)["trunk"]
+    sha = _commit(clone, {".github/workflows/tests.yml":
+                          WORKFLOW + "jobs: {t: {runs-on: x, steps: []}}\n"})
+    github["runs"][sha] = [_done(sha, "success")]
+    assert publish(clone, authorize_once=True) == 3
+    assert "changes .github/workflows/tests.yml" in capsys.readouterr().out
+    assert _heads(origin)["trunk"] == before
+    _commit(clone, {"CHANGELOG.md": "## [1.1.0]\n\n" + RECORD})
+    assert publish(clone, authorize_once=True, accept_red=True) == 0

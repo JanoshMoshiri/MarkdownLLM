@@ -23,7 +23,13 @@ The way out is for a person who accepts a release the tests have not passed:
 a line in the CHANGELOG being published, and ``--accept-red``. The line is the
 record; the flag is the act. A line already published is spent.
 
-This holds ``mdllm publish`` and the post-commit autopush. It cannot hold a
+The declaration counts where it is already published as well as in the
+commit, so a commit cannot lift the hold, or pick its own tests, by editing its
+AGENTS.md or the workflow file; such a change goes out only as an accepted
+one.
+
+This holds ``mdllm publish`` and the post-commit autopush to the default
+branch; other branches push as before. It cannot hold a
 bare ``git push``; only a branch rule on the server does that.
 """
 
@@ -60,27 +66,48 @@ def _committed(repo: Path, revision: str, path: str) -> str | None:
     return shown.stdout if shown.returncode == 0 else None
 
 
-def declared_workflow(repo: Path, revision: str) -> tuple[str | None, str]:
-    """(workflow, "") when declared, (None, "") when not, (None, why) when
-    the declaration is there but cannot be honoured.
-
-    Read from the commit, so an unsaved or uncommitted edit neither opens nor
-    closes the gate."""
-    text = _committed(repo, revision, "AGENTS.md")
-    if text is None or DECLARATION not in text:
+def _declared_name(repo: Path, revision: str) -> tuple[str | None, str]:
+    """The workflow file one commit's AGENTS.md names, as declared_workflow."""
+    text = _committed(repo, revision, "AGENTS.md") or ""
+    head = text.split("\n---", 1)[0] if text.startswith("---") else ""
+    if DECLARATION not in head:               # the words, not the declaration
         return None, ""
     meta, _, error = parse_frontmatter(text, source="AGENTS.md")
     if error:
-        return None, (f"AGENTS.md mentions git.{DECLARATION} but its "
+        return None, (f"AGENTS.md declares git.{DECLARATION} but its "
                       f"frontmatter cannot be read ({error})")
     git = meta.get("git") if isinstance(meta, dict) else None
-    if not isinstance(git, dict) or DECLARATION not in git:
-        return None, ""                       # the words, not the declaration
-    name = git[DECLARATION]
+    name = git.get(DECLARATION) if isinstance(git, dict) else None
+    if name is None or name is False:
+        return None, ""
     if not isinstance(name, str) or not _WORKFLOW.fullmatch(name):
         return None, (f"git.{DECLARATION} must name one workflow file, such "
                       f"as validate.yml (got {name!r})")
-    workflow = _committed(repo, revision, f".github/workflows/{name}")
+    return name, ""
+
+
+def declared_workflow(repo: Path, revision: str,
+                      published: str | None = None) -> tuple[str | None, str]:
+    """(workflow, "") when declared, (None, "") when not, (None, why) when
+    the declaration is there but cannot be honoured.
+
+    Read from commits, so an uncommitted edit neither opens nor closes the
+    gate. What is already published declares it as well as the commit does:
+    a commit cannot lift the gate, or choose the workflow that tests it, by
+    editing its own AGENTS.md or that workflow."""
+    found = [_declared_name(repo, rev) for rev in (published, revision) if rev]
+    if any(why for _, why in found):
+        return None, next(why for _, why in found if why)
+    names = [n for n, _ in found if n]
+    if not names:
+        return None, ""
+    if len(set(names)) > 1:
+        return None, (f"this commit changes git.{DECLARATION} from "
+                      f"{names[0]} to {names[1]}; the workflow that tests a "
+                      "release changes only in an accepted one")
+    name = names[0]
+    path = f".github/workflows/{name}"
+    workflow = _committed(repo, revision, path)
     if workflow is None:
         return None, (f"git.{DECLARATION} names {name}, and this commit has "
                       f"no .github/workflows/{name}")
@@ -88,6 +115,10 @@ def declared_workflow(repo: Path, revision: str) -> tuple[str | None, str]:
         return None, (f"{name} does not run on {CANDIDATE}** branches, so a "
                       "candidate would wait for ever; add it to the "
                       "workflow's push branches")
+    if published and found[0][0] and workflow != _committed(repo, published,
+                                                             path):
+        return None, (f"this commit changes {path}, which tests it; the "
+                      "tests of a release change only in an accepted one")
     return name, ""
 
 
@@ -103,8 +134,9 @@ def ask_github(slug: str, workflow: str, sha: str,
     env = {**os.environ, "GH_TOKEN": token} if token else None
     try:
         answer = subprocess.run(
-            ["gh", "api", f"repos/{slug}/actions/workflows/{workflow}/runs"
-                          f"?head_sha={sha}&event=push&per_page=50"],
+            ["gh", "api", "--hostname", "github.com",
+             f"repos/{slug}/actions/workflows/{workflow}/runs"
+             f"?head_sha={sha}&event=push&per_page=50"],
             capture_output=True, encoding="utf-8", errors="replace",
             timeout=30, env=env)
     except FileNotFoundError:
@@ -143,7 +175,7 @@ def _new_acceptance(repo: Path, sha: str, published: str) -> str | None:
 
 
 def hold(repo: Path, sha: str, published: str, workflow: str, *,
-         token: str | None, accept_red: bool, again: str, say) -> int | None:
+         token: str | None, accept_red: bool, say) -> int | None:
     """None when the default branch may move; otherwise the exit code."""
     ancestry = git_command(repo, "merge-base", "--is-ancestor", published, sha)
     if ancestry.returncode != 0:
@@ -166,8 +198,12 @@ def hold(repo: Path, sha: str, published: str, workflow: str, *,
             f"and recorded in the CHANGELOG: {reason}")
         return None
 
-    address = git_command(repo, "config", "--get", "remote.origin.url")
-    slug = github_slug(address.stdout)
+    # The repository asked is the one the push goes to.
+    address = (git_command(repo, "config", "--get", "remote.origin.pushurl")
+               .stdout.strip()
+               or git_command(repo, "config", "--get", "remote.origin.url")
+               .stdout)
+    slug = github_slug(address)
     if slug is None:
         runs, why = None, "origin is not a GitHub address"
     else:
@@ -188,14 +224,14 @@ def hold(repo: Path, sha: str, published: str, workflow: str, *,
                 "default branch has not moved.")
             return EXIT_REFUSED
         say(f"publish: WAITING — {sha[:8]} is on {CANDIDATE}{sha[:8]}… for "
-            f"{workflow} to test; the default branch has not moved. Come back "
-            f"when the run has finished: {again}\n"
+            f"{workflow} to test; the default branch has not moved. Run the "
+            "same publish command again when the run has finished:\n"
             f"  https://github.com/{slug}/actions/workflows/{workflow}")
         return EXIT_WAITING
     if run.get("status") != "completed":
         say(f"publish: WAITING — {workflow} is still testing {sha[:8]}; the "
-            f"default branch has not moved. Come back when it has finished: "
-            f"{again}\n  {run.get('html_url', '')}")
+            f"default branch has not moved. Run the same publish command again "
+            f"when it has finished:\n  {run.get('html_url', '')}")
         return EXIT_WAITING
     if run.get("conclusion") != "success":
         say(f"publish: ABORT — {workflow} did not pass {sha[:8]} "
@@ -209,13 +245,17 @@ def hold(repo: Path, sha: str, published: str, workflow: str, *,
 
 
 def tidy_candidates(repo: Path, sha: str, *, token: str | None, say) -> None:
-    """Remove candidate branches whose commits are now published; name the
-    rest. Never fails the publication it follows."""
+    """Remove the candidate branches this tool made for commits that are now
+    published: named candidate/<full commit> and still holding that commit.
+    Any other branch is a person's, and is left alone. Never fails the
+    publication it follows."""
     listed = git_command(repo, "ls-remote", "origin",
                          f"refs/heads/{CANDIDATE}*", token=token)
     left = []
-    for line in listed.stdout.splitlines():
-        tip, ref = line.split()
+    for tip, ref in (line.split("\t", 1) for line in
+                     listed.stdout.splitlines() if "\t" in line):
+        if ref != f"refs/heads/{CANDIDATE}{tip}":
+            continue
         contained = git_command(repo, "merge-base", "--is-ancestor", tip, sha)
         if contained.returncode == 0 and git_command(
                 repo, "push", "origin", f":{ref}", token=token).returncode == 0:

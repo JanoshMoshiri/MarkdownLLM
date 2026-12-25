@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-24
-generated: 2026-12-24T22:29:10
-generated_from: HEAD@c1cc9daf
-coverage: 475
+created: 2026-12-25
+generated: 2026-12-25T00:29:34
+generated_from: HEAD@843782ba
+coverage: 476
 framework_version: 3.62.0
 ---
 
@@ -651,6 +651,7 @@ framework_version: 3.62.0
 - cue-framework-map-2026-12-22 --subject--> framework-map
 - cue-framework-map-2026-12-24 --subject--> framework-map
 - cue-framework-map-dispatch-inbox-2026-12-20 --subject--> framework-map
+- cue-git-workflow-specification-2026-12-24 --subject--> git-workflow-specification
 - cue-glossary-2026-12-19 --subject--> glossary
 - cue-glossary-2026-12-22 --subject--> glossary
 - cue-glossary-2026-12-24 --subject--> glossary
