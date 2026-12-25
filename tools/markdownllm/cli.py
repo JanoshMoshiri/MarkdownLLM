@@ -57,7 +57,8 @@ unqualified heading — a hand list drifts; argparse does not):
   dispatch-jobs [path] [--preflight] [--lookback] [--scope REPO] [--dry-run]
                        The scheduled run's jobs beside its dispatch launch:
                        --preflight writes a result for each repo in scope the
-                       run will skip (dirty or diverged); --lookback runs the
+                       run will skip (dirty, diverged, or missing an input it
+                       declares); --lookback runs the
                        fortnightly look-back (draft retrospective, verdicts
                        proposed, nothing applied) for the root and the scope.
   proposals [path] [--rule ID --as RULING --words T] [--tally] [--capture]
@@ -490,7 +491,8 @@ def build_cli() -> argparse.ArgumentParser:
     dj = sub.add_parser("dispatch-jobs",
                         help="the scheduled run's jobs beside its dispatch launch: "
                              "--preflight writes a result for each repository in "
-                             "scope the run will skip (uncommitted or diverged); "
+                             "scope the run will skip (uncommitted, diverged, or "
+                             "missing an input it declares); "
                              "--lookback runs the fortnightly look-back for the "
                              "root and the scope (a draft retrospective with a "
                              "proposed verdict on every open insight and past "

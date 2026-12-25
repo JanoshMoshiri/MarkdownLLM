@@ -98,7 +98,7 @@ can link a word at its first use (`glossary.md#walk`).
 
 | Word | Plain name | Nearest prior art | Defined in |
 |---|---|---|---|
-| <a id="face"></a>**face** (served face) | the exported subset of a workspace that other workspaces may import — records flagged `exposed: true`, rendered without their internal references | a published interface; an API contract | `interface.md` |
+| <a id="face"></a>**face** (served face) | the exported subset of a workspace that other workspaces may import — records flagged `exposed: true`, sent as their body and only the fields classified to cross | a published interface; an API contract | `interface.md` |
 | <a id="membrane"></a>**membrane** | the boundary between workspaces: only the face crosses it, and an import is pinned to a commit and re-checked for drift (`imports-check`) | a module boundary with a lockfile | `interface.md` |
 | <a id="porch"></a>**porch** | the producer's side of the membrane: `mdllm mcp-serve` serving a workspace's face to other agents over MCP | a read-only API endpoint; an MCP server | `interface.md` |
 | <a id="seat"></a>**seat** | who sits in a clone: the declared actor and harness behind its commits, set with `mdllm seat --set`, and the name a ticket's status addresses when it is that clone's turn. The framework's own clones sit as `substrate` and `substrate-workspace-2` (renamed 2026-12-01). A seat is not a [claim](#claim) | git author identity | `standing-watch.md` |

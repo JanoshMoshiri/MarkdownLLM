@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-25
-generated: 2026-12-25T09:09:43
-generated_from: HEAD@bfff0c91
-coverage: 487
+generated: 2026-12-25T10:18:36
+generated_from: HEAD@8a36f192
+coverage: 488
 framework_version: 3.62.0
 ---
 
@@ -657,6 +657,7 @@ framework_version: 3.62.0
 - cue-glossary-2026-12-19 --subject--> glossary
 - cue-glossary-2026-12-22 --subject--> glossary
 - cue-glossary-2026-12-24 --subject--> glossary
+- cue-glossary-2026-12-25 --subject--> glossary
 - cue-interface-specification-2026-12-24 --subject--> interface-specification
 - cue-llm-driven-systems-manifesto-2026-12-20 --subject--> llm-driven-systems-manifesto
 - cue-operator-guide-2026-12-22 --subject--> operator-guide

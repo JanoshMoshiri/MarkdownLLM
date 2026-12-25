@@ -342,8 +342,8 @@ authority; this mode makes the missing authority mechanically visible.
 The mirror runs at session end: `estate-sync --status` reports **publication
 debt** — commits that are real on this machine and invisible to your other
 machines. When a repo explicitly declares `git.autopush: true`, this report is
-an **anomaly detector** — any line means an offline session or a rejected push
-awaiting your routing. False, absent, and malformed declarations are off; in
+an **anomaly detector** — any line means an offline session, a rejected push
+awaiting your routing, or a commit awaiting tests. False, absent, and malformed declarations are off; in
 that mode the push stays yours and publication debt is expected
 (git-workflow.md → The Outbound Rules); the report means you no longer have
 to remember it. Note `estate-sync` *discovers* its repos where `estate-check`
