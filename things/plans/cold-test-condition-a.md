@@ -1,8 +1,8 @@
 ---
 id: cold-test-condition-a
 type: plan
-status: not-started
-version: 1.0
+status: completed
+version: 1.1
 created: 2026-10-22
 session: 2026-10-22
 priority: medium
@@ -70,3 +70,10 @@ or down by what the run found.
 
 Building condition C (the discovery workflow) — ruled not now. Running A
 from this folder. Scoring the use of the framework's own words.
+
+## Closed 2026-12-25
+
+Run on 24 December by a fresh cloud session at `ae7db1ee`, the commit after
+release 3.62.0. The account is `review-cold-a-2026-12-24-cloud`, filed before
+any comparison; the comparison is `review-cold-a-comparison-2026-12-25`; the
+insight is revised to 1.1. It covered one runner, one model family.

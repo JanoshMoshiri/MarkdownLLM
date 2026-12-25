@@ -2,7 +2,7 @@
 id: the-public-corpus-is-the-self-description-the-use-is-private
 type: insight
 status: active
-version: 1.0
+version: 1.1
 created: 2026-10-22
 session: 2026-10-22
 source: agent
@@ -22,6 +22,9 @@ linked_things:
   - id: holistic-review-rulings-2026-10-21
     relation: informs
     notes: "Ruling 3 kept the discovery route a proposal; this is the reason a baseline run would still under-identify the system."
+  - id: review-cold-a-comparison-2026-12-25
+    relation: informs
+    notes: "The condition-A run: the prediction held a third time, and a second cause appeared."
 ---
 
 # The Public Corpus Is The Self-Description; The Use Is Private
@@ -57,3 +60,10 @@ Medium. Two reviews are the evidence; a condition-A run against the current
 public face would raise or lower it — if a fresh reviewer identifies the
 workflow and exchange layers from the public corpus alone, this insight is
 wrong about the cause.
+
+**After the run (2026-12-25).** A fresh reader with no coaching called it
+working memory for a coding agent, and workflows "supporting machinery". The
+prediction held for a third time. The cause is less clear than this insight
+says: public pages on workflows, exchange and the scheduled run were there, and
+the reader listed them as unopened. So the front pages also lead away from the
+use. Still medium: the outcome is firmer, the explanation is now two.

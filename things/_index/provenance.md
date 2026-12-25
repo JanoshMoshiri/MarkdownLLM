@@ -3,10 +3,10 @@ id: framework-provenance-index
 type: index
 status: live
 index_of: provenance
-created: 2026-12-24
-generated: 2026-12-24T22:56:32
-generated_from: HEAD@cb31e3cc
-coverage: 170
+created: 2026-12-25
+generated: 2026-12-25T00:42:20
+generated_from: HEAD@4434b052
+coverage: 171
 framework_version: 3.62.0
 ---
 
@@ -497,6 +497,9 @@ framework_version: 3.62.0
 
 ## review-catch-runs-each-harness-on-one-road-2026-11-16
 - continuity-across-surfaces-is-the-purpose-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
+
+## review-cold-a-2026-12-24-cloud
+- review-cold-a-comparison-2026-12-25 (derived-from)
 
 ## review-critical-comparison-2026-10-17-claude
 - glossary (derived-from)

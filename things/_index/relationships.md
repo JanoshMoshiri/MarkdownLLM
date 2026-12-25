@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-24
-generated: 2026-12-24T22:56:32
-generated_from: HEAD@cb31e3cc
-coverage: 476
+created: 2026-12-25
+generated: 2026-12-25T00:42:20
+generated_from: HEAD@4434b052
+coverage: 478
 framework_version: 3.62.0
 ---
 
@@ -639,6 +639,7 @@ framework_version: 3.62.0
 - cue-carrier --extends--> change-reconciliation-specification
 - cue-carrier --implements--> inflection-candidates-are-computable
 - cue-carrier --implements--> feels-automatic-is-persistence-of-the-question
+- cue-cold-test-condition-a-2026-12-25 --subject--> cold-test-condition-a
 - cue-done-first-working-model-2026-12-18 --subject--> done-first-working-model
 - cue-estate-mechanics-guide-2026-12-19 --subject--> estate-mechanics-guide
 - cue-estate-mechanics-guide-2026-12-22 --subject--> estate-mechanics-guide
@@ -1448,6 +1449,9 @@ framework_version: 3.62.0
 - review-catch-runs-each-harness-on-one-road-2026-11-16 --informs--> review-catch-on-the-road
 - review-catch-runs-each-harness-on-one-road-2026-11-16 --references--> eval-cycle
 - review-cold-a-2026-12-24-cloud --informs--> cold-test-condition-a
+- review-cold-a-comparison-2026-12-25 --derived-from--> review-cold-a-2026-12-24-cloud
+- review-cold-a-comparison-2026-12-25 --references--> review-holistic-substrate-2026-10-21-codex
+- review-cold-a-comparison-2026-12-25 --informs--> the-public-corpus-is-the-self-description-the-use-is-private
 - review-conformance-roadmap-cold-start-2026-11-26-workspace-2 --informs--> conformance-roadmap
 - review-conformance-roadmap-cold-start-2026-11-26-workspace-2 --informs--> the-remaining-phase-0-rulings-2026-11-26
 - review-critical-comparison-2026-10-17-claude --informs--> evidence-and-eval-backlog
@@ -1836,6 +1840,7 @@ framework_version: 3.62.0
 - the-public-corpus-is-the-self-description-the-use-is-private --supports--> review-critical-comparison-2026-10-17-claude
 - the-public-corpus-is-the-self-description-the-use-is-private --informs--> limitations-guide
 - the-public-corpus-is-the-self-description-the-use-is-private --informs--> holistic-review-rulings-2026-10-21
+- the-public-corpus-is-the-self-description-the-use-is-private --informs--> review-cold-a-comparison-2026-12-25
 - the-reckoning --implements--> the-reckoning-is-the-digestion-beat-2026-10-05
 - the-reckoning --implements--> closed-loop-operating-state
 - the-reckoning --references--> cue-carrier

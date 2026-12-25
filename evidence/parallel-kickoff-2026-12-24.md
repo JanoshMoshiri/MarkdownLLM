@@ -104,3 +104,72 @@ list of exceptions.
 Every reader is the same kind of model. Samples are small. The arms share an
 inherited entry file, so experiment 1 compares arms with each other and says
 nothing about an agent with no instructions at all.
+
+## Results
+
+Added on 25 December. Every figure that a second reader recomputed is given as
+corrected. Private workspaces are counted, not named.
+
+| Stream | Prediction | What happened |
+|---|---|---|
+| 1. Words or a check | partly held | No rule: 10 of 10 made the mistake. Words, check, or both: 0 of 30 |
+| 2. Cold read | held | Parts described correctly; read as agent memory. `review-cold-a-comparison-2026-12-25` |
+| 3. Which walks were worth making | refuted, twice | No rule dropped 40% and kept 95%. Nothing is narrowed |
+| 4. A smaller entry file | held at its limit | 40% shorter; 4 answers in 48 worse, on 3 of 12 questions |
+| 5. Rules that keep asking | refuted | The top five rules cover about 27% of the yeses, not half |
+| 6. Where the day waited | held | Waiting for a person is the largest cause; 78% of it is not a judgement |
+| Release gate | built, attacked, repaired | Not yet tried against the real server |
+| Second lesson | built, attacked | Not landed: a workspace's own schema setting is the better holder |
+| Faster checks | half held | 5.7 s to 3.0 s on a quiet machine, about 4.6 s on a busy one |
+| Promoted lessons that could climb | refuted | 14 of 45 could be held by a check (31%), not under a quarter |
+
+**1. Words or a check.** By the condition written beforehand this is the case
+where "the check saves words and nothing else": the words arm was already
+perfect. The check never refused anyone, because every agent opened the check
+and read the rule before committing. So the arms with a check were words arms
+too, and the prediction about putting a refusal right was never tested. What
+it does show is that the words can go: with no rule text in the entry file and
+only the check, nobody made the mistake. The next version needs a rule the
+agent does not meet by reading, longer work, and at least 15 runs an arm.
+
+**3. The walks.** 438 answered cues. Before the narrowing of 12 December, 20
+to 31% of walks changed something; since then 45 of 82 did. Two readers built
+their own rules (3,364 and about 150,000 combinations) and neither found one
+that passed. Both then noticed the same different saving: keep every walk and
+shorten its list. Leaving off finished work and dated records removes 29% of
+the lines since 12 December and loses none of the 128 that changed; on older
+walks it would have lost 7 of 151. That was seen after the fact, so it is an
+idea with a test owed, not a result.
+
+**4. The entry file.** On branch `night/smaller-entry-file`, with the exam, the
+key, the ledger and both verdicts. Counted by answer the prediction holds
+exactly at one in twelve. Counted by question it does not: the cut was lower on
+three. Nine of the twelve questions did not separate the two versions at all.
+Four readers a version is too few to call the three real or noise.
+
+**5. The asking.** About 500 asks since 10 December, 243 answered yes. A third
+of the yeses fell under a written rule. The largest group had no rule behind
+it: the agent asked before an ordinary next step, and there the operator
+refused or changed direction often enough that "just act" is not the lesson.
+Several rules named for a look were asked often and never refused.
+
+**6. The waiting.** 17 sessions on 24 December: 136 to 150 session-hours
+waiting for the operator against 34 working. The waits held up less than that
+sounds, about 8 hours of following work. The best supported single remedy is
+giving a repeated, reserved step standing access once, instead of at each run.
+
+**Builds.** Each was attacked by a reader who had not built it, and every
+attack found something real. The release gate's first cut could be opened by
+the very commit it was holding. The faster checks lost a finding when a folder
+was a junction. The check on commit ids and the classification of what crosses
+to another workspace came out of the promoted-lessons stream; both survived a
+challenge, then an attack. The scheduled run's launch settings were built on
+the same night for a need a workspace had reported.
+
+**What the night says about the method.** Three of the eight
+predictions failed outright and two held only in part, which is what writing
+them first is for. The attacks earned their cost on every
+build. Work handed back from the cloud as printed text arrived altered (a
+viewer hides anything shaped like a credential, trims leading spaces and turns
+an ellipsis into three dots); the checksum printed beside it is what let each
+file be restored exactly.
