@@ -4,10 +4,10 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-25
-generated: 2026-12-25T10:18:36
-generated_from: HEAD@8a36f192
+generated: 2026-12-25T10:19:12
+generated_from: HEAD@6a3aca36
 coverage: 488
-framework_version: 3.62.0
+framework_version: 3.63.0
 ---
 
 # Relationships Index — framework

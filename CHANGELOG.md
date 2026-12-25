@@ -20,12 +20,39 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+## [3.63.0] - 2026-12-25
+
+**A release now waits until its public tests have passed that exact commit, and the root entry file is over a third shorter.** About six in fourteen releases since October failed their public tests after they were out; this one is the first held until they pass. A pinned commit that no branch holds is refused here instead of failing after publishing, only classified fields cross between workspaces, and the checks around an edit and a commit are quicker.
+
+**Upgrading.** Two things can stop a workspace at its next commit or change what it shares. A workspace carrying a pin to a commit that is no longer in its history must re-pin it. One that shares its own fields with another workspace, `title` for example, must list them under `crossing_fields` in `_schema.yaml`. Nothing else needs a change.
+
 - The operator guide is back under its 25 KB limit, and the Windows tests of the scheduled run expect its third job, capture. 3.62.0 was published with these two failing in CI; the tool's behaviour is unchanged.
 - **A release waits for its public tests.** Where a repository declares `git: publish_after_green: <workflow file>`, `mdllm publish` sends the commit to a candidate branch and moves the default branch only once that exact commit has passed. This repository now declares it. A person can accept a release without that, with the reason in its entry here and `--accept-red`. A workspace that does not declare it sees no change.
 - **A workspace can name a fact only the machine supplies, and the scheduled run says so when it is missing.** A workspace lists it in its own `AGENTS.md` frontmatter under `inputs:`; the machine gives the value in `.git/mdllm-dispatch/launch-settings.yaml` of the tick's clone, keyed by workspace, never committed. `dispatch-payload` carries a supplied value in the launch text under its workspace (the standing prompt's new `workspace-inputs` input, `dispatch-loop.md` 1.10); a missing, blank or unreadable one leaves that workspace out, and the preflight, which the tick now runs before composing the launch, names the workspace, the input and the file at the next session start, without the value. A scoped run left with nothing is refused, never widened to the estate walk. A workspace that declares nothing launches as before.
 - **A pinned commit must be in this history.** `mdllm validate` refuses a `raised_at`, `informed_by`, `definition_commit` or archive row naming a commit that no branch or tag holds, which is what a rebase leaves behind; it used to pass here and fail only in CI, after publishing. Where the same change sits in history under another id, the refusal names it. *Upgrading:* a workspace already carrying such a pin is stopped at its next commit until it re-pins.
 - **Only classified fields cross to another workspace.** `mdllm mcp-serve` sends the body and the fields the tool classifies as crossing; everything else is withheld, where a list of fields to drop used to leak each new one. *Upgrading:* a workspace that wants its own fields to cross, `title` for example, lists them under `crossing_fields` in `_schema.yaml`; until then they stay home.
 - **The checks around an edit and a commit are quicker.** A hook starts only the command it runs, and a commit reads each file once. Nothing they caught before gets through.
+- **The root entry file is over a third shorter.** This repository's `AGENTS.md` went from about 6,000 words to 3,700; what was cut lives in the kernel, the specs and the manifesto. Twenty-four fresh readers, twelve a version, answered eleven questions, and the short file did as well as the full one overall. It was lower on one question, and the two sentences that decide it went back in. They were all one kind of model, and seven of the eight new questions were nearly perfect for both files, so a small loss would not have shown. A workspace's own entry file is untouched.
+- **Two rounds of experiments are on the record, the failed predictions as written.** With no rule, every agent made the mistake; with one plain sentence, or a check, none did. A refusal alone put all sixteen refused agents right, fifteen of them on the next try. `evidence/parallel-kickoff-2026-12-24.md`, `evidence/second-round-2026-12-25.md`, and a draft retrospective for the period.
+
+### Walked set
+
+Each front-door file was read whole and asked what this release contradicts, and what it adds that the file does not mention.
+
+- `README.md` — consistent: its lines on what stops at a commit predate this release and are being corrected separately
+- `CONTRIBUTING.md` — consistent
+- `CLAUDE.md` — consistent
+- `AGENTS.md` — revised: four sentences said more than the kernel, the manifesto and the glossary hold
+- `llm-driven-systems.manifesto.md` — consistent
+- `docs/calculation-reference.md` — consistent
+- `docs/estate-mechanics.md` — revised: publishing waits for the public tests
+- `docs/first-hour.md` — consistent
+- `docs/framework-map.md` — consistent
+- `docs/glossary.md` — revised: an exposed record crosses as its body and the classified fields
+- `docs/limitations.md` — consistent
+- `docs/operator-guide.md` — revised: an unpushed commit may be one waiting for its tests
+- `docs/quick-setup.md` — consistent
+- `docs/toolbox.md` — revised: `autopush`, `mcp-serve` and `dispatch-jobs` say what this release adds
 
 ## [3.62.0] - 2026-12-24
 
