@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-25
-generated: 2026-12-25T09:08:52
-generated_from: HEAD@720d5bc3
-coverage: 486
+generated: 2026-12-25T09:09:08
+generated_from: HEAD@0f5a8a84
+coverage: 487
 framework_version: 3.62.0
 ---
 
@@ -995,6 +995,23 @@ framework_version: 3.62.0
 - framework-retrospective-2026-10 --references--> protecting-one-budget-displaces-the-failure-into-the-other
 - framework-retrospective-2026-10 --references--> substrate-floor-development
 - framework-retrospective-2026-10 --references--> evidence-and-eval-backlog
+- framework-retrospective-2026-12 --references--> framework-retrospective-2026-10
+- framework-retrospective-2026-12 --references--> the-learning-loop
+- framework-retrospective-2026-12 --references--> autonomous-engineering-environment
+- framework-retrospective-2026-12 --references--> evidence-and-eval-backlog
+- framework-retrospective-2026-12 --references--> run-eval-cycle-0-polar-baseline-2026-10
+- framework-retrospective-2026-12 --references--> eval-cycle
+- framework-retrospective-2026-12 --references--> substrate-floor-development
+- framework-retrospective-2026-12 --references--> mechanical-coherence-checks-backlog
+- framework-retrospective-2026-12 --references--> explorer-publication-readiness
+- framework-retrospective-2026-12 --references--> cowork-adapter
+- framework-retrospective-2026-12 --references--> codex-cloud-workspace
+- framework-retrospective-2026-12 --references--> review-catch-on-the-road
+- framework-retrospective-2026-12 --references--> closed-loop-operating-state
+- framework-retrospective-2026-12 --references--> peer-loops
+- framework-retrospective-2026-12 --references--> drop-what-was-not-felt-2026-12-03
+- framework-retrospective-2026-12 --references--> the-operator-rules-on-every-proposal-for-now-2026-12-22
+- framework-retrospective-2026-12 --references--> a-uniform-answer-is-a-dead-judgment
 - framework-root-tracks-both-adapters --informs--> vendor-harness-adapter-foundation
 - framework-root-tracks-both-adapters --references--> code-architect-governs-substrate-code
 - framework-upward-signal --implements--> shared-domain-failures-are-a-framework-signal-without-a-path
