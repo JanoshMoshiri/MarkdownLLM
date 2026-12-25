@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-25
-generated: 2026-12-25T00:45:01
-generated_from: HEAD@05443e0f
-coverage: 485
+generated: 2026-12-25T09:08:52
+generated_from: HEAD@720d5bc3
+coverage: 486
 framework_version: 3.62.0
 ---
 
@@ -14,19 +14,19 @@ framework_version: 3.62.0
 
 | field | things using it |
 |---|---|
-| id | 485 |
-| type | 485 |
-| status | 485 |
-| created | 485 |
-| linked_things | 441 |
-| version | 421 |
-| tags | 391 |
-| origin | 273 |
+| id | 486 |
+| type | 486 |
+| status | 486 |
+| created | 486 |
+| linked_things | 442 |
+| version | 422 |
+| tags | 392 |
+| origin | 274 |
 | session | 241 |
 | confidence | 230 |
 | source | 157 |
 | informed_by | 79 |
-| exposed | 77 |
+| exposed | 78 |
 | disposition | 73 |
 | disposition_reason | 73 |
 | decided_by | 66 |
@@ -49,11 +49,11 @@ framework_version: 3.62.0
 | generated_from | 5 |
 | coverage | 5 |
 | framework_version | 5 |
+| triggers | 4 |
 | verified | 4 |
 | verified_by | 4 |
 | definition | 4 |
 | current_stage | 4 |
-| triggers | 3 |
 | stages | 3 |
 | definition_commit | 3 |
 | resolution | 2 |

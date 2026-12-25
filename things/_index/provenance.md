@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-25
-generated: 2026-12-25T00:45:01
-generated_from: HEAD@05443e0f
-coverage: 171
+generated: 2026-12-25T09:08:52
+generated_from: HEAD@720d5bc3
+coverage: 172
 framework_version: 3.62.0
 ---
 
@@ -451,6 +451,9 @@ framework_version: 3.62.0
 ## orchestration-specification
 - review-harness-guardrails-vs-the-floor-2026-12-01 (pinned @758b3428130aa147f6b3344ee68d2c8002d58252)
 - substrate-reconciliation-2026-08-09 (pinned @d327309)
+
+## parallel-kickoff-2026-12-24
+- second-round-2026-12-25 (derived-from)
 
 ## peer-loops
 - drop-what-was-not-felt-2026-12-03 (pinned @e4ceeca676772770c429da2052256e2f7100b0e6)
