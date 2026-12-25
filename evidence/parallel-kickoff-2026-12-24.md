@@ -125,6 +125,8 @@ All three are questions both versions mostly missed, and what decided each
 right answer (that the refused chained line staged nothing; the cue's
 `raised_at` pin; that musing is recorded nowhere) is stated in neither file.
 The readers who got them right found it by searching the repository.
+Corrected on 25 December: for Q4 and Q5 the full file did hold the deciding
+lines, and both went back into the cut.
 
 The judge found eight passages lost that the ledger had wrongly said lived
 elsewhere, chief among them the general rule "a pointer cannot drift; an enum
