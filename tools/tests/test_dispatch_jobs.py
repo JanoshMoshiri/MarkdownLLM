@@ -847,3 +847,92 @@ def test_the_copy_check_reads_past_the_clip(tmp_path, monkeypatch):
 def test_the_draft_is_found_in_the_reply(reply):
     d = "---\nid: x\n---\n\n# T\n\n```sh\nls\n```\n\nend"
     assert lookback.draft_from_reply(reply.replace("{d}", d)) == d + "\n"
+
+
+# --- a workspace input the machine does not supply -------------------------------
+
+def _needs(ws, name="drafts-folder"):
+    (ws / "AGENTS.md").write_text(
+        f"---\nframework_root: ../..\ninputs:\n  - name: {name}\n"
+        f"    description: where drafts go\n---\n", encoding="utf-8")
+    _git(ws, "add", "-A")
+    _git(ws, "commit", "-q", "-m", "declare: the fact this workspace needs")
+
+
+def _supply(root, text):
+    p = di.dispatch_dir(root) / "launch-settings.yaml"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+
+
+def _skips(root):
+    waiting, _, _ = di.read_results(di.dispatch_dir(root), DAY)
+    return [w for w in waiting if w.job == "skipped-repo"]
+
+
+@pytest.mark.parametrize("scope", [["domain/ws"], []], ids=["scoped", "estate-wide"])
+def test_preflight_names_a_missing_input_and_withdraws_once_supplied(tmp_path, monkeypatch, scope):
+    root, ws = _estate(tmp_path, monkeypatch)
+    _needs(ws)
+    [(rel, reasons)] = dj.preflight(root, scope)
+    assert rel == "domain/ws" and "drafts-folder" in " ".join(reasons)
+    [skip] = _skips(root)
+    said = " ".join(skip.summary)
+    assert "`drafts-folder`" in said and "launch-settings.yaml" in said
+    assert "skipped-repo" in "\n".join(di.section_lines(ws, DAY))
+    # the look-back finds the repository clean in git; it must not withdraw it
+    dj.run_lookbacks(root, scope, launcher=_good_draft(lambda i: "right"),
+                     transcripts_base=tmp_path / "none")
+    assert _skips(root), "a clean tree is not a supplied input"
+    _supply(root, "domain/ws:\n  drafts-folder: D:\\private\\drafts\n")
+    assert dj.preflight(root, scope) == []
+    assert not _skips(root)
+
+
+def test_a_value_is_never_written_into_a_result(tmp_path, monkeypatch):
+    root, ws = _estate(tmp_path, monkeypatch)
+    _needs(ws)
+    _supply(root, 'domain/ws:\n  drafts-folder: "D:\\\\private\\nsecond line"\n')
+    [(_, reasons)] = dj.preflight(root, ["domain/ws"])
+    [skip] = _skips(root)
+    assert "private" not in skip.body + " ".join(skip.summary) + " ".join(reasons)
+    assert "line break" in " ".join(reasons)
+
+
+def test_a_workspace_that_declares_nothing_is_preflighted_as_today(tmp_path, monkeypatch):
+    root, ws = _estate(tmp_path, monkeypatch)
+    assert dj.preflight(root, ["domain/ws"]) == []
+    assert dj.preflight(root, []) == []
+    assert not _skips(root)
+
+
+# --- found by the independent attack (each failed before its repair) -------------
+
+def test_the_root_left_out_of_the_estate_walk_is_told(tmp_path, monkeypatch):
+    root, _ = _estate(tmp_path, monkeypatch)
+    (root / "AGENTS.md").write_text("---\ninputs:\n  - name: api-base\n---\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "declare")
+    skipped = dict(dj.preflight(root, []))
+    assert "." in skipped and "api-base" in " ".join(skipped["."])
+
+
+def test_a_workspace_that_stops_declaring_is_withdrawn_in_the_estate_walk(tmp_path, monkeypatch):
+    root, ws = _estate(tmp_path, monkeypatch)
+    _needs(ws)
+    dj.preflight(root, [])
+    assert _skips(root)
+    (ws / "AGENTS.md").write_text("framework_root: ../..\n", encoding="utf-8")
+    _git(ws, "commit", "-q", "-am", "no longer needs it")
+    assert dj.preflight(root, []) == []
+    assert not _skips(root)
+
+
+def test_a_fault_in_the_declaration_says_to_fix_the_declaration(tmp_path, monkeypatch):
+    root, ws = _estate(tmp_path, monkeypatch)
+    (ws / "AGENTS.md").write_text("---\ninputs:\n  - name: Drafts\n---\n", encoding="utf-8")
+    _git(ws, "commit", "-q", "-am", "a bad declaration")
+    dj.preflight(root, ["domain/ws"])
+    [skip] = _skips(root)
+    said = " ".join(skip.summary)
+    assert "domain/ws/AGENTS.md" in said and "launch-settings.yaml" not in said

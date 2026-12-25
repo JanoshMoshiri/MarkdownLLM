@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-24
-generated: 2026-12-24T22:56:32
-generated_from: HEAD@cb31e3cc
-coverage: 476
+created: 2026-12-25
+generated: 2026-12-25T00:39:06
+generated_from: HEAD@5011ca2c
+coverage: 483
 framework_version: 3.62.0
 ---
 
@@ -616,6 +616,7 @@ framework_version: 3.62.0
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --references--> eval-cycle
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --informs--> evidence-and-eval-backlog
 - cross-vendor-review-eval-opens-the-live-scope-2026-11-13 --informs--> peer-loops
+- cue-a-crossing-thing-carries-its-producers-private-graph-2026-12-24 --subject--> a-crossing-thing-carries-its-producers-private-graph
 - cue-a-promise-holds-only-where-an-independent-check-sees-its-behaviour-2026-12-20 --subject--> a-promise-holds-only-where-an-independent-check-sees-its-behaviour
 - cue-antigravity-adapter-2026-12-20 --subject--> antigravity-adapter
 - cue-at-creation --extends--> change-reconciliation-specification
@@ -651,19 +652,25 @@ framework_version: 3.62.0
 - cue-framework-map-2026-12-22 --subject--> framework-map
 - cue-framework-map-2026-12-24 --subject--> framework-map
 - cue-framework-map-dispatch-inbox-2026-12-20 --subject--> framework-map
+- cue-git-workflow-specification-2026-12-24 --subject--> git-workflow-specification
 - cue-glossary-2026-12-19 --subject--> glossary
 - cue-glossary-2026-12-22 --subject--> glossary
 - cue-glossary-2026-12-24 --subject--> glossary
+- cue-interface-specification-2026-12-24 --subject--> interface-specification
 - cue-llm-driven-systems-manifesto-2026-12-20 --subject--> llm-driven-systems-manifesto
 - cue-operator-guide-2026-12-22 --subject--> operator-guide
 - cue-operator-guide-2026-12-24 --subject--> operator-guide
+- cue-operator-guide-2026-12-25 --subject--> operator-guide
 - cue-orchestration-specification-2026-12-20 --subject--> orchestration-specification
 - cue-orchestration-specification-2026-12-24 --subject--> orchestration-specification
 - cue-retrospective-specification-2026-12-22 --subject--> retrospective-specification
 - cue-session-memory-specification-2026-12-24 --subject--> session-memory-specification
 - cue-the-substrate-is-how-a-field-grows-its-own-compiler-2026-12-22 --subject--> the-substrate-is-how-a-field-grows-its-own-compiler
+- cue-thing-specification-2026-12-24 --subject--> thing-specification
 - cue-toolbox-2026-12-22 --subject--> toolbox
 - cue-toolbox-2026-12-24 --subject--> toolbox
+- cue-toolbox-2026-12-25 --subject--> toolbox
+- cue-validate-thing-specification-2026-12-24 --subject--> validate-thing-specification
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality

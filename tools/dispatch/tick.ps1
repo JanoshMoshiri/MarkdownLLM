@@ -26,7 +26,8 @@ not there (the-walk-runs-on-detection-the-ruling-is-the-residue-2026-10-05).
 Beside the launch, two jobs (`mdllm dispatch-jobs`, tools/markdownllm/dispatch_jobs.py),
 each reporting through the return path session start reads:
   before it, --preflight writes a result naming each repo in scope the run will
-  skip (uncommitted or diverged), so a skip is never only a line in this log;
+  skip (uncommitted, diverged, or missing a launch setting it declares), so a
+  skip is never only a line in this log;
   after it, --lookback runs each due fortnightly look-back (the root and the
   scope): a draft retrospective with a proposed verdict on every open insight
   and past promotion, committed, nothing applied. -SkipLookback turns it off.
@@ -95,12 +96,19 @@ try {
     $context = "$Name@$env:COMPUTERNAME"
     $scopeArgs = @()
     foreach ($s in $Scope) { $scopeArgs += @('--scope', $s) }
+    "tick $stamp  context=$context  scope=$(if ($Scope) { $Scope -join ',' } else { '(estate-wide walk)' })" | Tee-Object -FilePath $log -Append
+    # A repo the run will skip is named through the return path, not only here:
+    # first, so a launch refused below (every repo in scope left out) is told too.
+    if (-not $DryRun) { Invoke-DispatchJob 'preflight' 'dispatch-jobs' (@('--preflight') + $scopeArgs) }
     $payload = Join-Path $logDir "$stamp.payload.md"
     Push-Location $root
     try {
         & (Join-Path $root 'tools\mdllm.ps1') dispatch-payload . @scopeArgs `
             --stop-condition $StopCondition --launch-context $context | Set-Content -Path $payload -Encoding utf8
-        if ($LASTEXITCODE -ne 0) { throw "dispatch-payload exited $LASTEXITCODE" }
+        if ($LASTEXITCODE -ne 0) {
+            "dispatch-payload refused this launch (exit $LASTEXITCODE): nothing launched; the preflight's results say why" | Tee-Object -FilePath $log -Append
+            throw "dispatch-payload exited $LASTEXITCODE"
+        }
     }
     finally { Pop-Location }
 
@@ -122,10 +130,6 @@ try {
         }
     }
     $cmdline = "$Harness $($HarnessArgs -join ' ')  < $payload"
-    "tick $stamp  context=$context  scope=$(if ($Scope) { $Scope -join ',' } else { '(estate-wide walk)' })" | Tee-Object -FilePath $log -Append
-    # A repo the run will skip is named through the return path, not only here.
-    if (-not $DryRun) { Invoke-DispatchJob 'preflight' 'dispatch-jobs' (@('--preflight') + $scopeArgs) }
-
     "launch: $cmdline" | Tee-Object -FilePath $log -Append
     if ($DryRun) { "dry run — payload at $payload, nothing launched" | Tee-Object -FilePath $log -Append; exit 0 }
 
