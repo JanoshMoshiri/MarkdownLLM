@@ -187,6 +187,16 @@ run caught it (`01a1ce8`).
   record edit costs about 5 s against the 3 s predicted below. The commit
   is no faster. The full suite is not yet run by the unattended run. A
   second pass is owed.*
+  *Second pass, 2026-12-25: a hook now starts only the command it runs, and
+  repeated reads of the same files are gone. Old and new in alternation on
+  one machine, medians of 11: the guard 2.6 s to 1.3 s, the check after 3.0 s
+  to 1.7 s, both together 5.7 s to 3.0 s (2.8 to 4.2). A real commit, medians
+  of 5: 16.0 s to 11.7 s, plus the harness gate 4.2 s to 2.9 s. 43 edits,
+  most of them deliberate breakages, gave the same findings before and after.
+  With other heavy work running the same edit cost 4.2 s, against 6.7 s. Left:
+  about a third of an edit is the hook's own shell finding an interpreter,
+  and a checkout with no virtual environment pays for that search twice. The
+  full suite in the unattended run is still owed.*
 - [ ] **3. The look-back as a job of the scheduled run.** Every 14 days, for
   the framework root and two or three workspaces the operator picks: read
   the record and the transcripts, propose a verdict on each open insight and
@@ -415,7 +425,9 @@ runs it.
 - The count of holds stops growing (372 across the estate on 2026-12-20, up
   50 in 60 days).
 - An agent's edit at the root costs under 3 seconds of checking (about 15
-  on 2026-12-20). *First reading, same day: about 5 s. Not met.*
+  on 2026-12-20). *First reading, same day: about 5 s. Not met. Second,
+  2026-12-25: 2.98 s on a quiet machine, 4.2 s on a busy one. Met by a
+  hair, and only when quiet.*
 
 ## First Hypotheses for the Loop to Test
 

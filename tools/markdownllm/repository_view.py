@@ -295,12 +295,10 @@ class RepositoryView:
             # (archive-into-git Phase 0).
             dirnames[:] = [d for d in dirnames
                            if not os.path.lexists(os.path.join(dirpath, d, ".git"))]
-            for name in filenames:
-                if suffix is not None and not name.endswith(suffix):
-                    continue
-                logical = PurePosixPath(
-                    Path(dirpath, name).relative_to(self.root).as_posix())
-                paths.append(logical)
+            folder = PurePosixPath(
+                Path(dirpath).relative_to(self.root).as_posix())
+            paths.extend(folder / name for name in filenames
+                         if suffix is None or name.endswith(suffix))
         return tuple(sorted(paths, key=lambda p: p.as_posix()))
 
     def iter_paths(self, suffix: str | None = None):
