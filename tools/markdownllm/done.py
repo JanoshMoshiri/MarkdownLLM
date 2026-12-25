@@ -35,7 +35,6 @@ import glob
 import json
 import os
 import re
-import statistics
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -722,6 +721,7 @@ def read_session(path: Path, ids: list[str], since: dt.datetime,
 
 
 def session_summary(sessions: list[Session]) -> dict:
+    import statistics  # only this report needs it; every hook loads this file
     if not sessions:
         return {"sessions": 0, "turns": 0}
     ctx = [c for s in sessions for c in s.context]

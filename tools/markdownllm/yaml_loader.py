@@ -14,10 +14,15 @@ would be a corpus migration rather than a parser tidy-up.
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any
 
-import yaml
+try:
+    import yaml
+except ImportError:
+    sys.exit("mdllm: PyYAML is required "
+             "(python -m pip install PyYAML==6.0.3)")
 
 
 class LexicalFloat(float):

@@ -591,6 +591,7 @@ def _db_install(root: Path, view: RepositoryView | None) -> str | None:
     sha, version = release
     try:
         at = RepositoryView.commit(root, sha)
+        at.prefetch(("install.sh", "install.ps1"))  # two files, not the tree
         sh = hashlib.sha256(at.read_bytes("install.sh")).hexdigest()
         ps = hashlib.sha256(at.read_bytes("install.ps1")).hexdigest()
     except Exception:

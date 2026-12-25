@@ -22,7 +22,7 @@ from .domain_kernel import (build_domain_kernel_blocks, domain_kernel_status,
                             pin_behind,
                             kernel_source_check)
 from .indexes import INDEX_FILES, index_drift_findings
-from .kernel_gen import build_kernel, normalize_newlines, token_counter
+from .kernel_gen import build_kernel, normalize_newlines
 from .model import (CORE_FIELDS, Finding, RESERVED_STATUSES, SEV_ERROR,
                     SEV_INFO, SEV_WARNING, parse_frontmatter, scan)
 from .release_walk import release_walk_findings
@@ -236,6 +236,10 @@ def template_source_findings(root: Path,
     sources += _view_glob(root / "templates", "*.md.template", view)
     sources += _view_glob(root / "evidence", "*.md.template", view)
     sources = sorted(set(sources))
+    if view is not None:
+        # One git read for all of them, not one git process per template.
+        view.prefetch(s.relative_to(view.root).as_posix() for s in sources
+                      if s.is_relative_to(view.root))
     for source in sources:
         text = _view_text(source, view) or ""
         rel = source.relative_to(root).as_posix()
@@ -872,7 +876,9 @@ def _coherence_findings(root: Path, window: int,
         # kernel drift, via the shared builder (cannot disagree with what
         # `mdllm kernel` would write — same source).
         kpath = root / "kernel.md"
-        kbody, _, _, _ = build_kernel(root, specs, token_counter(), view)
+        # Only the body is compared; the token counts are thrown away, so
+        # the tokenizer (over a second to load) is not started for them.
+        kbody, _, _, _ = build_kernel(root, specs, len, view)
         ktext = _view_text(kpath, view)
         if ktext is None:
             findings.append(Finding(SEV_ERROR, "kernel.md",

@@ -111,16 +111,12 @@ import argparse
 from functools import partial
 import sys
 
-import yaml
-
 from . import adapters as adapter_registry
+from . import hook_commands
 from .adapters import names as adapter_names, selection_choices
-from .boundary import cmd_boundary
-from .precommit import cmd_precommit
 from .adapter_install import run_adapter_install
 from .archive import cmd_archive
 from .calc import cmd_calc
-from .checks import cmd_checks
 from .cascade import cmd_cascade
 from .coherence import cmd_coherence
 from .dispatch_payload import cmd_dispatch_payload
@@ -130,13 +126,11 @@ from .capture import cmd_proposals
 from .doctor import cmd_doctor
 from .domain_kernel import cmd_domain_kernel
 from .skills import cmd_skills
-from . import done as done_cmd
 from .seat import cmd_seat
 from .evals import cmd_eval
 from .external_trust import CAPABILITY_NAMES, cmd_external_trust
 from .history import cmd_changelog, cmd_worklog
 from .docs_blocks import cmd_docs, rows_from_parser
-from .harness_ports import LIFECYCLE_BINDINGS
 from .health import cmd_estate_health
 from .imports_check import cmd_estate_check, cmd_imports_check
 from .assemble import cmd_assemble
@@ -151,15 +145,13 @@ from .provenance import cmd_provenance
 from .refresh import cmd_refresh
 from .scaffold import cmd_install_hook, cmd_scaffold
 from .runtime import cmd_runtime_probe
-from .lifecycle_runner import cmd_harness_event
 from .session import cmd_session_start
 from .ticket import cmd_ticket
 from .tokens import cmd_tokens
-from .touchpoints import cmd_candidates, cmd_cues, cmd_touchpoints
+from .touchpoints import cmd_touchpoints
 from .reckon import cmd_reckon
 from .workflows import cmd_workflows
 from .triggers import cmd_triggers
-from .validation import cmd_validate
 from .vault_map import DEFAULT_OUT, VIEW_KINDS, cmd_vault_map
 from .watch import cmd_watch
 
@@ -197,17 +189,7 @@ def build_cli() -> argparse.ArgumentParser:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    v = sub.add_parser("validate", help="Levels 1-3 mechanical validation")
-    v.add_argument("path", nargs="?", default=".")
-    v.add_argument("--quiet", action="store_true", help="only print on Errors")
-    v.add_argument("--view", choices=("worktree", "index"), default="worktree",
-                   help="source of bytes to validate; the pre-commit hook uses "
-                        "the exact staged index candidate")
-    v.add_argument("--file", metavar="PATH",
-                   help="check one written file and the links into and out "
-                        "of it, not the repository (the post-write hook's "
-                        "scope; the commit still checks everything)")
-    v.set_defaults(fn=cmd_validate)
+    hook_commands.add_validate(sub)
 
     t = sub.add_parser("triggers", help="evaluate trigger conditions; --estate "
                        "sweeps every local clone with a roll-up (run after "
@@ -639,7 +621,7 @@ def build_cli() -> argparse.ArgumentParser:
                          help="only commits after this revision")
     sk.set_defaults(fn=cmd_skills)
 
-    done_cmd.add_parser(sub)
+    hook_commands.add_done(sub)
 
     d = sub.add_parser("doctor", help="probe the environment: floor prerequisites, "
                                       "history completeness (shallow clones), "
@@ -699,16 +681,7 @@ def build_cli() -> argparse.ArgumentParser:
     rp.add_argument("path", nargs="?", default=".")
     rp.set_defaults(fn=cmd_runtime_probe)
 
-    he = sub.add_parser(
-        "harness-event",
-        help="internal project-hook dispatch for one ordered lifecycle binding")
-    he.add_argument("harness", choices=adapter_names())
-    he.add_argument("moment", choices=tuple(
-        binding.moment for binding in LIFECYCLE_BINDINGS))
-    he.add_argument("path", help="Git repository root supplied by the hook")
-    he.add_argument("definition_hash",
-                    help="renderer-embedded managed-definition fingerprint")
-    he.set_defaults(fn=cmd_harness_event)
+    hook_commands.add_harness_event(sub)
 
     ms = sub.add_parser("mcp-serve", help="serve a domain's exposed face over MCP "
                         "— the cross-domain producing side (read-only). Default "
@@ -887,63 +860,9 @@ def build_cli() -> argparse.ArgumentParser:
                      help="seconds before the push degrades to publication debt")
     ap_.set_defaults(fn=cmd_autopush)
 
-    cd = sub.add_parser("candidates", help="pre-commit advisory: for staged "
-                        "MODIFIED things whose frontmatter appears, disappears or "
-                        "changes identity, surface the cue question (a modification's "
-                        "question is the gate's: `cues --staged`) and the serve-side notice "
-                        "(exposed => this change publishes); never blocks, exit 0 always")
-    cd.add_argument("path", nargs="?", default=".")
-    cd.add_argument("--view", choices=("worktree", "index"), default="worktree",
-                    help="source of thing metadata; the pre-commit hook uses index")
-    cd.set_defaults(fn=cmd_candidates)
+    hook_commands.add_candidates(sub)
 
-    cu = sub.add_parser("cues", help="the cue question, persisted: the open `type: cue` "
-                        "things the commit gate raised, each awaiting its walk; "
-                        "session-start emits the same line every session — reports; "
-                        "exit 0. --staged reads the commit in hand instead — the "
-                        "single point a cue is made: a definition surface that "
-                        "loses or replaces a body line (or gains one inside a "
-                        "kernel block), or any thing closed while live work still "
-                        "points at it, with no walk on record; exit 1 while one "
-                        "is owed — the git pre-commit hook refuses the commit on "
-                        "that (--view index), and the harness's gate refuses it "
-                        "earlier and tells the agent to walk the dependants now, "
-                        "asking the operator only for what it may not settle; "
-                        "--message asks the close of a session-end: commit "
-                        "(the git commit-msg hook). The git hooks' refusal "
-                        "follows the repository's git gate: undeclared, every "
-                        "repository blocks; a schema declaring "
-                        "`options: {git_gate: report}` reports and lets the "
-                        "commit through")
-    cu.add_argument("path", nargs="?", default=".")
-    cu.add_argument("--raise", dest="raise_", action="store_true",
-                    help="with --staged only: write the open `type: cue` thing "
-                         "for each subject the gate owes — the raise is "
-                         "mechanical, the verdict is not")
-    cu.add_argument("--staged", action="store_true",
-                    help="the commit in hand against HEAD (staged or not): a "
-                         "claim moved in a definition surface, or a thing closed "
-                         "under live work, with no cue on disk created today or in "
-                         "the delta; additions outside kernel blocks, frontmatter, "
-                         "generated blocks and dispositions do not count; exit 1 "
-                         "while one is owed; with --raise writes "
-                         "the cue for each, pinned to HEAD, with its declared and "
-                         "literal dependants as a walk checklist, and exits 0 — the "
-                         "judgement on each line is the agent's, the ruling on what "
-                         "it may not settle is the operator's")
-    cu.add_argument("--view", choices=("worktree", "index"), default="worktree",
-                    help="with --staged: where the commit in hand is read. "
-                         "worktree (the harness, before `git add`): a cue on "
-                         "disk covers; index (the git pre-commit hook): the "
-                         "frozen staged candidate, and only a staged cue covers")
-    cu.add_argument("--message", metavar="FILE",
-                    help="the git commit-msg half of the gate: when FILE's "
-                         "subject is `session-end:`, ask the reckoning's close "
-                         "and exit 1 while it is unmet; any other subject exits "
-                         "0. Fails closed: exit 2 when it cannot ask. Under "
-                         "a declared `git_gate: report` a refusal is printed as "
-                         "a marked report-only line and exits 0")
-    cu.set_defaults(fn=cmd_cues)
+    hook_commands.add_cues(sub)
 
     rk = sub.add_parser("reckon", help="the reckoning: every attention item's "
                         "disposition candidate with its evidence — active insights, "
@@ -1010,46 +929,11 @@ def build_cli() -> argparse.ArgumentParser:
                          "overwrites")
     wf.set_defaults(fn=cmd_workflows)
 
-    bd = sub.add_parser("boundary", help="disclosure-boundary check: staged "
-                        "additions, filenames, or a commit message against the "
-                        "LOCAL .boundary-terms file (gitignored; absent => no-op)")
-    bd.add_argument("path", nargs="?", default=".")
-    bd.add_argument("--message", metavar="FILE",
-                    help="scan a commit-message file (commit-msg hook mode)")
-    bd.add_argument("--history", action="store_true",
-                    help="full-archive audit: all revs and messages (console only)")
-    bd.add_argument("--audit-terms", action="store_true", dest="audit_terms",
-                    help="audit the terms file itself: report entries that "
-                         "occur in this repo's own tracked content (each is "
-                         "either noise or an already-committed leak). Reports "
-                         "by line number, never by term.")
-    bd.add_argument("--quiet", action="store_true")
-    bd.set_defaults(fn=cmd_boundary)
+    hook_commands.add_boundary(sub)
 
-    pc = sub.add_parser("precommit", help="the pre-commit legs (boundary + "
-                        "validate + coherence + the cue gate + the workspace's "
-                        "own checks + candidates) run "
-                        "concurrently against one frozen candidate tree; "
-                        "composes the individual commands without changing "
-                        "their semantics; the cue gate refuses or reports per "
-                        "the repository's git gate")
-    pc.add_argument("path", nargs="?", default=".")
-    pc.set_defaults(fn=cmd_precommit)
+    hook_commands.add_precommit(sub)
 
-    ck = sub.add_parser("checks", help="the workspace's own checks: each "
-                        "`hard_hooks` rule that carries `run: checks/<id>`, and "
-                        "what holds it. The listing runs nothing")
-    ck.add_argument("path", nargs="?", default=".")
-    mode = ck.add_mutually_exclusive_group()
-    mode.add_argument("--prove", nargs="?", const="", metavar="ID",
-                      help="run each check (or this one) over its kept cases: "
-                           "every bad/ case refused, every good/ case let "
-                           "through; exit 1 if not")
-    mode.add_argument("--staged", action="store_true",
-                      help="the pre-commit leg: ask the staged candidate")
-    mode.add_argument("--message", metavar="FILE",
-                      help="ask a commit message (commit-msg hook)")
-    ck.set_defaults(fn=cmd_checks)
+    hook_commands.add_checks(sub)
 
     # The CLI's inventory is a composition-root fact. Hand it DOWN to the
     # checks that need it (`docs`, and `coherence`'s docs leg) rather than
@@ -1063,21 +947,4 @@ def build_cli() -> argparse.ArgumentParser:
 
 
 def main() -> int:
-    # Windows consoles default to a legacy codepage; spec prose is UTF-8.
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(encoding="utf-8")
-    args = build_cli().parse_args()
-    try:
-        return args.fn(args)
-    except yaml.YAMLError as exc:
-        print(f"mdllm: {args.cmd} refused invalid YAML — {exc}", file=sys.stderr)
-        return 2
-    except UnicodeError as exc:
-        print(f"mdllm: {args.cmd} refused a definition that is not valid UTF-8 "
-              f"— {exc}", file=sys.stderr)
-        return 2
-    except OSError as exc:
-        print(f"mdllm: {args.cmd} could not read its definition input — {exc}",
-              file=sys.stderr)
-        return 2
+    return hook_commands.run(lambda: build_cli().parse_args())

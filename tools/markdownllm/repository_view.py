@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import re
+import stat
 import subprocess
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -98,6 +99,20 @@ def _logical(path: str | Path | PurePosixPath) -> PurePosixPath:
     return logical
 
 
+def _may_lead_elsewhere(path: Path) -> bool:
+    """Whether ``path`` is itself a link: a symlink, or on Windows any
+    reparse point, which includes the junctions ``is_symlink`` says no to."""
+    try:
+        found = path.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except (OSError, ValueError):
+        return True  # not known to be plain: resolve it in full
+    return (stat.S_ISLNK(found.st_mode)
+            or bool(getattr(found, "st_file_attributes", 0)
+                    & stat.FILE_ATTRIBUTE_REPARSE_POINT))
+
+
 def _ensure_repository_root(root: Path) -> None:
     """Refuse to silently bind a nested corpus to an ancestor repository."""
     top = str(_git(root, "rev-parse", "--show-toplevel", text=True)).strip()
@@ -166,7 +181,11 @@ class RepositoryView:
         return cls(resolved, RepositoryViewMode.INDEX, tree_sha=tree.lower())
 
     @classmethod
-    def commit(cls, root: Path, revision: str = "HEAD") -> "RepositoryView":
+    def commit(cls, root: Path, revision: str = "HEAD", *,
+               blobs_from: "RepositoryView | None" = None) -> "RepositoryView":
+        """The view of one commit. ``blobs_from`` names another view of the
+        same repository whose file contents, already read, are reused: they
+        are kept by Git object id, so equal ids are equal bytes in any view."""
         resolved = Path(root).resolve()
         _ensure_repository_root(resolved)
         # ``--end-of-options`` prevents a repository-controlled or caller-
@@ -177,7 +196,11 @@ class RepositoryView:
         )).strip()
         if not _FULL_OBJECT_ID.fullmatch(sha):
             raise RepositoryViewError(f"git rev-parse returned a non-commit id: {sha!r}")
-        return cls(resolved, RepositoryViewMode.COMMIT, commit_sha=sha.lower())
+        shared = ({"_blob_bytes": blobs_from._blob_bytes}
+                  if blobs_from is not None and blobs_from.root == resolved
+                  else {})
+        return cls(resolved, RepositoryViewMode.COMMIT, commit_sha=sha.lower(),
+                   **shared)
 
     @property
     def identifier(self) -> str:
@@ -201,6 +224,18 @@ class RepositoryView:
 
     def _worktree_path(self, logical: PurePosixPath) -> Path:
         candidate = self.root.joinpath(*logical.parts)
+        folders = (self._listing.setdefault("folders", {})
+                   if self._listing.get("depth") else None)
+        if folders is not None and not _may_lead_elsewhere(candidate):
+            # Inside a held run each folder is resolved once, from its own
+            # path and never from where an entry in it leads. An entry that is
+            # not itself a link is inside the root whenever its folder is.
+            folder = folders.get(candidate.parent)
+            if folder is None:
+                folder = folders[candidate.parent] = candidate.parent.resolve(
+                    strict=False)
+            if folder.is_relative_to(self.root):
+                return folder / candidate.name
         # Resolving also closes the symlink-file escape that a lexical
         # ``relative_to`` check would miss.
         resolved = candidate.resolve(strict=False)
@@ -218,8 +253,9 @@ class RepositoryView:
 
         A read-only run (coherence) asks for the listing many times — 25
         walks of the framework root in one run, 58% of its time (measured
-        2026-12-20). Inside the block the first walk is kept and reused; on
-        leaving it the cache is dropped, so a later read sees the worktree as
+        2026-12-20). Inside the block the first walk is kept and reused, and
+        each folder is resolved once instead of once per file in it; on
+        leaving it both are dropped, so a later read sees the worktree as
         it then is. Immutable views already list from their tree map."""
         depth = self._listing.get("depth", 0)
         self._listing["depth"] = depth + 1
@@ -277,12 +313,10 @@ class RepositoryView:
             # (archive-into-git Phase 0).
             dirnames[:] = [d for d in dirnames
                            if not os.path.lexists(os.path.join(dirpath, d, ".git"))]
-            for name in filenames:
-                if suffix is not None and not name.endswith(suffix):
-                    continue
-                logical = PurePosixPath(
-                    Path(dirpath, name).relative_to(self.root).as_posix())
-                paths.append(logical)
+            folder = PurePosixPath(
+                Path(dirpath).relative_to(self.root).as_posix())
+            paths.extend(folder / name for name in filenames
+                         if suffix is None or name.endswith(suffix))
         return tuple(sorted(paths, key=lambda p: p.as_posix()))
 
     def iter_paths(self, suffix: str | None = None):
