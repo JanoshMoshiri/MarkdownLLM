@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: relationships
 created: 2026-12-25
-generated: 2026-12-25T00:42:20
-generated_from: HEAD@4434b052
-coverage: 478
+generated: 2026-12-25T07:51:01
+generated_from: HEAD@85a455b7
+coverage: 479
 framework_version: 3.62.0
 ---
 
@@ -1580,6 +1580,8 @@ framework_version: 3.62.0
 - seats-are-named-for-the-clone-not-the-agent-2026-10-30 --extends--> seats-are-declared-and-a-conversation-is-a-work-item-2026-10-15
 - seats-are-named-for-the-clone-not-the-agent-2026-10-30 --informs--> the-seat
 - seats-are-named-for-the-clone-not-the-agent-2026-10-30 --references--> standing-watch-specification
+- second-round-2026-12-25 --documents--> the-learning-loop
+- second-round-2026-12-25 --derived-from--> parallel-kickoff-2026-12-24
 - serve-side-blindness-dissolves-into-composition --implements--> watertight-membrane-sprint-2026-08-30
 - serve-side-blindness-dissolves-into-composition --derived-from--> cross-domain-readiness-is-a-shared-signal-not-a-producer-push
 - serve-side-blindness-dissolves-into-composition --derived-from--> source-behind-mirror-is-still-a-consumer-side-read

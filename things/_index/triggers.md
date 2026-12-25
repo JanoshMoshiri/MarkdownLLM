@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: triggers
 created: 2026-12-25
-generated: 2026-12-25T00:42:20
-generated_from: HEAD@4434b052
-coverage: 3
+generated: 2026-12-25T07:51:01
+generated_from: HEAD@85a455b7
+coverage: 4
 framework_version: 3.62.0
 ---
 
@@ -23,4 +23,8 @@ framework_version: 3.62.0
 ## peer-loops
 - status: in-progress  due_date: —
 - trigger: type=time, condition=2026-12-19 reached, action=surface, note=Read on 2026-12-19, beside the light doorbell's judgement (Log, 2026-12-05: long waits, warnings acted on, false off lines, operator nudges). Answered 2026-12-07 from the record: Phase 1's proof has not crossed — no ticket between the two substrate clones is on record (the 2026-11-30 round trip was between workspace seats, Folded In item 4; 3aced55 kept the substrate crossing open); Phase 2's star lane has not started; Phase 5, the operator's signed seat, returned here unscheduled on 2026-12-03 (drop-what-was-not-felt-2026-12-03). Earlier (fired 2026-11-24): Has Phase 1's proof crossed? One ticket between the two substrate clones, a note landing mid-task, no body past a page, and the wake carrying the two lines and the last turns. If it has not, say which of the three it stopped at: the payload was not built, the clones were not armed, or the ticket crossed and the body still grew. Then Phase 2: has the operator picked the star lane, and has it started? Also read whether the operator has declared a seat and a signing key, which Phase 5 waits on and no agent may do for them.
+
+## second-round-2026-12-25
+- status: evolving  due_date: —
+- trigger: type=time, condition=2027-01-15 reached, action=surface, note=Experiment 3 waits for walks raised from 2026-12-26 on. Score them against its prediction, whatever the count, and write the result here.
 
