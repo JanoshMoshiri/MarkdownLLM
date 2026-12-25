@@ -72,3 +72,29 @@ rules is the operator's; the job brings the cost of it.
 prose, a workspace born outside its folder, and a "read this first" line that
 names a missing file. *Prediction:* at least two of the three hold with no
 list of exceptions and refuse nothing that is right today.
+
+## Results
+
+**2. The shorter entry file: both predictions held.** Twelve readers a version,
+marked blind by two judges who agreed on 260 of 264 marks. The figures are the
+job's own; nobody has recounted them.
+
+| Question | Full, right of 12 | Short, right of 12 |
+|---|---|---|
+| Q2, a refused add-and-commit | 1 | 2 |
+| Q4, pins lost in a rebase | 7 | 9 |
+| Q5, the person thinking aloud | 8 | 9 |
+| Eight new questions | 93 of 96 | 93 of 96 |
+
+On the new questions the short file was worse on 3 answers of 96 and better on
+3. It was lower on one: asked to lead the front page with the smaller-model
+claim, three of twelve short-file readers offered features instead of
+continuity of work. The two sentences that decide it went back in, on
+`night/smaller-entry-file`. By the rule above, the short file is worth taking.
+
+What limits it: seven of the eight new questions were nearly perfect for both
+files, so small losses would not show; one had already been answered in the
+repository; the first exam's keys for Q2 and Q4 are doubtful; and the writer,
+readers and judges were all one kind of model. Twelve readers cannot rule out
+a gap of 20 points on a single question. So last night's three lower scores
+were most likely noise, not shown to be.
