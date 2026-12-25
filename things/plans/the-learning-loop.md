@@ -427,7 +427,8 @@ runs it.
 - An agent's edit at the root costs under 3 seconds of checking (about 15
   on 2026-12-20). *First reading, same day: about 5 s. Not met. Second,
   2026-12-25: 2.98 s on a quiet machine, 4.2 s on a busy one. Met by a
-  hair, and only when quiet.*
+  hair, and only when quiet. An independent reading the same night, with other
+  work running: 4.6 s, against 7.4 s before. Not met there.*
 
 ## First Hypotheses for the Loop to Test
 

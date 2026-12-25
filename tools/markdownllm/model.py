@@ -9,19 +9,12 @@ else imports the model.
 from __future__ import annotations
 
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
-try:
-    import yaml
-except ImportError:
-    sys.exit("mdllm: PyYAML is required "
-             "(python -m pip install PyYAML==6.0.3)")
-
 from .repository_view import RepositoryView
 from .structural_refs import structural_field_names
-from .yaml_loader import load_yaml, load_yaml_mapping
+from .yaml_loader import load_yaml, load_yaml_mapping, yaml
 
 # ---------------------------------------------------------------- constants
 

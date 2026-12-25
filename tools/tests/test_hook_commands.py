@@ -8,6 +8,7 @@ must be the one the whole tool would have run.
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -102,3 +103,69 @@ def test_views_that_share_contents_still_answer_for_their_own_commit(tmp_path):
     assert head.read_text("a.md") == "old" and head.read_text("same.md") == "same"
     assert not head.exists("added.md")
     assert index.read_text("a.md") == "new"
+
+
+def _folder_link(link: Path, target: Path) -> None:
+    """A junction on Windows, which needs no privilege; a symlink elsewhere."""
+    if sys.platform == "win32":
+        import _winapi
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        link.symlink_to(target, target_is_directory=True)
+
+
+def test_a_folder_link_asked_for_first_does_not_move_its_neighbours(tmp_path):
+    for name in ("lib/gone.py", "lib/deep/z.py", "src/gate.py"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(name, encoding="utf-8")
+    _folder_link(tmp_path / "src/link", tmp_path / "lib/deep")
+    view = RepositoryView.worktree(tmp_path)
+    with view.held_listing():
+        view.exists("src/link")
+        assert view.read_text("src/gate.py") == "src/gate.py"
+        assert not view.exists("src/gone.py")  # lib/gone.py is not it
+        assert view.read_text("src/link/z.py") == "lib/deep/z.py"
+
+
+def test_a_held_run_still_refuses_a_folder_that_links_outside(tmp_path):
+    root, outside = tmp_path / "ws", tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    (outside / "b.md").write_text("secret", encoding="utf-8")
+    (root / "a.md").write_text("inside", encoding="utf-8")
+    _folder_link(root / "out", outside)
+    view = RepositoryView.worktree(root)
+    with view.held_listing():
+        assert view.read_text("a.md") == "inside"  # the folder is now known
+        for path in ("out", "out/b.md"):
+            with pytest.raises(RepositoryViewError, match="escapes"):
+                view.read_bytes(path)
+
+
+@pytest.mark.parametrize("command", ["validate", "session-start"])
+def test_without_pyyaml_the_tool_says_what_to_install(command, tmp_path):
+    (tmp_path / "yaml.py").write_text(
+        'raise ImportError("no yaml")\n', encoding="utf-8")
+    run = subprocess.run(
+        [sys.executable, str(TOOLS / "mdllm.py"), command, str(tmp_path)],
+        env={**os.environ, "PYTHONPATH": str(tmp_path)},
+        capture_output=True, text=True, encoding="utf-8")
+    assert run.returncode == 1
+    assert run.stderr.startswith("mdllm: PyYAML is required")
+    assert "Traceback" not in run.stderr
+
+
+@pytest.mark.parametrize("argv", [
+    ["validate", "--bogus"], ["validate", ".", "extra"],
+    ["boundary", ".", "--view", "index"], ["validate", "--view", "neither"]])
+def test_a_mistyped_hook_command_is_answered_by_the_whole_tool(
+        argv, monkeypatch, capsys):
+    from markdownllm import cli
+    monkeypatch.setattr(sys, "argv", ["mdllm", *argv])
+    answers = []
+    for start in (cli.main, lambda: hook_commands.main(cli.main)):
+        with pytest.raises(SystemExit) as stop:
+            start()
+        answers.append((stop.value.code, capsys.readouterr().err))
+    assert answers[0] == answers[1]
+    assert answers[0][0] == 2

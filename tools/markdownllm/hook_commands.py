@@ -6,7 +6,8 @@ start used to import all of the tool's modules and build all of its commands
 to run one of them: about 1.3 s of a 1.4 s start, measured 2026-12-24.
 
 ``main`` builds the parser for the one command asked for when a hook runs
-that command; anything else goes to ``cli.main``. The registrations live here
+that command; anything else, a mistyped argument included, goes to
+``cli.main``. The registrations live here
 once and ``cli.build_cli`` calls the same functions, so a hook's command and
 the operator's cannot differ in arguments, help or behaviour. Each function
 imports its own command, so asking for one does not load the others.
@@ -17,7 +18,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-import yaml
+from .yaml_loader import yaml  # says what to install when it is missing
 
 
 def add_validate(sub) -> None:
@@ -215,6 +216,9 @@ def main(whole_tool) -> int:
     def parse():
         parser = argparse.ArgumentParser(prog="mdllm")
         add(parser.add_subparsers(dest="cmd", required=True))
+        # A mistake is answered by the whole tool, whose usage names every
+        # command; this parser knows only one.
+        parser.error = lambda message: sys.exit(whole_tool())
         return parser.parse_args()
 
     return run(parse)

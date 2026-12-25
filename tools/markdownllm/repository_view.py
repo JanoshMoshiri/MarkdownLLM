@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import re
+import stat
 import subprocess
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -96,6 +97,20 @@ def _logical(path: str | Path | PurePosixPath) -> PurePosixPath:
     if any(part in ("", ".", "..") for part in logical.parts):
         raise ValueError(f"logical repository path escapes its repository: {path!r}")
     return logical
+
+
+def _may_lead_elsewhere(path: Path) -> bool:
+    """Whether ``path`` is itself a link: a symlink, or on Windows any
+    reparse point, which includes the junctions ``is_symlink`` says no to."""
+    try:
+        found = path.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except (OSError, ValueError):
+        return True  # not known to be plain: resolve it in full
+    return (stat.S_ISLNK(found.st_mode)
+            or bool(getattr(found, "st_file_attributes", 0)
+                    & stat.FILE_ATTRIBUTE_REPARSE_POINT))
 
 
 def _ensure_repository_root(root: Path) -> None:
@@ -211,11 +226,16 @@ class RepositoryView:
         candidate = self.root.joinpath(*logical.parts)
         folders = (self._listing.setdefault("folders", {})
                    if self._listing.get("depth") else None)
-        if (folders is not None and candidate.parent in folders
-                and not candidate.is_symlink()):
-            # A folder already resolved inside this held run, and a file that
-            # is not itself a link: it cannot lead anywhere else.
-            return folders[candidate.parent] / candidate.name
+        if folders is not None and not _may_lead_elsewhere(candidate):
+            # Inside a held run each folder is resolved once, from its own
+            # path and never from where an entry in it leads. An entry that is
+            # not itself a link is inside the root whenever its folder is.
+            folder = folders.get(candidate.parent)
+            if folder is None:
+                folder = folders[candidate.parent] = candidate.parent.resolve(
+                    strict=False)
+            if folder.is_relative_to(self.root):
+                return folder / candidate.name
         # Resolving also closes the symlink-file escape that a lexical
         # ``relative_to`` check would miss.
         resolved = candidate.resolve(strict=False)
@@ -225,8 +245,6 @@ class RepositoryView:
             raise RepositoryViewError(
                 f"worktree path escapes repository root: {logical.as_posix()}"
             ) from exc
-        if folders is not None and not candidate.is_symlink():
-            folders[candidate.parent] = resolved.parent
         return resolved
 
     @contextmanager
