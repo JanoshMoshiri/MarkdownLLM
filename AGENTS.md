@@ -197,7 +197,7 @@ The principles are the manifesto's (→ Core Principles); here, as they bind thi
 6. **Vendor Agnostic by contract** — no vendor memory store; claim only the harness evidence that earned it.
 7. **Inspectable & Auditable** — accepted changes are in git; hidden model reasoning is not.
 8. **Git-Backed** — git is the state machine for recorded state; commit messages are the event stream (`mdllm worklog` prints an on-demand view; nothing is committed back).
-9. **Continuity of Work Is the Claim; Efficiency Is a Corollary** — the claim is continuity across sessions; which surfaces carry it is the open eval question (`the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08`; the manifesto's Accumulation and Corollary sections).
+9. **Continuity of Work Is the Claim; Efficiency Is a Corollary** — the claim is that a record kept this way lets an agent arrive at each session knowing where the work got to: what is open, what was decided and why, what depends on what, what is due. Which surfaces carry it is the open eval question (`the-eval-question-is-which-surfaces-carry-the-weight-2026-11-08`). The older claim, that a *smaller* model with structure matches a *larger* one without, is a secondary corollary, demoted on 2026-11-08 and no longer under test. (The manifesto's Accumulation and Corollary sections.)
 
 ## Thing Types In This Domain
 
