@@ -194,7 +194,7 @@ run caught it (`01a1ce8`).
   of 5: 16.0 s to 11.7 s, plus the harness gate 4.2 s to 2.9 s. 43 edits,
   most of them deliberate breakages, gave the same findings before and after.
   With other heavy work running the same edit cost 4.2 s, against 6.7 s. Left:
-  about a third of an edit is the hook's own shell finding an interpreter,
+  0.7 s of an edit is the hook's own shell finding an interpreter,
   and a checkout with no virtual environment pays for that search twice. The
   full suite in the unattended run is still owed.*
 - [ ] **3. The look-back as a job of the scheduled run.** Every 14 days, for
