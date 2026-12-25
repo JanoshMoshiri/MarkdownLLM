@@ -19,11 +19,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from .model import Corpus, Thing, parse_frontmatter, scan
+from .model import Corpus, Thing, load_schema, parse_frontmatter, scan
 from .repository_view import (
     RepositoryView, RepositoryViewError, RepositoryViewMode,
 )
-from .structural_refs import egress_private_fields
+from .egress import split as egress_split
 
 MCP_PROTOCOL_VERSION = "2025-11-25"  # echoed back to the client if it offers one
 MCP_SERVER_VERSION = "0.1"
@@ -58,35 +58,16 @@ def _mcp_summary(t: Thing) -> str:
     return ""
 
 
-# A crossing thing carries its descriptive frontmatter, never the producer's
-# internal relationship graph: those ids live in the producer's id-space and are
-# foreign / unresolvable to any consumer. Stripped on egress so the graph stays
-# reasoning-opaque across the boundary (the bright line). A cross-domain link, if
-# ever wanted, is a deliberate source-scoped exposure — never a raw leak of
-# foreign ids. (Surfaced by the first road test: the consumer tried to resolve a
-# producer-local `linked_things` id and found nothing.)
-# The rule is "every relational field", not this list's history: `informed_by`
-# (provenance pins) and `parties` (conflict members) carry producer-local ids
-# just as much as `linked_things` does — they leaked for two versions because
-# the list was built from the road test's symptom, not from the rule (review 6,
-# finding 2).
-# `exposed` is not structural, but it is equally the producer's: it marks
-# membership of the *producer's* served face. A consumer that lands the face
-# render verbatim would inherit `exposed: true` and silently re-export the
-# import onto its own face — exposure decided by copy, not by the consumer's
-# own exposure call. Surfaced live 2026-08-30: both mirrors of the first
-# mirror re-sync arrived carrying the producer's flag.
-_EGRESS_PRODUCER_MARKERS = frozenset({"exposed"})
+# What of a record crosses is decided field by field in egress.py: a field
+# crosses only when it is classified to, and the rest is withheld (counted).
+def _mcp_egress_meta(meta: dict, schema: dict | None = None) -> dict:
+    return egress_split(meta, schema)[0]
 
 
-def _mcp_egress_meta(meta: dict) -> dict:
-    private = egress_private_fields() | _EGRESS_PRODUCER_MARKERS
-    return {k: v for k, v in meta.items() if k not in private}
-
-
-def _mcp_render_thing(t: Thing) -> str:
+def _mcp_render_thing(t: Thing, schema: dict | None = None) -> str:
     import yaml
-    fm = yaml.safe_dump(_mcp_egress_meta(t.meta), sort_keys=False, allow_unicode=True)
+    fm = yaml.safe_dump(_mcp_egress_meta(t.meta, schema), sort_keys=False,
+                        allow_unicode=True)
     return f"---\n{fm}---\n\n{t.body.lstrip(chr(10))}"
 
 
@@ -175,6 +156,22 @@ def _mcp_source(root: Path, corpus: Corpus, t: Thing) -> tuple[Thing, dict]:
                "base_commit": head.commit_sha, "view": view.identifier}
 
 
+def _egress_schema(root: Path, corpus: Corpus, source: dict) -> dict | None:
+    """The schema that decides what crosses, read from the bytes' own view.
+
+    Committed bytes are decided by the committed schema: a draft edit to
+    `crossing_fields` must not publish a field under a commit stamp that does
+    not cover the decision. Uncommitted bytes go with the worktree's.
+    """
+    view = corpus.view or RepositoryView.worktree(root)
+    if source.get("state") != "committed" or view.mode is RepositoryViewMode.COMMIT:
+        return corpus.schema
+    try:
+        return load_schema(Path(corpus.root), _shared_head(Path(root).resolve(), corpus))
+    except Exception:  # an unreadable committed schema crosses nothing extra
+        return None
+
+
 def mcp_list_tools() -> list[dict]:
     tools = [
         {"name": "query_things",
@@ -228,10 +225,11 @@ def mcp_get_deliverable(root: Path, corpus: Corpus, domain_id: str, tid: str) ->
     if t is None:
         return None
     t, source = _mcp_source(root, corpus, t)
+    sent, withheld = egress_split(t.meta, _egress_schema(root, corpus, source))
     return {"reference_triple": {"source_domain": domain_id, "source_id": tid,
                                  "source_commit": source["source_commit"]},
             "source_state": source,
-            "frontmatter": _mcp_egress_meta(t.meta), "content": t.body}
+            "frontmatter": sent, "withheld": len(withheld), "content": t.body}
 
 
 def mcp_build_manifest(root: Path, corpus: Corpus, domain_id: str) -> dict:
@@ -290,7 +288,7 @@ def mcp_read_resource(root: Path, corpus: Corpus, domain_id: str, uri: str) -> d
         return {"uri": uri, "mimeType": "text/markdown",
                 "sourceState": source["state"],
                 "sourceCommit": source["source_commit"],
-                "text": _mcp_render_thing(t)}
+                "text": _mcp_render_thing(t, _egress_schema(root, corpus, source))}
     return None
 
 

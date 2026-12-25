@@ -12,7 +12,7 @@ from markdownllm.mcp_server import _mcp_egress_meta  # noqa: E402
 from markdownllm.model import CORE_FIELDS, Corpus, Thing  # noqa: E402
 from markdownllm.structural_refs import (  # noqa: E402
     COMMIT_PIN_FIELDS, REFERENCE_FIELDS, CommitPinScope, ReferenceShape,
-    commit_pin_field_names, egress_private_fields, iter_commit_pins,
+    commit_pin_field_names, iter_commit_pins,
     iter_structural_references, structural_field_names,
 )
 from markdownllm.touchpoints import _inbound_ids  # noqa: E402
@@ -49,7 +49,7 @@ def _corpus(spec) -> Corpus:
 def test_registry_owns_schema_and_egress_field_sets():
     fields = structural_field_names()
     assert fields <= CORE_FIELDS
-    assert fields == egress_private_fields()  # registry owns the structural set; producer markers ride beside it
+    # Every structural field is the producer's: none crosses (egress.py).
     meta = {field: "private" for field in fields} | {"id": "public"}
     assert _mcp_egress_meta(meta) == {"id": "public"}
 
@@ -74,8 +74,8 @@ def test_every_registered_field_feeds_extraction_validation_indexes_and_cues():
 
 def test_one_registry_entry_cannot_leak_through_mcp_even_when_malformed():
     meta = {spec.field: {"repository": "private"} for spec in REFERENCE_FIELDS}
-    meta["title"] = "crossable"
-    assert _mcp_egress_meta(meta) == {"title": "crossable"}
+    meta["status"] = "crossable"
+    assert _mcp_egress_meta(meta) == {"status": "crossable"}
 
 
 # ------------------------------------------------- commit-pin registry

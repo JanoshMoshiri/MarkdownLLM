@@ -748,7 +748,7 @@ def test_provenance_unreachable_commit_with_input_present_is_warning(tmp_path, c
     rc = mdllm.cmd_provenance(_ns(path=str(tmp_path)))
     out = capsys.readouterr().out
     assert rc == 0
-    assert "### Warnings" in out and "not reachable" in out and "re-pin" in out
+    assert "### Warnings" in out and "names no" in out and "re-pin" in out
     # the tool must not diagnose a cause it cannot verify
     assert "history rewritten" not in out and "history was rewritten" not in out
 
