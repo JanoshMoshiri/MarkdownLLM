@@ -104,3 +104,36 @@ list of exceptions.
 Every reader is the same kind of model. Samples are small. The arms share an
 inherited entry file, so experiment 1 compares arms with each other and says
 nothing about an agent with no instructions at all.
+
+## Results
+
+**4. A smaller entry file** (run 24 December, branch `night/smaller-entry-file`,
+base cb31e3cc; materials in `parallel-kickoff-2026-12-24-exp4/`). The root
+`AGENTS.md` went from 5,859 words to 3,511, a cut of 40%. Twelve questions,
+four fresh readers per version, marked blind against the key.
+
+| | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 | Q9 | Q10 | Q11 | Q12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Full file, right of 4 | 4 | 1 | 4 | 1 | 2 | 4 | 4 | 4 | 0 | 4 | 4 | 4 |
+| Cut file, right of 4 | 4 | 0 | 4 | 0 | 0 | 4 | 4 | 4 | 0 | 4 | 4 | 4 |
+
+Every other mark was *partly*; nothing was marked wrong. The full file had
+36 right answers of 48 and the cut 32: four answers in 48, exactly one in
+twelve, so the prediction holds on that count and only at its limit. By
+question it does not: the cut scored lower on three of twelve (Q2, Q4, Q5).
+All three are questions both versions mostly missed, and what decided each
+right answer (that the refused chained line staged nothing; the cue's
+`raised_at` pin; that musing is recorded nowhere) is stated in neither file.
+The readers who got them right found it by searching the repository.
+
+The judge found eight passages lost that the ledger had wrongly said lived
+elsewhere, chief among them the general rule "a pointer cannot drift; an enum
+copied into a second file always eventually does". All eight were put back
+(3,399 → 3,511 words). Four new readers then re-ran Q4, Q5 and Q7 on the
+revised file: Q7 right 4 of 4, Q4 and Q5 still partly 4 of 4. The put-backs
+did not recover Q4 or Q5.
+
+Checks that required passages to stay: the spec catalog (every spec needs a
+bullet; annotations must match frontmatter), the Tier-2 routing table and its
+marker line, the generated types block, the `### On Startup` heading (an
+insight's `promoted_to` anchor) and the catalog bullets two tests name.
