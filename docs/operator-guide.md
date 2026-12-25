@@ -241,9 +241,9 @@ other's output, the connection runs through three pieces — all
 operator-wired, none automatic:
 
 - **The exposed face.** A producer opts individual things into its face with
-  `exposed: true`; `mdllm mcp-serve` serves exactly that set (content and
-  descriptive frontmatter — the internal relationship graph is stripped on
-  egress). Nothing crosses by default; publication is an authoring decision.
+  `exposed: true`; `mdllm mcp-serve` serves exactly that set (the body, and
+  only the fields classified to cross; the rest is withheld).
+  Nothing crosses by default; publication is an authoring decision.
 - **The address book and its local authority.** A consumer's `.mcp.json`
   `mcpServers` map proposes which producers it may read and how to spawn them;
   repository content alone is inert. Review and hash-confirm an entry with

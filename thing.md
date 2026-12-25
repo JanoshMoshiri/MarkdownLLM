@@ -247,7 +247,7 @@ These aren't required, but they unlock richer reasoning from the agent:
 **exposed** (boolean)
 - Opt-in marker joining this thing to the domain's exposed face, served by `mdllm mcp-serve`
 - Default false — nothing crosses the domain boundary unless its author opts it in (the semi-permeable membrane)
-- Exposure is publication: an exposed thing's content and descriptive frontmatter cross to any consumer the operator wires; fields the structural-reference registry marks private never do — those ids live in this domain's id-space and are stripped on egress. This single registry, rather than a prose-maintained list, is the operative authority for the relational set; the floor additionally strips the `exposed` flag itself, because it marks membership of the *producer's* face — a consumer landing the render verbatim must make its own exposure call, never inherit one by copy (surfaced live by the first mirror re-sync, 2026-08-30).
+- Exposure is publication: an exposed thing's body crosses to any consumer the operator wires, with only the frontmatter fields classified to cross: the tool's own in the tool, a workspace's own where `_schema.yaml` lists them in `crossing_fields`. The rest is the producer's and is withheld, never sent by omission; the deliverable counts what it withheld. Of the tool's fields only flat descriptions cross.
 
 **promoted_to** (list of strings — insight only)
 - Where a promoted insight's claim now lives (`session-memory.md` → Where A Promotion Lands). Set in the same change that moves the insight to `status: promoted`; the insight is kept, never deleted.

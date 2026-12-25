@@ -561,7 +561,7 @@ def imports_freshness(consumer_root: Path) -> list[dict]:
                 if not _pins_match(current, pin):
                     row["state"] = "stale"
                     # Two stale species (v3.27.0): a source-side commit that
-                    # touched only what egress strips (triggers, relational
+                    # touched only what egress withholds (triggers, relational
                     # graph) moves the pin with NO crossable change — the full
                     # re-quarantine ritual, which spends a human's attributed
                     # flip, is owed only when the content actually moved.

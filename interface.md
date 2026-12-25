@@ -287,9 +287,9 @@ prose. What makes it different is that the consumer is itself a reasoning
 agent operating a separate id space, so the hand-off is **deliberate, never
 implicit**:
 
-- **Exposure is opt-in per thing** (`exposed: true`), and the relational
-  graph is stripped on egress — edges do not travel raw across id spaces
-  (`thing.md`).
+- **Exposure is opt-in per thing** (`exposed: true`), and only the fields
+  classified to cross leave with the body — edges do not travel raw across
+  id spaces (`thing.md`).
 - **The porch** (`mdllm mcp-serve <domain>`) serves the face over MCP —
   stdio (the consumer spawns the server) or Streamable HTTP (`--http`,
   loopback-bound until an authorization leg exists); a consumer wires either

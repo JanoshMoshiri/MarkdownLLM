@@ -29,7 +29,6 @@ class ReferenceField:
     validate_local_target: bool = True
     reverse_index: bool = True
     index_signal: str = "relationships"
-    egress_private: bool = True
     cue_relevant: bool = True
 
 
@@ -155,10 +154,6 @@ COMMIT_PIN_BY_FIELD = {spec.field: spec for spec in COMMIT_PIN_FIELDS}
 
 def structural_field_names() -> set[str]:
     return set(REFERENCE_BY_FIELD)
-
-
-def egress_private_fields() -> set[str]:
-    return {s.field for s in REFERENCE_FIELDS if s.egress_private}
 
 
 def commit_pin_field_names() -> set[str]:

@@ -100,7 +100,17 @@ The tool enforces, deterministically:
   unresolved remainder is one could-not-look Warning naming the remedy
   (`git fetch --unshallow`), never a per-pin Error; `definition_commit` and the
   born-verified check follow the same rule, and one `clone-depth` Warning names the
-  checks whose failure is silence. With full history the Error stands unchanged. Severity is deliberately stricter than `mdllm provenance`'s
+  checks whose failure is silence. With full history the Error stands unchanged.
+  **Resolving is not enough: the commit must be in history.** A rebase, an amend or a
+  deleted branch leaves the old commit on the disk that made it, where it resolves, while
+  no other clone has it (decf609c, d9a3655a). So a resolved pin is also checked against
+  the commits reachable from `HEAD` (and `MERGE_HEAD` while a merge is concluded; from the
+  view's own commit when a commit is validated), as published: replace refs are not
+  followed. One that no branch or tag holds is an Error, and so is one only a
+  remote-tracking branch still holds when history carries the same patch (a pushed branch
+  rebased since); either names the copy in history when `git patch-id` finds exactly one.
+  One held by another branch, a tag or a remote-tracking branch is otherwise a Warning;
+  while a rebase, cherry-pick or revert is in progress the check says it cannot decide. Severity is deliberately stricter than `mdllm provenance`'s
   graded report: provenance asks whether an already-committed chain is still traceable,
   this asks whether the candidate's pin is a commit at all — where the overwhelmingly
   likely cause is a transcription error the author can fix in the same edit.

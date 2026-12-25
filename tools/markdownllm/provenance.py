@@ -89,7 +89,8 @@ def cmd_provenance(args) -> int:
             pid, sha = str(pin["id"]), str(pin["commit"])
             src = by_id.get(pid)
             if not commit_exists(sha):
-                # The pinned commit is not reachable in this repository. The tool
+                # The pinned commit is not in this repository's object store
+                # (whether it is in history is the floor's structural-pin check). The tool
                 # cannot know *why* — the history it referenced may have been
                 # rewritten (rebase/squash/filter re-hashes every commit), or the
                 # pin may never have been a valid commit here — so it reports only
@@ -105,12 +106,12 @@ def cmd_provenance(args) -> int:
                              f"is archived, held at "
                              f"{corpus.archived[pid].archived_from[:12]}")
                     findings.append(Finding(SEV_WARNING, name,
-                                    f"pinned commit `{sha}` for `{pid}` is not "
-                                    f"reachable in this repository; the cited input "
+                                    f"pinned commit `{sha}` for `{pid}` names no "
+                                    f"commit in this repository; the cited input "
                                     f"{where} — re-pin to a current commit"))
                 else:
                     findings.append(Finding(SEV_ERROR, name,
-                                    f"pinned commit `{sha}` is not reachable and "
+                                    f"pinned commit `{sha}` names no commit here and "
                                     f"input `{pid}` is not in the corpus — "
                                     f"provenance chain is broken"))
                 continue

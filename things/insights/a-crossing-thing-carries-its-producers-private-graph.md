@@ -2,7 +2,7 @@
 id: a-crossing-thing-carries-its-producers-private-graph
 type: insight
 status: promoted
-version: 1.2
+version: 1.3
 created: 2026-06-26
 promoted_to: mcp-domain-server-design
 session: 2026-06-26
@@ -51,8 +51,17 @@ copy, which is exactly the decision `write.thing.md` asks each author to make
 deliberately.
 
 Found live when the estate's first mirror re-sync landed both mirrors carrying
-the flag. Now stripped beside the structural set
-(`_EGRESS_PRODUCER_MARKERS`), with `thing.md` v2.22 stating the rule.
+the flag.
+
+### The climb (v1.3, 2026-12-24)
+
+A list of what to strip leaked whatever it did not list: at cb31e3cc three
+exposed records of this repository still sent `promoted_to`, `disposition`,
+`disposition_reason` and `settles_when`. The rule now lives in the design:
+`egress.py` puts every tool field on one side, a test fails while one is
+missing, a workspace names its own crossing fields in `crossing_fields`, and
+anything unclassified is withheld. Only flat descriptions of the tool's
+own cross, since a nested value can carry an id at any depth.
 
 Two lessons ride with it, both sharper than the fix:
 

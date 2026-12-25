@@ -18,8 +18,11 @@ the field set, this module decides nothing but resolvability.
 Three properties make this checkable rather than judgement in mechanical
 clothing:
 
-* **Same builder.** The authority is git's own object database, so the check
-  cannot disagree with truth and no suppression list is possible.
+* **Same builder.** The authority is git's own object database and history,
+  so the check cannot disagree with truth and no suppression list is possible.
+  An object on this disk is not enough: a rebase leaves the old commit there,
+  where it resolves for this clone only, so a resolved pin must also be
+  reachable from the history this validation stands on (``_history_findings``).
 * **One batched consultation.** Every pin in a corpus is resolved by a single
   `git cat-file --batch-check` process, not one subprocess per pin.
 * **Honest degradation.** Where git cannot be consulted the check says it
@@ -56,12 +59,14 @@ one-process constraint the design is explicit about.
 
 from __future__ import annotations
 
+import os
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .clone_depth import UNSHALLOW_REMEDY, clone_depth
 from .model import Corpus, Finding, SEV_ERROR, SEV_WARNING
+from .repository_view import RepositoryViewMode
 from .structural_refs import CommitPinScope, iter_commit_pins
 
 #: Label for the corpus-level finding that reports a degraded consultation.
@@ -83,9 +88,20 @@ class PinConsultation:
 
     status: dict[str, str]
     obstacle: str | None = None
+    #: The full object id each resolved pin peeled to, so a later question
+    #: (is it in history?) is asked of the commit, not of the spelling.
+    oids: dict[str, str] = field(default_factory=dict)
+    #: The repository git was asked in, so later questions need not find it again.
+    repo: Path | None = None
 
     def of(self, pin: str) -> str:
         return self.status.get(pin, UNANSWERED)
+
+
+#: Replace refs and grafts are local: they are not fetched by default, so a
+#: history they rewrite is one no other clone sees. Every question here is
+#: asked of the history as it is published.
+_GIT_ENV = {**os.environ, "GIT_NO_REPLACE_OBJECTS": "1"}
 
 
 def _git(root: Path, args: list[str], stdin: str | None = None):
@@ -98,7 +114,8 @@ def _git(root: Path, args: list[str], stdin: str | None = None):
     try:
         return subprocess.run(["git", *args], cwd=root, input=stdin,
                               capture_output=True, text=True,
-                              encoding="utf-8", errors="replace")
+                              encoding="utf-8", errors="replace",
+                              env=_GIT_ENV)
     except OSError:
         return None
 
@@ -135,6 +152,7 @@ def consult_git(root: Path, pins: list[str]) -> PinConsultation:
     ``UNANSWERED`` rather than being read as either outcome.
     """
     status: dict[str, str] = {}
+    oids: dict[str, str] = {}
     askable: list[str] = []
     for pin in pins:
         if _sendable(pin):
@@ -166,9 +184,184 @@ def consult_git(root: Path, pins: list[str]) -> PinConsultation:
         # Success is `<oid> commit <size>`; every failure form (`missing`,
         # `ambiguous`, `dangling`, ...) echoes the request and names the
         # obstacle instead. Only an actual commit counts as resolved.
-        status[pin] = (RESOLVED if len(fields) == 3 and fields[1] == "commit"
-                       else UNRESOLVED)
-    return PinConsultation(status)
+        if len(fields) == 3 and fields[1] == "commit":
+            status[pin] = RESOLVED
+            oids[pin] = fields[0].lower()
+        else:
+            status[pin] = UNRESOLVED
+    return PinConsultation(status, oids=oids, repo=repo)
+
+
+#: Files in a git dir that mean history is being rewritten or replayed right
+#: now. While one is present a pin to a commit outside the current history may
+#: be one the operation has not reached yet, so the check says it cannot decide.
+_REWRITE_MARKERS = ("rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD",
+                    "REVERT_HEAD", "sequencer")
+
+
+@dataclass(frozen=True)
+class HistoryReading:
+    """The commits reachable from the tips this validation stands on.
+
+    ``commits`` is None when the history could not be listed; ``undecided``
+    then names why. ``rewriting`` names an operation in progress, during
+    which a pin outside the listed history is not judged.
+    """
+
+    commits: frozenset[str] | None
+    undecided: str | None = None
+    rewriting: str | None = None
+    tip: str = "HEAD"
+
+
+def read_history(repo: Path, tip: str | None) -> HistoryReading:
+    """Every commit reachable from ``tip`` (HEAD by default), with MERGE_HEAD.
+
+    A merge being concluded holds the other side's commits as MERGE_HEAD
+    before the merge commit exists, so a pin brought in by the merge is in the
+    history the commit will have. Two spawns: the git dir, and one rev-list.
+    """
+    out = _git(repo, ["rev-parse", "--absolute-git-dir"])
+    if out is None or out.returncode != 0 or not (out.stdout or "").strip():
+        return HistoryReading(None, "the git directory could not be read")
+    git_dir = Path(out.stdout.strip())
+    rewriting = None
+    tips = [tip or "HEAD"]
+    if tip is None:
+        busy = [m for m in _REWRITE_MARKERS if (git_dir / m).exists()]
+        if busy:
+            rewriting = (f"history is being rewritten or replayed ({busy[0]} "
+                         f"present), so a commit outside it may be one the "
+                         f"operation has not reached yet")
+        merge_head = git_dir / "MERGE_HEAD"
+        if merge_head.is_file():
+            tips += [line.strip() for line in
+                     merge_head.read_text(encoding="utf-8").splitlines()
+                     if line.strip()]
+    listed = _git(repo, ["rev-list", *tips, "--"])
+    if listed is None or listed.returncode != 0:
+        return HistoryReading(None, "the history could not be listed (no "
+                                    "commit yet, or git failed)")
+    return HistoryReading(frozenset(
+        line.strip().lower() for line in (listed.stdout or "").splitlines()
+        if line.strip()), rewriting=rewriting, tip=tips[0])
+
+
+def _holders(repo: Path, oid: str) -> list[str]:
+    """The branches, remote-tracking branches and tags whose history holds ``oid``."""
+    out = _git(repo, ["for-each-ref", "--contains", oid, "--format=%(refname)",
+                      "refs/heads", "refs/remotes", "refs/tags"])
+    if out is None or out.returncode != 0:
+        return []
+    return [r.strip() for r in (out.stdout or "").splitlines() if r.strip()]
+
+
+#: How far back from the tip a rewritten copy of a commit is looked for.
+_EQUIVALENT_SEARCH = 2000
+
+
+def _same_change_in_history(repo: Path, oid: str,
+                            reading: HistoryReading) -> str | None:
+    """The one commit in history carrying the same patch as ``oid``, if any.
+
+    A rebase or a reworded amend keeps the patch, so ``git patch-id`` names
+    its copy; two commits that merely share a subject are not the same
+    change. Looked for only between the fork point and the tip. Four spawns,
+    and only for a pin already outside history.
+    """
+    base = _git(repo, ["merge-base", oid, reading.tip])
+    if base is None or base.returncode != 0 or not (base.stdout or "").strip():
+        return None
+    fmt = "--format=commit %H"
+    old = _git(repo, ["log", "-1", "-p", "--no-color", fmt, oid, "--"])
+    new = _git(repo, ["log", "-p", "--no-color", "--no-merges",
+                      f"--max-count={_EQUIVALENT_SEARCH}", fmt,
+                      f"{base.stdout.strip()}..{reading.tip}", "--"])
+    if old is None or new is None or old.returncode or new.returncode:
+        return None
+    ids = _git(repo, ["patch-id", "--stable"],
+               stdin=(old.stdout or "") + (new.stdout or ""))
+    if ids is None or ids.returncode != 0:
+        return None
+    by_commit: dict[str, str] = {}
+    for line in (ids.stdout or "").splitlines():
+        parts = line.split()
+        if len(parts) == 2:
+            by_commit[parts[1].lower()] = parts[0]
+    wanted = by_commit.get(oid)
+    if wanted is None:
+        return None
+    hits = [c for c, pid in by_commit.items()
+            if pid == wanted and c != oid and reading.commits
+            and c in reading.commits]
+    return hits[0] if len(hits) == 1 else None
+
+
+def _history_findings(repo: Path, tip: str | None,
+                      resolved: list[tuple[str, str, str, str]]) -> list[Finding]:
+    """Pins that name a real commit this repository's history does not hold.
+
+    The object can stay in this clone's store after a rebase, an amend or a
+    deleted branch, long after every ref has moved past it, so existence
+    alone passes a pin no other clone can resolve (decf609c, d9a3655a).
+    ``resolved`` holds (thing, field label, pin, full oid).
+    """
+    if not resolved:
+        return []
+    reading = read_history(repo, tip)
+    if reading.commits is None:
+        return [Finding(
+            SEV_WARNING, PIN_SUBJECT,
+            f"{len(set(p for _, _, p, _ in resolved))} structural commit pin(s) "
+            f"were not checked against this repository's history: "
+            f"{reading.undecided} — this run cannot tell whether other clones "
+            f"can resolve them")]
+    outside = [r for r in resolved if r[3] not in reading.commits]
+    if not outside:
+        return []
+    if reading.rewriting:
+        return [Finding(
+            SEV_WARNING, PIN_SUBJECT,
+            f"{len(set(p for _, _, p, _ in outside))} structural commit pin(s) "
+            f"name commits outside this branch's history, and "
+            f"{reading.rewriting} — re-validate when it is done")]
+    findings: list[Finding] = []
+    judged: dict[str, tuple[list[str], str | None]] = {}
+    for name, label, pin, oid in outside:
+        if oid not in judged:
+            holders = _holders(repo, oid)
+            local = [h for h in holders
+                     if h.startswith(("refs/heads/", "refs/tags/"))]
+            same = (None if local
+                    else _same_change_in_history(repo, oid, reading))
+            judged[oid] = (holders, same)
+        holders, same = judged[oid]
+        if not holders:
+            way_out = (f"the same change is in history as `{same}` — re-pin "
+                       f"to it" if same else
+                       "find the commit as it is in history and re-pin from "
+                       "`git rev-parse`")
+            findings.append(Finding(
+                SEV_ERROR, name,
+                f"`{label}` pin `{pin}` names a commit that no branch or tag "
+                f"holds: it is in this clone's object store, and a clone of "
+                f"the branches and tags will not have it — {way_out}"))
+        elif same:
+            findings.append(Finding(
+                SEV_ERROR, name,
+                f"`{label}` pin `{pin}` names a copy this branch has rewritten: "
+                f"the same change is in history as `{same}`, and only "
+                f"{', '.join(f'`{h}`' for h in holders[:3])} still holds the "
+                f"old one, which the next forced push removes — re-pin to "
+                f"`{same}`"))
+        else:
+            findings.append(Finding(
+                SEV_WARNING, name,
+                f"`{label}` pin `{pin}` is not in this branch's history; it is "
+                f"held by {', '.join(f'`{h}`' for h in holders[:3])} — other "
+                f"clones resolve it only while that ref is published there, "
+                f"and not if it is rewritten"))
+    return findings
 
 
 def structural_pin_findings(root: Path, corpus: Corpus) -> list[Finding]:
@@ -179,22 +372,26 @@ def structural_pin_findings(root: Path, corpus: Corpus) -> list[Finding]:
     misread — the check made no claim because there was nothing to claim about.
     """
     declared: list[tuple[str, str, str]] = []  # (thing, field label, pin)
+    # Pins another check already resolves (`definition_commit`): asked only
+    # whether they are in history, so one wrong pin is not reported twice.
+    history_only: list[tuple[str, str, str]] = []
     for thing in corpus.things:
         name = thing.id or thing.path.name
         for pin in iter_commit_pins(thing.meta):
-            if pin.scope is not CommitPinScope.LOCAL or pin.resolved_elsewhere:
+            if pin.scope is not CommitPinScope.LOCAL:
                 continue
-            declared.append((name, pin.field, pin.pin))
+            (history_only if pin.resolved_elsewhere else declared).append(
+                (name, pin.field, pin.pin))
     # The archive register's pins (archive-into-git): each row's
     # `archived_from` is a local commit pin like any other, read from
     # `git rev-parse` when the archive was applied, and resolved here.
     for row in sorted(corpus.archived.values(), key=lambda r: r.id):
         declared.append((row.id, "archive register `archived_from`",
                          row.archived_from))
-    if not declared:
+    if not declared and not history_only:
         return []
 
-    unique = list(dict.fromkeys(pin for _, _, pin in declared))
+    unique = list(dict.fromkeys(pin for _, _, pin in declared + history_only))
     # A corpus may be a nested slice of its repository (the example corpora are
     # the live case), so start the repository walk where the view was bound —
     # the same discovery `WorkflowDefinitionResolver` performs for the same
@@ -210,6 +407,10 @@ def structural_pin_findings(root: Path, corpus: Corpus) -> list[Finding]:
 
     findings: list[Finding] = []
     unanswered: set[str] = set()
+    resolved: list[tuple[str, str, str, str]] = [
+        (name, label, pin, consultation.oids[pin])
+        for name, label, pin in declared + history_only
+        if consultation.of(pin) == RESOLVED and pin in consultation.oids]
     for name, field, pin in declared:
         state = consultation.of(pin)
         if state == UNRESOLVED and depth.truncated and _sendable(pin):
@@ -238,6 +439,16 @@ def structural_pin_findings(root: Path, corpus: Corpus) -> list[Finding]:
             f"({depth.horizon()}) — they may be valid pins below the boundary "
             f"or transcription errors; this run cannot tell. Run "
             f"{UNSHALLOW_REMEDY} and re-validate"))
+    # Resolving is not enough: the object may be on this disk only. In a
+    # shallow clone the history walk stops at the boundary and cannot say;
+    # the one `clone-depth` Warning already names commit pins among the checks
+    # that clone cannot run.
+    repo = consultation.repo
+    if not depth.truncated and repo is not None and consultation.obstacle is None:
+        view = corpus.view
+        tip = (view.commit_sha if view is not None
+               and view.mode is RepositoryViewMode.COMMIT else None)
+        findings.extend(_history_findings(repo, tip, resolved))
     return findings
 
 

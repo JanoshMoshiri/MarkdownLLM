@@ -951,7 +951,7 @@ def _cmd_scaffold_impl(args, progress: _ScaffoldProgress) -> int:
         pr_dir.mkdir(exist_ok=True)
         for src in sorted((templates / "prompts").glob("*.md")):
             text = instantiate(src.read_text(encoding="utf-8"))
-            # The relational graph is stripped on egress (thing.md, `exposed`):
+            # The relational graph never crosses a boundary (thing.md, `exposed`):
             # a prompt's linked_things point into the FRAMEWORK's id space and
             # would dangle in the domain's separate corpus — same rule the
             # membrane applies to every thing that crosses a boundary.
