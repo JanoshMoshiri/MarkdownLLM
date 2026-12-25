@@ -4,8 +4,8 @@ type: index
 status: live
 index_of: triggers
 created: 2026-12-25
-generated: 2026-12-25T00:39:06
-generated_from: HEAD@5011ca2c
+generated: 2026-12-25T00:45:01
+generated_from: HEAD@05443e0f
 coverage: 3
 framework_version: 3.62.0
 ---

@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: provenance
 created: 2026-12-25
-generated: 2026-12-25T00:39:06
-generated_from: HEAD@5011ca2c
-coverage: 170
+generated: 2026-12-25T00:45:01
+generated_from: HEAD@05443e0f
+coverage: 171
 framework_version: 3.62.0
 ---
 
@@ -497,6 +497,9 @@ framework_version: 3.62.0
 
 ## review-catch-runs-each-harness-on-one-road-2026-11-16
 - continuity-across-surfaces-is-the-purpose-2026-11-23 (pinned @6d4e504ee2727305d65fae9b303c63698f14311c)
+
+## review-cold-a-2026-12-24-cloud
+- review-cold-a-comparison-2026-12-25 (derived-from)
 
 ## review-critical-comparison-2026-10-17-claude
 - glossary (derived-from)

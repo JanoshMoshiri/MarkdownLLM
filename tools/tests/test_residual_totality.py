@@ -283,7 +283,7 @@ def test_candidates_use_nul_framed_name_status_in_real_git_repo(
 
 
 def test_dependency_guidance_is_exactly_pinned():
-    source = (Path(__file__).resolve().parents[1] / "markdownllm" / "model.py")
+    source = (Path(__file__).resolve().parents[1] / "markdownllm" / "yaml_loader.py")
     text = source.read_text(encoding="utf-8")
     assert "python -m pip install PyYAML==6.0.3" in text
     assert "(pip install pyyaml)" not in text.lower()

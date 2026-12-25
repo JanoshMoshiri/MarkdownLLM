@@ -4,9 +4,9 @@ type: index
 status: live
 index_of: schema
 created: 2026-12-25
-generated: 2026-12-25T00:39:06
-generated_from: HEAD@5011ca2c
-coverage: 483
+generated: 2026-12-25T00:45:01
+generated_from: HEAD@05443e0f
+coverage: 485
 framework_version: 3.62.0
 ---
 
@@ -14,31 +14,31 @@ framework_version: 3.62.0
 
 | field | things using it |
 |---|---|
-| id | 483 |
-| type | 483 |
-| status | 483 |
-| created | 483 |
-| linked_things | 440 |
-| version | 419 |
-| tags | 389 |
-| origin | 272 |
-| session | 240 |
+| id | 485 |
+| type | 485 |
+| status | 485 |
+| created | 485 |
+| linked_things | 441 |
+| version | 421 |
+| tags | 391 |
+| origin | 273 |
+| session | 241 |
 | confidence | 230 |
 | source | 157 |
 | informed_by | 79 |
-| exposed | 76 |
+| exposed | 77 |
 | disposition | 73 |
 | disposition_reason | 73 |
 | decided_by | 66 |
 | priority | 62 |
 | settles_when | 43 |
 | promoted_to | 37 |
-| subject | 34 |
-| raised_at | 34 |
-| raised_by | 34 |
-| verdict | 34 |
-| verdict_reason | 34 |
-| authorship | 30 |
+| subject | 35 |
+| raised_at | 35 |
+| raised_by | 35 |
+| verdict | 35 |
+| verdict_reason | 35 |
+| authorship | 31 |
 | completed | 6 |
 | period_start | 6 |
 | period_end | 6 |
