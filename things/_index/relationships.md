@@ -3,10 +3,10 @@ id: framework-relationships-index
 type: index
 status: live
 index_of: relationships
-created: 2026-12-24
-generated: 2026-12-24T22:29:10
-generated_from: HEAD@c1cc9daf
-coverage: 475
+created: 2026-12-25
+generated: 2026-12-25T00:34:35
+generated_from: HEAD@cb31e3cc
+coverage: 476
 framework_version: 3.62.0
 ---
 
@@ -664,6 +664,7 @@ framework_version: 3.62.0
 - cue-the-substrate-is-how-a-field-grows-its-own-compiler-2026-12-22 --subject--> the-substrate-is-how-a-field-grows-its-own-compiler
 - cue-toolbox-2026-12-22 --subject--> toolbox
 - cue-toolbox-2026-12-24 --subject--> toolbox
+- cue-toolbox-2026-12-25 --subject--> toolbox
 - cumulative-drift-is-invisible-to-per-change-walks --informs--> change-reconciliation-specification
 - cumulative-drift-is-invisible-to-per-change-walks --complements--> a-generated-surface-collapses-its-walk
 - cumulative-drift-is-invisible-to-per-change-walks --supports--> tracking-artifacts-can-drift-from-reality

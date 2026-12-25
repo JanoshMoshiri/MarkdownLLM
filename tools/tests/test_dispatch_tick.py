@@ -31,6 +31,9 @@ with open(root / "calls.jsonl", "a", encoding="utf-8") as fh:
     fh.write(json.dumps(args) + "\\n")
 plan = json.loads((root / "plan.json").read_text(encoding="utf-8"))
 if args[0] == "dispatch-payload":
+    refused = plan.get("payload", {})
+    if refused.get("code"):
+        print(refused.get("err", "refused"), file=sys.stderr); sys.exit(refused["code"])
     print("the launch text"); sys.exit(0)
 key = next((k for k in ("preflight", "lookback", "capture") if "--" + k in args), args[0])
 step = plan.get(key, {})
@@ -94,9 +97,10 @@ def test_the_tick_calls_every_job_with_its_scope_and_returns_the_harness_code(tm
     kinds = [(c[0], next((k for k in ("--preflight", "--lookback", "--capture") if k in c), ""))
              for c in calls]
     # capture is last, so it can read the look-back's verdicts
-    assert kinds == [("dispatch-payload", ""), ("dispatch-jobs", "--preflight"),
+    # the preflight first, so a launch refused at composition is still told
+    assert kinds == [("dispatch-jobs", "--preflight"), ("dispatch-payload", ""),
                      ("dispatch-jobs", "--lookback"), ("proposals", "--capture")]
-    for c in calls[1:]:
+    for c in calls:
         assert c[c.index("--scope") + 1] == "domain/ws"
     for c in calls[2:]:
         assert c[c.index("--model") + 1] == "opus"
@@ -110,3 +114,19 @@ def test_a_wrapper_that_cannot_run_at_all_does_not_stop_the_launch(tmp_path, she
     r, log, _, launched = _tick(tmp_path, shell, {}, break_jobs=True)
     assert launched and r.returncode == 0, log + r.stderr
     assert "no interpreter here" in log and "tick ended: claude exited 0" in log
+
+
+@pytest.mark.parametrize("shell", SHELLS)
+def test_a_launch_refused_at_composition_is_told_and_nothing_launches(tmp_path, shell):
+    """Every repository in scope left out for want of a launch setting: the
+    payload is refused. The preflight has already said so through the return
+    path, and nothing is launched — above all, not the estate-wide walk."""
+    r, log, calls, launched = _tick(
+        tmp_path, shell, {"payload": {"code": 2, "err": "every repository in scope is left out"}},
+        "-Scope", "domain/ws")
+    assert not launched and r.returncode != 0, log + r.stderr
+    assert [c[0] for c in calls] == ["dispatch-jobs", "dispatch-payload"]
+    assert "--preflight" in calls[0] and calls[0][calls[0].index("--scope") + 1] == "domain/ws"
+    assert "preflight ended: exit 0" in log
+    assert "dispatch-payload refused this launch (exit 2): nothing launched" in log
+    assert not (tmp_path / "estate" / ".git" / "mdllm-dispatch" / "tick.pid").exists()

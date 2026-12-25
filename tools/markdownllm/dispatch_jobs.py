@@ -15,7 +15,12 @@ writes a ``skipped-repo`` result naming the repository and why. Tomorrow's
 result replaces today's for the same repository, and the result is withdrawn
 (moved to ``results/seen/``) once the repository is clean again, so the
 operator sees the state as it is, not a pile. A repository git cannot read is
-named the same way: unreadable is not clean.
+named the same way: unreadable is not clean. So is a workspace that declares
+an input (`inputs:` in its AGENTS.md) this machine's launch settings do not
+supply: dispatch-payload leaves it out of the run, and the preflight says
+which input and where it goes — in a scoped run and in the estate-wide walk,
+where it reads every workspace that declares one. Its result stays until the
+input is supplied, whatever git says.
 
 **The look-back** (``--lookback``, after the launch; the-learning-loop step
 3). For the framework root and every repository in scope, every 14 days:
@@ -71,13 +76,17 @@ from pathlib import Path
 
 from . import clock, lookback
 from .dispatch_inbox import ack, dispatch_dir, read_results, write_result
-from .dispatch_payload import DispatchPayloadRefused, resolve_scope
+from .dispatch_payload import (DispatchPayloadRefused, declared_workspace_inputs,
+                               resolve_scope, settings_path, workspace_input_values)
 from .model import load_schema
 from .repository_transaction import RepositoryTransaction, RepositoryTransactionError
 from .sync import discover_repos
 
 LOOKBACK_JOB = "look-back"
 SKIP_JOB = "skipped-repo"
+# What every skip reason about a workspace's declared inputs says: an input
+# unsupplied, or a declaration that cannot be read.
+INPUT_MARKS = ("which this machine does not supply", "`inputs:`")
 STATE_DIR = "lookback"
 DEFAULT_HARNESS = "claude"
 HARNESSES = ("claude", "codex")
@@ -189,9 +198,13 @@ def _why(exc: BaseException) -> str:
 
 # --- skip results --------------------------------------------------------------
 
-def _waiting_for(estate_root: Path, job: str, repo_rel: str):
+def _waiting_for_all(estate_root: Path, job: str):
     waiting, _, _ = read_results(dispatch_dir(estate_root), clock.today())
-    return [r for r in waiting if r.job == job and (r.repo or ".") == repo_rel]
+    return [r for r in waiting if r.job == job]
+
+
+def _waiting_for(estate_root: Path, job: str, repo_rel: str):
+    return [r for r in _waiting_for_all(estate_root, job) if (r.repo or ".") == repo_rel]
 
 
 def note_skip(estate_root: Path, repo_rel: str, reasons: list[str], what: str,
@@ -199,6 +212,8 @@ def note_skip(estate_root: Path, repo_rel: str, reasons: list[str], what: str,
     """Write today's skip result for one repository, replacing an earlier
     waiting one for the same repository (moved to results/seen/)."""
     earlier = _waiting_for(estate_root, SKIP_JOB, repo_rel)
+    unmet = _unmet_inputs(estate_root, repo_rel)
+    reasons = unmet + [r for r in reasons if r not in unmet]
     when = _now(now)
     since = min((r.ran_at for r in earlier), default=None)
     # One result per repository per day: a second skip the same day (the
@@ -214,20 +229,42 @@ def note_skip(estate_root: Path, repo_rel: str, reasons: list[str], what: str,
     summary = [first] + [f"Why: {r}" for r in reasons[:2]]
     if since is not None and since.date() < when.date():
         summary.append(f"Skipped on every run since {since.strftime('%Y-%m-%d')}.")
-    summary.append("Commit or clear what is waiting there; the next run works it."
-                   if not any(r.startswith("git could not") for r in reasons) else
-                   "Look at the repository: unreadable is treated as not clean.")
+    if any("AGENTS.md" in r for r in unmet):
+        agents = "AGENTS.md" if repo_rel == "." else f"{repo_rel}/AGENTS.md"
+        summary.append(f"Fix the `inputs:` declaration in `{agents}`; the next run works it.")
+    elif unmet:
+        summary.append(f"Supply it in {settings_path(estate_root)}, under "
+                       f"`{repo_rel}:`; the next run works it.")
+    else:
+        summary.append("Commit or clear what is waiting there; the next run works it."
+                       if not any(r.startswith("git could not") for r in reasons) else
+                       "Look at the repository: unreadable is treated as not clean.")
     body = ("A repository with uncommitted changes or diverged from its upstream "
             "is skipped, because another session may be live in it "
-            "(dispatch-loop.md, step 2). This result is replaced by the next "
-            "run's and withdrawn once the repository is clean.\n\n"
+            "(dispatch-loop.md, step 2); a workspace whose declared input this "
+            "machine does not supply is left out of the run. This result is "
+            "replaced by the next run's and withdrawn once the repository is "
+            "clean and its inputs supplied.\n\n"
             + "\n".join(f"What: {w}" for w in whats) + "\n\n"
             + "\n".join(f"- {r}" for r in reasons))
     return write_result(estate_root, SKIP_JOB, "partial", summary[:5], body=body,
                         now=when, repo=repo_rel)
 
 
+def _unmet_inputs(estate_root: Path, repo_rel: str) -> list[str]:
+    """Why a workspace's declared inputs cannot be supplied: [] when it
+    declares none, or all are supplied. Never a value."""
+    try:
+        return workspace_input_values(estate_root, Path(estate_root) / repo_rel)[1]
+    except Exception as exc:  # one repository's trouble is not the others'
+        return [f"its declared inputs could not be read ({_why(exc)})"]
+
+
 def withdraw_skips(estate_root: Path, repo_rel: str) -> int:
+    """Withdraw a repository's skip results — not while an input it declares
+    is unsupplied: a clean tree is not a supplied input."""
+    if _unmet_inputs(estate_root, repo_rel):
+        return 0
     earlier = _waiting_for(estate_root, SKIP_JOB, repo_rel)
     for r in earlier:
         ack(estate_root, r.name)
@@ -247,12 +284,22 @@ def preflight(estate_root: Path, scope: list[str] | None, now: dt.datetime | Non
         note_skip(estate_root, raw, [f"the scope entry could not be used: {why}"],
                   "its dispatch work did not run", now)
         skipped.append((raw, [why]))
+    if not scope:
+        # The estate-wide walk leaves out a workspace whose declared input is
+        # unsupplied; it is the one the operator must hear about — and one
+        # told so before is looked at again, so the result goes when the need does.
+        told = {(estate_root / (r.repo or ".")).resolve()
+                for r in _waiting_for_all(estate_root, SKIP_JOB)
+                if any(m in r.body for m in INPUT_MARKS)}
+        repos = [r.resolve() for r in discover_repos(estate_root)
+                 if declared_workspace_inputs(r) != ((), None) or r.resolve() in told]
     for repo in repos + ([estate_root] if estate_root not in repos else []):
         rel = _rel(estate_root, repo)
         try:
             reasons = skip_reasons(repo_state(repo))
         except Exception as exc:  # one repository's trouble is not the others'
             reasons = [f"git could not read its state ({_why(exc)})"]
+        reasons += _unmet_inputs(estate_root, rel)
         if not reasons:
             withdraw_skips(estate_root, rel)
         elif repo in repos:

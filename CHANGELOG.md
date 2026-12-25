@@ -21,6 +21,7 @@ Prior entries followed [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ## [Unreleased]
 
 - The operator guide is back under its 25 KB limit, and the Windows tests of the scheduled run expect its third job, capture. 3.62.0 was published with these two failing in CI; the tool's behaviour is unchanged.
+- **A workspace can name a fact only the machine supplies, and the scheduled run says so when it is missing.** A workspace lists it in its own `AGENTS.md` frontmatter under `inputs:`; the machine gives the value in `.git/mdllm-dispatch/launch-settings.yaml` of the tick's clone, keyed by workspace, never committed. `dispatch-payload` carries a supplied value in the launch text under its workspace (the standing prompt's new `workspace-inputs` input, `dispatch-loop.md` 1.10); a missing, blank or unreadable one leaves that workspace out, and the preflight, which the tick now runs before composing the launch, names the workspace, the input and the file at the next session start, without the value. A scoped run left with nothing is refused, never widened to the estate walk. A workspace that declares nothing launches as before.
 
 ## [3.62.0] - 2026-12-24
 
