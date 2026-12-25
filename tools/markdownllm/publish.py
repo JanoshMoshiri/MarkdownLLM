@@ -26,6 +26,9 @@ Authority and guards, in order:
 4. Plain fast-forward push — no ``--force``, no ``--force-with-lease``.
 5. The remote tip is re-read afterwards and must equal the local commit.
 
+A repository may add one more, between 3 and 4: the exact commit has passed
+its public tests (``git.publish_after_green``; see ``public_tests.py``).
+
 Two credential modes, one command:
 
 - **ambient** (default): the environment's own git credentials — a local
@@ -38,49 +41,21 @@ Two credential modes, one command:
   honestly fails.
 
 Exit codes: 0 = pushed and verified (or nothing to push); 2 = usage;
-3 = a guard refused — read the message, never route around it.
+3 = a guard refused — read the message, never route around it; 4 = sent to a
+candidate branch, waiting for its public tests.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from .git_transport import command_token, git_command, redact
+from .git_transport import (command_token, git_command, redact,
+                            resolve_default_branch)
+from .public_tests import declared_workflow, hold, tidy_candidates
 
 
-def resolve_default_branch(repo: Path) -> tuple[str | None, str]:
-    """The repo's real default branch, READ — or (None, why-not).
-
-    Resolution order: ``mdllm.defaultbranch`` (recorded from the remote's
-    own HEAD at assembly) then ``refs/remotes/origin/HEAD`` (set by
-    clone). There is deliberately NO guess: a wrong branch name is worse
-    than a hard stop.
-    """
-    recorded = git_command(repo, "config", "--get", "mdllm.defaultbranch")
-    branch = recorded.stdout.strip()
-    if not branch:
-        symref = git_command(repo, "symbolic-ref", "--short",
-                             "refs/remotes/origin/HEAD")
-        branch = symref.stdout.strip().removeprefix("origin/")
-    if not branch:
-        return None, (
-            "neither mdllm.defaultbranch (git config) nor "
-            "refs/remotes/origin/HEAD is set. DO NOT assume 'main' or "
-            "'master'. Re-derive from the remote "
-            "(`git remote set-head origin --auto`) or ask the operator "
-            "which branch is authoritative, then record it: "
-            "`git config mdllm.defaultbranch <branch>`")
-    verify = git_command(repo, "show-ref", "--verify", "--quiet",
-                         f"refs/remotes/origin/{branch}")
-    if verify.returncode != 0:
-        return None, (
-            f"resolved {branch!r} but refs/remotes/origin/{branch} does "
-            "not exist locally — refusing to act on a name the remote "
-            "state does not corroborate")
-    return branch, ""
-
-
-def publish(repo: Path, *, authorize_once: bool = False) -> int:
+def publish(repo: Path, *, authorize_once: bool = False,
+            accept_red: bool = False) -> int:
     token = command_token()
 
     def say(line: str) -> None:
@@ -154,10 +129,25 @@ def publish(repo: Path, *, authorize_once: bool = False) -> int:
             "nothing to push.")
         return 0
 
+    workflow, problem = declared_workflow(repo, local_sha, remote_sha)
+    if problem and not accept_red:
+        say(f"publish: ABORT — {problem}. Nothing was sent; a person may "
+            "publish it anyway with --accept-red and its CHANGELOG line.")
+        return 3
+    if accept_red and not (workflow or problem):
+        say("publish: --accept-red means nothing here: this repository does "
+            "not declare git.publish_after_green. Nothing was sent.")
+        return 2
+    if workflow or problem:
+        held = hold(repo, local_sha, remote_sha, workflow or "the workflow",
+                    token=token, accept_red=accept_red, say=say)
+        if held is not None:
+            return held
+
     # -- 4. plain fast-forward push --------------------------------------
     say(f"publish: -> origin/{branch}  ({remote_sha[:8]} -> {local_sha[:8]})")
-    pushed = git_command(repo, "push", "origin", f"HEAD:refs/heads/{branch}",
-                         token=token)
+    pushed = git_command(repo, "push", "origin",
+                         f"{local_sha}:refs/heads/{branch}", token=token)
     if pushed.returncode != 0:
         say(pushed.stderr.strip() or pushed.stdout.strip())
         say("publish: FAILED — the remote rejected the push. Do not retry "
@@ -176,6 +166,8 @@ def publish(repo: Path, *, authorize_once: bool = False) -> int:
         return 3
 
     say(f"publish: verified — origin/{branch} is now at {local_sha[:8]}.")
+    if workflow or problem:
+        tidy_candidates(repo, local_sha, token=token, say=say)
     return 0
 
 
@@ -183,4 +175,5 @@ def cmd_publish(args) -> int:
     return publish(
         Path(args.path),
         authorize_once=bool(getattr(args, "authorize_once", False)),
+        accept_red=bool(getattr(args, "accept_red", False)),
     )

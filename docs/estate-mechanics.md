@@ -198,7 +198,8 @@ flowchart TD
         surfaces reconcile by regeneration - every managed workspace kernel from one
         string - and authored surfaces are judged one by one. Then Seal, which
         writes a decision thing and records the walked set in the CHANGELOG. Only then
-        does an operator publish, because the walk earns the push. Publication
+        does an operator publish, because the walk earns the push, and the default
+        branch moves only once that commit has passed its public tests. Publication
         flows into distribution - refresh, seal, domain-kernel regen and hooks -
         which reaches the workspaces, whose kernel blocks regenerate from one
         source. Each workspace then carries two cadence clocks: a 60-day workspace
@@ -208,7 +209,7 @@ flowchart TD
     RT["Framework root — release surface<br/><i>git: autopush: false</i>"]
     CH["A spec or tool change —<br/>an inflection by construction"]
     A["Assimilate<br/><i>touchpoints + estate-wide grep</i>"] --> WK["Walk<br/><i>generated → one regen source<br/>authored → judged</i>"]
-    WK --> SE["Seal<br/><i>decision thing · CHANGELOG<br/>records the walked set</i>"] --> PB["Publish — operator<br/><i>the walk earns the push</i>"]
+    WK --> SE["Seal<br/><i>decision thing · CHANGELOG<br/>records the walked set</i>"] --> PB["Publish — operator<br/><i>the walk earns the push ·<br/>public tests pass first</i>"]
     RT --> CH --> A
     PB --> D["Distribution — refresh · seal ·<br/>domain-kernel regen · hooks"]
     D --> DOMS["the workspaces<br/><i>kernel blocks regenerate from one source</i>"]

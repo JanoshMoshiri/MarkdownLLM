@@ -2,7 +2,7 @@
 id: git-workflow-specification
 type: specification
 status: evolving
-version: "1.21"
+version: "1.22"
 created: 2026-05-19
 linked_things:
   - id: llm-driven-systems-manifesto
@@ -424,6 +424,20 @@ four beats (change-reconciliation.md) on itself before the version is cut:
    that a verdict was recorded, never that it is right.
 4. **Then publish.** The push to the public remote remains the deliberate
    act (`autopush: false` on release surfaces); the walk is what earns it.
+   **Where the repository declares `git: publish_after_green: <workflow
+   file>`, it is also held until that exact commit has passed its public
+   tests.** `mdllm publish` sends the commit to `candidate/<commit>`, says it
+   is waiting and stops; the same command, run again, moves the default branch
+   if the run is green and refuses if it is not. A candidate is public, so it
+   needs the same authority, and one instruction to publish a commit covers
+   both visits. A person who accepts a release the tests have not passed adds
+   `- Published without passing public tests: <why>` to its CHANGELOG entry and
+   runs the command with `--accept-red`, which an agent must not infer. The
+   declaration is read from what is already published as well as from the
+   commit, so a commit cannot lift the hold or change the workflow that tests
+   it, its name or its contents, except as an accepted release. The
+   hold binds `mdllm publish` and the autopush leg; a bare `git push` walks
+   round it unless the server has a branch rule of its own.
 
 When a walk keeps revisiting the same class of authored touchpoint, promote
 that restatement into derivation — the corpus should get cheaper to

@@ -66,6 +66,9 @@ VENDOR_VOCABULARY_EXCEPTIONS = {
     "cloud_service.py":
         "hosted-workspace command entry reads the selected adapter's checked-in "
         "configuration path; the path is transport configuration, not domain policy",
+    "public_tests.py":
+        "asks GitHub Actions whether a commit passed, so it reads the workflow "
+        "file where that service keeps it; the path is the question's subject",
 }
 
 # Vendor vocabulary that must not appear in neutral CODE (case-insensitive).
